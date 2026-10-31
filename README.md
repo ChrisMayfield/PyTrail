@@ -14,7 +14,7 @@ submit it to Gradescope, where an autograder scores effort and achievement for p
 The app is static (HTML, CSS, and JavaScript, with no server or build step needed to run it). Python runs
 in the browser with Skulpt, the same interpreter as the Canvas computer quizzes. The course website
 publishes it from `website/docs/pytrail/`, a folder of symlinks to the five files it needs (`index.html`,
-`app.js`, `python.js`, `style.css`, and `levels.js`), and links to it from the Review section's navigation.
+`app.js`, `python.js`, `style.css`, and `levels.js`), and students reach it from `website/docs/review/pytrail.md`, which also explains how to submit.
 
 ## Quick start
 
