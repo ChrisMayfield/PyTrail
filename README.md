@@ -63,4 +63,4 @@ private window for a fresh start.
 | [`docs/levels.md`](docs/levels.md) | write or change levels, and match them to what the course teaches |
 | [`docs/internals.md`](docs/internals.md) | change the app itself, or understand how it runs Python |
 | [`docs/grading.md`](docs/grading.md) | understand the progress file, or rebuild and publish the Gradescope autograder |
-| [`../review-game-plan.md`](../review-game-plan.md) | read the original design plan, kept as a record of how the decisions were made |
+| [`docs/plan.md`](docs/plan.md) | read the original design plan, kept as a record of how the decisions were made |
