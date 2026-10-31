@@ -203,6 +203,7 @@ def concerns(data, levels, username):
             found.append(f"{shown} of the {len(finished)} finished levels were finished with Show me.")
 
     found += loaded_from_others(data, levels, eid)
+    found += finished_under_other_eids(data, levels, eid)
     count = out_of_order(data, levels)
     if count:
         found.append(f"{count} levels have times that are out of order.")
@@ -234,6 +235,38 @@ def loaded_from_others(data, levels, eid):
     return [f"{n} {'level was' if n == 1 else 'levels were'} loaded from a file "
             + (f"belonging to {source}." if source else "with no eID.")
             for source, n in counts.items()]
+
+
+def finished_under_other_eids(data, levels, eid):
+    """Describe the levels that were finished while the app had a different eID.
+
+    The app records each change of eID, with its time, in "eids". A level done in this
+    browser (one without a "load" mark) belongs to whichever eID was set when it was
+    finished; levels finished before any eID was entered aren't counted.
+
+    Args:
+        data (dict): The progress file.
+        levels (list): The levels to score.
+        eid (str): The eID of the progress file, in lowercase.
+
+    Returns:
+        list: One sentence per other eID; empty if there are none.
+    """
+    history = [e for e in data.get("eids", []) if isinstance(e, dict) and e.get("at")]
+    history.sort(key=lambda e: e["at"])
+    counts = {}
+    for _, record in records(data, levels):
+        finished = record.get("finished")
+        if not finished or "load" in record:
+            continue
+        then = ""
+        for change in history:   # the last change at or before the level was finished
+            if change["at"] <= finished:
+                then = str(change.get("eid") or "").lower()
+        if then and then != eid:
+            counts[then] = counts.get(then, 0) + 1
+    return [f"{n} {'level was' if n == 1 else 'levels were'} finished while the eID was {other}."
+            for other, n in counts.items()]
 
 
 def out_of_order(data, levels):

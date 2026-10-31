@@ -108,6 +108,22 @@ def test_loaded_from_someone_else(data):
     assert found == ["1 level was loaded from a file belonging to turinga."]
 
 
+def test_finished_under_another_eid(data):
+    # The eID was turinga until noon, then lovelaam; three levels were finished in the morning
+    data["eids"] = [{"eid": "turinga", "at": "2026-11-02T08:00:00Z"}, {"eid": "lovelaam", "at": "2026-11-02T12:00:00Z"}]
+    for record in data["levels"].values():
+        record["finished"] = "2026-11-02T13:00:00Z"
+    for level in LEVELS[:3]:
+        data["levels"][level["id"]]["finished"] = "2026-11-02T09:00:00Z"
+    found = grader.concerns(signed(data), LEVELS, "lovelaam")
+    assert "3 levels were finished while the eID was turinga." in found
+
+
+def test_levels_before_any_eid_are_fine(data):
+    data["eids"] = [{"eid": "lovelaam", "at": "2099-01-01T00:00:00Z"}]   # set after every level was finished
+    assert grader.finished_under_other_eids(signed(data), LEVELS, "lovelaam") == []
+
+
 def test_times_out_of_order(data):
     first = next(iter(data["levels"].values()))
     first["finished"] = "2020-01-01T00:00:00Z"

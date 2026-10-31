@@ -34,7 +34,8 @@ How the app works for students, and the decisions behind it.
   further along is kept). It only loads the student's own file (the same eID), unedited (the checksum matches),
   so progress can't be passed from one student to another. Levels taken from a loaded file stay marked
   with their source, so the autograder can point out progress that came from someone else's file, even if
-  the eID was changed afterward. **Reset progress** erases
+  the eID was changed afterward. The app also keeps a history of the eID, so levels finished under one
+  eID still show that if the eID is later changed to another. **Reset progress** erases
   everything the app has saved in the browser, after a confirmation that suggests downloading the progress
   file first.
 - **Search:** the Levels panel has a search box (also opened with `/`, `s`, or `f`, as on the course

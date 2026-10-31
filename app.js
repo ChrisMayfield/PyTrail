@@ -21,7 +21,7 @@ CHAPTERS.forEach((chapter, ci) => chapter.levels.forEach((level, li) => {
 const BY_ID = Object.fromEntries(LEVELS.map(level => [level.id, level]));
 // Renamed levels list their old ids, so saved progress and progress files can follow them
 const RENAMED = Object.fromEntries(LEVELS.flatMap(level => (level.formerly || []).map(old => [old, level.id])));
-const FORMAT = 3;   // of the saved progress; migrate() brings older saves up to date
+const FORMAT = 4;   // of the saved progress; migrate() brings older saves up to date
 
 const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true">
   <g fill="none" stroke-linecap="round">
@@ -62,12 +62,15 @@ function randomId() {
 }
 
 function freshState() {
-  return { app: APP, format: FORMAT, install: randomId(), created: iso(), student: { name: "", eid: "" }, current: null, levels: {}, days: [], active_ms: 0, loads: [] };
+  return { app: APP, format: FORMAT, install: randomId(), created: iso(), student: { name: "", eid: "" }, current: null, levels: {}, days: [], active_ms: 0, loads: [], eids: [] };
 }
 
 /** Bring saved progress up to date: move the records of renamed levels to their new ids. */
 function migrate(saved) {
   if (!Array.isArray(saved.loads)) saved.loads = [];   // format 3 added the sources of loaded files
+  if (!Array.isArray(saved.eids)) {                     // format 4 added the history of the eID
+    saved.eids = saved.student.eid ? [{ eid: saved.student.eid, at: saved.created }] : [];
+  }
   for (const [old, id] of Object.entries(RENAMED)) {
     if (saved.levels[old] && !saved.levels[id]) saved.levels[id] = saved.levels[old];
     delete saved.levels[old];
@@ -394,9 +397,15 @@ function readStudent(required, root = document) {
   $("#f-eid", root).setAttribute("aria-invalid", bad ? "true" : "false");
   $("#f-name", root).setAttribute("aria-invalid", required && !name ? "true" : "false");
   if (bad || (required && !name)) return false;
-  state.student = { name, eid };
+  setStudent(name, eid);
   save();
   return true;
+}
+
+/** Set the student's name and eID, recording each change of eID and when it happened. */
+function setStudent(name, eid) {
+  if (eid !== state.student.eid) state.eids.push({ eid, at: iso() });
+  state.student = { name, eid };
 }
 
 function renderStart() {
@@ -1062,6 +1071,7 @@ async function exportData() {
     },
     days: state.days.slice(),
     loads: state.loads.slice(),
+    eids: state.eids.slice(),
     levels,
   };
   data.checksum = await checksum(data);
@@ -1120,7 +1130,7 @@ function importData(data) {
   for (const day of data.days || []) if (!state.days.includes(day)) state.days.push(day);
   state.days.sort();
   if (data.summary) state.active_ms = Math.max(state.active_ms, (data.summary.active_minutes || 0) * 60000);
-  if (data.student && !state.student.eid) state.student = { name: data.student.name || "", eid: data.student.eid || "" };
+  if (data.student && !state.student.eid) setStudent(data.student.name || "", String(data.student.eid || "").toLowerCase());
   save();
   return taken;
 }
