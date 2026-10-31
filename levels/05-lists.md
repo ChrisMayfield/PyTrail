@@ -325,6 +325,90 @@ for i in range(len(fruits)):
 ```
 Loop over the indexes of a list.
 
+## Change every element
+id: lists-double
+type: write
+require: range, len
+
+A for loop over the elements can't change the list: assigning to the loop variable only changes the variable.
+To change the elements **in place**, loop over the indexes and assign to `nums[i]`:
+
+```python
+for i in range(len(prices)):
+    prices[i] = prices[i] + 1
+```
+
+### Task
+Double every element of `nums`, changing the list in place (don't make a new list).
+
+### Given
+```python
+nums = [3, 1, 4]
+```
+
+### Solution
+```python
+for i in range(len(nums)):
+    nums[i] = nums[i] * 2
+```
+
+### Check
+```python
+expect("nums", nums, [6, 2, 8])
+```
+
+### Check
+```python
+nums = [1, -5]
+original = nums
+...
+expect("nums when it starts as [1, -5]", nums, [2, -10])
+expect("nums is still the same list (changed in place)", nums is original, True)
+```
+
+### Hint
+Loop with `for i in range(len(nums)):`, and assign `nums[i] = nums[i] * 2`.
+
+### Toolbox
+```python
+for i in range(len(nums)):
+    nums[i] = nums[i] * 2
+```
+Change every element in place.
+
+## Loops inside loops
+id: lists-nested
+type: predict
+
+A loop can go inside another loop.
+The **inner loop** runs all the way through, from start to finish, for each iteration of the **outer loop**.
+So if the outer loop runs 3 times and the inner loop runs 2 times, the inner body runs 3 × 2 = 6 times.
+
+### Task
+What does this program print?
+
+### Code
+```python
+for i in range(3):
+    for j in range(2):
+        print(i, j)
+print("done")
+```
+
+### Hint
+`i` stays at 0 while `j` goes through 0 and 1; then `i` becomes 1, and `j` starts over.
+
+### Toolbox
+```python
+for row in range(rows):
+    for col in range(cols):
+        ...
+```
+Nested loops: the inner loop runs fully each time.
+
+### Terms
+- **nested loop**: a loop inside the body of another loop.
+
 ## Keep only the odds
 id: lists-filter
 type: write
@@ -518,3 +602,48 @@ Keep the best so far (or use `max(nums)`).
 
 ### Terms
 - **best so far**: a variable that holds the best element seen so far in a loop.
+
+## Handy list functions
+id: lists-functions
+type: predict
+
+Many list jobs already have a built-in function or method:
+
+| Expression | Result |
+| --- | --- |
+| `sum(nums)`, `max(nums)`, `min(nums)` | the total, largest, and smallest |
+| `sorted(nums)` | a new sorted list |
+| `x in nums` | whether `x` is an element |
+| `nums.index(x)` | the index of the first `x` |
+| `nums.count(x)` | how many times `x` appears |
+
+### Task
+After this code runs, what is the value of each expression?
+
+### Code
+```python
+nums = [4, 9, 2, 9]
+```
+
+### Items
+```python
+sum(nums)
+max(nums)
+sorted(nums)
+nums
+9 in nums
+5 in nums
+nums.index(9)
+nums.count(9)
+```
+
+### Hint
+`sorted` makes a new list, so `nums` is unchanged. `index` finds the first one.
+
+### Toolbox
+```python
+total = sum(nums)
+if x in nums:
+    where = nums.index(x)
+```
+Built-in functions and methods for lists.

@@ -92,6 +92,64 @@ while n != 1:
 ```
 Repeat until a condition is met.
 
+## Until the goal
+id: while-goal
+type: write
+require: while
+
+Another use of a while loop: keep **accumulating** until a total reaches a goal, counting how many steps it took.
+You know the goal, but not how many steps it will take to get there.
+
+### Task
+A savings account starts with `balance` dollars and earns 5% each year (multiply by `1.05`). Use a while loop to count the number of years until the balance reaches at least `goal`, and store the count in a variable named `years`.
+
+### Given
+```python
+balance = 1000.0
+goal = 2000.0
+```
+
+### Solution
+```python
+years = 0
+while balance < goal:
+    balance = balance * 1.05
+    years += 1
+```
+
+### Check
+```python
+expect("years", years, 15)
+```
+
+### Check
+```python
+balance = 1000.0
+goal = 1100.0
+...
+expect("years when the goal is 1100.0", years, 2)
+```
+
+### Check
+```python
+balance = 500.0
+goal = 500.0
+...
+expect("years when the balance already meets the goal", years, 0)
+```
+
+### Hint
+Start `years` at 0. While `balance < goal`, multiply the balance by 1.05 and add 1 to `years`.
+
+### Toolbox
+```python
+years = 0
+while balance < goal:
+    balance *= 1.05
+    years += 1
+```
+Accumulate until you reach a goal.
+
 ## Ask until valid
 id: while-validate
 type: write
@@ -274,6 +332,140 @@ while die != 6:
     die = random.randint(1, 6)
 ```
 Repeat until a random event happens.
+
+## Loop until done
+id: while-true
+type: write
+require: while True, break, input
+
+Sometimes the natural place to stop is in the middle of the loop, right after reading the next value.
+Then you can write `while True:`, which loops forever, and leave the loop with a **break statement** when you're done:
+
+```python
+while True:
+    command = input("> ")
+    if command == "quit":
+        break
+    print("You said", command)
+```
+
+`break` ends the loop immediately, and the program continues after the loop.
+Every `while True` loop needs a `break` that will eventually run.
+
+### Task
+Use `while True` and `break` to read words with `input()` until the user types `done`, and collect the other words, in order, in a list named `words`.
+
+### Input
+```text
+apple
+kiwi
+done
+```
+
+### Solution
+```python
+words = []
+while True:
+    word = input()
+    if word == "done":
+        break
+    words.append(word)
+```
+
+### Check
+```python
+expect("words", words, ["apple", "kiwi"])
+```
+
+### Check
+```python
+# input: done
+...
+expect("words when the user types done right away", words, [])
+```
+
+### Hint
+Start with `words = []`. Inside `while True:`, read a word; if it is `"done"`, `break`; otherwise append it.
+
+### Toolbox
+```python
+while True:
+    word = input()
+    if word == "done":
+        break
+    ...
+```
+Loop until a stop value, with break.
+
+### Terms
+- **break statement**: a statement that ends the loop it is in immediately.
+
+## Break out of a for loop
+id: while-break-for
+type: predict
+
+`break` works in a for loop too: it stops the loop early, even though there are elements left.
+The loop variable keeps the value it had when the loop stopped.
+In nested loops, `break` leaves only the innermost loop it is in.
+
+### Task
+What does this program print?
+
+### Code
+```python
+for n in [4, 7, -2, 9]:
+    if n < 0:
+        break
+    print(n)
+print("stopped at", n)
+```
+
+### Hint
+The loop prints each number until it reaches a negative one, and then stops without printing it.
+
+### Toolbox
+```python
+for n in nums:
+    if n < 0:
+        break
+```
+Stop a loop early.
+
+## Skip the rest
+id: while-continue
+type: predict
+
+A **continue statement** skips the rest of the loop's body for this iteration, and goes straight on to the next one.
+It's handy for skipping values you don't want, such as blank lines.
+
+In a while loop, make sure the update happens before any `continue`; otherwise the loop variable never changes, and the loop never ends.
+
+### Task
+What does this program print?
+
+### Code
+```python
+for word in ["red", "", "green", "#blue", "gold"]:
+    if word == "" or word.startswith("#"):
+        continue
+    print(word.upper())
+print("done")
+```
+
+### Hint
+The empty string and the word that starts with `#` are skipped; the rest are printed in uppercase.
+
+### Toolbox
+```python
+for line in lines:
+    if line == "":
+        continue
+    ...
+```
+Skip to the next iteration.
+
+### Terms
+- **continue statement**: a statement that skips the rest of the loop body and goes on to the next iteration.
 
 ## For or while?
 id: while-or-for

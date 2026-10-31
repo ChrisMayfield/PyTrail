@@ -311,7 +311,8 @@ Students are in Week 11 now, so the first release covers Weeks 2–10 and the la
 1. **Skulpt spike:** done 2026-10-30; Skulpt chosen (see *Running Python*).
 2. **Engine and Chapters 1–5:** done 2026-10-30, in `python-refresher/` (36 levels; see its README).
    Ready for a round of review on look, feel, and difficulty.
-3. **Chapters 6–13** (Weeks 7–10): written 2026-10-30 (68 levels in all). Next, **release 1** on the course site.
+3. **Chapters 6–13** (Weeks 7–10): written 2026-10-30, then 15 more levels added across Chapters 1–13 after
+   a review against the learning objectives (83 levels in all). Next, **release 1** on the course site.
 4. **Autograder** and the Gradescope assignment, tested on exports from a full, a partial, and a tampered
    run.
 5. **Chapters 14–17** (Weeks 11–12 and final review) as **release 2**, ideally before Quiz 5.

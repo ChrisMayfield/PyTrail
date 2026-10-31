@@ -163,6 +163,159 @@ Write lines to a file.
 - **write mode**: opening a file with `"w"`, which erases it before writing.
 - **append mode**: opening a file with `"a"`, which writes after what is already there.
 
+## Catch an error
+id: files-try
+type: predict
+
+A **try statement** lets a program handle an error instead of crashing.
+Python runs the code in the `try` block; if it raises the exception named in `except`, Python jumps straight to the `except` block, skipping the rest of the `try` block, and then carries on after the whole statement.
+If nothing goes wrong, the `except` block is skipped.
+
+```python
+try:
+    age = int(text)
+except ValueError:
+    age = 0
+```
+
+Name the specific exception you expect, such as `ValueError`, so that other mistakes, like a typo that causes a `NameError`, are still reported.
+
+### Task
+What does this program print?
+
+### Code
+```python
+for text in ["12", "x", "3.5", "7"]:
+    try:
+        n = int(text)
+        print("ok", n)
+    except ValueError:
+        print("bad", text)
+print("done")
+```
+
+### Hint
+`int("3.5")` raises a `ValueError` too. When `int()` fails, the `print("ok", n)` line is skipped.
+
+### Toolbox
+```python
+try:
+    n = int(text)
+except ValueError:
+    n = 0
+```
+Handle an error instead of crashing.
+
+### Terms
+- **try statement**: a statement that runs a block and, if a named exception occurs, runs an `except` block instead of crashing.
+- **exception**: an error raised while the program runs, which a try statement can catch.
+
+## A missing file
+id: files-missing
+type: write
+require: try, except FileNotFoundError
+
+Opening a file that doesn't exist raises a `FileNotFoundError`.
+Programs that read a file named by the user should catch it and respond sensibly, rather than crash.
+
+### Task
+Write a function named `count_lines` that takes the name of a file and returns how many lines it has. If the file doesn't exist, return `-1` instead. Use try and except.
+
+### Files
+`scores.txt`:
+```text
+Ada,95
+Alan,88
+Grace,100
+```
+
+### Solution
+```python
+def count_lines(path: str) -> int:
+    try:
+        count = 0
+        with open(path) as file:
+            for line in file:
+                count += 1
+        return count
+    except FileNotFoundError:
+        return -1
+```
+
+### Check
+```python
+expect('count_lines("scores.txt")', count_lines("scores.txt"), 3)
+expect('count_lines("missing.txt")', count_lines("missing.txt"), -1)
+```
+
+### Hint
+Put the `with open(...)` block and the counting loop inside `try:`. Under `except FileNotFoundError:`, return `-1`.
+
+### Toolbox
+```python
+try:
+    with open(path) as file:
+        ...
+except FileNotFoundError:
+    ...
+```
+Handle a file that doesn't exist.
+
+## Skip the bad data
+id: files-bad-data
+type: write
+require: try, except ValueError
+
+Real data files have mistakes in them: blank lines, typos, a word where a number should be.
+Catching the `ValueError` from `int()` lets a program skip the bad lines and use the good ones.
+
+### Task
+Each line of `numbers.txt` should hold a whole number, but some don't. Write a function named `total` that takes the name of a file and returns the sum of the numbers in it, skipping any line that `int()` can't convert.
+
+### Files
+`numbers.txt`:
+```text
+10
+20
+twelve
+
+5
+```
+
+### Solution
+```python
+def total(path: str) -> int:
+    result = 0
+    with open(path) as file:
+        for line in file:
+            try:
+                result += int(line)
+            except ValueError:
+                pass
+    return result
+```
+
+### Check
+```python
+expect('total("numbers.txt")', total("numbers.txt"), 35)
+```
+
+### Hint
+Inside the loop over the lines, put `result += int(line)` in a `try` block. In `except ValueError:`, do nothing with `pass`.
+
+### Toolbox
+```python
+for line in file:
+    try:
+        total += int(line)
+    except ValueError:
+        pass
+```
+Skip lines that aren't numbers.
+
+### Terms
+- **pass statement**: a statement that does nothing, used where Python needs a statement but there's nothing to do.
+
 ## Count the long words
 id: files-long-words
 type: write

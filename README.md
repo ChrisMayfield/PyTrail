@@ -106,7 +106,7 @@ nums = [2, 4]
 expect("odds when nums is [2, 4]", odds, [])
 ```
 
-Skulpt has no `help()`, `eval()`, `csv`, or `f"{x=}"`, can't run a variable annotation with a subscript
+Skulpt has no `help()`, `eval()`, `csv`, or `f"{x=}"`, has no `FileNotFoundError` (the app supplies one) or `OSError`, can't run a variable annotation with a subscript
 (`counts: dict[str, int] = {}`; the course doesn't annotate variables anyway), and prints some floats differently from CPython
 (`0.1 + 0.2` shows `0.3`), so avoid those in Write checks. Predict answers come from real Python.
 
@@ -114,7 +114,9 @@ Skulpt has no `help()`, `eval()`, `csv`, or `f"{x=}"`, can't run a variable anno
 
 Levels should use the idioms students saw in class, up to the week of their chapter. As of Fall 2026:
 
-- No `break`, `while True`, `try`/`except`, `readlines()`, or comprehensions before Week 11.
+- `break`, `continue`, and `while True` first appear in the While chapter (Week 9), and `try`/`except`
+  in the Files chapter (Week 10); earlier levels don't use them. No `readlines()`, and no comprehensions
+  before Week 11.
 - Dictionaries count with `if key in counts: ... else: ...`; `get()` and looping over a dictionary wait
   for Week 11. Sets use only `set()`, `add`, `in`, and `len`.
 - Files are opened in a `with` statement as `file` (never `f`), without `encoding=`.

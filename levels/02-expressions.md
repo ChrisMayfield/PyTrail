@@ -56,6 +56,46 @@ Division, floor division, remainder, and exponent.
 - **floor division**: division with `//`, which rounds the result down to a whole number.
 - **remainder**: what is left over after floor division, computed with `%` (also called modulo).
 
+## Order of operations
+id: expr-precedence
+type: predict
+
+When an expression has several operators, Python follows the **order of operations** (also called **precedence**), as in math:
+
+1. Parentheses
+2. Exponent `**`
+3. Negation `-x`
+4. `*`, `/`, `//`, `%`
+5. `+`, `-`
+
+Operators of the same level go from left to right (except `**`, which goes right to left).
+When in doubt, add parentheses; they make your intent clear to readers too.
+
+### Task
+What does each expression evaluate to?
+
+### Items
+```python
+2 + 3 * 4
+(2 + 3) * 4
+10 - 4 - 3
+8 / 2 * 4
+7 + 6 // 4
+-2 ** 2
+```
+
+### Hint
+In `-2 ** 2`, the exponent comes before the negation.
+
+### Toolbox
+```python
+(a + b) / 2     # average: parentheses first
+```
+Use parentheses to control the order.
+
+### Terms
+- **precedence**: the order in which Python applies operators in an expression.
+
 ## Minutes and seconds
 id: expr-seconds
 type: write
@@ -167,6 +207,49 @@ Index into a string.
 ### Terms
 - **concatenate**: join two strings end to end with `+`.
 - **index**: the position of a character in a string, counting from 0.
+
+## Convert between types
+id: expr-convert
+type: predict
+
+You often need to convert a value from one type to another:
+
+- `int(x)` makes an integer. From a `float`, it drops the fractional part (no rounding). From a string, the string must look like a whole number.
+- `float(x)` makes a floating-point number.
+- `str(x)` makes a string, so it can be joined to other strings with `+`.
+
+Built-in functions such as `round`, `abs`, `max`, and `min` also come up all the time.
+
+### Task
+What does each expression evaluate to? If it causes an error, type the name of the error.
+
+### Items
+```python
+int(3.9)
+int("42") + 1
+float("2.5")
+str(7) + "1"
+int("3.9")
+"Age: " + 19
+round(3.14159, 2)
+abs(-5)
+max(3, 9, 4)
+```
+
+### Hint
+`int()` never rounds. `int("3.9")` fails because `"3.9"` doesn't look like a whole number. You can't add a `str` and an `int`.
+
+### Toolbox
+```python
+int("42")       # 42
+float("2.5")    # 2.5
+str(7)          # '7'
+round(x, 2)     # 2 decimal places
+```
+Convert between types.
+
+### Terms
+- **type conversion**: making a value of one type from a value of another, as `int("42")` does.
 
 ## Which error?
 id: expr-which-error

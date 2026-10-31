@@ -194,6 +194,100 @@ Put the values of variables into a string.
 ### Terms
 - **f-string**: a string with `f` before the quote, whose `{placeholders}` are replaced by values.
 
+## Update a variable
+id: values-update
+type: write
+require: +=, *=
+
+A variable can be assigned again, and the new value can depend on the old one.
+`score = score + 5` means: take the current value of `score`, add 5, and make `score` refer to the result.
+This is so common that Python has a shortcut, called **augmented assignment**:
+
+```python
+score += 5     # same as score = score + 5
+lives -= 1     # same as lives = lives - 1
+price *= 2     # same as price = price * 2
+```
+
+### Task
+Using augmented assignment, add 5 to `score`, and then double it.
+
+### Given
+```python
+score = 10
+```
+
+### Solution
+```python
+score += 5
+score *= 2
+```
+
+### Check
+```python
+expect("score", score, 30)
+```
+
+### Check
+```python
+score = 0
+...
+expect("score when it starts at 0", score, 10)
+```
+
+### Hint
+Two lines: `score += 5`, then `score *= 2`.
+
+### Toolbox
+```python
+count += 1
+total -= cost
+```
+Update a variable based on its old value.
+
+### Terms
+- **augmented assignment**: an operator like `+=` that updates a variable using its current value.
+
+## Print several values
+id: values-print
+type: predict
+
+`print()` can take several arguments. It shows them separated by spaces, and then ends the line.
+Two **keyword arguments** change that: `sep` sets what goes between the values, and `end` sets what goes at the end instead of a newline.
+
+```python
+print("a", "b", sep="-")   # a-b
+print("no newline", end="")
+```
+
+### Task
+What does this program print?
+
+### Code
+```python
+name = "Ada"
+age = 36
+print(name, age)
+print(name, age, sep=", ")
+print("Hello", end="")
+print("!")
+print("a" + "b", "c")
+```
+
+### Hint
+`end=""` means the next print continues on the same line. `+` joins strings with no space, but the comma between arguments adds one.
+
+### Toolbox
+```python
+print(a, b)              # a b
+print(a, b, sep=", ")    # a, b
+print(a, end="")         # no newline
+```
+Control how print separates and ends.
+
+### Terms
+- **keyword argument**: an argument passed by name, such as `sep=", "` in a call to `print`.
+
 ## Use a module
 id: values-math
 type: write

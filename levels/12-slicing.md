@@ -104,6 +104,102 @@ Split a line and clean up each piece.
 ### Terms
 - **delimiter**: the character that separates fields, such as the comma in `"a,b,c"`.
 
+## More string methods
+id: slices-methods
+type: predict
+
+Strings have many more methods. These come up often:
+
+| Expression | Result |
+| --- | --- |
+| `sub in text` | whether `sub` appears anywhere in `text` |
+| `text.startswith(sub)`, `text.endswith(sub)` | whether it starts or ends with `sub` |
+| `text.find(sub)` | the index of the first `sub`, or `-1` if it isn't there |
+| `text.count(sub)` | how many times `sub` appears |
+| `text.replace(old, new)` | a copy with every `old` replaced by `new` |
+| `text.lower()`, `text.upper()` | a lowercase or uppercase copy |
+
+String comparisons are case-sensitive, so to compare ignoring case, convert both sides with `lower()` first.
+
+### Task
+After this code runs, what is the value of each expression?
+
+### Code
+```python
+text = "Hello, World"
+```
+
+### Items
+```python
+"World" in text
+"world" in text
+text.startswith("Hell")
+text.find("o")
+text.find("z")
+text.count("l")
+text.replace("l", "L")
+text.lower() == "hello, world"
+```
+
+### Hint
+`in` is case-sensitive. `find` counts from 0, and gives `-1` when it can't find the text.
+
+### Toolbox
+```python
+if "cat" in text.lower():
+    ...
+text.replace("old", "new")
+```
+Search and change text with string methods.
+
+## Join a list into a string
+id: slices-join
+type: write
+lines: 1
+require: join
+
+`join` is the opposite of `split`: it glues a list of strings into one string.
+The string you call it on goes **between** the pieces:
+
+```python
+"-".join(["a", "b", "c"])     # 'a-b-c'
+"".join(["a", "b", "c"])      # 'abc'
+```
+
+### Task
+Assign to `line` a string of the words in `words`, separated by a comma and a space.
+
+### Given
+```python
+words = ["red", "green", "blue"]
+```
+
+### Solution
+```python
+line = ", ".join(words)
+```
+
+### Check
+```python
+expect("line", line, "red, green, blue")
+```
+
+### Check
+```python
+words = ["solo"]
+...
+expect('line when words is ["solo"]', line, "solo")
+```
+
+### Hint
+Call `join` on the separator `", "`, with the list as the argument.
+
+### Toolbox
+```python
+line = ", ".join(words)
+```
+Join a list of strings.
+
 ## Initials
 id: slices-initials
 type: write

@@ -368,6 +368,66 @@ Falsy: `False`, `None`, `0`, `0.0`, `""`, `[]`.
 - **falsy**: treated as `False` in a condition.
 - **truthy**: treated as `True` in a condition.
 
+## Common mistakes
+id: logic-mistakes
+type: choose
+
+A few condition mistakes catch nearly everyone at first:
+
+- `if x == 1 or 2:` reads like English, but Python sees `(x == 1) or 2`, and `2` by itself is truthy. Each side of `or` must be a complete condition: `x == 1 or x == 2`.
+- Two separate `if` statements are checked independently, so both can run. Use `elif` when only one branch should.
+- `=` assigns and `==` compares. `if x = 5:` is a syntax error.
+
+### Task
+Choose the correct answer to each question.
+
+### Question
+What happens when this code runs?
+
+```python
+x = 5
+if x == 1 or 2:
+    print("yes")
+```
+- [x] It prints `yes`, because `2` on its own is truthy
+- [ ] It prints nothing, because `x` is neither 1 nor 2
+- [ ] It raises a `SyntaxError`
+
+### Question
+How should you test whether `x` is 1 or 2?
+- [ ] `if x == 1 or 2:`
+- [x] `if x == 1 or x == 2:`
+- [ ] `if x == (1 or 2):`
+
+### Question
+What does this code print?
+
+```python
+score = 95
+if score >= 90:
+    print("A")
+if score >= 80:
+    print("B")
+```
+- [ ] Only `A`
+- [x] `A`, and then `B`
+- [ ] Only `B`
+
+### Question
+When is the problem in `if x = 5:` reported?
+- [x] Before the program runs, as a `SyntaxError`
+- [ ] While the program runs, as a `TypeError`
+- [ ] Never; it assigns 5 to `x` and continues
+
+### Hint
+Evaluate `x == 1 or 2` one piece at a time. For the grades, each if statement is checked on its own.
+
+### Toolbox
+```python
+if x == 1 or x == 2:    # full condition on each side
+```
+Write a complete condition on each side of `or`.
+
 ## Read the documentation
 id: logic-help
 type: choose

@@ -62,6 +62,10 @@ def printed():
 import _io
 
 
+class FileNotFoundError(IOError):
+    pass
+
+
 class _ReadFile:
     def __init__(self, name):
         self.name = name
@@ -201,8 +205,9 @@ def open(name, mode="r", encoding=None):
   async function run(code, inputs = [], files = {}) {
     await load();
     configure(inputs, files);
-    const program = "import _open\nopen = _open.open\n" + code;
-    const shift = 2;   // lines added in front
+    // Skulpt 1.2 has no FileNotFoundError, so the app's file module supplies it
+    const program = "import _open\nopen = _open.open\nFileNotFoundError = _open.FileNotFoundError\n" + code;
+    const shift = 3;   // lines added in front
     try {
       await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody("<stdin>", false, program, true));
       return { output: Sk.refresher.output, error: null, files: Sk.refresher.files };

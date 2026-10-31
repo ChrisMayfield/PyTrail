@@ -144,6 +144,50 @@ const CHAPTERS = [
     ]
    },
    {
+    "id": "values-update",
+    "type": "write",
+    "title": "Update a variable",
+    "lesson": "<p>A variable can be assigned again, and the new value can depend on the old one.\n<code>score = score + 5</code> means: take the current value of <code>score</code>, add 5, and make <code>score</code> refer to the result.\nThis is so common that Python has a shortcut, called <strong>augmented assignment</strong>:</p>\n<pre><code class=\"language-python\">score += 5     # same as score = score + 5\nlives -= 1     # same as lives = lives - 1\nprice *= 2     # same as price = price * 2\n</code></pre>",
+    "require": [
+     "+=",
+     "*="
+    ],
+    "task": "<p>Using augmented assignment, add 5 to <code>score</code>, and then double it.</p>",
+    "hint": "<p>Two lines: <code>score += 5</code>, then <code>score *= 2</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">count += 1\ntotal -= cost\n</code></pre>\n<p>Update a variable based on its old value.</p>",
+    "terms": [
+     {
+      "term": "augmented assignment",
+      "meaning": "an operator like `+=` that updates a variable using its current value."
+     }
+    ],
+    "given": "score = 10",
+    "starter": "",
+    "input": [],
+    "solution": "score += 5\nscore *= 2",
+    "checks": [
+     "expect(\"score\", score, 30)",
+     "score = 0\n...\nexpect(\"score when it starts at 0\", score, 10)"
+    ]
+   },
+   {
+    "id": "values-print",
+    "type": "predict",
+    "title": "Print several values",
+    "lesson": "<p><code>print()</code> can take several arguments. It shows them separated by spaces, and then ends the line.\nTwo <strong>keyword arguments</strong> change that: <code>sep</code> sets what goes between the values, and <code>end</code> sets what goes at the end instead of a newline.</p>\n<pre><code class=\"language-python\">print(&quot;a&quot;, &quot;b&quot;, sep=&quot;-&quot;)   # a-b\nprint(&quot;no newline&quot;, end=&quot;&quot;)\n</code></pre>",
+    "task": "<p>What does this program print?</p>",
+    "hint": "<p><code>end=\"\"</code> means the next print continues on the same line. <code>+</code> joins strings with no space, but the comma between arguments adds one.</p>",
+    "toolbox": "<pre><code class=\"language-python\">print(a, b)              # a b\nprint(a, b, sep=&quot;, &quot;)    # a, b\nprint(a, end=&quot;&quot;)         # no newline\n</code></pre>\n<p>Control how print separates and ends.</p>",
+    "terms": [
+     {
+      "term": "keyword argument",
+      "meaning": "an argument passed by name, such as `sep=\", \"` in a call to `print`."
+     }
+    ],
+    "code": "name = \"Ada\"\nage = 36\nprint(name, age)\nprint(name, age, sep=\", \")\nprint(\"Hello\", end=\"\")\nprint(\"!\")\nprint(\"a\" + \"b\", \"c\")",
+    "output": "Ada 36\nAda, 36\nHello!\nab c"
+   },
+   {
     "id": "values-math",
     "type": "write",
     "title": "Use a module",
@@ -306,6 +350,48 @@ const CHAPTERS = [
     ]
    },
    {
+    "id": "expr-precedence",
+    "type": "predict",
+    "title": "Order of operations",
+    "lesson": "<p>When an expression has several operators, Python follows the <strong>order of operations</strong> (also called <strong>precedence</strong>), as in math:</p>\n<ol>\n<li>Parentheses</li>\n<li>Exponent <code>**</code></li>\n<li>Negation <code>-x</code></li>\n<li><code>*</code>, <code>/</code>, <code>//</code>, <code>%</code></li>\n<li><code>+</code>, <code>-</code></li>\n</ol>\n<p>Operators of the same level go from left to right (except <code>**</code>, which goes right to left).\nWhen in doubt, add parentheses; they make your intent clear to readers too.</p>",
+    "task": "<p>What does each expression evaluate to?</p>",
+    "hint": "<p>In <code>-2 ** 2</code>, the exponent comes before the negation.</p>",
+    "toolbox": "<pre><code class=\"language-python\">(a + b) / 2     # average: parentheses first\n</code></pre>\n<p>Use parentheses to control the order.</p>",
+    "terms": [
+     {
+      "term": "precedence",
+      "meaning": "the order in which Python applies operators in an expression."
+     }
+    ],
+    "code": "",
+    "items": [
+     {
+      "expr": "2 + 3 * 4",
+      "answer": "14"
+     },
+     {
+      "expr": "(2 + 3) * 4",
+      "answer": "20"
+     },
+     {
+      "expr": "10 - 4 - 3",
+      "answer": "3"
+     },
+     {
+      "expr": "8 / 2 * 4",
+      "answer": "16.0"
+     },
+     {
+      "expr": "7 + 6 // 4",
+      "answer": "8"
+     },
+     {
+      "expr": "-2 ** 2",
+      "answer": "-4"
+     }
+    ]
+   },
+   {
     "id": "expr-seconds",
     "type": "write",
     "title": "Minutes and seconds",
@@ -374,6 +460,60 @@ const CHAPTERS = [
      {
       "expr": "len(word)",
       "answer": "5"
+     }
+    ]
+   },
+   {
+    "id": "expr-convert",
+    "type": "predict",
+    "title": "Convert between types",
+    "lesson": "<p>You often need to convert a value from one type to another:</p>\n<ul>\n<li><code>int(x)</code> makes an integer. From a <code>float</code>, it drops the fractional part (no rounding). From a string, the string must look like a whole number.</li>\n<li><code>float(x)</code> makes a floating-point number.</li>\n<li><code>str(x)</code> makes a string, so it can be joined to other strings with <code>+</code>.</li>\n</ul>\n<p>Built-in functions such as <code>round</code>, <code>abs</code>, <code>max</code>, and <code>min</code> also come up all the time.</p>",
+    "task": "<p>What does each expression evaluate to? If it causes an error, type the name of the error.</p>",
+    "hint": "<p><code>int()</code> never rounds. <code>int(\"3.9\")</code> fails because <code>\"3.9\"</code> doesn't look like a whole number. You can't add a <code>str</code> and an <code>int</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">int(&quot;42&quot;)       # 42\nfloat(&quot;2.5&quot;)    # 2.5\nstr(7)          # '7'\nround(x, 2)     # 2 decimal places\n</code></pre>\n<p>Convert between types.</p>",
+    "terms": [
+     {
+      "term": "type conversion",
+      "meaning": "making a value of one type from a value of another, as `int(\"42\")` does."
+     }
+    ],
+    "code": "",
+    "items": [
+     {
+      "expr": "int(3.9)",
+      "answer": "3"
+     },
+     {
+      "expr": "int(\"42\") + 1",
+      "answer": "43"
+     },
+     {
+      "expr": "float(\"2.5\")",
+      "answer": "2.5"
+     },
+     {
+      "expr": "str(7) + \"1\"",
+      "answer": "'71'"
+     },
+     {
+      "expr": "int(\"3.9\")",
+      "answer": "ValueError"
+     },
+     {
+      "expr": "\"Age: \" + 19",
+      "answer": "TypeError"
+     },
+     {
+      "expr": "round(3.14159, 2)",
+      "answer": "3.14"
+     },
+     {
+      "expr": "abs(-5)",
+      "answer": "5"
+     },
+     {
+      "expr": "max(3, 9, 4)",
+      "answer": "9"
      }
     ]
    },
@@ -674,6 +814,53 @@ const CHAPTERS = [
     ]
    },
    {
+    "id": "logic-mistakes",
+    "type": "choose",
+    "title": "Common mistakes",
+    "lesson": "<p>A few condition mistakes catch nearly everyone at first:</p>\n<ul>\n<li><code>if x == 1 or 2:</code> reads like English, but Python sees <code>(x == 1) or 2</code>, and <code>2</code> by itself is truthy. Each side of <code>or</code> must be a complete condition: <code>x == 1 or x == 2</code>.</li>\n<li>Two separate <code>if</code> statements are checked independently, so both can run. Use <code>elif</code> when only one branch should.</li>\n<li><code>=</code> assigns and <code>==</code> compares. <code>if x = 5:</code> is a syntax error.</li>\n</ul>",
+    "task": "<p>Choose the correct answer to each question.</p>",
+    "hint": "<p>Evaluate <code>x == 1 or 2</code> one piece at a time. For the grades, each if statement is checked on its own.</p>",
+    "toolbox": "<pre><code class=\"language-python\">if x == 1 or x == 2:    # full condition on each side\n</code></pre>\n<p>Write a complete condition on each side of <code>or</code>.</p>",
+    "questions": [
+     {
+      "prompt": "<p>What happens when this code runs?</p>\n<pre><code class=\"language-python\">x = 5\nif x == 1 or 2:\n    print(&quot;yes&quot;)\n</code></pre>",
+      "options": [
+       "It prints <code>yes</code>, because <code>2</code> on its own is truthy",
+       "It prints nothing, because <code>x</code> is neither 1 nor 2",
+       "It raises a <code>SyntaxError</code>"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p>How should you test whether <code>x</code> is 1 or 2?</p>",
+      "options": [
+       "<code>if x == 1 or 2:</code>",
+       "<code>if x == 1 or x == 2:</code>",
+       "<code>if x == (1 or 2):</code>"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p>What does this code print?</p>\n<pre><code class=\"language-python\">score = 95\nif score &gt;= 90:\n    print(&quot;A&quot;)\nif score &gt;= 80:\n    print(&quot;B&quot;)\n</code></pre>",
+      "options": [
+       "Only <code>A</code>",
+       "<code>A</code>, and then <code>B</code>",
+       "Only <code>B</code>"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p>When is the problem in <code>if x = 5:</code> reported?</p>",
+      "options": [
+       "Before the program runs, as a <code>SyntaxError</code>",
+       "While the program runs, as a <code>TypeError</code>",
+       "Never; it assigns 5 to <code>x</code> and continues"
+      ],
+      "answer": 0
+     }
+    ]
+   },
+   {
     "id": "logic-help",
     "type": "choose",
     "title": "Read the documentation",
@@ -846,6 +1033,42 @@ const CHAPTERS = [
     ]
    },
    {
+    "id": "func-tuples",
+    "type": "predict",
+    "title": "Tuples",
+    "lesson": "<p>A tuple is like a list that can't be changed.\nYou can index it, take its length, and loop over it, but assigning to an element, as in <code>point[0] = 5</code>, raises a <code>TypeError</code>.\nBecause they can't change, tuples are good for small fixed groups of values, like coordinates.</p>",
+    "task": "<p>After this code runs, what is the value of each expression?</p>",
+    "hint": "<p>Tuples are indexed from 0, like lists and strings. <code>+</code> on two tuples makes a new, longer tuple.</p>",
+    "toolbox": "<pre><code class=\"language-python\">point = (3, 4)\nx, y = point\npoint[0]       # 3\n</code></pre>\n<p>Make, index, and unpack a tuple.</p>",
+    "code": "point = (3, 4)\nx, y = point",
+    "items": [
+     {
+      "expr": "point[0]",
+      "answer": "3"
+     },
+     {
+      "expr": "point[-1]",
+      "answer": "4"
+     },
+     {
+      "expr": "len(point)",
+      "answer": "2"
+     },
+     {
+      "expr": "x + y",
+      "answer": "7"
+     },
+     {
+      "expr": "point + (5,)",
+      "answer": "(3, 4, 5)"
+     },
+     {
+      "expr": "type(point)",
+      "answer": "<class 'tuple'>"
+     }
+    ]
+   },
+   {
     "id": "func-tuple",
     "type": "write",
     "title": "Return two values",
@@ -872,6 +1095,32 @@ const CHAPTERS = [
     "solution": "def split_time(seconds):\n    return seconds // 60, seconds % 60\n\n\nm, s = split_time(200)",
     "checks": [
      "expect(\"split_time(125)\", split_time(125), (2, 5))\nexpect(\"split_time(60)\", split_time(60), (1, 0))\nexpect(\"m\", m, 3)\nexpect(\"s\", s, 20)"
+    ]
+   },
+   {
+    "id": "func-helper",
+    "type": "write",
+    "title": "Use a helper function",
+    "lesson": "<p>Functions can call other functions.\nSplitting a problem into small functions, each with one job, makes each piece easy to write and test, and lets you reuse a piece instead of repeating code.\nThis is called <strong>decomposition</strong>.</p>",
+    "require": [
+     "square",
+     "math.sqrt"
+    ],
+    "task": "<p>Write a function named <code>hypotenuse</code> that takes the two shorter sides <code>a</code> and <code>b</code> of a right triangle, and returns the length of the long side: the square root of <code>a</code> squared plus <code>b</code> squared. Call the given <code>square</code> function and <code>math.sqrt</code> to do it.</p>",
+    "hint": "<p>The body is one line: <code>return math.sqrt(square(a) + square(b))</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">def hypotenuse(a, b):\n    return math.sqrt(square(a) + square(b))\n</code></pre>\n<p>Build a function from smaller ones.</p>",
+    "terms": [
+     {
+      "term": "decomposition",
+      "meaning": "splitting a problem into smaller functions, each with one job."
+     }
+    ],
+    "given": "import math\n\n\ndef square(n):\n    return n * n",
+    "starter": "",
+    "input": [],
+    "solution": "def hypotenuse(a, b):\n    return math.sqrt(square(a) + square(b))",
+    "checks": [
+     "expect(\"hypotenuse(3, 4)\", hypotenuse(3, 4), 5.0)\nexpect(\"hypotenuse(5, 12)\", hypotenuse(5, 12), 13.0)\nexpect(\"hypotenuse(0, 2)\", hypotenuse(0, 2), 2.0)"
     ]
    },
    {
@@ -1171,6 +1420,44 @@ const CHAPTERS = [
     ]
    },
    {
+    "id": "lists-double",
+    "type": "write",
+    "title": "Change every element",
+    "lesson": "<p>A for loop over the elements can't change the list: assigning to the loop variable only changes the variable.\nTo change the elements <strong>in place</strong>, loop over the indexes and assign to <code>nums[i]</code>:</p>\n<pre><code class=\"language-python\">for i in range(len(prices)):\n    prices[i] = prices[i] + 1\n</code></pre>",
+    "require": [
+     "range",
+     "len"
+    ],
+    "task": "<p>Double every element of <code>nums</code>, changing the list in place (don't make a new list).</p>",
+    "hint": "<p>Loop with <code>for i in range(len(nums)):</code>, and assign <code>nums[i] = nums[i] * 2</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for i in range(len(nums)):\n    nums[i] = nums[i] * 2\n</code></pre>\n<p>Change every element in place.</p>",
+    "given": "nums = [3, 1, 4]",
+    "starter": "",
+    "input": [],
+    "solution": "for i in range(len(nums)):\n    nums[i] = nums[i] * 2",
+    "checks": [
+     "expect(\"nums\", nums, [6, 2, 8])",
+     "nums = [1, -5]\noriginal = nums\n...\nexpect(\"nums when it starts as [1, -5]\", nums, [2, -10])\nexpect(\"nums is still the same list (changed in place)\", nums is original, True)"
+    ]
+   },
+   {
+    "id": "lists-nested",
+    "type": "predict",
+    "title": "Loops inside loops",
+    "lesson": "<p>A loop can go inside another loop.\nThe <strong>inner loop</strong> runs all the way through, from start to finish, for each iteration of the <strong>outer loop</strong>.\nSo if the outer loop runs 3 times and the inner loop runs 2 times, the inner body runs 3 × 2 = 6 times.</p>",
+    "task": "<p>What does this program print?</p>",
+    "hint": "<p><code>i</code> stays at 0 while <code>j</code> goes through 0 and 1; then <code>i</code> becomes 1, and <code>j</code> starts over.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for row in range(rows):\n    for col in range(cols):\n        ...\n</code></pre>\n<p>Nested loops: the inner loop runs fully each time.</p>",
+    "terms": [
+     {
+      "term": "nested loop",
+      "meaning": "a loop inside the body of another loop."
+     }
+    ],
+    "code": "for i in range(3):\n    for j in range(2):\n        print(i, j)\nprint(\"done\")",
+    "output": "0 0\n0 1\n1 0\n1 1\n2 0\n2 1\ndone"
+   },
+   {
     "id": "lists-filter",
     "type": "write",
     "title": "Keep only the odds",
@@ -1302,6 +1589,50 @@ const CHAPTERS = [
      "expect(\"largest\", largest, 9)",
      "nums = [-5, -2, -9]\n...\nexpect(\"largest when nums is [-5, -2, -9]\", largest, -2)",
      "nums = [3]\n...\nexpect(\"largest when nums is [3]\", largest, 3)"
+    ]
+   },
+   {
+    "id": "lists-functions",
+    "type": "predict",
+    "title": "Handy list functions",
+    "lesson": "<p>Many list jobs already have a built-in function or method:</p>\n<table>\n<thead>\n<tr>\n<th>Expression</th>\n<th>Result</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>sum(nums)</code>, <code>max(nums)</code>, <code>min(nums)</code></td>\n<td>the total, largest, and smallest</td>\n</tr>\n<tr>\n<td><code>sorted(nums)</code></td>\n<td>a new sorted list</td>\n</tr>\n<tr>\n<td><code>x in nums</code></td>\n<td>whether <code>x</code> is an element</td>\n</tr>\n<tr>\n<td><code>nums.index(x)</code></td>\n<td>the index of the first <code>x</code></td>\n</tr>\n<tr>\n<td><code>nums.count(x)</code></td>\n<td>how many times <code>x</code> appears</td>\n</tr>\n</tbody>\n</table>",
+    "task": "<p>After this code runs, what is the value of each expression?</p>",
+    "hint": "<p><code>sorted</code> makes a new list, so <code>nums</code> is unchanged. <code>index</code> finds the first one.</p>",
+    "toolbox": "<pre><code class=\"language-python\">total = sum(nums)\nif x in nums:\n    where = nums.index(x)\n</code></pre>\n<p>Built-in functions and methods for lists.</p>",
+    "code": "nums = [4, 9, 2, 9]",
+    "items": [
+     {
+      "expr": "sum(nums)",
+      "answer": "24"
+     },
+     {
+      "expr": "max(nums)",
+      "answer": "9"
+     },
+     {
+      "expr": "sorted(nums)",
+      "answer": "[2, 4, 9, 9]"
+     },
+     {
+      "expr": "nums",
+      "answer": "[4, 9, 2, 9]"
+     },
+     {
+      "expr": "9 in nums",
+      "answer": "True"
+     },
+     {
+      "expr": "5 in nums",
+      "answer": "False"
+     },
+     {
+      "expr": "nums.index(9)",
+      "answer": "1"
+     },
+     {
+      "expr": "nums.count(9)",
+      "answer": "2"
+     }
     ]
    }
   ]
@@ -1462,6 +1793,32 @@ const CHAPTERS = [
     ]
    },
    {
+    "id": "chars-has-digit",
+    "type": "write",
+    "title": "Search a string",
+    "lesson": "<p>To <strong>search</strong>, loop until you find what you're looking for, and <code>return</code> right away.\nOnly after the loop has checked everything do you know it isn't there:</p>\n<pre><code class=\"language-python\">def has_space(text: str) -&gt; bool:\n    for ch in text:\n        if ch == &quot; &quot;:\n            return True\n    return False      # after the loop, not in an else\n</code></pre>\n<p>A common bug is to put <code>return False</code> in an <code>else</code> inside the loop, which gives up after checking only the first character.</p>",
+    "require": [
+     "for",
+     "isdigit"
+    ],
+    "task": "<p>Write a function named <code>has_digit</code> that takes a string and returns <code>True</code> if any of its characters is a digit, and <code>False</code> otherwise. Use a for loop and the string method <code>isdigit()</code>.</p>",
+    "hint": "<p>Return <code>True</code> inside the loop as soon as <code>ch.isdigit()</code>. Return <code>False</code> after the loop.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for ch in text:\n    if ch.isdigit():\n        return True\nreturn False\n</code></pre>\n<p>Search, and stop when you find it.</p>",
+    "terms": [
+     {
+      "term": "search",
+      "meaning": "look through a sequence for an element that passes a test, stopping when you find one."
+     }
+    ],
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def has_digit(text: str) -> bool:\n    for ch in text:\n        if ch.isdigit():\n            return True\n    return False",
+    "checks": [
+     "expect('has_digit(\"abc1\")', has_digit(\"abc1\"), True)\nexpect('has_digit(\"7up\")', has_digit(\"7up\"), True)\nexpect('has_digit(\"abc\")', has_digit(\"abc\"), False)\nexpect('has_digit(\"\")', has_digit(\"\"), False)"
+    ]
+   },
+   {
     "id": "chars-reverse",
     "type": "write",
     "title": "Build a string",
@@ -1482,6 +1839,26 @@ const CHAPTERS = [
     "solution": "def reverse(word: str) -> str:\n    result = \"\"\n    for ch in word:\n        result = ch + result\n    return result",
     "checks": [
      "expect('reverse(\"abc\")', reverse(\"abc\"), \"cba\")\nexpect('reverse(\"Dukes\")', reverse(\"Dukes\"), \"sekuD\")\nexpect('reverse(\"a\")', reverse(\"a\"), \"a\")\nexpect('reverse(\"\")', reverse(\"\"), \"\")"
+    ]
+   },
+   {
+    "id": "chars-doubles",
+    "type": "write",
+    "title": "Compare neighbors",
+    "lesson": "<p>To compare each character with the next one, loop over the indexes, but stop one early, so that <code>i + 1</code> is still a valid index:</p>\n<pre><code class=\"language-python\">for i in range(len(word) - 1):\n    if word[i] == word[i + 1]:\n        ...\n</code></pre>",
+    "require": [
+     "range",
+     "len"
+    ],
+    "task": "<p>Write a function named <code>count_doubles</code> that takes a string and returns how many times a character is followed by the same character. For example, <code>\"bookkeeper\"</code> has <code>oo</code>, <code>kk</code>, and <code>ee</code>, so it returns <code>3</code>.</p>",
+    "hint": "<p>Use <code>range(len(word) - 1)</code>, and compare <code>word[i]</code> with <code>word[i + 1]</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for i in range(len(word) - 1):\n    if word[i] == word[i + 1]:\n        ...\n</code></pre>\n<p>Compare each element with the next one.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def count_doubles(word: str) -> int:\n    count = 0\n    for i in range(len(word) - 1):\n        if word[i] == word[i + 1]:\n            count += 1\n    return count",
+    "checks": [
+     "expect('count_doubles(\"bookkeeper\")', count_doubles(\"bookkeeper\"), 3)\nexpect('count_doubles(\"aaa\")', count_doubles(\"aaa\"), 2)\nexpect('count_doubles(\"abc\")', count_doubles(\"abc\"), 0)\nexpect('count_doubles(\"a\")', count_doubles(\"a\"), 0)\nexpect('count_doubles(\"\")', count_doubles(\"\"), 0)"
     ]
    },
    {
@@ -1804,6 +2181,27 @@ const CHAPTERS = [
     "output": "8"
    },
    {
+    "id": "while-goal",
+    "type": "write",
+    "title": "Until the goal",
+    "lesson": "<p>Another use of a while loop: keep <strong>accumulating</strong> until a total reaches a goal, counting how many steps it took.\nYou know the goal, but not how many steps it will take to get there.</p>",
+    "require": [
+     "while"
+    ],
+    "task": "<p>A savings account starts with <code>balance</code> dollars and earns 5% each year (multiply by <code>1.05</code>). Use a while loop to count the number of years until the balance reaches at least <code>goal</code>, and store the count in a variable named <code>years</code>.</p>",
+    "hint": "<p>Start <code>years</code> at 0. While <code>balance &lt; goal</code>, multiply the balance by 1.05 and add 1 to <code>years</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">years = 0\nwhile balance &lt; goal:\n    balance *= 1.05\n    years += 1\n</code></pre>\n<p>Accumulate until you reach a goal.</p>",
+    "given": "balance = 1000.0\ngoal = 2000.0",
+    "starter": "",
+    "input": [],
+    "solution": "years = 0\nwhile balance < goal:\n    balance = balance * 1.05\n    years += 1",
+    "checks": [
+     "expect(\"years\", years, 15)",
+     "balance = 1000.0\ngoal = 1100.0\n...\nexpect(\"years when the goal is 1100.0\", years, 2)",
+     "balance = 500.0\ngoal = 500.0\n...\nexpect(\"years when the balance already meets the goal\", years, 0)"
+    ]
+   },
+   {
     "id": "while-validate",
     "type": "write",
     "title": "Ask until valid",
@@ -1883,6 +2281,66 @@ const CHAPTERS = [
      "import random\nrandom.seed(1)\n...\nexpect(\"die\", die, 6)\nrandom.seed(1)\ncount = 1\nwhile random.randint(1, 6) != 6:\n    count += 1\nexpect(\"rolls\", rolls, count)",
      "import random\nrandom.seed(9)\n...\nrandom.seed(9)\ncount = 1\nwhile random.randint(1, 6) != 6:\n    count += 1\nexpect(\"rolls\", rolls, count)"
     ]
+   },
+   {
+    "id": "while-true",
+    "type": "write",
+    "title": "Loop until done",
+    "lesson": "<p>Sometimes the natural place to stop is in the middle of the loop, right after reading the next value.\nThen you can write <code>while True:</code>, which loops forever, and leave the loop with a <strong>break statement</strong> when you're done:</p>\n<pre><code class=\"language-python\">while True:\n    command = input(&quot;&gt; &quot;)\n    if command == &quot;quit&quot;:\n        break\n    print(&quot;You said&quot;, command)\n</code></pre>\n<p><code>break</code> ends the loop immediately, and the program continues after the loop.\nEvery <code>while True</code> loop needs a <code>break</code> that will eventually run.</p>",
+    "require": [
+     "while True",
+     "break",
+     "input"
+    ],
+    "task": "<p>Use <code>while True</code> and <code>break</code> to read words with <code>input()</code> until the user types <code>done</code>, and collect the other words, in order, in a list named <code>words</code>.</p>",
+    "hint": "<p>Start with <code>words = []</code>. Inside <code>while True:</code>, read a word; if it is <code>\"done\"</code>, <code>break</code>; otherwise append it.</p>",
+    "toolbox": "<pre><code class=\"language-python\">while True:\n    word = input()\n    if word == &quot;done&quot;:\n        break\n    ...\n</code></pre>\n<p>Loop until a stop value, with break.</p>",
+    "terms": [
+     {
+      "term": "break statement",
+      "meaning": "a statement that ends the loop it is in immediately."
+     }
+    ],
+    "given": "",
+    "starter": "",
+    "input": [
+     "apple",
+     "kiwi",
+     "done"
+    ],
+    "solution": "words = []\nwhile True:\n    word = input()\n    if word == \"done\":\n        break\n    words.append(word)",
+    "checks": [
+     "expect(\"words\", words, [\"apple\", \"kiwi\"])",
+     "# input: done\n...\nexpect(\"words when the user types done right away\", words, [])"
+    ]
+   },
+   {
+    "id": "while-break-for",
+    "type": "predict",
+    "title": "Break out of a for loop",
+    "lesson": "<p><code>break</code> works in a for loop too: it stops the loop early, even though there are elements left.\nThe loop variable keeps the value it had when the loop stopped.\nIn nested loops, <code>break</code> leaves only the innermost loop it is in.</p>",
+    "task": "<p>What does this program print?</p>",
+    "hint": "<p>The loop prints each number until it reaches a negative one, and then stops without printing it.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for n in nums:\n    if n &lt; 0:\n        break\n</code></pre>\n<p>Stop a loop early.</p>",
+    "code": "for n in [4, 7, -2, 9]:\n    if n < 0:\n        break\n    print(n)\nprint(\"stopped at\", n)",
+    "output": "4\n7\nstopped at -2"
+   },
+   {
+    "id": "while-continue",
+    "type": "predict",
+    "title": "Skip the rest",
+    "lesson": "<p>A <strong>continue statement</strong> skips the rest of the loop's body for this iteration, and goes straight on to the next one.\nIt's handy for skipping values you don't want, such as blank lines.</p>\n<p>In a while loop, make sure the update happens before any <code>continue</code>; otherwise the loop variable never changes, and the loop never ends.</p>",
+    "task": "<p>What does this program print?</p>",
+    "hint": "<p>The empty string and the word that starts with <code>#</code> are skipped; the rest are printed in uppercase.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for line in lines:\n    if line == &quot;&quot;:\n        continue\n    ...\n</code></pre>\n<p>Skip to the next iteration.</p>",
+    "terms": [
+     {
+      "term": "continue statement",
+      "meaning": "a statement that skips the rest of the loop body and goes on to the next iteration."
+     }
+    ],
+    "code": "for word in [\"red\", \"\", \"green\", \"#blue\", \"gold\"]:\n    if word == \"\" or word.startswith(\"#\"):\n        continue\n    print(word.upper())\nprint(\"done\")",
+    "output": "RED\nGREEN\nGOLD\ndone"
    },
    {
     "id": "while-or-for",
@@ -2134,6 +2592,71 @@ const CHAPTERS = [
     ]
    },
    {
+    "id": "slices-methods",
+    "type": "predict",
+    "title": "More string methods",
+    "lesson": "<p>Strings have many more methods. These come up often:</p>\n<table>\n<thead>\n<tr>\n<th>Expression</th>\n<th>Result</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>sub in text</code></td>\n<td>whether <code>sub</code> appears anywhere in <code>text</code></td>\n</tr>\n<tr>\n<td><code>text.startswith(sub)</code>, <code>text.endswith(sub)</code></td>\n<td>whether it starts or ends with <code>sub</code></td>\n</tr>\n<tr>\n<td><code>text.find(sub)</code></td>\n<td>the index of the first <code>sub</code>, or <code>-1</code> if it isn't there</td>\n</tr>\n<tr>\n<td><code>text.count(sub)</code></td>\n<td>how many times <code>sub</code> appears</td>\n</tr>\n<tr>\n<td><code>text.replace(old, new)</code></td>\n<td>a copy with every <code>old</code> replaced by <code>new</code></td>\n</tr>\n<tr>\n<td><code>text.lower()</code>, <code>text.upper()</code></td>\n<td>a lowercase or uppercase copy</td>\n</tr>\n</tbody>\n</table>\n<p>String comparisons are case-sensitive, so to compare ignoring case, convert both sides with <code>lower()</code> first.</p>",
+    "task": "<p>After this code runs, what is the value of each expression?</p>",
+    "hint": "<p><code>in</code> is case-sensitive. <code>find</code> counts from 0, and gives <code>-1</code> when it can't find the text.</p>",
+    "toolbox": "<pre><code class=\"language-python\">if &quot;cat&quot; in text.lower():\n    ...\ntext.replace(&quot;old&quot;, &quot;new&quot;)\n</code></pre>\n<p>Search and change text with string methods.</p>",
+    "code": "text = \"Hello, World\"",
+    "items": [
+     {
+      "expr": "\"World\" in text",
+      "answer": "True"
+     },
+     {
+      "expr": "\"world\" in text",
+      "answer": "False"
+     },
+     {
+      "expr": "text.startswith(\"Hell\")",
+      "answer": "True"
+     },
+     {
+      "expr": "text.find(\"o\")",
+      "answer": "4"
+     },
+     {
+      "expr": "text.find(\"z\")",
+      "answer": "-1"
+     },
+     {
+      "expr": "text.count(\"l\")",
+      "answer": "3"
+     },
+     {
+      "expr": "text.replace(\"l\", \"L\")",
+      "answer": "'HeLLo, WorLd'"
+     },
+     {
+      "expr": "text.lower() == \"hello, world\"",
+      "answer": "True"
+     }
+    ]
+   },
+   {
+    "id": "slices-join",
+    "type": "write",
+    "title": "Join a list into a string",
+    "lesson": "<p><code>join</code> is the opposite of <code>split</code>: it glues a list of strings into one string.\nThe string you call it on goes <strong>between</strong> the pieces:</p>\n<pre><code class=\"language-python\">&quot;-&quot;.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])     # 'a-b-c'\n&quot;&quot;.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])      # 'abc'\n</code></pre>",
+    "require": [
+     "join"
+    ],
+    "lines": 1,
+    "task": "<p>Assign to <code>line</code> a string of the words in <code>words</code>, separated by a comma and a space.</p>",
+    "hint": "<p>Call <code>join</code> on the separator <code>\", \"</code>, with the list as the argument.</p>",
+    "toolbox": "<pre><code class=\"language-python\">line = &quot;, &quot;.join(words)\n</code></pre>\n<p>Join a list of strings.</p>",
+    "given": "words = [\"red\", \"green\", \"blue\"]",
+    "starter": "",
+    "input": [],
+    "solution": "line = \", \".join(words)",
+    "checks": [
+     "expect(\"line\", line, \"red, green, blue\")",
+     "words = [\"solo\"]\n...\nexpect('line when words is [\"solo\"]', line, \"solo\")"
+    ]
+   },
+   {
     "id": "slices-initials",
     "type": "write",
     "title": "Initials",
@@ -2308,6 +2831,79 @@ const CHAPTERS = [
      "with open(\"colors.txt\") as file:\n    text = file.read()\nexpect(\"the text of colors.txt\", text, \"red\\ngreen\\nblue\\n\")",
      "colors = [\"gold\"]\n...\nwith open(\"colors.txt\") as file:\n    text = file.read()\nexpect('the text of colors.txt when colors is [\"gold\"]', text, \"gold\\n\")"
     ]
+   },
+   {
+    "id": "files-try",
+    "type": "predict",
+    "title": "Catch an error",
+    "lesson": "<p>A <strong>try statement</strong> lets a program handle an error instead of crashing.\nPython runs the code in the <code>try</code> block; if it raises the exception named in <code>except</code>, Python jumps straight to the <code>except</code> block, skipping the rest of the <code>try</code> block, and then carries on after the whole statement.\nIf nothing goes wrong, the <code>except</code> block is skipped.</p>\n<pre><code class=\"language-python\">try:\n    age = int(text)\nexcept ValueError:\n    age = 0\n</code></pre>\n<p>Name the specific exception you expect, such as <code>ValueError</code>, so that other mistakes, like a typo that causes a <code>NameError</code>, are still reported.</p>",
+    "task": "<p>What does this program print?</p>",
+    "hint": "<p><code>int(\"3.5\")</code> raises a <code>ValueError</code> too. When <code>int()</code> fails, the <code>print(\"ok\", n)</code> line is skipped.</p>",
+    "toolbox": "<pre><code class=\"language-python\">try:\n    n = int(text)\nexcept ValueError:\n    n = 0\n</code></pre>\n<p>Handle an error instead of crashing.</p>",
+    "terms": [
+     {
+      "term": "try statement",
+      "meaning": "a statement that runs a block and, if a named exception occurs, runs an `except` block instead of crashing."
+     },
+     {
+      "term": "exception",
+      "meaning": "an error raised while the program runs, which a try statement can catch."
+     }
+    ],
+    "code": "for text in [\"12\", \"x\", \"3.5\", \"7\"]:\n    try:\n        n = int(text)\n        print(\"ok\", n)\n    except ValueError:\n        print(\"bad\", text)\nprint(\"done\")",
+    "output": "ok 12\nbad x\nbad 3.5\nok 7\ndone"
+   },
+   {
+    "id": "files-missing",
+    "type": "write",
+    "title": "A missing file",
+    "lesson": "<p>Opening a file that doesn't exist raises a <code>FileNotFoundError</code>.\nPrograms that read a file named by the user should catch it and respond sensibly, rather than crash.</p>",
+    "require": [
+     "try",
+     "except FileNotFoundError"
+    ],
+    "task": "<p>Write a function named <code>count_lines</code> that takes the name of a file and returns how many lines it has. If the file doesn't exist, return <code>-1</code> instead. Use try and except.</p>",
+    "hint": "<p>Put the <code>with open(...)</code> block and the counting loop inside <code>try:</code>. Under <code>except FileNotFoundError:</code>, return <code>-1</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">try:\n    with open(path) as file:\n        ...\nexcept FileNotFoundError:\n    ...\n</code></pre>\n<p>Handle a file that doesn't exist.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def count_lines(path: str) -> int:\n    try:\n        count = 0\n        with open(path) as file:\n            for line in file:\n                count += 1\n        return count\n    except FileNotFoundError:\n        return -1",
+    "checks": [
+     "expect('count_lines(\"scores.txt\")', count_lines(\"scores.txt\"), 3)\nexpect('count_lines(\"missing.txt\")', count_lines(\"missing.txt\"), -1)"
+    ],
+    "files": {
+     "scores.txt": "Ada,95\nAlan,88\nGrace,100\n"
+    }
+   },
+   {
+    "id": "files-bad-data",
+    "type": "write",
+    "title": "Skip the bad data",
+    "lesson": "<p>Real data files have mistakes in them: blank lines, typos, a word where a number should be.\nCatching the <code>ValueError</code> from <code>int()</code> lets a program skip the bad lines and use the good ones.</p>",
+    "require": [
+     "try",
+     "except ValueError"
+    ],
+    "task": "<p>Each line of <code>numbers.txt</code> should hold a whole number, but some don't. Write a function named <code>total</code> that takes the name of a file and returns the sum of the numbers in it, skipping any line that <code>int()</code> can't convert.</p>",
+    "hint": "<p>Inside the loop over the lines, put <code>result += int(line)</code> in a <code>try</code> block. In <code>except ValueError:</code>, do nothing with <code>pass</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for line in file:\n    try:\n        total += int(line)\n    except ValueError:\n        pass\n</code></pre>\n<p>Skip lines that aren't numbers.</p>",
+    "terms": [
+     {
+      "term": "pass statement",
+      "meaning": "a statement that does nothing, used where Python needs a statement but there's nothing to do."
+     }
+    ],
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def total(path: str) -> int:\n    result = 0\n    with open(path) as file:\n        for line in file:\n            try:\n                result += int(line)\n            except ValueError:\n                pass\n    return result",
+    "checks": [
+     "expect('total(\"numbers.txt\")', total(\"numbers.txt\"), 35)"
+    ],
+    "files": {
+     "numbers.txt": "10\n20\ntwelve\n\n5\n"
+    }
    },
    {
     "id": "files-long-words",

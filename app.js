@@ -204,7 +204,7 @@ function renderMeter() {
   $(".bar .shown").style.width = pct(c.shown);
   const done = c.solved + c.shown;
   $("#meter-text").textContent = `${done} of ${LEVELS.length} levels`;
-  $(".meter").title = `Levels finished: ${done} of ${LEVELS.length} (${Math.round(100 * done / LEVELS.length)}%)`;
+  $(".meter").title = `${Math.round(100 * done / LEVELS.length)}% finished`;
 }
 
 function dots(chapter, active) {
@@ -285,6 +285,8 @@ function renderStart() {
       <p>Every level you finish adds a tool to your <a href="#/toolbox">toolbox</a>, a reference page of everything you've practiced.
       Go in order or jump around, and come back as often as you like.</p>
       <p>If you get stuck, ask for a <strong>hint</strong>. After a few tries, <strong>Show me</strong> reveals an answer for you to enter yourself.</p>
+      <p class="note-small">Keyboard: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks your answer, and <kbd>[</kbd> and <kbd>]</kbd> go to the previous and next level
+      (<kbd>Alt</kbd>+<kbd>[</kbd> and <kbd>Alt</kbd>+<kbd>]</kbd> while you're typing).</p>
       <p class="note-small">Your progress is saved in this browser only. To get credit, use <strong>Progress</strong> to download your progress file and submit it.
       To move to another computer, load that file there.</p>
     </section>
@@ -339,8 +341,8 @@ function renderLevel(level) {
       <div class="terminal" id="terminal" hidden><div class="label">Your output</div><pre></pre></div>
       <div class="record" id="record"></div>
       <nav class="pager">
-        ${prev ? `<a class="btn quiet" href="#/level/${prev.id}">← Previous</a>` : "<span></span>"}
-        ${next ? `<a class="btn" id="next-link" href="#/level/${next.id}">Next →</a>` : `<a class="btn" href="#/toolbox">Toolbox →</a>`}
+        ${prev ? `<a class="btn quiet" href="#/level/${prev.id}" title="Previous level ( [ )" aria-keyshortcuts="[">← Previous</a>` : "<span></span>"}
+        ${next ? `<a class="btn" id="next-link" href="#/level/${next.id}" title="Next level ( ] )" aria-keyshortcuts="]">Next →</a>` : `<a class="btn" href="#/toolbox">Toolbox →</a>`}
       </nav>
     </section>
   </div>`;
@@ -468,6 +470,19 @@ addEventListener("keydown", e => {
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && current.level) {
     e.preventDefault();
     doCheck();
+  }
+});
+
+// [ and ] go to the previous and next level, or Alt+[ and Alt+] while typing in the code or an answer
+addEventListener("keydown", e => {
+  if (!current.level || e.ctrlKey || e.metaKey || dialog.open) return;
+  const typing = e.target.closest && e.target.closest("input, textarea, .CodeMirror");
+  if (typing && !e.altKey) return;
+  const step = e.code === "BracketLeft" ? -1 : e.code === "BracketRight" ? 1 : 0;
+  const level = step && LEVELS[current.level.n + step];
+  if (level) {
+    e.preventDefault();
+    go(level);
   }
 });
 
