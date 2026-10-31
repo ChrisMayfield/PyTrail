@@ -224,7 +224,7 @@ on another machine.
 ## What the export records
 
 The start page asks for the student's name and JMU eID (it can be skipped then, but export asks for it
-if it is missing). The export button downloads `python-refresher-<eid>.json`:
+if it is missing). The export button downloads `python-refresher.json` (the eID is inside it; the autograder needs a fixed name):
 
 ```json
 {
@@ -313,8 +313,8 @@ Students are in Week 11 now, so the first release covers Weeks 2–10 and the la
    Ready for a round of review on look, feel, and difficulty.
 3. **Chapters 6–13** (Weeks 7–10): written 2026-10-30, then 15 more levels added across Chapters 1–13 after
    a review against the learning objectives (83 levels in all). Next, **release 1** on the course site.
-4. **Autograder** and the Gradescope assignment, tested on exports from a full, a partial, and a tampered
-   run.
+4. **Autograder:** done 2026-10-30 (`python-refresher/grader/`, published as `autograder_refresher.zip`);
+   the Gradescope assignment still needs to be created.
 5. **Chapters 14–17** (Weeks 11–12 and final review) as **release 2**, ideally before Quiz 5.
 
 The level list above is the outline; I'll draft each chapter's actual wording and examples as I build it,

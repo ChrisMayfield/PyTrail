@@ -1,0 +1,1557 @@
+{
+ "app": "python-refresher",
+ "version": "2026.10.30",
+ "student": {
+  "name": "Ada Lovelace",
+  "eid": "lovelaam"
+ },
+ "install": "41993e602a80",
+ "created": "2026-10-31T03:28:32Z",
+ "exported": "2026-10-31T03:30:54Z",
+ "total_levels": 93,
+ "summary": {
+  "solved": 93,
+  "hinted": 0,
+  "shown": 0,
+  "unfinished": 0,
+  "attempts": 101,
+  "active_minutes": 129,
+  "days_played": 3
+ },
+ "days": [
+  "2026-11-02",
+  "2026-11-04",
+  "2026-11-09"
+ ],
+ "levels": {
+  "values-assign": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:33Z",
+   "finished": "2026-10-31T03:28:35Z",
+   "active_seconds": 40,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 40,
+     "answer": "x = 123",
+     "ok": true
+    }
+   ]
+  },
+  "values-types": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:35Z",
+   "finished": "2026-10-31T03:28:36Z",
+   "active_seconds": 47,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 47,
+     "answer": "[\"<class 'int'>\",\"<class 'float'>\",\"<class 'str'>\",\"<class 'bool'>\",\"<class 'str'>\",\"<class 'int'>\"]",
+     "ok": true
+    }
+   ]
+  },
+  "values-input": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:36Z",
+   "finished": "2026-10-31T03:28:38Z",
+   "active_seconds": 54,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 54,
+     "answer": "age = int(input())",
+     "ok": true
+    }
+   ]
+  },
+  "values-fstring": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:38Z",
+   "finished": "2026-10-31T03:28:39Z",
+   "active_seconds": 61,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 61,
+     "answer": "print(f\"Hello, {name}!\")",
+     "ok": true
+    }
+   ]
+  },
+  "values-update": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:39Z",
+   "finished": "2026-10-31T03:28:41Z",
+   "active_seconds": 68,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 68,
+     "answer": "score += 5\nscore *= 2",
+     "ok": true
+    }
+   ]
+  },
+  "values-print": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:41Z",
+   "finished": "2026-10-31T03:28:42Z",
+   "active_seconds": 75,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 75,
+     "answer": "Ada 36\nAda, 36\nHello!\nab c",
+     "ok": true
+    }
+   ]
+  },
+  "values-math": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:42Z",
+   "finished": "2026-10-31T03:28:44Z",
+   "active_seconds": 82,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 82,
+     "answer": "import math\n\nroot = math.sqrt(n)",
+     "ok": true
+    }
+   ]
+  },
+  "values-errors": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:44Z",
+   "finished": "2026-10-31T03:28:45Z",
+   "active_seconds": 89,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 89,
+     "answer": "[\"Before the program runs\",\"While the program runs\",\"By ruff, as a style violation\",\"While the program runs\"]",
+     "ok": true
+    }
+   ]
+  },
+  "expr-operators": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:45Z",
+   "finished": "2026-10-31T03:28:47Z",
+   "active_seconds": 96,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 96,
+     "answer": "[\"4.5\",\"4\",\"1\",\"8\",\"2.0\",\"7.0\"]",
+     "ok": true
+    }
+   ]
+  },
+  "expr-precedence": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:47Z",
+   "finished": "2026-10-31T03:28:48Z",
+   "active_seconds": 103,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 103,
+     "answer": "[\"14\",\"20\",\"3\",\"16.0\",\"8\",\"-4\"]",
+     "ok": true
+    }
+   ]
+  },
+  "expr-seconds": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:48Z",
+   "finished": "2026-10-31T03:28:50Z",
+   "active_seconds": 110,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 110,
+     "answer": "minutes = total_seconds // 60\nseconds = total_seconds % 60",
+     "ok": true
+    }
+   ]
+  },
+  "expr-strings": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:50Z",
+   "finished": "2026-10-31T03:28:51Z",
+   "active_seconds": 117,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 117,
+     "answer": "[\"'D'\",\"'s'\",\"'u'\",\"'Dukes!'\",\"'ababab'\",\"'34'\",\"5\"]",
+     "ok": true
+    }
+   ]
+  },
+  "expr-convert": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:51Z",
+   "finished": "2026-10-31T03:28:53Z",
+   "active_seconds": 124,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 124,
+     "answer": "[\"3\",\"43\",\"2.5\",\"'71'\",\"ValueError\",\"TypeError\",\"3.14\",\"5\",\"9\"]",
+     "ok": true
+    }
+   ]
+  },
+  "expr-which-error": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:53Z",
+   "finished": "2026-10-31T03:28:54Z",
+   "active_seconds": 41,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 41,
+     "answer": "[\"TypeError\",\"ValueError\",\"ZeroDivisionError\",\"IndexError\",\"NameError\"]",
+     "ok": true
+    }
+   ]
+  },
+  "expr-format": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:54Z",
+   "finished": "2026-10-31T03:28:56Z",
+   "active_seconds": 48,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 48,
+     "answer": "print(f\"Total: ${price:.2f}\")",
+     "ok": true
+    }
+   ]
+  },
+  "logic-booleans": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:56Z",
+   "finished": "2026-10-31T03:28:57Z",
+   "active_seconds": 55,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 55,
+     "answer": "[\"True\",\"True\",\"False\",\"True\",\"False\",\"True\",\"True\"]",
+     "ok": true
+    }
+   ]
+  },
+  "logic-even-odd": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:57Z",
+   "finished": "2026-10-31T03:28:59Z",
+   "active_seconds": 62,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 62,
+     "answer": "if n % 2 == 0:\n    kind = \"even\"\nelse:\n    kind = \"odd\"",
+     "ok": true
+    }
+   ]
+  },
+  "logic-grade": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:28:59Z",
+   "finished": "2026-10-31T03:29:00Z",
+   "active_seconds": 69,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 69,
+     "answer": "if score >= 90:\n    letter = \"A\"\nelif score >= 80:\n    letter = \"B\"\nelif score >= 70:\n    letter = \"C\"\nelse:\n    letter = \"F\"",
+     "ok": true
+    }
+   ]
+  },
+  "logic-range": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:00Z",
+   "finished": "2026-10-31T03:29:02Z",
+   "active_seconds": 76,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 76,
+     "answer": "in_range = 1 <= n <= 10",
+     "ok": true
+    }
+   ]
+  },
+  "logic-nested": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:02Z",
+   "finished": "2026-10-31T03:29:03Z",
+   "active_seconds": 83,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 83,
+     "answer": "warm and wet\ndone",
+     "ok": true
+    }
+   ]
+  },
+  "logic-truthy": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:03Z",
+   "finished": "2026-10-31T03:29:05Z",
+   "active_seconds": 90,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 90,
+     "answer": "step 2: ",
+     "ok": true
+    }
+   ]
+  },
+  "logic-mistakes": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:05Z",
+   "finished": "2026-10-31T03:29:06Z",
+   "active_seconds": 97,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 97,
+     "answer": "[\"It prints yes, because 2 on its own is truthy\",\"if x == 1 or x == 2:\",\"A, and then B\",\"Before the program runs, as a SyntaxError\"]",
+     "ok": true
+    }
+   ]
+  },
+  "logic-help": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:06Z",
+   "finished": "2026-10-31T03:29:08Z",
+   "active_seconds": 104,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 104,
+     "answer": "[\"Shows the documentation of round\",\"int\",\"float\"]",
+     "ok": true
+    }
+   ]
+  },
+  "func-anatomy": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:08Z",
+   "finished": "2026-10-31T03:29:10Z",
+   "active_seconds": 111,
+   "tries": 4,
+   "attempts": [
+    {
+     "t": 96,
+     "answer": "step 2: ",
+     "ok": true
+    },
+    {
+     "t": 101,
+     "answer": "step 3: ",
+     "ok": true
+    },
+    {
+     "t": 106,
+     "answer": "step 4: ",
+     "ok": true
+    },
+    {
+     "t": 111,
+     "answer": "step 5: ",
+     "ok": true
+    }
+   ]
+  },
+  "func-double": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:10Z",
+   "finished": "2026-10-31T03:29:11Z",
+   "active_seconds": 118,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 118,
+     "answer": "def double(n):\n    return n * 2",
+     "ok": true
+    }
+   ]
+  },
+  "func-print-vs-return": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:11Z",
+   "finished": "2026-10-31T03:29:13Z",
+   "active_seconds": 125,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 125,
+     "answer": "[\"None\",\"'hihi'\",\"'abab!'\"]",
+     "ok": true
+    }
+   ]
+  },
+  "func-trace": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:13Z",
+   "finished": "2026-10-31T03:29:14Z",
+   "active_seconds": 42,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 42,
+     "answer": "start\nHello, Ada\ngreeted 3 letters\nHello, Bo\nend",
+     "ok": true
+    }
+   ]
+  },
+  "func-is-even": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:14Z",
+   "finished": "2026-10-31T03:29:16Z",
+   "active_seconds": 49,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 49,
+     "answer": "def is_even(n):\n    return n % 2 == 0",
+     "ok": true
+    }
+   ]
+  },
+  "func-tuples": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:16Z",
+   "finished": "2026-10-31T03:29:17Z",
+   "active_seconds": 56,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 56,
+     "answer": "[\"3\",\"4\",\"2\",\"7\",\"(3, 4, 5)\",\"<class 'tuple'>\"]",
+     "ok": true
+    }
+   ]
+  },
+  "func-tuple": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:17Z",
+   "finished": "2026-10-31T03:29:19Z",
+   "active_seconds": 63,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 63,
+     "answer": "def split_time(seconds):\n    return seconds // 60, seconds % 60\n\n\nm, s = split_time(200)",
+     "ok": true
+    }
+   ]
+  },
+  "func-helper": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:19Z",
+   "finished": "2026-10-31T03:29:20Z",
+   "active_seconds": 70,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 70,
+     "answer": "def hypotenuse(a, b):\n    return math.sqrt(square(a) + square(b))",
+     "ok": true
+    }
+   ]
+  },
+  "func-scope": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:20Z",
+   "finished": "2026-10-31T03:29:22Z",
+   "active_seconds": 77,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 77,
+     "answer": "[\"0\",\"10\"]",
+     "ok": true
+    }
+   ]
+  },
+  "func-docstring": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:22Z",
+   "finished": "2026-10-31T03:29:23Z",
+   "active_seconds": 84,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 84,
+     "answer": "[\"width\",\"Returns\"]",
+     "ok": true
+    }
+   ]
+  },
+  "func-main": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:23Z",
+   "finished": "2026-10-31T03:29:25Z",
+   "active_seconds": 91,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 91,
+     "answer": "[\"__name__\",\"\\\"__main__\\\"\"]",
+     "ok": true
+    }
+   ]
+  },
+  "lists-index": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:25Z",
+   "finished": "2026-10-31T03:29:26Z",
+   "active_seconds": 98,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 98,
+     "answer": "[\"4\",\"8\",\"1\",\"5\",\"1\",\"IndexError\"]",
+     "ok": true
+    }
+   ]
+  },
+  "lists-range": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:26Z",
+   "finished": "2026-10-31T03:29:28Z",
+   "active_seconds": 105,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 105,
+     "answer": "[\"[0, 1, 2, 3, 4]\",\"[2, 3, 4, 5]\",\"[2, 5, 8]\",\"[5, 4, 3, 2, 1]\",\"10\"]",
+     "ok": true
+    }
+   ]
+  },
+  "lists-print-each": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:28Z",
+   "finished": "2026-10-31T03:29:29Z",
+   "active_seconds": 112,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 112,
+     "answer": "for fruit in fruits:\n    print(fruit)",
+     "ok": true
+    }
+   ]
+  },
+  "lists-sum": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:29Z",
+   "finished": "2026-10-31T03:29:31Z",
+   "active_seconds": 119,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 119,
+     "answer": "total = 0\nfor n in nums:\n    total = total + n",
+     "ok": true
+    }
+   ]
+  },
+  "lists-count": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:31Z",
+   "finished": "2026-10-31T03:29:32Z",
+   "active_seconds": 126,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 126,
+     "answer": "count = 0\nfor t in temps:\n    if t < 0:\n        count = count + 1",
+     "ok": true
+    }
+   ]
+  },
+  "lists-indexes": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:32Z",
+   "finished": "2026-10-31T03:29:34Z",
+   "active_seconds": 43,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 43,
+     "answer": "for i in range(len(fruits)):\n    print(f\"{i}: {fruits[i]}\")",
+     "ok": true
+    }
+   ]
+  },
+  "lists-double": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:34Z",
+   "finished": "2026-10-31T03:29:35Z",
+   "active_seconds": 50,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 50,
+     "answer": "for i in range(len(nums)):\n    nums[i] = nums[i] * 2",
+     "ok": true
+    }
+   ]
+  },
+  "lists-nested": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:35Z",
+   "finished": "2026-10-31T03:29:37Z",
+   "active_seconds": 57,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 57,
+     "answer": "0 0\n0 1\n1 0\n1 1\n2 0\n2 1\ndone",
+     "ok": true
+    }
+   ]
+  },
+  "lists-filter": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:37Z",
+   "finished": "2026-10-31T03:29:38Z",
+   "active_seconds": 64,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 64,
+     "answer": "odds = []\nfor n in nums:\n    if n % 2 == 1:\n        odds.append(n)",
+     "ok": true
+    }
+   ]
+  },
+  "lists-in-place": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:38Z",
+   "finished": "2026-10-31T03:29:40Z",
+   "active_seconds": 71,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 71,
+     "answer": "[\"nums.sort()\",\"sorted(nums)\",\"None\",\"Removes the last element of nums and assigns it to last\",\"Replaces the first element with 9\"]",
+     "ok": true
+    }
+   ]
+  },
+  "lists-largest": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:40Z",
+   "finished": "2026-10-31T03:29:41Z",
+   "active_seconds": 78,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 78,
+     "answer": "largest = nums[0]\nfor n in nums:\n    if n > largest:\n        largest = n",
+     "ok": true
+    }
+   ]
+  },
+  "lists-functions": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:41Z",
+   "finished": "2026-10-31T03:29:43Z",
+   "active_seconds": 85,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 85,
+     "answer": "[\"24\",\"9\",\"[2, 4, 9, 9]\",\"[4, 9, 2, 9]\",\"True\",\"False\",\"1\",\"2\"]",
+     "ok": true
+    }
+   ]
+  },
+  "hints-add": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:43Z",
+   "finished": "2026-10-31T03:29:44Z",
+   "active_seconds": 92,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 92,
+     "answer": "[\"float\",\"int\",\"float\",\"str\",\"None\"]",
+     "ok": true
+    }
+   ]
+  },
+  "hints-signature": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:44Z",
+   "finished": "2026-10-31T03:29:46Z",
+   "active_seconds": 99,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 99,
+     "answer": "[\"def count_vowels(text: str) -> int:\",\"def evens(nums: list[int]) -> list[int]:\",\"def show_report(scores: list[float]) -> None:\",\"def word_lengths(words: list[str]) -> dict[str, int]:\"]",
+     "ok": true
+    }
+   ]
+  },
+  "hints-write": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:46Z",
+   "finished": "2026-10-31T03:29:47Z",
+   "active_seconds": 106,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 106,
+     "answer": "def is_teen(age: int) -> bool:\n    return 13 <= age <= 19",
+     "ok": true
+    }
+   ]
+  },
+  "chars-loop": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:47Z",
+   "finished": "2026-10-31T03:29:49Z",
+   "active_seconds": 113,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 113,
+     "answer": "h True\ni True\n! False",
+     "ok": true
+    }
+   ]
+  },
+  "chars-count-vowels": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:49Z",
+   "finished": "2026-10-31T03:29:50Z",
+   "active_seconds": 120,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 120,
+     "answer": "def count_vowels(text: str) -> int:\n    count = 0\n    for ch in text:\n        if ch in \"aeiouAEIOU\":\n            count += 1\n    return count",
+     "ok": true
+    }
+   ]
+  },
+  "chars-has-digit": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:50Z",
+   "finished": "2026-10-31T03:29:52Z",
+   "active_seconds": 127,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 127,
+     "answer": "def has_digit(text: str) -> bool:\n    for ch in text:\n        if ch.isdigit():\n            return True\n    return False",
+     "ok": true
+    }
+   ]
+  },
+  "chars-reverse": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:52Z",
+   "finished": "2026-10-31T03:29:53Z",
+   "active_seconds": 44,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 44,
+     "answer": "def reverse(word: str) -> str:\n    result = \"\"\n    for ch in word:\n        result = ch + result\n    return result",
+     "ok": true
+    }
+   ]
+  },
+  "chars-doubles": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:53Z",
+   "finished": "2026-10-31T03:29:55Z",
+   "active_seconds": 51,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 51,
+     "answer": "def count_doubles(word: str) -> int:\n    count = 0\n    for i in range(len(word) - 1):\n        if word[i] == word[i + 1]:\n            count += 1\n    return count",
+     "ok": true
+    }
+   ]
+  },
+  "chars-remove-vowels": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:55Z",
+   "finished": "2026-10-31T03:29:56Z",
+   "active_seconds": 58,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 58,
+     "answer": "def remove_vowels(text: str) -> str:\n    result = \"\"\n    for ch in text:\n        if ch not in \"aeiouAEIOU\":\n            result += ch\n    return result",
+     "ok": true
+    }
+   ]
+  },
+  "tally-basics": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:56Z",
+   "finished": "2026-10-31T03:29:58Z",
+   "active_seconds": 65,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 65,
+     "answer": "alan = ages[\"Alan\"]\nages[\"Ada\"] = 37\nages[\"Grace\"] = 85",
+     "ok": true
+    }
+   ]
+  },
+  "tally-anatomy": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:29:58Z",
+   "finished": "2026-10-31T03:30:00Z",
+   "active_seconds": 72,
+   "tries": 3,
+   "attempts": [
+    {
+     "t": 62,
+     "answer": "step 2: ",
+     "ok": true
+    },
+    {
+     "t": 67,
+     "answer": "step 3: ",
+     "ok": true
+    },
+    {
+     "t": 72,
+     "answer": "step 4: ",
+     "ok": true
+    }
+   ]
+  },
+  "tally-letters": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:00Z",
+   "finished": "2026-10-31T03:30:01Z",
+   "active_seconds": 79,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 79,
+     "answer": "def count_letters(word: str) -> dict[str, int]:\n    counts = {}\n    for ch in word:\n        if ch in counts:\n            counts[ch] += 1\n        else:\n            counts[ch] = 1\n    return counts",
+     "ok": true
+    }
+   ]
+  },
+  "tally-missing": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:01Z",
+   "finished": "2026-10-31T03:30:03Z",
+   "active_seconds": 86,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 86,
+     "answer": "[\"36\",\"True\",\"False\",\"2\",\"KeyError\"]",
+     "ok": true
+    }
+   ]
+  },
+  "tests-assert": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:03Z",
+   "finished": "2026-10-31T03:30:04Z",
+   "active_seconds": 93,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 93,
+     "answer": "[\"Nothing; the program continues with the next line\",\"It raises an AssertionError\",\"assert is_even(4)\",\"assert not is_even(7)\",\"Work it out by hand from the description of the problem\"]",
+     "ok": true
+    }
+   ]
+  },
+  "tests-write": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:04Z",
+   "finished": "2026-10-31T03:30:06Z",
+   "active_seconds": 100,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 100,
+     "answer": "assert double(5) == 10",
+     "ok": true
+    }
+   ]
+  },
+  "tests-failing": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:06Z",
+   "finished": "2026-10-31T03:30:07Z",
+   "active_seconds": 107,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 107,
+     "answer": "step 2: ",
+     "ok": true
+    }
+   ]
+  },
+  "tests-edge": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:07Z",
+   "finished": "2026-10-31T03:30:09Z",
+   "active_seconds": 114,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 114,
+     "answer": "assert count_evens([]) == 0\nassert count_evens([1, 3, 5]) == 0",
+     "ok": true
+    }
+   ]
+  },
+  "while-parts": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:09Z",
+   "finished": "2026-10-31T03:30:11Z",
+   "active_seconds": 121,
+   "tries": 3,
+   "attempts": [
+    {
+     "t": 111,
+     "answer": "step 2: ",
+     "ok": true
+    },
+    {
+     "t": 116,
+     "answer": "step 3: ",
+     "ok": true
+    },
+    {
+     "t": 121,
+     "answer": "step 4: ",
+     "ok": true
+    }
+   ]
+  },
+  "while-trace": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:11Z",
+   "finished": "2026-10-31T03:30:12Z",
+   "active_seconds": 128,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 128,
+     "answer": "8",
+     "ok": true
+    }
+   ]
+  },
+  "while-goal": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:12Z",
+   "finished": "2026-10-31T03:30:13Z",
+   "active_seconds": 45,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 45,
+     "answer": "years = 0\nwhile balance < goal:\n    balance = balance * 1.05\n    years += 1",
+     "ok": true
+    }
+   ]
+  },
+  "while-validate": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:14Z",
+   "finished": "2026-10-31T03:30:15Z",
+   "active_seconds": 52,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 52,
+     "answer": "n = int(input())\nwhile n <= 0:\n    n = int(input())",
+     "ok": true
+    }
+   ]
+  },
+  "while-random": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:15Z",
+   "finished": "2026-10-31T03:30:17Z",
+   "active_seconds": 59,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 59,
+     "answer": "import random\n\nroll = random.randint(1, 6)\ncolor = random.choice(colors)",
+     "ok": true
+    }
+   ]
+  },
+  "while-six": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:17Z",
+   "finished": "2026-10-31T03:30:18Z",
+   "active_seconds": 66,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 66,
+     "answer": "import random\n\ndie = random.randint(1, 6)\nrolls = 1\nwhile die != 6:\n    die = random.randint(1, 6)\n    rolls += 1",
+     "ok": true
+    }
+   ]
+  },
+  "while-true": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:18Z",
+   "finished": "2026-10-31T03:30:20Z",
+   "active_seconds": 73,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 73,
+     "answer": "words = []\nwhile True:\n    word = input()\n    if word == \"done\":\n        break\n    words.append(word)",
+     "ok": true
+    }
+   ]
+  },
+  "while-break-for": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:20Z",
+   "finished": "2026-10-31T03:30:21Z",
+   "active_seconds": 80,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 80,
+     "answer": "4\n7\nstopped at -2",
+     "ok": true
+    }
+   ]
+  },
+  "while-continue": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:21Z",
+   "finished": "2026-10-31T03:30:23Z",
+   "active_seconds": 87,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 87,
+     "answer": "RED\nGREEN\nGOLD\ndone",
+     "ok": true
+    }
+   ]
+  },
+  "while-or-for": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:23Z",
+   "finished": "2026-10-31T03:30:24Z",
+   "active_seconds": 94,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 94,
+     "answer": "[\"for loop\",\"while loop\",\"for loop\",\"while loop\",\"It prints 3 forever, because nothing changes count\"]",
+     "ok": true
+    }
+   ]
+  },
+  "sets-basics": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:24Z",
+   "finished": "2026-10-31T03:30:25Z",
+   "active_seconds": 101,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 101,
+     "answer": "[\"3\",\"True\",\"False\",\"5\",\"3\",\"<class 'dict'>\"]",
+     "ok": true
+    }
+   ]
+  },
+  "sets-distinct": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:26Z",
+   "finished": "2026-10-31T03:30:27Z",
+   "active_seconds": 108,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 108,
+     "answer": "unique = set(words)\ncount = len(unique)",
+     "ok": true
+    }
+   ]
+  },
+  "sets-seen": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:27Z",
+   "finished": "2026-10-31T03:30:29Z",
+   "active_seconds": 115,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 115,
+     "answer": "def first_repeat(words: list[str]) -> str:\n    seen = set()\n    for word in words:\n        if word in seen:\n            return word\n        seen.add(word)\n    return \"\"",
+     "ok": true
+    }
+   ]
+  },
+  "slices-predict": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:29Z",
+   "finished": "2026-10-31T03:30:30Z",
+   "active_seconds": 122,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 122,
+     "answer": "[\"'yth'\",\"'py'\",\"'hon'\",\"'hon'\",\"'pto'\",\"'nohtyp'\",\"'thon'\",\"''\"]",
+     "ok": true
+    }
+   ]
+  },
+  "slices-fill": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:30Z",
+   "finished": "2026-10-31T03:30:32Z",
+   "active_seconds": 129,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 129,
+     "answer": "[\"0\",\":3\",\"-2:\",\"::-1\"]",
+     "ok": true
+    }
+   ]
+  },
+  "slices-split": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:32Z",
+   "finished": "2026-10-31T03:30:33Z",
+   "active_seconds": 46,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 46,
+     "answer": "fields = []\nfor piece in line.split(\",\"):\n    fields.append(piece.strip())",
+     "ok": true
+    }
+   ]
+  },
+  "slices-methods": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:33Z",
+   "finished": "2026-10-31T03:30:35Z",
+   "active_seconds": 53,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 53,
+     "answer": "[\"True\",\"False\",\"True\",\"4\",\"-1\",\"3\",\"'HeLLo, WorLd'\",\"True\"]",
+     "ok": true
+    }
+   ]
+  },
+  "slices-calls": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:35Z",
+   "finished": "2026-10-31T03:30:36Z",
+   "active_seconds": 60,
+   "tries": 2,
+   "attempts": [
+    {
+     "t": 55,
+     "answer": "step 2: ",
+     "ok": true
+    },
+    {
+     "t": 60,
+     "answer": "step 3: ",
+     "ok": true
+    }
+   ]
+  },
+  "slices-join": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:36Z",
+   "finished": "2026-10-31T03:30:38Z",
+   "active_seconds": 67,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 67,
+     "answer": "line = \", \".join(words)",
+     "ok": true
+    }
+   ]
+  },
+  "slices-initials": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:38Z",
+   "finished": "2026-10-31T03:30:39Z",
+   "active_seconds": 74,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 74,
+     "answer": "def initials(full_name: str) -> str:\n    result = \"\"\n    for name in full_name.split():\n        result += name[0]\n    return result.upper()",
+     "ok": true
+    }
+   ]
+  },
+  "slices-immutable": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:39Z",
+   "finished": "2026-10-31T03:30:41Z",
+   "active_seconds": 81,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 81,
+     "answer": "[\"'  ada  '\",\"'ADA'\",\"7\"]",
+     "ok": true
+    }
+   ]
+  },
+  "slices-alias": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:41Z",
+   "finished": "2026-10-31T03:30:42Z",
+   "active_seconds": 88,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 88,
+     "answer": "[\"['hip', 'hooray', 'hip']\",\"3\"]",
+     "ok": true
+    }
+   ]
+  },
+  "files-count": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:42Z",
+   "finished": "2026-10-31T03:30:44Z",
+   "active_seconds": 95,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 95,
+     "answer": "count = 0\nwith open(\"scores.txt\") as file:\n    for line in file:\n        count += 1",
+     "ok": true
+    }
+   ]
+  },
+  "files-parse": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:44Z",
+   "finished": "2026-10-31T03:30:45Z",
+   "active_seconds": 102,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 102,
+     "answer": "names = []\ntotal = 0\nwith open(\"scores.txt\") as file:\n    for line in file:\n        fields = line.strip().split(\",\")\n        names.append(fields[0])\n        total += int(fields[1])",
+     "ok": true
+    }
+   ]
+  },
+  "files-fill": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:45Z",
+   "finished": "2026-10-31T03:30:47Z",
+   "active_seconds": 109,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 109,
+     "answer": "[\"open\",\"\\\"w\\\"\",\"file\",\"write\"]",
+     "ok": true
+    }
+   ]
+  },
+  "files-write": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:47Z",
+   "finished": "2026-10-31T03:30:48Z",
+   "active_seconds": 116,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 116,
+     "answer": "with open(\"colors.txt\", \"w\") as file:\n    for color in colors:\n        file.write(color + \"\\n\")",
+     "ok": true
+    }
+   ]
+  },
+  "files-try": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:48Z",
+   "finished": "2026-10-31T03:30:50Z",
+   "active_seconds": 123,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 123,
+     "answer": "ok 12\nbad x\nbad 3.5\nok 7\ndone",
+     "ok": true
+    }
+   ]
+  },
+  "files-missing": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:50Z",
+   "finished": "2026-10-31T03:30:51Z",
+   "active_seconds": 40,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 40,
+     "answer": "def count_lines(path: str) -> int:\n    try:\n        count = 0\n        with open(path) as file:\n            for line in file:\n                count += 1\n        return count\n    except FileNotFoundError:\n        return -1",
+     "ok": true
+    }
+   ]
+  },
+  "files-bad-data": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:51Z",
+   "finished": "2026-10-31T03:30:53Z",
+   "active_seconds": 47,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 47,
+     "answer": "def total(path: str) -> int:\n    result = 0\n    with open(path) as file:\n        for line in file:\n            try:\n                result += int(line)\n            except ValueError:\n                pass\n    return result",
+     "ok": true
+    }
+   ]
+  },
+  "files-long-words": {
+   "result": "solved",
+   "hint": false,
+   "shown": false,
+   "first_seen": "2026-10-31T03:30:53Z",
+   "finished": "2026-10-31T03:30:54Z",
+   "active_seconds": 54,
+   "tries": 1,
+   "attempts": [
+    {
+     "t": 54,
+     "answer": "def count_long_words(path: str) -> int:\n    count = 0\n    with open(path) as file:\n        for line in file:\n            for word in line.split():\n                if len(word) > 3:\n                    count += 1\n    return count",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "checksum": "417f02ca222827d8"
+}

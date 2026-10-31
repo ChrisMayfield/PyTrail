@@ -957,7 +957,7 @@ function openProgress() {
       return;
     }
     const data = await exportData();
-    download(`${APP}-${state.student.eid}.json`, JSON.stringify(data, null, 1));
+    download(`${APP}.json`, JSON.stringify(data, null, 1));   // the autograder expects this name
     $("#download-note", dialog).textContent = "Downloaded. Submit this file to the assignment on Gradescope.";
   });
   $("#load-file", dialog).addEventListener("change", async e => {
