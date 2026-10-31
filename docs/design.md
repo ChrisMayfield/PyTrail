@@ -25,10 +25,14 @@ How the app works for students, and the decisions behind it.
   than *solved*. Once a level is finished, Show me can be used freely without changing the record.
 - **Attempts:** each Check counts as an attempt, except checking the same answer as the attempt just
   before it (an accidental double submit).
-- **Toolbox:** finished levels add their code example and vocabulary to the toolbox page, which can be
-  printed. Each chapter is a "drawer" that fills as its levels are finished.
+- **Toolbox:** finished levels add their code example and vocabulary to the toolbox page. Each chapter is
+  a "drawer", collapsed by default so the page reads like a table of contents (with each chapter's intro,
+  progress bar, and a badge when it's complete); clicking a chapter opens it. Finished levels are marked
+  in gold with a ✓. Printing opens every chapter.
 - **Progress** shows the student's totals and active time, downloads the progress file, and loads a
-  progress file on another computer (levels finished on either one are kept). **Reset progress** erases
+  progress file on another computer, merging it with what is there (for each level, whichever is
+  further along is kept). It only loads the student's own file (the same eID), unedited (the checksum matches),
+  so progress can't be passed from one student to another. **Reset progress** erases
   everything the app has saved in the browser, after a confirmation that suggests downloading the progress
   file first.
 - **Search:** the Levels panel has a search box (also opened with `/`, `s`, or `f`, as on the course

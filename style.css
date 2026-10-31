@@ -315,17 +315,38 @@ mark { background: var(--gold-soft); color: var(--ink); border-radius: 2px; padd
 .toolbox-head h1 { margin: 0; font-size: 1.8rem; }
 .toolbox-head p { margin: 4px 0 0; color: var(--muted); max-width: 70ch; }
 .drawers { display: grid; gap: 18px; }
-.drawer-card h2 { margin: 0; font-size: 1.2rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; align-items: baseline; }
-.drawer-card h2 span { font-size: 0.85rem; color: var(--muted); font-weight: 400; }
-.drawer-intro p { margin: 4px 0 0; color: var(--muted); }
-.drawer-card.full { border-color: var(--gold); box-shadow: inset 0 4px 0 var(--gold-strong); }
+.drawer-card { padding: 0; }
+.drawer-heading { margin: 0; font: inherit; }
+.drawer-toggle { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 16px 20px; border: none; border-radius: 12px;
+  background: none; text-align: left; cursor: pointer; }
+.drawer-toggle:hover { background: var(--surface-2); }
+.drawer-card.open .drawer-toggle { border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; }
+.drawer-card:not(.open) .drawer-body { display: none; }
+.chevron { flex: none; width: 10px; height: 10px; margin-top: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform 0.15s; }
+.drawer-card.open .chevron { transform: rotate(45deg); margin-top: 4px; }
+.drawer-head { flex: 1; min-width: 0; display: flex; gap: 6px 20px; align-items: flex-start; }
+.drawer-main { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.drawer-side { flex: none; width: 170px; display: grid; gap: 6px; padding-top: 3px; }
+.drawer-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.drawer-name { font-size: 1.15rem; font-weight: 700; }
+.drawer-meta { font-size: 0.85rem; color: var(--muted); text-align: right; }
+.drawer-intro { color: var(--muted); font-size: 0.95rem; }
+.mini-bar { display: block; height: 5px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.mini-bar span { display: block; height: 100%; background: var(--gold-strong); }
+.badge { font-size: 0.78rem; font-weight: 700; color: var(--shown); background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 99px; padding: 1px 8px; }
+.drawer-card.full { border-color: var(--gold); }
+.drawer-card .tools, .drawer-card .glossary { margin: 14px 20px 18px; }
 .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
 .tool { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; align-content: start; min-width: 0; }
 .tool .prose { min-width: 0; }
 .tool .prose p { margin: 0; font-size: 0.92rem; }
 .tool .prose pre { margin: 0 0 6px; }
-.tool .from { font-size: 0.78rem; color: var(--muted); }
-.tool.locked { border-style: dashed; color: var(--muted); font-size: 0.88rem; padding: 8px 12px; }
+.tool-name { font-weight: 700; font-size: 0.92rem; color: var(--ink); text-decoration: none; }
+.tool-name:hover { text-decoration: underline; }
+.tool.done { border-color: var(--gold); box-shadow: inset 4px 0 0 var(--gold-strong); padding-left: 16px; }
+.tool.done .check { color: var(--shown); }
+.tool.locked { border-style: dashed; color: var(--muted); font-size: 0.85rem; padding: 8px 12px; }
+.tool.locked .tool-name { color: var(--muted); font-weight: 400; }
 .glossary { margin-top: 12px; font-size: 0.92rem; }
 .glossary dt { font-weight: 700; display: inline; }
 .glossary dd { margin: 0 0 4px; display: inline; color: var(--muted); }
@@ -350,6 +371,9 @@ dialog::backdrop { background: rgba(20, 10, 30, 0.45); }
   .play { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
+  .drawer-head { flex-direction: column; }
+  .drawer-side { width: 100%; max-width: 260px; }
+  .drawer-meta { text-align: left; }
   .top-inner, main { padding-inline: 16px; }
   .fields { grid-template-columns: 1fr; }
   .item { grid-template-columns: minmax(0, 1fr) 22px; }
@@ -363,5 +387,12 @@ dialog::backdrop { background: rgba(20, 10, 30, 0.45); }
   header.top, .toolbox-head .row, .tool.locked { display: none; }
   body { background: #fff; color: #000; }
   .card { border: none; padding: 0; }
-  .drawer-card { break-inside: avoid; margin-bottom: 18px; }
+  .drawer-card { margin-bottom: 18px; }
+  .drawer-heading { break-after: avoid; }
+  .tool { break-inside: avoid; }
+  pre { white-space: pre-wrap; overflow: visible; }
+  .drawer-card:not(.open) .drawer-body { display: block; }   /* every chapter, open or not */
+  .chevron, .mini-bar { display: none; }
+  .drawer-toggle { padding: 0; }
+  .drawer-card .tools, .drawer-card .glossary { margin: 10px 0; }
 }

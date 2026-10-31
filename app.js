@@ -976,24 +976,48 @@ function renderToolbox() {
   view.innerHTML = `<div class="toolbox-head">
       <div><h1>Your toolbox</h1>
       <p>Every level you finish adds a tool here. Use this page as a reference when you're solving problems,
-      and to see what you still have left to practice.</p></div>
+      and to see what you still have left to practice. Click a chapter to open it.</p></div>
       <div class="row"><button class="btn" id="print-button" type="button">Print</button>
       <a class="btn primary" href="#/level/${firstUnfinished().id}">${c.unfinished ? "Keep going" : "Review a level"} →</a></div>
     </div>
     <div class="drawers">${CHAPTERS.map((chapter, ci) => {
       const done = chapter.levels.filter(level => resultOf(level.id));
+      const full = done.length === chapter.levels.length;
       const terms = done.flatMap(level => level.terms || []);
-      return `<section class="card drawer-card${done.length === chapter.levels.length ? " full" : ""}">
-        <h2>${ci + 1}. ${esc(chapter.title)} <span>Week ${esc(chapter.week)} · ${done.length} of ${chapter.levels.length} tools</span></h2>
-        <div class="drawer-intro">${chapter.intro}</div>
+      return `<section class="card drawer-card${full ? " full" : ""}">
+        <h2 class="drawer-heading"><button class="drawer-toggle" type="button" aria-expanded="false" aria-controls="drawer-${ci}">
+          <span class="chevron" aria-hidden="true"></span>
+          <span class="drawer-head">
+            <span class="drawer-main">
+              <span class="drawer-title"><span class="drawer-name">${ci + 1}. ${esc(chapter.title)}</span>${full ? '<span class="badge">✓ Complete</span>' : ""}</span>
+              <span class="drawer-intro">${plain(chapter.intro)}</span>
+            </span>
+            <span class="drawer-side">
+              <span class="drawer-meta">Week ${esc(chapter.week)} · ${done.length} of ${chapter.levels.length} levels</span>
+              <span class="mini-bar" aria-hidden="true"><span style="width:${(100 * done.length / chapter.levels.length).toFixed(1)}%"></span></span>
+            </span>
+          </span>
+        </button></h2>
+        <div class="drawer-body" id="drawer-${ci}">
         <div class="tools">${chapter.levels.map(level => resultOf(level.id)
-          ? `<div class="tool"><div class="prose">${level.toolbox}</div><a class="from" href="#/level/${level.id}">${esc(level.title)}</a></div>`
-          : `<div class="tool locked"><span>Finish <a href="#/level/${level.id}">${esc(level.title)}</a> to add this tool.</span></div>`).join("")}</div>
+          ? `<div class="tool done"><a class="tool-name" href="#/level/${level.id}"><span class="check">✓</span> ${esc(level.title)}</a>
+              <div class="prose">${level.toolbox}</div></div>`
+          : `<div class="tool locked"><a class="tool-name" href="#/level/${level.id}">${esc(level.title)}</a>
+              <span>Not finished yet</span></div>`).join("")}</div>
         ${terms.length ? `<dl class="glossary">${terms.map(t => `<div><dt>${esc(t.term)}</dt>: <dd>${inline(t.meaning)}</dd></div>`).join("")}</dl>` : ""}
+        </div>
       </section>`;
     }).join("")}</div>`;
   colorCode(view);
   $("#print-button").addEventListener("click", () => window.print());
+  // Each chapter opens and closes; style.css shows them all when printing
+  for (const button of view.querySelectorAll(".drawer-toggle")) {
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", String(open));
+      button.closest(".drawer-card").classList.toggle("open", open);
+    });
+  }
 }
 
 /* ---------- progress file ---------- */
@@ -1041,8 +1065,20 @@ async function exportData() {
   return data;
 }
 
-function importData(data) {
+/** Refuse a progress file that isn't this student's, or that was edited after it was downloaded. */
+async function checkFile(data) {
   if (!data || data.app !== APP || typeof data.levels !== "object") throw new Error("This isn't a Python Refresher progress file.");
+  const theirs = String((data.student && data.student.eid) || "").toLowerCase();
+  if (state.student.eid && theirs !== state.student.eid) {
+    throw new Error(`This progress file belongs to ${theirs || "someone else"}. You can only load your own.`);
+  }
+  if (window.crypto && crypto.subtle) {   // without it (a page served over plain http), the check is skipped
+    const { checksum: claimed, ...rest } = data;
+    if (claimed !== await checksum(rest)) throw new Error("This progress file was changed after it was downloaded, so it can't be loaded.");
+  }
+}
+
+function importData(data) {
   let taken = 0;
   for (const [saved, lv] of Object.entries(data.levels)) {
     const id = RENAMED[saved] || saved;
@@ -1103,7 +1139,7 @@ function openProgress() {
         <input type="file" id="load-file" accept=".json,application/json" hidden>
       </div>
       <p class="note-small" style="margin-top:6px">To move to another computer, download your file here and load it there.
-      Levels you finished on either one are kept.</p>
+      Loading a file merges it with the progress already in this browser: for each level, whichever is further along is kept.</p>
       <p class="note-small" id="download-note" aria-live="polite"></p>
       <p class="note-small" id="load-note" aria-live="polite"></p>
     </div>
@@ -1153,8 +1189,10 @@ function openProgress() {
     const file = e.target.files[0];
     if (!file) return;
     try {
-      const taken = importData(JSON.parse(await file.text()));
-      $("#load-note", dialog).textContent = `Loaded. ${taken} ${taken === 1 ? "level was" : "levels were"} updated from the file.`;
+      const data = JSON.parse(await file.text());
+      await checkFile(data);
+      const taken = importData(data);
+      $("#load-note", dialog).textContent = `Merged. ${taken} ${taken === 1 ? "level was" : "levels were"} updated from the file.`;
       route();
     } catch (err) {
       $("#load-note", dialog).textContent = err.message || "That file couldn't be read.";
