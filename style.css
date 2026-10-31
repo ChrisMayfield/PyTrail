@@ -1,4 +1,4 @@
-/* Python Refresher. Colors follow apps/python-practice.html so the two apps look related. */
+/* PyTrail. Colors follow apps/python-practice.html so the two apps look related. */
 :root {
   /* Purple marks the task and the student's answers; gold marks help and rewards. */
   --bg: #F6F4F1;
@@ -82,13 +82,13 @@ pre code { background: none; padding: 0; font-size: 0.88rem; }
 kbd { font-size: 0.78em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--surface-2); }
 
 /* Syntax colors, shared by static code and CodeMirror */
-.t-kw, .cm-s-refresher .cm-keyword { color: var(--tok-kw); font-weight: 600; }
-.t-fn, .cm-s-refresher .cm-builtin { color: var(--tok-fn); }
-.t-str, .cm-s-refresher .cm-string { color: var(--tok-str); }
-.t-num, .cm-s-refresher .cm-number { color: var(--tok-num); }
-.t-com, .cm-s-refresher .cm-comment { color: var(--tok-com); font-style: italic; }
-.cm-s-refresher .cm-def { color: var(--ink); font-weight: 600; }
-.cm-s-refresher .cm-variable, .cm-s-refresher .cm-variable-2, .cm-s-refresher .cm-property, .cm-s-refresher .cm-operator { color: var(--ink); }
+.t-kw, .cm-s-pytrail .cm-keyword { color: var(--tok-kw); font-weight: 600; }
+.t-fn, .cm-s-pytrail .cm-builtin { color: var(--tok-fn); }
+.t-str, .cm-s-pytrail .cm-string { color: var(--tok-str); }
+.t-num, .cm-s-pytrail .cm-number { color: var(--tok-num); }
+.t-com, .cm-s-pytrail .cm-comment { color: var(--tok-com); font-style: italic; }
+.cm-s-pytrail .cm-def { color: var(--ink); font-weight: 600; }
+.cm-s-pytrail .cm-variable, .cm-s-pytrail .cm-variable-2, .cm-s-pytrail .cm-property, .cm-s-pytrail .cm-operator { color: var(--ink); }
 
 /* Header */
 header.top {

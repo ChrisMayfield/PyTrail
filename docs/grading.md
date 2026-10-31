@@ -1,10 +1,10 @@
-# Python Refresher: grading
+# PyTrail: grading
 
 What the progress file holds, and how the Gradescope autograder scores it.
 
 ## The progress file
 
-**Progress → Download progress file** saves `python-refresher.json`. The name is fixed because the
+**Progress → Download progress file** saves `pytrail.json`. The name is fixed because the
 autograder requires it, and the eID is inside the file. It has:
 
 - `app`, `version` (of the levels, from `build.py`), `student` (`name`, `eid`), `install`, `created`, and
@@ -22,20 +22,20 @@ autograder requires it, and the eID is inside the file. It has:
   `shown`, `first_seen`, `finished`, `active_seconds`, `tries`, and the last 20 `attempts`. Each attempt
   has `t` (the level's active seconds at the time), `answer` (up to 2,000 characters), `ok`, and `error`
   (the error's name, or `Wrong`) if it was wrong.
-- `checksum`: the first 16 hex digits of the SHA-256 of `cs149:python-refresher:v1` followed by the rest
+- `checksum`: the first 16 hex digits of the SHA-256 of `cs149:pytrail:v1` followed by the rest
   of the file as compact JSON. It shows whether the file was edited by hand; a student who reads
   `app.js` could forge it, which is acceptable for participation credit. In Python:
 
 ```python
 data = json.load(file)
 claimed = data.pop("checksum")
-text = "cs149:python-refresher:v1" + json.dumps(data, separators=(",", ":"), ensure_ascii=False)
+text = "cs149:pytrail:v1" + json.dumps(data, separators=(",", ":"), ensure_ascii=False)
 assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 ```
 
 ## The autograder
 
-`grader/test_python_refresher.py` scores a progress file out of 200 points:
+`grader/test_pytrail.py` scores a progress file out of 200 points:
 
 - **Achievement:** 1 point for each level solved (with or without a hint), and 0.5 for a level finished
   with Show me. With 125 levels, that is 125 points.
@@ -70,25 +70,25 @@ levels) in all, so these are the scores for finishing every level taught before 
 ### Gradescope
 
 The autograder works with the repo's [generic autograder](../../../generic/README.md). Give the Gradescope
-assignment a title that starts with `Refresher ` (for example, "Refresher Python Refresher"), so that it
-downloads `website/docs/graders/autograder_refresher.zip`. The submission must be named exactly
-`python-refresher.json`; Gradescope rejects anything else, such as `python-refresher (1).json`.
+assignment a title that starts with `PyTrail ` (for example, "PyTrail Progress"), so that it
+downloads `website/docs/graders/autograder_pytrail.zip`. The submission must be named exactly
+`pytrail.json`; Gradescope rejects anything else, such as `pytrail (1).json`.
 
-After changing the levels or the grader, rebuild the zip from `apps/python-refresher/`
+After changing the levels or the grader, rebuild the zip from `apps/pytrail/`
 (`jmu_pytest_utils build` names it after its folder, hence the rename):
 
     python build.py
-    cd grader && jmu_pytest_utils build && mv autograder_grader.zip ../../../website/docs/graders/autograder_refresher.zip
+    cd grader && jmu_pytest_utils build && mv autograder_grader.zip ../../../website/docs/graders/autograder_pytrail.zip
 
 If a student's file has an older `version` than the autograder's levels, the feedback asks them to reload
 the app and download the file again. `test_grader.py` fails if the published zip is older than the files in
 `grader/`, so a forgotten rebuild is caught.
 
-`grader/python-refresher.json` is a sample made by the app itself (`node check_browser.mjs --sample`), so
+`grader/pytrail.json` is a sample made by the app itself (`node check_browser.mjs --sample`), so
 its checksum is real. `test_grader.py` scores only the levels in it, so it needn't be remade for every new
 level.
 
-To try the zip offline, unzip it into an empty folder with a `python-refresher.json`, and run
+To try the zip offline, unzip it into an empty folder with a `pytrail.json`, and run
 `bash run_autograder`, which writes `results.json`. If the computer has an
 `/autograder/submission_metadata.json` (left over from testing other autograders), the eID check uses the
 user in it.

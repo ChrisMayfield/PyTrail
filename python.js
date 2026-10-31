@@ -54,17 +54,17 @@ def load(file):
   const IO_JS = `var $builtinmodule = function (name) {
   return {
     save: new Sk.builtin.func(function (n, t) {
-      Sk.refresher.files[Sk.ffi.remapToJs(n)] = Sk.ffi.remapToJs(t);
+      Sk.pytrail.files[Sk.ffi.remapToJs(n)] = Sk.ffi.remapToJs(t);
       return Sk.builtin.none.none$;
     }),
     read: new Sk.builtin.func(function (n) {
-      return Sk.ffi.remapToPy(Sk.refresher.files[Sk.ffi.remapToJs(n)]);
+      return Sk.ffi.remapToPy(Sk.pytrail.files[Sk.ffi.remapToJs(n)]);
     }),
     exists: new Sk.builtin.func(function (n) {
-      return Sk.ffi.remapToPy(Sk.refresher.files[Sk.ffi.remapToJs(n)] !== undefined);
+      return Sk.ffi.remapToPy(Sk.pytrail.files[Sk.ffi.remapToJs(n)] !== undefined);
     }),
     printed: new Sk.builtin.func(function () {
-      return Sk.ffi.remapToPy(Sk.refresher.output);
+      return Sk.ffi.remapToPy(Sk.pytrail.output);
     })
   };
 };`;
@@ -176,7 +176,7 @@ def open(name, mode="r", encoding=None):
       lib["src/lib/_io.js"] = IO_JS;
       lib["src/lib/_check.py"] = CHECK_PY;
       lib["src/lib/_open.py"] = OPEN_PY;
-      Sk.refresher = { files: {}, output: "" };
+      Sk.pytrail = { files: {}, output: "" };
     });
     return ready;
   }
@@ -185,18 +185,18 @@ def open(name, mode="r", encoding=None):
   function configure(inputs, files) {
     const queue = inputs.slice();
     let lines = 0;
-    Sk.refresher = { files: Object.assign({}, files), output: "", tooMuch: false };
+    Sk.pytrail = { files: Object.assign({}, files), output: "", tooMuch: false };
     Sk.configure({
       output: text => {
-        Sk.refresher.output += text;
+        Sk.pytrail.output += text;
         lines += (text.match(/\n/g) || []).length;
         if (lines > MAX_LINES) {
-          Sk.refresher.tooMuch = true;
+          Sk.pytrail.tooMuch = true;
           throw new Error("too much output");
         }
       },
       read: name => {
-        if (Sk.refresher.files[name] !== undefined) return Sk.refresher.files[name];
+        if (Sk.pytrail.files[name] !== undefined) return Sk.pytrail.files[name];
         if (Sk.builtinFiles.files[name] === undefined) throw new Error("File not found: " + name);
         return Sk.builtinFiles.files[name];
       },
@@ -223,10 +223,10 @@ def open(name, mode="r", encoding=None):
     const shift = 3;   // lines added in front
     try {
       await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody("<stdin>", false, program, true));
-      return { output: Sk.refresher.output, error: null, files: Sk.refresher.files };
+      return { output: Sk.pytrail.output, error: null, files: Sk.pytrail.files };
     } catch (e) {
-      const output = Sk.refresher.output;
-      if (Sk.refresher.tooMuch) {
+      const output = Sk.pytrail.output;
+      if (Sk.pytrail.tooMuch) {
         return { output, error: { name: "TooMuchOutput", message: `printed more than ${MAX_LINES} lines`, line: null } };
       }
       const name = e.tp$name || "Error";
@@ -234,7 +234,7 @@ def open(name, mode="r", encoding=None):
       try { message = e.args ? Sk.ffi.remapToJs(e.args).join(", ") : String(e); } catch (x) { message = String(e); }
       const frame = (e.traceback || []).find(f => f.filename === MAIN);
       const line = frame && frame.lineno > shift ? frame.lineno - shift : null;
-      return { output, error: { name, message, line }, files: Sk.refresher.files };
+      return { output, error: { name, message, line }, files: Sk.pytrail.files };
     }
   }
 

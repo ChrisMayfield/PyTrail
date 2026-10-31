@@ -1,4 +1,4 @@
-"""Grade a Python Refresher progress file.
+"""Grade a PyTrail progress file.
 
 Achievement is 1 point per level solved (SHOWN_CREDIT for Show me), and effort
 is worth the rest of TOTAL, as the share of levels worked on. A third check lists
@@ -19,11 +19,11 @@ from datetime import datetime
 from jmu_pytest_utils.decorators import required, weight
 from jmu_pytest_utils.meta import get_username
 
-SUBMISSION_FILES = ["python-refresher.json"]
+SUBMISSION_FILES = ["pytrail.json"]
 ADDITIONAL_FILES = ["levels.json"]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SALT = "cs149:python-refresher:v1"  # must match app.js
+SALT = "cs149:pytrail:v1"  # must match app.js
 
 TOTAL = 200         # points for the assignment: 1 per level solved, and the rest for effort
 SHOWN_CREDIT = 0.5  # points for a level finished with Show me (instead of 1)
@@ -61,7 +61,7 @@ def checksum(data):
 
 
 def problem(data):
-    """Check that the data is a Python Refresher progress file.
+    """Check that the data is a PyTrail progress file.
 
     Args:
         data (object): The parsed JSON.
@@ -69,8 +69,8 @@ def problem(data):
     Returns:
         str: What is wrong with it, or "" if nothing is.
     """
-    if not isinstance(data, dict) or data.get("app") != "python-refresher":
-        return "This isn't a Python Refresher progress file. Download it again with Progress, then Download progress file."
+    if not isinstance(data, dict) or data.get("app") != "pytrail":
+        return "This isn't a PyTrail progress file. Download it again with Progress, then Download progress file."
     if not isinstance(data.get("levels"), dict):
         return "This progress file has no levels in it. Download it again with Progress, then Download progress file."
     return ""
@@ -304,7 +304,7 @@ LEVELS = OUTLINE["levels"]  # the weights below depend on how many levels there 
 @weight(0)
 def test_file():
     """Progress file"""
-    data = load("python-refresher.json")
+    data = load("pytrail.json")
     message = problem(data)
     assert not message, message
     student = data.get("student", {})
@@ -318,7 +318,7 @@ def test_file():
 @weight(len(LEVELS))
 def test_achievement():
     """Achievement: levels finished"""
-    score, text = achievement(load("python-refresher.json"), LEVELS)
+    score, text = achievement(load("pytrail.json"), LEVELS)
     test_achievement.score = score
     test_achievement.output = text
 
@@ -326,7 +326,7 @@ def test_achievement():
 @weight(effort_points(LEVELS))
 def test_effort():
     """Effort: levels worked on"""
-    score, text = effort(load("python-refresher.json"), LEVELS)
+    score, text = effort(load("pytrail.json"), LEVELS)
     test_effort.score = score
     test_effort.output = text
 
@@ -335,5 +335,5 @@ def test_effort():
 def test_concerns():
     """File checks"""
     username = get_username(default="")
-    found = concerns(load("python-refresher.json"), LEVELS, username)
+    found = concerns(load("pytrail.json"), LEVELS, username)
     test_concerns.output = "\n".join(found) if found else "No problems found."

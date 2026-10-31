@@ -4,7 +4,7 @@
  *
  * Needs Node 22 or later (for the built-in fetch and WebSocket), Python 3 (to serve this folder), and
  * Google Chrome or Chromium. With --sample, it also exports a progress file and saves it as
- * grader/python-refresher.json, the sample the autograder tests use. Headless Chrome never has focus,
+ * grader/pytrail.json, the sample the autograder tests use. Headless Chrome never has focus,
  * so the app's clock doesn't run; the sample gets made-up active times before it is exported.
  */
 import { spawn, execSync } from "node:child_process";
@@ -27,7 +27,7 @@ function findChrome() {
   throw new Error("Couldn't find Chrome or Chromium");
 }
 
-const profile = mkdtempSync(join(tmpdir(), "refresher-chrome-"));
+const profile = mkdtempSync(join(tmpdir(), "pytrail-chrome-"));
 const server = spawn("python3", ["-m", "http.server", String(HTTP_PORT), "--bind", "127.0.0.1"], { cwd: HERE, stdio: "ignore" });
 const chrome = spawn(findChrome(), ["--headless=new", `--remote-debugging-port=${CDP_PORT}`, `--user-data-dir=${profile}`,
   "--window-size=1280,900", "--no-first-run", "about:blank"], { stdio: "ignore" });
@@ -111,8 +111,8 @@ try {
       state.days = ["2026-11-02", "2026-11-04", "2026-11-09"];
       return await exportData();
     })()`);
-    writeFileSync(join(HERE, "grader", "python-refresher.json"), JSON.stringify(data, null, 1));
-    console.log("Saved grader/python-refresher.json");
+    writeFileSync(join(HERE, "grader", "pytrail.json"), JSON.stringify(data, null, 1));
+    console.log("Saved grader/pytrail.json");
   }
   process.exitCode = fails.length ? 1 : 0;
 } catch (e) {

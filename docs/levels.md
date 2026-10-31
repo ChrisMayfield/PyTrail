@@ -1,4 +1,4 @@
-# Python Refresher: writing levels
+# PyTrail: writing levels
 
 A chapter file starts with front matter, and each level is a `##` section. The `key: value` lines right
 under the heading are the level's settings, the text before the first `###` is its lesson, and the `###`

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build levels.js for the Python Refresher from the chapter files in levels/.
+"""Build levels.js for the PyTrail from the chapter files in levels/.
 
 Each chapter is one Markdown file. Its front matter names the chapter, and
 each level is a "## Title" section. The answers to Predict levels are computed

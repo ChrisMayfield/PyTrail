@@ -1,6 +1,6 @@
 """Check the autograder's scoring on variations of the sample progress file.
 
-grader/python-refresher.json was exported by the app itself (after solving
+grader/pytrail.json was exported by the app itself (after solving
 every level in a browser), so it also checks that Python computes the same
 checksum as the app's JavaScript.
 """
@@ -14,11 +14,11 @@ import zipfile
 import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SPEC = importlib.util.spec_from_file_location("grader", os.path.join(HERE, "grader", "test_python_refresher.py"))
+SPEC = importlib.util.spec_from_file_location("grader", os.path.join(HERE, "grader", "test_pytrail.py"))
 grader = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(grader)
 
-SAMPLE = grader.load("python-refresher.json")
+SAMPLE = grader.load("pytrail.json")
 # Levels added since the sample was made would count as unfinished, so score only the ones in it
 LEVELS = [level for level in grader.LEVELS if level["id"] in SAMPLE["levels"]]
 
@@ -130,7 +130,7 @@ def test_times_out_of_order(data):
     assert any("out of order" in c for c in grader.concerns(signed(data), LEVELS, "lovelaam"))
 
 
-@pytest.mark.parametrize("bad", [[], {"app": "css-diner", "levels": {}}, {"app": "python-refresher"}])
+@pytest.mark.parametrize("bad", [[], {"app": "css-diner", "levels": {}}, {"app": "pytrail"}])
 def test_not_a_progress_file(bad):
     assert grader.problem(bad)
 
@@ -162,8 +162,8 @@ def test_renamed_levels_keep_their_credit(data):
 
 def test_published_zip_is_current():
     # Rebuild the zip (see docs/grading.md) whenever the grader or the levels change
-    path = os.path.join(HERE, "..", "..", "website", "docs", "graders", "autograder_refresher.zip")
+    path = os.path.join(HERE, "..", "..", "website", "docs", "graders", "autograder_pytrail.zip")
     with zipfile.ZipFile(path) as published:
-        for name in ("test_python_refresher.py", "levels.json"):
+        for name in ("test_pytrail.py", "levels.json"):
             with open(os.path.join(HERE, "grader", name), "rb") as file:
                 assert published.read(name) == file.read(), f"the published zip has an old {name}"

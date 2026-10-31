@@ -1,9 +1,9 @@
-/* Python Refresher: levels come from levels.js (built by build.py), and Python runs through python.js. */
+/* PyTrail: levels come from levels.js (built by build.py), and Python runs through python.js. */
 "use strict";
 
-const APP = "python-refresher";
-const STORE = "python-refresher";
-const SALT = "cs149:python-refresher:v1";   // must match the autograder
+const APP = "pytrail";
+const STORE = "pytrail";
+const SALT = "cs149:pytrail:v1";   // must match the autograder
 const SHOW_AFTER = 3;        // wrong attempts before "Show me" appears
 const IDLE_MS = 60000;       // the clock stops after this long without typing or clicking
 const MAX_ATTEMPTS = 20;     // attempts kept per level
@@ -413,8 +413,8 @@ function renderStart() {
   const next = firstUnfinished();
   view.innerHTML = `<div class="start">
     <section class="card">
-      <div class="hero">${INDY}<div><h1>Python Refresher</h1>
-        <p class="tagline">The building blocks of CS 149, one short level at a time.</p></div></div>
+      <div class="hero">${INDY}<div><h1>PyTrail</h1>
+        <p class="tagline">Build your Python skills, one level at a time.</p></div></div>
     </section>
     <section class="card prose">
       <p>Each level reviews one idea from the course: a short explanation, then a small task.
@@ -634,7 +634,7 @@ function makeEditor(host, value, oneLine, onChange) {
   const cm = CodeMirror(host, {
     value,
     mode: "python",
-    theme: "refresher",
+    theme: "pytrail",
     lineNumbers: !oneLine,
     indentUnit: 4,
     tabSize: 4,
@@ -1080,7 +1080,7 @@ async function exportData() {
 
 /** Refuse a progress file that isn't this student's, or that was edited after it was downloaded. */
 async function checkFile(data) {
-  if (!data || data.app !== APP || typeof data.levels !== "object") throw new Error("This isn't a Python Refresher progress file.");
+  if (!data || data.app !== APP || typeof data.levels !== "object") throw new Error("This isn't a PyTrail progress file.");
   const theirs = String((data.student && data.student.eid) || "").toLowerCase();
   if (state.student.eid && theirs !== state.student.eid) {
     throw new Error(`This progress file belongs to ${theirs || "someone else"}. You can only load your own.`);
@@ -1242,7 +1242,7 @@ dialog.addEventListener("click", e => { if (pressedOutside && e.target === dialo
 /* ---------- theme ---------- */
 
 // The page follows the system's light or dark setting until the student picks one with this button
-const THEME = "python-refresher-theme";
+const THEME = "pytrail-theme";
 const SUN = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
   <circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>`;
 const MOON = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">

@@ -1,4 +1,4 @@
-# Python Refresher: design
+# PyTrail: design
 
 How the app works for students, and the decisions behind it.
 
@@ -50,9 +50,11 @@ How the app works for students, and the decisions behind it.
 
 These were settled with the course coordinator during development:
 
-- **Name:** "Python Refresher" says that students are coming back to material, not starting from scratch,
-  and it isn't a package name on PyPI. The id `python-refresher` is used for storage, the progress file,
-  and the autograder.
+- **Name:** PyTrail (called Python Refresher while it was built). The levels form a trail through the
+  course: students follow it week by week, and come back along it before quizzes and the final. The tagline
+  is "Build your Python skills, one level at a time." The id `pytrail` is used for storage, the progress
+  file, and the autograder. (A small, unrelated `pytrail` package for movie trailers exists on PyPI; this is
+  a web app, not a package, so the two don't collide.)
 - **Scope:** the levels review the whole course (Weeks 2–12), so the app is useful all semester and before
   the final, at about 10 levels per week. Week 1 (tools) has no chapter. The number of levels isn't fixed.
 - **Course objectives first:** levels follow [`claude/learning-objectives.md`](../../../claude/learning-objectives.md)

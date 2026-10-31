@@ -4,6 +4,9 @@
 > as a record of the decisions and why they were made. Details here may be out of date. For the current
 > state of the app and how it works, start with the [README](../README.md); what is left to do is in
 > [TODO.md](../TODO.md).
+>
+> The app was called *Python Refresher* until October 31, 2026, when it was renamed *PyTrail*; this plan
+> keeps the old name.
 
 Last updated 2026-10-30, when all 17 chapters had been built in `python-refresher/`.
 

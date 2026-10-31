@@ -1,4 +1,6 @@
-# Python Refresher
+# PyTrail
+
+*Build your Python skills, one level at a time.*
 
 A client-side review app for CS 149 (Python CS1 at JMU). It has about 125 short **levels**, in chapters that
 cover the building blocks of Weeks 2–12, from `x = 123` to nested data. Each level has a short lesson,
@@ -30,7 +32,7 @@ python build.py                         # after editing levels/*.md or app.js, p
 pytest                                  # from here or the repo root: levels, contrast, and autograder tests
 ruff check .                            # the Python files follow the repo's ruff.toml
 node check_browser.mjs                  # solve every level through the real app in headless Chrome
-node check_browser.mjs --sample         # the same, and remake grader/python-refresher.json
+node check_browser.mjs --sample         # the same, and remake grader/pytrail.json
 ```
 
 To review the levels quickly, open the app, go to any level, and press `.` and `,` to move forward and back
