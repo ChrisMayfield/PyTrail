@@ -1,0 +1,967 @@
+/* Python Refresher: levels come from levels.js (built by build.py), and Python runs through python.js. */
+"use strict";
+
+const APP = "python-refresher";
+const VERSION = "2026.10.30";
+const STORE = "python-refresher";
+const SALT = "cs149:python-refresher:v1";   // must match the autograder
+const SHOW_AFTER = 3;        // wrong attempts before "Show me" appears
+const IDLE_MS = 60000;       // the clock stops after this long without typing or clicking
+const MAX_ATTEMPTS = 20;     // attempts kept per level
+const MAX_ANSWER = 2000;     // characters kept per answer
+const EID = /^[a-z][a-z0-9]{1,15}$/;
+
+const LEVELS = [];
+CHAPTERS.forEach((chapter, ci) => chapter.levels.forEach((level, li) => {
+  level.chapter = chapter;
+  level.ci = ci;
+  level.li = li;
+  level.n = LEVELS.length;
+  LEVELS.push(level);
+}));
+const BY_ID = Object.fromEntries(LEVELS.map(level => [level.id, level]));
+
+const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true">
+  <g fill="none" stroke-linecap="round">
+    <path d="M8 40 C8 35.5 40 35.5 40 39" stroke="var(--snake-dark)" stroke-width="5.5"/>
+    <path d="M8 40 C8 35.5 40 35.5 40 39" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-dashoffset="2"/>
+    <path d="M13 34 C13 30.5 26 29.5 30 31" stroke="var(--snake-dark)" stroke-width="5"/>
+    <path d="M13 34 C13 30.5 26 29.5 30 31" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-dashoffset="2"/>
+    <path d="M40 39 C40 36.5 37 35 35 34" stroke="var(--snake)" stroke-width="5.2"/>
+    <path d="M40 39 C40 36.5 37 35 35 34" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-dashoffset="2"/>
+    <path d="M38 45.2 C42 44.8 44.5 44 46.5 42" stroke="var(--snake)" stroke-width="3"/>
+    <path d="M38 45.2 C28 46.8 9 46 8 40" stroke="var(--snake)" stroke-width="5.5"/>
+    <path d="M38 45.2 C28 46.8 9 46 8 40" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-dashoffset="2"/>
+    <path d="M35 34 C35 38.5 13 38.5 13 34" stroke="var(--snake)" stroke-width="5"/>
+    <path d="M35 34 C35 38.5 13 38.5 13 34" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-dashoffset="2"/>
+    <path d="M30 31 C35 27 18 24 22 16 C24 12 27 13 27 13" stroke="var(--snake)" stroke-width="5"/>
+    <path d="M30 31 C35 27 18 24 22 16 C24 12 27 13 27 13" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-dashoffset="2"/>
+  </g>
+  <ellipse cx="27" cy="11" rx="7" ry="5.5" fill="var(--snake)"/>
+  <circle cx="29" cy="9.5" r="2.1" fill="#fff"/><circle cx="29.6" cy="9.6" r="1.1" fill="#1D1A24"/>
+  <path d="M33.5 12.5 l3.4 1.3 m-3.4 -1.3 l2.3 2.6" stroke="var(--bad)" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+</svg>`;
+const PRAISE = ["Nice work!", "That's it!", "Exactly right.", "Well done!", "Correct!", "You've got it."];
+
+/* ---------- saved progress ---------- */
+
+const iso = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+function randomId() {
+  const bytes = new Uint8Array(6);
+  (window.crypto || {}).getRandomValues ? crypto.getRandomValues(bytes) : bytes.forEach((_, i) => { bytes[i] = Math.random() * 256; });
+  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function freshState() {
+  return { app: APP, install: randomId(), created: iso(), student: { name: "", eid: "" }, current: null, levels: {}, days: [], active_ms: 0 };
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (saved && saved.app === APP) return saved;
+  } catch (e) { /* no saved progress */ }
+  return freshState();
+}
+
+let state = loadState();
+
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* private window or storage full */ }
+}
+
+/** The saved record for a level, made the first time the level is opened. */
+function rec(id) {
+  if (!state.levels[id]) {
+    state.levels[id] = { first_seen: iso(), finished: null, result: null, hint: false, shown: false, active_ms: 0, tries: 0, misses: 0, attempts: [], draft: null };
+  }
+  return state.levels[id];
+}
+
+const resultOf = id => (state.levels[id] && state.levels[id].result) || null;
+
+function counts() {
+  let solved = 0, shown = 0, hinted = 0, attempts = 0;
+  for (const level of LEVELS) {
+    const r = state.levels[level.id];
+    if (!r) continue;
+    attempts += r.tries;
+    if (r.result === "solved") { solved++; if (r.hint) hinted++; }
+    if (r.result === "shown") shown++;
+  }
+  return { solved, shown, hinted, attempts, unfinished: LEVELS.length - solved - shown };
+}
+
+/* ---------- active time ---------- */
+
+let lastActivity = Date.now();
+for (const type of ["keydown", "pointerdown", "input", "wheel", "touchstart"]) {
+  addEventListener(type, () => { lastActivity = Date.now(); }, { passive: true, capture: true });
+}
+let ticks = 0;
+setInterval(() => {
+  if (document.visibilityState !== "visible" || !document.hasFocus() || Date.now() - lastActivity > IDLE_MS) return;
+  state.active_ms += 1000;
+  if (!state.days.includes(today())) state.days.push(today());
+  if (current.level) rec(current.level.id).active_ms += 1000;
+  if (++ticks % 10 === 0) save();
+}, 1000);
+addEventListener("pagehide", save);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
+
+/* ---------- small helpers ---------- */
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const plain = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.trim(); };
+const pick = list => list[Math.floor(Math.random() * list.length)];
+const sameAnswer = (a, b) => a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim();
+
+/** How many different wrong answers are in a list of attempts. */
+function distinctMisses(attempts) {
+  const wrong = [];
+  for (const a of attempts) if (!a.ok && !wrong.some(w => sameAnswer(w, a.answer))) wrong.push(a.answer);
+  return wrong.length;
+}
+
+const KEYWORDS = new Set(("False None True and as assert break class continue def del elif else except finally for from " +
+  "global if import in is lambda nonlocal not or pass raise return try while with yield").split(" "));
+const BUILTINS = new Set(("print input int float str bool len range list dict set tuple type sum min max abs round " +
+  "sorted open help enumerate zip isinstance reversed").split(" "));
+const TOKEN = /(#[^\n]*)|((?:[rRbBfF]{1,2})?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)/g;
+
+/** Python source as HTML with syntax colors. */
+function highlight(code) {
+  let out = "", last = 0, m;
+  TOKEN.lastIndex = 0;
+  while ((m = TOKEN.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    const t = m[0];
+    if (m[1]) out += `<span class="t-com">${esc(t)}</span>`;
+    else if (m[2]) out += `<span class="t-str">${esc(t)}</span>`;
+    else if (m[3]) out += `<span class="t-num">${esc(t)}</span>`;
+    else if (KEYWORDS.has(t)) out += `<span class="t-kw">${esc(t)}</span>`;
+    else if (BUILTINS.has(t)) out += `<span class="t-fn">${esc(t)}</span>`;
+    else out += esc(t);
+    last = TOKEN.lastIndex;
+  }
+  return out + esc(code.slice(last));
+}
+
+/** Color the Python code blocks in HTML that came from Markdown. */
+function colorCode(root) {
+  for (const code of root.querySelectorAll("pre code")) {
+    if (!code.classList.contains("language-text")) code.innerHTML = highlight(code.textContent);
+  }
+}
+
+const codeBlock = code => `<pre><code>${highlight(code)}</code></pre>`;
+
+function minutes(ms) {
+  const m = Math.round(ms / 60000);
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+}
+
+/* ---------- routing ---------- */
+
+const view = $("#view");
+const current = { level: null, space: null };
+
+function firstUnfinished() {
+  return LEVELS.find(level => !resultOf(level.id)) || LEVELS[0];
+}
+
+function route() {
+  const hash = location.hash.replace(/^#\/?/, "");
+  const [page, id] = hash.split("/");
+  current.level = null;
+  current.space = null;
+  closeList();
+  if (page === "level" && BY_ID[id]) renderLevel(BY_ID[id]);
+  else if (page === "toolbox") renderToolbox();
+  else if (page === "start" || (!state.current && !Object.keys(state.levels).length)) renderStart();
+  else location.replace("#/level/" + (BY_ID[state.current] ? state.current : firstUnfinished().id));
+  renderMeter();
+  window.scrollTo(0, 0);
+}
+
+function go(level) {
+  location.hash = "#/level/" + level.id;
+}
+
+/* ---------- header ---------- */
+
+function renderMeter() {
+  const c = counts();
+  const pct = n => (100 * n / LEVELS.length).toFixed(2) + "%";
+  $(".bar .solved").style.width = pct(c.solved);
+  $(".bar .shown").style.width = pct(c.shown);
+  const done = c.solved + c.shown;
+  $("#meter-text").textContent = `${done} of ${LEVELS.length} levels`;
+  $(".meter").title = `Levels finished: ${done} of ${LEVELS.length} (${Math.round(100 * done / LEVELS.length)}%)`;
+}
+
+function dots(chapter, active) {
+  return chapter.levels.map((level, i) => {
+    const r = resultOf(level.id);
+    const label = `${level.title}${r ? ` (${r})` : ""}`;
+    return `<a class="dot ${r || ""}" href="#/level/${level.id}" title="${esc(label)}" aria-label="${esc(label)}"
+      ${level === active ? 'aria-current="page"' : ""}>${i + 1}</a>`;
+  }).join("");
+}
+
+/* ---------- level list ---------- */
+
+const list = $("#level-list");
+const scrim = $("#scrim");
+
+function openList() {
+  list.innerHTML = `<h2>All levels</h2>` + CHAPTERS.map((chapter, ci) => {
+    const done = chapter.levels.filter(level => resultOf(level.id)).length;
+    return `<div class="chapter-row">
+      <h3>${ci + 1}. ${esc(chapter.title)} <span>Week ${esc(chapter.week)} · ${done}/${chapter.levels.length}</span></h3>
+      <div class="chapter-dots">${dots(chapter, current.level)}</div>
+    </div>`;
+  }).join("");
+  list.hidden = false;
+  scrim.hidden = false;
+  const here = list.querySelector('[aria-current="page"]') || list.querySelector(".dot");
+  if (here) here.focus();
+}
+
+function closeList() {
+  list.hidden = true;
+  scrim.hidden = true;
+}
+
+$("#levels-button").addEventListener("click", () => (list.hidden ? openList() : closeList()));
+scrim.addEventListener("click", closeList);
+list.addEventListener("click", e => { if (e.target.closest(".dot")) closeList(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !list.hidden) closeList(); });
+
+/* ---------- start page ---------- */
+
+function studentFields() {
+  return `<div class="fields">
+    <div class="field"><label for="f-name">Your name</label>
+      <input id="f-name" autocomplete="name" value="${esc(state.student.name)}"></div>
+    <div class="field"><label for="f-eid">JMU eID</label>
+      <input id="f-eid" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(state.student.eid)}">
+      <span class="help">The part of your email before @dukes.jmu.edu.</span></div>
+  </div>`;
+}
+
+/** Save the name and eID fields; returns false (and marks the field) if the eID isn't valid. */
+function readStudent(required, root = document) {
+  const name = $("#f-name", root).value.trim();
+  const eid = $("#f-eid", root).value.trim().toLowerCase();
+  const bad = (eid || required) && !EID.test(eid);
+  $("#f-eid", root).setAttribute("aria-invalid", bad ? "true" : "false");
+  $("#f-name", root).setAttribute("aria-invalid", required && !name ? "true" : "false");
+  if (bad || (required && !name)) return false;
+  state.student = { name, eid };
+  save();
+  return true;
+}
+
+function renderStart() {
+  const started = Object.keys(state.levels).length > 0;
+  const next = firstUnfinished();
+  view.innerHTML = `<div class="start">
+    <section class="card">
+      <div class="hero">${INDY}<div><h1>Python Refresher</h1>
+        <p class="tagline">The building blocks of CS 149, one short level at a time.</p></div></div>
+    </section>
+    <section class="card prose">
+      <p>Each level reviews one idea from the course: a short explanation, then a small task.
+      Some tasks ask you to <strong>write</strong> a line or two of code, and others ask you to <strong>read</strong> code and predict what it does.
+      Pay attention to the <strong>vocabulary</strong>, too: it's the language that quiz and exam questions use.</p>
+      <p>Every level you finish adds a tool to your <a href="#/toolbox">toolbox</a>, a reference page of everything you've practiced.
+      Go in order or jump around, and come back as often as you like.</p>
+      <p>If you get stuck, ask for a <strong>hint</strong>. After a few tries, <strong>Show me</strong> reveals an answer for you to enter yourself.</p>
+      <p class="note-small">Your progress is saved in this browser only. To get credit, use <strong>Progress</strong> to download your progress file and submit it.
+      To move to another computer, load that file there.</p>
+    </section>
+    <section class="card">
+      ${studentFields()}
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" id="start-button">${started ? "Continue" : "Start"}: ${esc(next.title)}</button>
+        ${started ? `<a class="btn" href="#/toolbox">Open your toolbox</a>` : ""}
+      </div>
+    </section>
+  </div>`;
+  $("#start-button").addEventListener("click", () => {
+    if (readStudent(false)) go(started && BY_ID[state.current] && !resultOf(state.current) ? BY_ID[state.current] : next);
+  });
+}
+
+/* ---------- a level ---------- */
+
+let busy = false;
+
+function renderLevel(level) {
+  const r = rec(level.id);
+  state.current = level.id;
+  save();
+  current.level = level;
+  const chapter = level.chapter;
+  const prev = LEVELS[level.n - 1], next = LEVELS[level.n + 1];
+  const terms = level.terms && level.terms.length
+    ? `<div class="terms"><div class="eyebrow">Vocabulary</div><dl>${level.terms.map(t =>
+      `<div><dt>${esc(t.term)}</dt>: <dd>${inline(t.meaning)}</dd></div>`).join("")}</dl></div>`
+    : "";
+  view.innerHTML = `<div class="play">
+    <section class="card lesson">
+      <div class="eyebrow">Chapter ${level.ci + 1} · ${esc(chapter.title)} · Week ${esc(chapter.week)}</div>
+      <div class="chapter-dots">${dots(chapter, level)}</div>
+      <h1>${esc(level.title)}</h1>
+      <div class="prose">${level.lesson}</div>
+      ${terms}
+    </section>
+    <section class="card work">
+      <div class="task prose"><div class="eyebrow">Your task</div>${level.task}</div>
+      <div id="workspace" class="work"></div>
+      <div class="controls">
+        <button class="btn primary" id="check-button" type="button">Check</button>
+        <button class="btn" id="hint-button" type="button">Hint</button>
+        <button class="btn show" id="show-button" type="button" hidden>Show me</button>
+        <span class="keys"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> to check</span>
+      </div>
+      <div id="feedback" aria-live="polite"></div>
+      <div class="hint-box prose" id="hint-box" hidden><div class="eyebrow">Hint</div>${level.hint}</div>
+      <div class="reveal prose" id="reveal" hidden></div>
+      <div class="terminal" id="terminal" hidden><div class="label">Your output</div><pre></pre></div>
+      <div class="record" id="record"></div>
+      <nav class="pager">
+        ${prev ? `<a class="btn quiet" href="#/level/${prev.id}">← Previous</a>` : "<span></span>"}
+        ${next ? `<a class="btn" id="next-link" href="#/level/${next.id}">Next →</a>` : `<a class="btn" href="#/toolbox">Toolbox →</a>`}
+      </nav>
+    </section>
+  </div>`;
+  colorCode(view);
+  const space = SPACES[level.type](level, r, $("#workspace"));
+  current.space = space;
+  $("#check-button").addEventListener("click", doCheck);
+  $("#hint-button").addEventListener("click", () => {
+    const box = $("#hint-box");
+    box.hidden = !box.hidden;
+    if (!box.hidden && !r.finished && !r.hint) { r.hint = true; save(); }
+    renderRecord(level);
+  });
+  $("#show-button").addEventListener("click", () => {
+    if (!r.finished && !r.shown) { r.shown = true; save(); }
+    const box = $("#reveal");
+    box.innerHTML = `<div class="eyebrow">Show me</div>${space.reveal()}`;
+    colorCode(box);
+    box.hidden = false;
+    renderRecord(level);
+  });
+  renderRecord(level);
+  if (space.focus) space.focus();
+}
+
+function renderRecord(level) {
+  const r = rec(level.id);
+  $("#show-button").hidden = !(r.finished || r.misses >= SHOW_AFTER);
+  const parts = [];
+  if (r.finished) {
+    const how = r.result === "shown" ? "finished with Show me" : r.hint ? "solved with a hint" : "solved";
+    parts.push(`You ${how} this level. Practicing it again won't change that.`);
+  } else {
+    if (r.tries) parts.push(`${r.tries} ${r.tries === 1 ? "attempt" : "attempts"} so far`);
+    if (r.shown) parts.push("this level will count as shown");
+    else if (r.hint) parts.push("hint used");
+  }
+  $("#record").textContent = parts.length ? parts.join(" · ").replace(/^./, c => c.toUpperCase()) + (r.finished ? "" : ".") : "";
+}
+
+async function doCheck() {
+  const level = current.level, space = current.space;
+  if (!level || !space || busy) return;
+  const r = rec(level.id);
+  const button = $("#check-button");
+  busy = true;
+  button.disabled = true;
+  button.textContent = "Checking…";
+  let result;
+  try {
+    result = await space.check();
+  } catch (e) {
+    result = { ok: false, message: "Python couldn't be loaded. Check your internet connection and reload the page.", error: "Load", skip: true };
+  } finally {
+    busy = false;
+    button.disabled = false;
+    button.textContent = "Check";
+  }
+  if (current.level !== level) return;   // moved on while checking
+  const wasFinished = !!r.finished;
+  let finishedNow = false;
+  const answer = space.answer().slice(0, MAX_ANSWER);
+  const last = r.attempts[r.attempts.length - 1];
+  // Checking the same answer again right away (an accidental double submit) isn't another attempt
+  const repeat = !!last && last.ok === !!result.ok && sameAnswer(last.answer, answer);
+  if (!result.skip && !wasFinished && !repeat) {
+    r.tries++;
+    if (!result.ok && !r.attempts.some(a => !a.ok && sameAnswer(a.answer, answer))) r.misses++;
+    const attempt = { t: Math.round(r.active_ms / 1000), answer, ok: !!result.ok };
+    if (!result.ok) attempt.error = result.error || "Wrong";
+    r.attempts.push(attempt);
+    if (r.attempts.length > MAX_ATTEMPTS) r.attempts.shift();
+    if (result.ok && !result.partial) {
+      r.finished = iso();
+      r.result = r.shown ? "shown" : "solved";
+      finishedNow = true;
+    }
+    save();
+  }
+  showFeedback(level, result, wasFinished, finishedNow, repeat && !wasFinished);
+  renderRecord(level);
+  renderMeter();
+  $(".lesson .chapter-dots").innerHTML = dots(level.chapter, level);
+}
+
+function showFeedback(level, result, wasFinished, finishedNow, repeat) {
+  const box = $("#feedback");
+  const terminal = $("#terminal");
+  if (result.output !== undefined && (result.output || level.output !== undefined)) {
+    terminal.hidden = false;
+    $("pre", terminal).textContent = result.output || "(nothing was printed)";
+  } else {
+    terminal.hidden = true;
+  }
+  if (!result.ok) {
+    box.className = result.skip ? "feedback info" : "feedback bad";
+    box.innerHTML = `<div class="msg"><p>${result.skip ? "" : "<strong>Not yet.</strong> "}${inline(result.message || "Try again.")}</p>
+      ${repeat ? "<p class=\"note-small\">That's the same answer as last time, so it wasn't counted as a new attempt.</p>" : ""}</div>`;
+    return;
+  }
+  if (result.partial) {
+    box.className = "feedback ok";
+    box.innerHTML = `<div class="msg"><p><strong class="ok-title">Right!</strong> ${inline(result.message || "")}</p></div>`;
+    return;
+  }
+  const next = LEVELS[level.n + 1];
+  const chapterDone = finishedNow && level.chapter.levels.every(l => resultOf(l.id));
+  let note = "";
+  if (wasFinished) note = "<p>Correct again. Your record for this level stays the same.</p>";
+  else if (resultOf(level.id) === "shown") note = "<p>Done. Because you used Show me, this level counts as shown. Come back later and try it from memory.</p>";
+  box.className = "feedback ok pop";
+  box.innerHTML = `${INDY}<div class="msg">
+    <p><strong class="ok-title">${pick(PRAISE)}</strong></p>${note}
+    ${finishedNow ? `<div class="tool-added"><div class="label">Added to your toolbox</div><div class="prose">${level.toolbox}</div></div>` : ""}
+    ${chapterDone ? `<p><strong>You filled the “${esc(level.chapter.title)}” drawer.</strong> <a href="#/toolbox">See your toolbox</a>.</p>` : ""}
+    <p>${next ? `<a class="btn primary" href="#/level/${next.id}">${next.chapter === level.chapter ? "Next level" : "Next chapter"}: ${esc(next.title)} →</a>`
+    : `<a class="btn primary" href="#/toolbox">Open your toolbox →</a>`}</p>
+  </div>`;
+  colorCode(box);
+  const link = $("a.btn.primary", box);
+  if (link) link.focus({ preventScroll: true });
+}
+
+addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && current.level) {
+    e.preventDefault();
+    doCheck();
+  }
+});
+
+/* ---------- the five kinds of workspace ---------- */
+
+function makeEditor(host, value, oneLine, onChange) {
+  const cm = CodeMirror(host, {
+    value,
+    mode: "python",
+    theme: "refresher",
+    lineNumbers: !oneLine,
+    indentUnit: 4,
+    tabSize: 4,
+    indentWithTabs: false,
+    matchBrackets: true,
+    viewportMargin: Infinity,
+    extraKeys: {
+      Tab: c => (c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection("    ", "end")),
+      "Shift-Tab": "indentLess",
+      Enter: oneLine ? () => doCheck() : "newlineAndIndent",
+    },
+  });
+  let marked = null;
+  cm.on("change", () => {
+    if (marked !== null) { cm.removeLineClass(marked, "background", "error-line"); marked = null; }
+    onChange(cm.getValue());
+  });
+  cm.markError = line => {
+    if (line === null || line === undefined) return;
+    marked = cm.getLineHandle(line - 1);
+    if (marked) cm.addLineClass(marked, "background", "error-line");
+  };
+  return cm;
+}
+
+function writeSpace(level, r, el) {
+  const oneLine = level.lines === 1;
+  el.innerHTML = `
+    ${level.given ? `<div><div class="label">Given: this runs before your code</div>${codeBlock(level.given)}</div>` : ""}
+    ${level.input.length ? `<div><div class="label">Input: what the user types when your code calls input()</div><pre><code class="language-text">${esc(level.input.join("\n"))}</code></pre></div>` : ""}
+    ${level.output !== undefined ? `<div class="expected"><div class="label">Expected output</div><pre><code class="language-text">${esc(level.output)}</code></pre></div>` : ""}
+    <div><div class="label">Your code${oneLine ? " (one line; press Enter to check)" : ""}</div><div class="editor${oneLine ? " one-line" : ""}" id="editor"></div></div>`;
+  const cm = makeEditor($("#editor", el), r.draft !== null && typeof r.draft === "string" ? r.draft : level.starter, oneLine, value => {
+    r.draft = value;
+    clearTimeout(writeSpace.timer);
+    writeSpace.timer = setTimeout(save, 500);
+  });
+  return {
+    focus: () => cm.focus(),
+    answer: () => cm.getValue(),
+    async check() {
+      const code = cm.getValue();
+      if (!code.trim()) return { ok: false, skip: true, message: "Type your code first." };
+      const result = await Py.check(level, code);
+      if (result.line) cm.markError(result.line);
+      return result;
+    },
+    reveal: () => `<div class="label">One correct answer</div>${codeBlock(level.solution)}
+      <p>Type it in yourself (don't just paste it), and make sure you understand each part. Then check.</p>`,
+  };
+}
+
+const SENTINEL = "BLANKXQZ";
+
+function fillSpace(level, r, el) {
+  const values = Array.isArray(r.draft) ? r.draft.slice() : level.blanks.map(() => "");
+  let k = 0;
+  const html = highlight(level.code.split("___").join(SENTINEL)).replace(new RegExp(SENTINEL, "g"), () => {
+    const i = k++;
+    const width = Math.max(4, level.blanks[i].length + 2);
+    return `<input class="blank" data-i="${i}" size="${width}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Blank ${i + 1}" value="${esc(values[i])}">`;
+  });
+  el.innerHTML = `${level.given ? `<div><div class="label">Given: this runs first</div>${codeBlock(level.given)}</div>` : ""}
+    ${level.output !== undefined ? `<div class="expected"><div class="label">Expected output</div><pre><code class="language-text">${esc(level.output)}</code></pre></div>` : ""}
+    <div><div class="label">Fill in the blanks</div><pre class="fill"><code>${html}</code></pre></div>`;
+  const inputs = Array.from(el.querySelectorAll(".blank"));
+  inputs.forEach(input => {
+    input.addEventListener("input", () => {
+      values[+input.dataset.i] = input.value;
+      input.classList.remove("ok", "bad");
+      r.draft = values.slice();
+      save();
+    });
+    input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); doCheck(); } });
+  });
+  const norm = s => s.trim().replace(/\s+/g, " ").replace(/'/g, '"');
+  const runs = level.checks.length > 0 || level.output !== undefined;
+  return {
+    focus: () => { const first = inputs.find(i => !i.value) || inputs[0]; if (first) first.focus(); },
+    answer: () => JSON.stringify(values),
+    async check() {
+      if (values.some(v => !v.trim())) return { ok: false, skip: true, message: "Fill in every blank first." };
+      if (runs) {
+        let i = 0;
+        const code = level.code.replace(/___/g, () => values[i++]);
+        return Py.check(level, code);
+      }
+      let right = 0;
+      inputs.forEach((input, i) => {
+        const ok = norm(values[i]) === norm(level.blanks[i]);
+        input.classList.toggle("ok", ok);
+        input.classList.toggle("bad", !ok);
+        if (ok) right++;
+      });
+      if (right === inputs.length) return { ok: true };
+      return { ok: false, error: "Wrong", message: `${right} of ${inputs.length} blanks are right. The wrong ones are marked in red.` };
+    },
+    reveal: () => `<div class="label">The completed code</div>${codeBlock(level.solution)}<p>Fill in the blanks yourself, then check.</p>`,
+  };
+}
+
+/** An answer with the spaces outside of quotes removed, and strings in single quotes. */
+function canonical(s) {
+  s = s.trim();
+  let out = "", i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < s.length && s[j] !== c) j += s[j] === "\\" ? 2 : 1;
+      const body = s.slice(i + 1, j);
+      out += c === '"' && !body.includes("'") ? `'${body}'` : s.slice(i, j + 1);
+      i = j + 1;
+    } else {
+      if (!/\s/.test(c)) out += c;
+      i++;
+    }
+  }
+  return out;
+}
+
+function judgeItem(given, answer) {
+  const g = canonical(given), a = canonical(answer);
+  const cls = answer.match(/^<class '(\w+)'>$/);
+  if (g === a || (cls && g === cls[1]) || (/^[A-Z]\w*Error$/.test(answer) && g.toLowerCase() === a.toLowerCase())) return { ok: true };
+  let note = "";
+  if (/^'.*'$/.test(a) && g === a.slice(1, -1)) note = "A string value needs quotes around it.";
+  else if (g.toLowerCase() === a.toLowerCase()) note = "Check the capital letters.";
+  else if (g !== "" && !isNaN(g) && !isNaN(a) && Number(g) === Number(a)) note = "Right number, but is it an int or a float?";
+  return { ok: false, note };
+}
+
+function predictSpace(level, r, el) {
+  const items = level.items;
+  const draft = r.draft && typeof r.draft === "object" ? r.draft : null;
+  if (items) {
+    const values = draft && Array.isArray(draft) ? draft.slice() : items.map(() => "");
+    el.innerHTML = `${level.code ? `<div><div class="label">Code</div>${codeBlock(level.code)}</div>` : ""}
+      <div><div class="label">${level.code ? "After this code runs, what is the value of each expression?" : "Expression and value"}</div>
+      <div class="items">${items.map((item, i) => `<div class="item">
+        <code>${highlight(item.expr)}</code>
+        <input data-i="${i}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Value of ${esc(item.expr)}" value="${esc(values[i])}">
+        <span class="mark" aria-hidden="true"></span>
+        <div class="note" hidden></div>
+      </div>`).join("")}</div></div>`;
+    const rows = Array.from(el.querySelectorAll(".item"));
+    rows.forEach((row, i) => {
+      const input = $("input", row);
+      input.addEventListener("input", () => {
+        values[i] = input.value;
+        $(".mark", row).textContent = "";
+        $(".note", row).hidden = true;
+        r.draft = values.slice();
+        save();
+      });
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
+          e.preventDefault();
+          const nextRow = rows[i + 1];
+          if (nextRow && !$("input", nextRow).value) $("input", nextRow).focus(); else doCheck();
+        }
+      });
+    });
+    return {
+      focus: () => { const first = rows.map(row => $("input", row)).find(i => !i.value); if (first) first.focus(); },
+      answer: () => JSON.stringify(values),
+      async check() {
+        if (values.some(v => !v.trim())) return { ok: false, skip: true, message: "Answer every item first." };
+        let right = 0;
+        rows.forEach((row, i) => {
+          const verdict = judgeItem(values[i], items[i].answer);
+          const mark = $(".mark", row), note = $(".note", row);
+          mark.textContent = verdict.ok ? "✓" : "✗";
+          mark.className = "mark " + (verdict.ok ? "ok" : "bad");
+          note.textContent = verdict.note || "";
+          note.hidden = !verdict.note;
+          if (verdict.ok) right++;
+        });
+        if (right === rows.length) return { ok: true };
+        return { ok: false, error: "Wrong", message: `${right} of ${rows.length} are right.` };
+      },
+      reveal: () => `<div class="label">The answers</div><pre><code class="language-text">${items.map(item =>
+        esc(`${item.expr}  →  ${item.answer}`)).join("\n")}</code></pre><p>Enter them yourself, and make sure you see why each one is right. Then check.</p>`,
+    };
+  }
+  let text = typeof r.draft === "string" ? r.draft : "";
+  el.innerHTML = `<div><div class="label">Code</div>${codeBlock(level.code)}</div>
+    <div><label class="label" for="answer">What it prints, exactly</label>
+    <textarea id="answer" class="answer-box" rows="${level.output.split("\n").length + 1}" spellcheck="false" autocapitalize="none"></textarea></div>`;
+  const box = $("#answer", el);
+  box.value = text;
+  box.addEventListener("input", () => { text = box.value; r.draft = text; save(); });
+  return {
+    focus: () => box.focus(),
+    answer: () => text,
+    async check() {
+      if (!text.trim()) return { ok: false, skip: true, message: "Type the output first." };
+      if (Py.sameOutput(text, level.output)) return { ok: true };
+      const want = level.output.split("\n"), got = text.replace(/\n+$/, "").split("\n");
+      let line = 0;
+      while (line < want.length && line < got.length && got[line].trimEnd() === want[line].trimEnd()) line++;
+      const where = line < want.length && line < got.length ? `Line ${line + 1} isn't right.`
+        : got.length < want.length ? `The first ${got.length} lines are right, but the program prints more.`
+          : `The program prints only ${want.length} ${want.length === 1 ? "line" : "lines"}.`;
+      return { ok: false, error: "Wrong", message: where };
+    },
+    reveal: () => `<div class="label">The output</div><pre><code class="language-text">${esc(level.output)}</code></pre>
+      <p>Trace the code again to see why, then type it in yourself and check.</p>`,
+  };
+}
+
+const MARK = /\{\{(.+?)\|([\d,]+)\}\}/g;
+
+function clickSpace(level, r, el) {
+  const marks = [];
+  let html = "", last = 0, m;
+  MARK.lastIndex = 0;
+  while ((m = MARK.exec(level.code))) {
+    html += highlight(level.code.slice(last, m.index));
+    const k = marks.length;
+    marks.push({ text: m[1], steps: m[2].split(",").map(Number) });
+    html += `<button type="button" class="tok" data-k="${k}" aria-pressed="false">${highlight(m[1])}</button>`;
+    last = MARK.lastIndex;
+  }
+  html += highlight(level.code.slice(last));
+  let step = 0;
+  const picked = new Set();
+  el.innerHTML = `<div class="clickable"><pre><code>${html}</code></pre></div>
+    <ol class="step-list">${level.steps.map((s, i) => `<li data-s="${i}">${s.replace(/^<p>|<\/p>$/g, "")}</li>`).join("")}</ol>`;
+  const tokens = Array.from(el.querySelectorAll(".tok"));
+  const lis = Array.from(el.querySelectorAll(".step-list li"));
+  const paint = () => {
+    lis.forEach((li, i) => { li.className = i < step ? "done" : i === step ? "current" : ""; });
+    tokens.forEach((t, k) => {
+      t.classList.toggle("picked", picked.has(k));
+      t.setAttribute("aria-pressed", picked.has(k) ? "true" : "false");
+    });
+  };
+  tokens.forEach((t, k) => t.addEventListener("click", () => {
+    if (picked.has(k)) picked.delete(k); else picked.add(k);
+    t.classList.remove("target");
+    paint();
+  }));
+  paint();
+  const targets = () => new Set(marks.map((mk, k) => (mk.steps.includes(step + 1) ? k : -1)).filter(k => k >= 0));
+  return {
+    focus: () => {},
+    answer: () => `step ${step + 1}: ` + Array.from(picked).sort((a, b) => a - b).map(k => marks[k].text).join(", "),
+    async check() {
+      if (!picked.size) return { ok: false, skip: true, message: "Click at least one part of the code first." };
+      const want = targets();
+      const right = Array.from(picked).filter(k => want.has(k)).length;
+      const wrong = picked.size - right;
+      if (!wrong && right === want.size) {
+        tokens.forEach((t, k) => { if (want.has(k)) t.classList.add("found"); t.classList.remove("target"); });
+        picked.clear();
+        step++;
+        paint();
+        if (step < level.steps.length) return { ok: true, partial: true, message: "On to the next step." };
+        step = level.steps.length;
+        return { ok: true };
+      }
+      const all = `there ${want.size === 1 ? "is" : "are"} ${want.size} in all`;
+      return { ok: false, error: "Wrong", message: `You picked ${right} right and ${wrong} wrong, and ${all}.` };
+    },
+    reveal: () => {
+      const want = targets();
+      tokens.forEach((t, k) => t.classList.toggle("target", want.has(k)));
+      return step < level.steps.length
+        ? "<p>The answer for this step is outlined in gold. Click those parts yourself, then check.</p>"
+        : "<p>You have finished every step.</p>";
+    },
+  };
+}
+
+function chooseSpace(level, r, el) {
+  const chosen = Array.isArray(r.draft) ? r.draft.slice() : level.questions.map(() => null);
+  el.innerHTML = `<div class="questions">${level.questions.map((q, qi) => `<div class="question" data-q="${qi}">
+      <div class="prompt prose">${q.prompt}</div>
+      <div class="options" role="group">${q.options.map((o, oi) => `<button type="button" class="option" data-o="${oi}"
+        aria-pressed="${chosen[qi] === oi}"><span class="radio" aria-hidden="true"></span><span>${o}</span></button>`).join("")}</div>
+    </div>`).join("")}</div>`;
+  colorCode(el);
+  const groups = Array.from(el.querySelectorAll(".question"));
+  groups.forEach((g, qi) => g.querySelectorAll(".option").forEach(btn => btn.addEventListener("click", () => {
+    chosen[qi] = +btn.dataset.o;
+    g.querySelectorAll(".option").forEach(b => { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); b.classList.remove("ok", "bad"); });
+    r.draft = chosen.slice();
+    save();
+  })));
+  return {
+    focus: () => {},
+    answer: () => JSON.stringify(chosen.map((c, qi) => (c === null ? null : plain(level.questions[qi].options[c])))),
+    async check() {
+      if (chosen.some(c => c === null)) return { ok: false, skip: true, message: "Answer every question first." };
+      let right = 0;
+      groups.forEach((g, qi) => {
+        const ok = chosen[qi] === level.questions[qi].answer;
+        if (ok) right++;
+        g.querySelectorAll(".option").forEach(b => {
+          b.classList.remove("ok", "bad");
+          if (+b.dataset.o === chosen[qi]) b.classList.add(ok ? "ok" : "bad");
+        });
+      });
+      if (right === groups.length) return { ok: true };
+      return { ok: false, error: "Wrong", message: `${right} of ${groups.length} are right. The wrong choices are marked in red.` };
+    },
+    reveal: () => {
+      groups.forEach((g, qi) => g.querySelectorAll(".option").forEach(b =>
+        b.classList.toggle("answer", +b.dataset.o === level.questions[qi].answer)));
+      return "<p>The right answers are outlined in gold. Choose them yourself, then check.</p>";
+    },
+  };
+}
+
+const SPACES = { write: writeSpace, fill: fillSpace, predict: predictSpace, click: clickSpace, choose: chooseSpace };
+
+/* ---------- toolbox ---------- */
+
+function renderToolbox() {
+  const c = counts();
+  view.innerHTML = `<div class="toolbox-head">
+      <div><h1>Your toolbox</h1>
+      <p>Every level you finish adds a tool here. Use this page as a reference when you're solving problems,
+      and to see what you still have left to practice.</p></div>
+      <div class="row"><button class="btn" id="print-button" type="button">Print</button>
+      <a class="btn primary" href="#/level/${firstUnfinished().id}">${c.unfinished ? "Keep going" : "Review a level"} →</a></div>
+    </div>
+    <div class="drawers">${CHAPTERS.map((chapter, ci) => {
+      const done = chapter.levels.filter(level => resultOf(level.id));
+      const terms = done.flatMap(level => level.terms || []);
+      return `<section class="card drawer-card${done.length === chapter.levels.length ? " full" : ""}">
+        <h2>${ci + 1}. ${esc(chapter.title)} <span>Week ${esc(chapter.week)} · ${done.length} of ${chapter.levels.length} tools</span></h2>
+        <div class="tools">${chapter.levels.map(level => resultOf(level.id)
+          ? `<div class="tool"><div class="prose">${level.toolbox}</div><a class="from" href="#/level/${level.id}">${esc(level.title)}</a></div>`
+          : `<div class="tool locked"><span>Finish <a href="#/level/${level.id}">${esc(level.title)}</a> to add this tool.</span></div>`).join("")}</div>
+        ${terms.length ? `<dl class="glossary">${terms.map(t => `<div><dt>${esc(t.term)}</dt>: <dd>${inline(t.meaning)}</dd></div>`).join("")}</dl>` : ""}
+      </section>`;
+    }).join("")}</div>`;
+  colorCode(view);
+  $("#print-button").addEventListener("click", () => window.print());
+}
+
+/* ---------- progress file ---------- */
+
+async function checksum(data) {
+  if (!(window.crypto && crypto.subtle)) return "unavailable";
+  const bytes = new TextEncoder().encode(SALT + JSON.stringify(data));
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+}
+
+async function exportData() {
+  const c = counts();
+  const levels = {};
+  for (const level of LEVELS) {
+    const r = state.levels[level.id];
+    if (!r) continue;
+    levels[level.id] = {
+      result: r.result || "unfinished",
+      hint: r.hint,
+      shown: r.shown,
+      first_seen: r.first_seen,
+      finished: r.finished,
+      active_seconds: Math.round(r.active_ms / 1000),
+      tries: r.tries,
+      attempts: r.attempts,
+    };
+  }
+  const data = {
+    app: APP,
+    version: VERSION,
+    student: { name: state.student.name, eid: state.student.eid },
+    install: state.install,
+    created: state.created,
+    exported: iso(),
+    total_levels: LEVELS.length,
+    summary: {
+      solved: c.solved, hinted: c.hinted, shown: c.shown, unfinished: c.unfinished, attempts: c.attempts,
+      active_minutes: Math.round(state.active_ms / 60000), days_played: state.days.length,
+    },
+    days: state.days.slice(),
+    levels,
+  };
+  data.checksum = await checksum(data);
+  return data;
+}
+
+function importData(data) {
+  if (!data || data.app !== APP || typeof data.levels !== "object") throw new Error("This isn't a Python Refresher progress file.");
+  let taken = 0;
+  for (const [id, lv] of Object.entries(data.levels)) {
+    if (!BY_ID[id]) continue;
+    const mine = state.levels[id];
+    const attempts = Array.isArray(lv.attempts) ? lv.attempts : [];
+    const theirs = {
+      first_seen: lv.first_seen, finished: lv.finished || null, result: lv.result === "unfinished" ? null : lv.result,
+      hint: !!lv.hint, shown: !!lv.shown, active_ms: (lv.active_seconds || 0) * 1000, tries: lv.tries || attempts.length,
+      misses: distinctMisses(attempts), attempts, draft: null,
+    };
+    if (!mine || (!mine.finished && (theirs.finished || theirs.tries > mine.tries))) {
+      state.levels[id] = theirs;
+      taken++;
+    }
+  }
+  for (const day of data.days || []) if (!state.days.includes(day)) state.days.push(day);
+  state.days.sort();
+  if (data.summary) state.active_ms = Math.max(state.active_ms, (data.summary.active_minutes || 0) * 60000);
+  if (data.student && !state.student.eid) state.student = { name: data.student.name || "", eid: data.student.eid || "" };
+  save();
+  return taken;
+}
+
+function download(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const dialog = $("#dialog");
+
+function openProgress() {
+  const c = counts();
+  dialog.innerHTML = `<form method="dialog" class="dialog-body">
+    <h2>Your progress</h2>
+    <div class="stats">
+      <div class="stat"><b>${c.solved}</b><span>solved${c.hinted ? ` (${c.hinted} with a hint)` : ""}</span></div>
+      <div class="stat"><b>${c.shown}</b><span>finished with Show me</span></div>
+      <div class="stat"><b>${c.unfinished}</b><span>still to do</span></div>
+      <div class="stat"><b>${c.attempts}</b><span>attempts</span></div>
+      <div class="stat"><b>${minutes(state.active_ms)}</b><span>active time</span></div>
+      <div class="stat"><b>${state.days.length}</b><span>${state.days.length === 1 ? "day" : "days"}</span></div>
+    </div>
+    <p class="note-small">Active time counts only while you are typing or clicking here. The progress file records each level's result,
+    your attempts, and the time you spent, which your instructor uses for participation credit.</p>
+    ${studentFields()}
+    <div class="row">
+      <button class="btn primary" id="download-button" type="button">Download progress file</button>
+      <button class="btn" value="close">Close</button>
+    </div>
+    <p class="note-small" id="download-note" aria-live="polite"></p>
+    <div>
+      <div class="label">Moving to another computer?</div>
+      <p class="note-small">Download your file here, then load it on the other computer. Levels you finished on either one are kept.</p>
+      <div class="row" style="margin-top:6px">
+        <label class="btn" for="load-file">Load a progress file</label>
+        <input type="file" id="load-file" accept=".json,application/json" hidden>
+      </div>
+      <p class="note-small" id="load-note" aria-live="polite"></p>
+    </div>
+  </form>`;
+  $("#download-button", dialog).addEventListener("click", async () => {
+    if (!readStudent(true, dialog)) {
+      $("#download-note", dialog).textContent = "Enter your name and JMU eID first.";
+      return;
+    }
+    const data = await exportData();
+    download(`${APP}-${state.student.eid}.json`, JSON.stringify(data, null, 1));
+    $("#download-note", dialog).textContent = "Downloaded. Submit this file to the assignment on Gradescope.";
+  });
+  $("#load-file", dialog).addEventListener("change", async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const taken = importData(JSON.parse(await file.text()));
+      $("#load-note", dialog).textContent = `Loaded. ${taken} ${taken === 1 ? "level was" : "levels were"} updated from the file.`;
+      route();
+    } catch (err) {
+      $("#load-note", dialog).textContent = err.message || "That file couldn't be read.";
+    }
+  });
+  dialog.showModal();
+}
+
+$("#progress-button").addEventListener("click", openProgress);
+
+/* ---------- start ---------- */
+
+for (const svg of document.querySelectorAll("[data-indy]")) svg.outerHTML = INDY;
+addEventListener("hashchange", () => { if (dialog.open) dialog.close(); route(); });
+route();
+Py.load().catch(() => { /* reported when the student first checks */ });

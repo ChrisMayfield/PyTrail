@@ -1,0 +1,418 @@
+---
+id: logic
+title: Decisions
+week: 4
+---
+
+Boolean expressions and if statements let a program choose what to do.
+
+## Boolean expressions
+id: logic-booleans
+type: predict
+
+A **Boolean expression** evaluates to `True` or `False`.
+The **comparison operators** are `==`, `!=`, `<`, `<=`, `>`, and `>=`.
+Notice that `==` compares two values, while `=` assigns one.
+
+The **logical operators** combine Boolean values:
+
+- `a and b` is `True` only when both are `True`.
+- `a or b` is `True` when at least one is `True`.
+- `not a` flips `True` and `False`.
+
+Python evaluates `not` first, then `and`, then `or`.
+It also **short-circuits**: if the left side of `or` is `True`, the right side is never evaluated, because the answer is already known.
+
+### Task
+What does each expression evaluate to?
+
+### Items
+```python
+5 > 3
+5 == 5.0
+5 != 5
+"apple" < "banana"
+3 > 2 and 2 > 5
+not 3 > 2 or 1 == 1
+True or 1 / 0
+```
+
+### Hint
+In the second to last one, `not` applies only to `3 > 2`. In the last one, does Python ever reach `1 / 0`?
+
+### Toolbox
+```python
+x == y      # equal (not =)
+x != y      # not equal
+a and b     # both
+a or b      # at least one
+not a       # the opposite
+```
+Compare values and combine conditions.
+
+### Terms
+- **Boolean expression**: an expression whose value is `True` or `False`.
+- **comparison operator**: `==`, `!=`, `<`, `<=`, `>`, or `>=`.
+- **logical operator**: `and`, `or`, or `not`.
+- **short-circuit**: stopping as soon as the result of `and` or `or` is known.
+
+## Even or odd
+id: logic-even-odd
+type: write
+require: if, else
+
+An **if statement** runs a block of code only when its **condition** is `True`.
+An `else` block runs when it is `False`.
+The **body** of each **branch** is indented under a line that ends with a colon:
+
+```python
+if temperature > 90:
+    advice = "stay inside"
+else:
+    advice = "go outside"
+```
+
+A number is even when its remainder after dividing by 2 is 0.
+
+### Task
+Use an if statement with an else branch to assign `"even"` or `"odd"` to a variable named `kind`, depending on the value of `n`.
+
+### Given
+```python
+n = 7
+```
+
+### Solution
+```python
+if n % 2 == 0:
+    kind = "even"
+else:
+    kind = "odd"
+```
+
+### Check
+```python
+expect("kind", kind, "odd")
+```
+
+### Check
+```python
+n = 10
+...
+expect("kind", kind, "even")
+```
+
+### Check
+```python
+n = 0
+...
+expect("kind", kind, "even")
+```
+
+### Hint
+The condition is `n % 2 == 0`. Remember the colons and the indentation.
+
+### Toolbox
+```python
+if n % 2 == 0:
+    kind = "even"
+else:
+    kind = "odd"
+```
+Choose between two branches.
+
+### Terms
+- **condition**: the Boolean expression that decides whether a branch runs.
+- **branch**: one of the alternative blocks of an if statement.
+- **body**: the indented block of code under a line that ends with a colon.
+
+## Letter grades
+id: logic-grade
+type: write
+require: elif
+
+When there are more than two cases, use `elif` ("else if").
+Python checks the conditions from top to bottom and runs only the **first** branch whose condition is true, so the branches are **mutually exclusive**.
+That is why the second condition below doesn't need to say `size < 10`:
+
+```python
+if size >= 10:
+    label = "large"
+elif size >= 5:
+    label = "medium"
+else:
+    label = "small"
+```
+
+### Task
+Assign a letter grade to a variable named `letter`, based on `score`: `"A"` for 90 and above, `"B"` for 80 to 89, `"C"` for 70 to 79, and `"F"` for anything below 70.
+
+### Given
+```python
+score = 85
+```
+
+### Solution
+```python
+if score >= 90:
+    letter = "A"
+elif score >= 80:
+    letter = "B"
+elif score >= 70:
+    letter = "C"
+else:
+    letter = "F"
+```
+
+### Check
+```python
+expect("letter", letter, "B")
+```
+
+### Check
+```python
+score = 90
+...
+expect("letter when score is 90", letter, "A")
+```
+
+### Check
+```python
+score = 79
+...
+expect("letter when score is 79", letter, "C")
+```
+
+### Check
+```python
+score = 70
+...
+expect("letter when score is 70", letter, "C")
+```
+
+### Check
+```python
+score = 12
+...
+expect("letter when score is 12", letter, "F")
+```
+
+### Hint
+Start with the highest grade, and use `>=` so that 90, 80, and 70 land in the right branch.
+
+### Toolbox
+```python
+if score >= 90:
+    letter = "A"
+elif score >= 80:
+    letter = "B"
+else:
+    letter = "C"
+```
+Choose one of several branches.
+
+### Terms
+- **mutually exclusive**: only one of the branches can run.
+
+## In range
+id: logic-range
+type: write
+lines: 1
+forbid: if
+
+You can assign the result of a Boolean expression directly to a variable, without an if statement:
+
+```python
+is_teen = age >= 13 and age <= 19
+```
+
+Python also lets you **chain** comparisons, which reads like math: `13 <= age <= 19`.
+
+### Task
+Without using an if statement, assign to `in_range` a Boolean expression that is `True` when `n` is between 1 and 10, inclusive, and `False` otherwise.
+
+### Given
+```python
+n = 5
+```
+
+### Solution
+```python
+in_range = 1 <= n <= 10
+```
+
+### Check
+```python
+expect("in_range", in_range, True)
+```
+
+### Check
+```python
+n = 1
+...
+expect("in_range when n is 1", in_range, True)
+```
+
+### Check
+```python
+n = 10
+...
+expect("in_range when n is 10", in_range, True)
+```
+
+### Check
+```python
+n = 0
+...
+expect("in_range when n is 0", in_range, False)
+```
+
+### Check
+```python
+n = 11
+...
+expect("in_range when n is 11", in_range, False)
+```
+
+### Hint
+"Inclusive" means 1 and 10 themselves count, so use `<=`.
+
+### Toolbox
+```python
+in_range = 1 <= n <= 10
+```
+Store the result of a condition.
+
+### Terms
+- **inclusive**: including the endpoints, so 1 and 10 count as between 1 and 10.
+
+## Nested ifs
+id: logic-nested
+type: predict
+
+An if statement can go inside the body of another one.
+The inner condition is checked only when the outer branch runs.
+Follow the indentation to see which `else` belongs to which `if`.
+
+### Task
+What does this program print?
+
+### Code
+```python
+temp = 75
+raining = True
+if temp > 80:
+    print("hot")
+elif temp > 60:
+    if raining:
+        print("warm and wet")
+    else:
+        print("warm and dry")
+else:
+    print("cool")
+print("done")
+```
+
+### Hint
+Find the first condition that is true at the outer level, then look inside that branch only. The last line isn't inside any branch.
+
+### Toolbox
+```python
+if outer:
+    if inner:
+        ...
+```
+Put a decision inside a decision.
+
+### Terms
+- **nested**: placed inside the body of another statement.
+
+## Truthy and falsy
+id: logic-truthy
+type: click
+
+A condition doesn't have to be a `bool`.
+Python treats some values as false, called **falsy**: `False`, `None`, zero (`0`, `0.0`), and empty things (`""`, `[]`).
+Every other value is **truthy**.
+That allows short tests such as:
+
+```python
+if name:
+    print(f"Hello, {name}!")
+else:
+    print("Hello, stranger!")
+```
+
+### Task
+Here is a list of values.
+
+### Code
+```python
+values = [{{0|1}}, {{1|0}}, {{""|1}}, {{" "|0}}, {{"0"|0}}, {{None|1}}, {{[]|1}}, {{[0]|0}}, {{-1|0}}, {{0.0|1}}, {{False|1}}]
+```
+
+### Step
+Click every value that Python treats as **false** in a condition.
+
+### Hint
+Only zeros, empty strings, empty lists, `None`, and `False` are falsy. A string with a space in it isn't empty.
+
+### Toolbox
+```python
+if items:          # not empty
+    ...
+```
+Falsy: `False`, `None`, `0`, `0.0`, `""`, `[]`.
+
+### Terms
+- **falsy**: treated as `False` in a condition.
+- **truthy**: treated as `True` in a condition.
+
+## Read the documentation
+id: logic-help
+type: choose
+
+Calling `help()` on a function shows its **documentation**: how to call it and what it returns.
+Try it in the Thonny shell; it works on built-in functions and on functions you write with a docstring.
+Here is part of what `help(round)` shows:
+
+```text
+round(number, ndigits=None)
+    Round a number to a given precision in decimal digits.
+
+    The return value is an integer if ndigits is omitted or None.
+    Otherwise the return value has the same type as the number.
+```
+
+### Task
+Answer from the documentation above.
+
+### Question
+What does `help(round)` do?
+- [x] Shows the documentation of `round`
+- [ ] Rounds a number and shows the steps
+- [ ] Lists all the arguments `round` was called with
+
+### Question
+What type does `round(7.6)` return?
+- [x] `int`
+- [ ] `float`
+- [ ] `str`
+
+### Question
+What type does `round(7.654, 2)` return?
+- [ ] `int`
+- [x] `float`
+- [ ] `str`
+
+### Hint
+In the first line, `ndigits=None` means the second argument may be left out. Is it left out in `round(7.6)`?
+
+### Toolbox
+```python
+help(round)
+```
+Read the documentation of a function.
+
+### Terms
+- **documentation**: a description of how to use a function, shown by `help()`.

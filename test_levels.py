@@ -1,0 +1,147 @@
+"""Check that every level can be solved, and that its checks catch a wrong answer.
+
+The Write and Fill solutions are run twice: with real Python here, and with
+Skulpt in Node (as the app runs them) when Node is installed.
+"""
+
+import contextlib
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import urllib.request
+
+import pytest
+
+import build
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CACHE = os.path.join(HERE, ".cache")
+SKULPT = "https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/"
+
+CHAPTERS = build.load_chapters()
+LEVELS = [level for chapter in CHAPTERS for level in chapter["levels"]]
+RUNNABLE = [
+    level for level in LEVELS
+    if level["type"] == "write" or (level["type"] == "fill" and (level["checks"] or "output" in level))
+]
+
+
+def expect(label, actual, expected):
+    if type(actual) is type(expected) and actual == expected:
+        return
+    raise AssertionError(f"{label} should be {expected!r}, but it is {actual!r}.")
+
+
+def strip_code(code):
+    return re.sub(r'("""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\')|#[^\n]*',
+                  lambda m: '""' if m.group(1) else "", code)
+
+
+def uses(code, pattern):
+    for p in pattern.split("|"):
+        if re.fullmatch(r"\w+", p):
+            if re.search(rf"\b{p}\b", strip_code(code)):
+                return True
+        elif p in re.sub(r"#[^\n]*", "", code):
+            return True
+    return False
+
+
+def run(program, level):
+    # Run a program the way the app does, in a folder holding the level's files
+    feed = iter(level["input"])
+    out = io.StringIO()
+    space = {"__name__": "__main__", "input": lambda prompt="": print(prompt, end="") or next(feed),
+             "expect": expect, "printed": out.getvalue}
+    folder = tempfile.mkdtemp()
+    for name, text in level.get("files", {}).items():
+        with open(os.path.join(folder, name), "w") as file:
+            file.write(text)
+    cwd = os.getcwd()
+    try:
+        os.chdir(folder)
+        with contextlib.redirect_stdout(out):
+            exec(program, space)
+    finally:
+        os.chdir(cwd)
+        shutil.rmtree(folder)
+    return out.getvalue()
+
+
+def passes(level, code):
+    # None if code passes the level, or else what went wrong
+    given = level["given"] + "\n" if level["given"] else ""
+    try:
+        output = run(given + code, level)
+        if "output" in level and output.rstrip() != level["output"].rstrip():
+            return f"output {output!r}"
+        for template in level["checks"]:
+            lines = template.split("\n")
+            if "..." in [line.strip() for line in lines]:
+                at = [line.strip() for line in lines].index("...")
+                program = "\n".join(lines[:at] + [code] + lines[at + 1:])
+            else:
+                program = given + code + "\n" + template
+            run(program, level)
+    except Exception as error:
+        return f"{type(error).__name__}: {error}"
+    return None
+
+
+@pytest.mark.parametrize("level", RUNNABLE, ids=lambda level: level["id"])
+def test_solution_passes(level):
+    assert passes(level, level["solution"]) is None
+    for pattern in level.get("require", []):
+        assert uses(level["solution"], pattern), f"solution doesn't use {pattern}"
+    for pattern in level.get("forbid", []):
+        assert not uses(level["solution"], pattern), f"solution uses {pattern}"
+
+
+@pytest.mark.parametrize("level", RUNNABLE, ids=lambda level: level["id"])
+def test_checks_catch_empty_answer(level):
+    assert passes(level, level["starter"] or "pass") is not None
+
+
+@pytest.mark.parametrize("level", [lv for lv in LEVELS if lv["type"] == "predict"], ids=lambda lv: lv["id"])
+def test_predict_has_answers(level):
+    if "items" in level:
+        assert level["items"] and all(item["answer"] for item in level["items"])
+    else:
+        assert level["output"]
+
+
+def skulpt_folder():
+    # Download Skulpt into .cache the first time, or None if that fails
+    os.makedirs(CACHE, exist_ok=True)
+    for name in ("skulpt.min.js", "skulpt-stdlib.js"):
+        target = os.path.join(CACHE, name)
+        if not os.path.exists(target):
+            try:
+                urllib.request.urlretrieve(SKULPT + name, target)
+            except OSError:
+                return None
+    return CACHE
+
+
+@pytest.fixture(scope="module")
+def skulpt_results():
+    if not shutil.which("node"):
+        pytest.skip("Node is not installed")
+    folder = skulpt_folder()
+    if folder is None:
+        pytest.skip("couldn't download Skulpt")
+    build.main()
+    result = subprocess.run(["node", os.path.join(HERE, "check_levels.js"), folder],
+                            capture_output=True, text=True, check=True, cwd=HERE)
+    return json.loads(result.stdout)
+
+
+@pytest.mark.parametrize("level", RUNNABLE, ids=lambda level: level["id"])
+def test_skulpt(level, skulpt_results):
+    result = skulpt_results[level["id"]]
+    assert result["solution"]["ok"], result["solution"]
+    assert not result["empty"]["ok"], "the checks pass an empty answer in Skulpt"

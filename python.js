@@ -1,0 +1,291 @@
+/* Runs and checks Python code with Skulpt, in the browser or in Node (for the tests). */
+(function (root) {
+  "use strict";
+
+  const SKULPT = "https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js";
+  const SKULPT_LIB = "https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js";
+  const TIME_LIMIT = 3000;   // milliseconds
+  const MAX_LINES = 500;     // lines of output before a program is stopped
+  const MAIN = "<stdin>.py"; // the file name Skulpt gives the program it runs
+
+  // Helpers for the checks, imported in front of every check
+  const CHECK_PY = `
+import _io
+
+
+def expect(label, actual, expected):
+    if type(actual) == type(expected) and actual == expected:
+        return
+    message = label + " should be " + repr(expected) + ", but it is " + repr(actual) + "."
+    if actual is None:
+        message += " (Is a return statement missing?)"
+    raise AssertionError(message)
+
+
+def printed():
+    return _io.printed()
+`;
+
+  // Python's json module isn't in Skulpt, so loads() uses the browser's JSON.parse
+  const JSON_JS = `var $builtinmodule = function (name) {
+  return {
+    loads: new Sk.builtin.func(function (s) {
+      var v;
+      try { v = JSON.parse(Sk.ffi.remapToJs(s)); }
+      catch (e) { throw new Sk.builtin.ValueError("invalid JSON: " + e.message); }
+      return Sk.ffi.remapToPy(v);
+    })
+  };
+};`;
+
+  // Access to the in-memory files and the output so far
+  const IO_JS = `var $builtinmodule = function (name) {
+  return {
+    save: new Sk.builtin.func(function (n, t) {
+      Sk.refresher.files[Sk.ffi.remapToJs(n)] = Sk.ffi.remapToJs(t);
+      return Sk.builtin.none.none$;
+    }),
+    exists: new Sk.builtin.func(function (n) {
+      return Sk.ffi.remapToPy(Sk.refresher.files[Sk.ffi.remapToJs(n)] !== undefined);
+    }),
+    printed: new Sk.builtin.func(function () {
+      return Sk.ffi.remapToPy(Sk.refresher.output);
+    })
+  };
+};`;
+
+  // Skulpt can only open files for reading, so writing goes to the in-memory files
+  const OPEN_PY = `
+import _io
+
+_open = open
+
+
+class _WriteFile:
+    def __init__(self, name, mode):
+        self.name = name
+        self.parts = []
+        self.closed = False
+        if mode == "a" and _io.exists(name):
+            with _open(name) as file:
+                self.parts.append(file.read())
+
+    def write(self, text):
+        if not isinstance(text, str):
+            raise TypeError("write() argument must be str, not " + type(text).__name__)
+        self.parts.append(text)
+        return len(text)
+
+    def close(self):
+        _io.save(self.name, "".join(self.parts))
+        self.closed = True
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        self.close()
+
+
+def open(name, mode="r", encoding=None):
+    if mode in ("w", "a"):
+        return _WriteFile(name, mode)
+    if mode not in ("r", "rt"):
+        raise ValueError("this app can open files only with mode 'r', 'w', or 'a'")
+    if not _io.exists(name):
+        raise FileNotFoundError("No such file or directory: " + repr(name))
+    return _open(name)
+`;
+
+  let ready = null;
+
+  /** Load Skulpt (in the browser) and add the app's modules to its library. */
+  function load() {
+    if (ready) return ready;
+    const script = src => new Promise((resolve, reject) => {
+      const tag = document.createElement("script");
+      tag.src = src;
+      tag.onload = resolve;
+      tag.onerror = () => reject(new Error("Couldn't load " + src));
+      document.head.appendChild(tag);
+    });
+    const loading = typeof Sk !== "undefined" ? Promise.resolve() : script(SKULPT).then(() => script(SKULPT_LIB));
+    ready = loading.then(() => {
+      const lib = Sk.builtinFiles.files;
+      lib["src/lib/json/__init__.js"] = JSON_JS;
+      lib["src/lib/_io.js"] = IO_JS;
+      lib["src/lib/_check.py"] = CHECK_PY;
+      lib["src/lib/_open.py"] = OPEN_PY;
+      Sk.refresher = { files: {}, output: "" };
+    });
+    return ready;
+  }
+
+  /** Configure Skulpt for one run. */
+  function configure(inputs, files) {
+    const queue = inputs.slice();
+    let lines = 0;
+    Sk.refresher = { files: Object.assign({}, files), output: "", tooMuch: false };
+    Sk.configure({
+      output: text => {
+        Sk.refresher.output += text;
+        lines += (text.match(/\n/g) || []).length;
+        if (lines > MAX_LINES) {
+          Sk.refresher.tooMuch = true;
+          throw new Error("too much output");
+        }
+      },
+      read: name => {
+        if (Sk.refresher.files[name] !== undefined) return Sk.refresher.files[name];
+        if (Sk.builtinFiles.files[name] === undefined) throw new Error("File not found: " + name);
+        return Sk.builtinFiles.files[name];
+      },
+      inputfun: prompt => {
+        if (!queue.length) throw new Sk.builtin.EOFError("the program asked for more input than this level gives it");
+        return queue.shift();
+      },
+      inputfunTakesPrompt: false,
+      __future__: Sk.python3,
+      execLimit: TIME_LIMIT,
+      yieldLimit: 100,
+    });
+  }
+
+  /**
+   * Run a program. Returns {output, error}, where error is null or
+   * {name, message, line} with line counted in the program that ran.
+   */
+  async function run(code, inputs = [], files = {}) {
+    await load();
+    configure(inputs, files);
+    const program = "import _open\nopen = _open.open\n" + code;
+    const shift = 2;   // lines added in front
+    try {
+      await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody("<stdin>", false, program, true));
+      return { output: Sk.refresher.output, error: null, files: Sk.refresher.files };
+    } catch (e) {
+      const output = Sk.refresher.output;
+      if (Sk.refresher.tooMuch) {
+        return { output, error: { name: "TooMuchOutput", message: `printed more than ${MAX_LINES} lines`, line: null } };
+      }
+      const name = e.tp$name || "Error";
+      let message = "";
+      try { message = e.args ? Sk.ffi.remapToJs(e.args).join(", ") : String(e); } catch (x) { message = String(e); }
+      const frame = (e.traceback || []).find(f => f.filename === MAIN);
+      const line = frame && frame.lineno > shift ? frame.lineno - shift : null;
+      return { output, error: { name, message, line }, files: Sk.refresher.files };
+    }
+  }
+
+  const lineCount = text => (text ? text.split("\n").length : 0);
+
+  /** Build the program for one check: the template's setup, the student's code, then the asserts. */
+  function compose(level, code, template) {
+    const parts = template.split("\n");
+    const at = parts.findIndex(line => line.trim() === "...");
+    let before, after;
+    if (at >= 0) {
+      before = parts.slice(0, at).join("\n");
+      after = parts.slice(at + 1).join("\n");
+    } else {
+      before = level.given || "";
+      after = template;
+    }
+    const head = "from _check import expect, printed\n" + (before ? before + "\n" : "");
+    return { program: head + code + "\n" + after, start: lineCount(head) + 1 - (head.endsWith("\n") ? 1 : 0) };
+  }
+
+  // Words that need whole-word matching; anything else is matched as text
+  const WORD = /^\w+$/;
+
+  /** Remove comments and the insides of strings, so "if" in a comment doesn't count. */
+  function stripCode(code) {
+    return code.replace(/("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|#[^\n]*/g,
+      (m, str) => (str ? '""' : ""));
+  }
+
+  function uses(code, pattern) {
+    return pattern.split("|").some(p => {
+      if (WORD.test(p)) return new RegExp("\\b" + p + "\\b").test(stripCode(code));
+      return code.replace(/#[^\n]*/g, "").includes(p);
+    });
+  }
+
+  /**
+   * Explain an error the way Python names it, followed by a hint in plain language.
+   * Skulpt's own wording is kept only where it matches CPython's; its syntax error
+   * messages ("bad input") don't, so those get a hint instead.
+   */
+  function explain(error, start, length) {
+    let line = error.line;
+    if (line !== null) line = line - start + 1;
+    const inCode = line !== null && line >= 1 && line <= length;
+    const head = `${error.name}${inCode ? ` on line ${line}` : ""}`;
+    const at = inCode ? line : null;
+    switch (error.name) {
+      case "SyntaxError":
+      case "IndentationError":
+        return { line: at, text: `${head}: Python couldn't understand ${inCode ? "this line" : "your code"}. ` +
+          "Look for a missing colon, parenthesis, or quote, a misspelled keyword, or indentation that doesn't line up." };
+      case "NameError": {
+        const m = error.message.match(/name '(\w+)' is not defined/);
+        const n = m ? m[1] : "a name";
+        return { line: at, text: `${head}: name '${n}' is not defined. ` + (inCode
+          ? `Is \`${n}\` spelled the same everywhere, and assigned before this line?`
+          : `Your code didn't create \`${n}\`; it must be spelled exactly as in the task.`) };
+      }
+      case "TimeLimitError":
+        return { line: null, text: "Your code ran for more than 3 seconds, so it was stopped. Is there a loop that never ends?" };
+      case "TooMuchOutput":
+        return { line: null, text: `Your code printed more than ${MAX_LINES} lines, so it was stopped. Is there a loop that never ends?` };
+      case "EOFError":
+        return { line: at, text: `${head}: your code called input() more times than this level types for it.` };
+      default:
+        return { line: at, text: `${head}: ${error.message}` };
+    }
+  }
+
+  function sameOutput(actual, expected) {
+    const clean = s => s.replace(/\r/g, "").split("\n").map(l => l.trimEnd()).join("\n").replace(/\n+$/, "");
+    return clean(actual) === clean(expected);
+  }
+
+  /**
+   * Check a Write or Fill level. Returns {ok, output, message, line, error}:
+   * output is what the student's code printed with the level's own setup.
+   */
+  async function check(level, code) {
+    for (const p of level.require || []) {
+      if (!uses(code, p)) return { ok: false, message: `This level asks you to use \`${p.split("|")[0]}\`.`, error: "Requirement" };
+    }
+    for (const p of level.forbid || []) {
+      if (uses(code, p)) return { ok: false, message: `Solve this one without \`${p}\`.`, error: "Requirement" };
+    }
+    const given = level.given ? level.given + "\n" : "";
+    const length = lineCount(code);
+    const first = await run(given + code, level.input || [], level.files || {});
+    if (first.error) {
+      const why = explain(first.error, lineCount(given) + 1, length);
+      return { ok: false, output: first.output, message: why.text, line: why.line, error: first.error.name };
+    }
+    if (level.output !== undefined && !sameOutput(first.output, level.output)) {
+      return { ok: false, output: first.output, message: "The output doesn't match the expected output exactly. Compare them line by line, including spaces and punctuation.", error: "Output" };
+    }
+    for (const template of level.checks || []) {
+      const { program, start } = compose(level, code, template);
+      const result = await run(program, level.input || [], level.files || {});
+      if (result.error) {
+        if (result.error.name === "AssertionError") {
+          return { ok: false, output: first.output, message: result.error.message || "One of the checks failed.", error: "Check" };
+        }
+        const why = explain(result.error, start, length);
+        return { ok: false, output: first.output, message: why.text, line: why.line, error: result.error.name };
+      }
+    }
+    return { ok: true, output: first.output };
+  }
+
+  const Py = { load, run, check, compose, uses, sameOutput };
+  root.Py = Py;
+  if (typeof module !== "undefined" && module.exports) module.exports = Py;
+})(typeof window !== "undefined" ? window : globalThis);
