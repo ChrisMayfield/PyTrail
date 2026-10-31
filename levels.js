@@ -3022,5 +3022,717 @@ const CHAPTERS = [
     }
    }
   ]
+ },
+ {
+  "id": "dicts",
+  "title": "Dictionaries in depth",
+  "week": "11",
+  "intro": "<p>Dictionary methods and loops turn a pile of data into a summary.</p>",
+  "levels": [
+   {
+    "id": "dicts-set-or-dict",
+    "type": "choose",
+    "title": "Set or dictionary?",
+    "lesson": "<p>A set and a dictionary both answer \"is this key here?\" quickly.\nThe difference is what you get back:</p>\n<ul>\n<li>A <strong>set</strong> only tests for presence: is <code>\"Ada\"</code> in the set of students who came to class?</li>\n<li>A <strong>dictionary</strong> looks up associated data: what is Ada's score?</li>\n</ul>\n<p>If all you need is yes or no, use a set. If each key has something that goes with it, use a dictionary.</p>",
+    "task": "<p>Which collection fits each job best?</p>",
+    "hint": "<p>Ask: is there a value that goes with each key?</p>",
+    "toolbox": "<ul>\n<li><strong>set</strong>: is it there?</li>\n<li><strong>dictionary</strong>: what goes with it?</li>\n</ul>\n<p>Choose between a set and a dictionary.</p>",
+    "questions": [
+     {
+      "prompt": "<p>Keep track of which students attended class today.</p>",
+      "options": [
+       "set",
+       "dictionary"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p>Store each student's score on the quiz.</p>",
+      "options": [
+       "set",
+       "dictionary"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p>Count how many times each word appears in a book.</p>",
+      "options": [
+       "set",
+       "dictionary"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p>Remove the duplicates from a list of email addresses.</p>",
+      "options": [
+       "set",
+       "dictionary"
+      ],
+      "answer": 0
+     }
+    ]
+   },
+   {
+    "id": "dicts-loop",
+    "type": "predict",
+    "title": "Loop over a dictionary",
+    "lesson": "<p>A for loop over a dictionary gives you its <strong>keys</strong>.\nTo get the values too, loop over one of these views:</p>\n<ul>\n<li><code>d.keys()</code>: the keys (the same as looping over <code>d</code> itself)</li>\n<li><code>d.values()</code>: the values</li>\n<li><code>d.items()</code>: the key-value pairs, as tuples you can unpack into two loop variables</li>\n</ul>\n<p>A dictionary remembers the order in which its keys were added.</p>",
+    "task": "<p>What does this program print?</p>",
+    "hint": "<p>The first loop gives keys, the second gives values, and the third gives both.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for key, value in d.items():\n    ...\n</code></pre>\n<p>Loop over a dictionary's keys, values, or items.</p>",
+    "terms": [
+     {
+      "term": "item",
+      "meaning": "a key-value pair from a dictionary, as a tuple."
+     }
+    ],
+    "code": "stock = {\"apple\": 3, \"fig\": 5}\nfor fruit in stock:\n    print(fruit)\nfor count in stock.values():\n    print(count)\nfor fruit, count in stock.items():\n    print(fruit, count)",
+    "output": "apple\nfig\n3\n5\napple 3\nfig 5"
+   },
+   {
+    "id": "dicts-methods",
+    "type": "predict",
+    "title": "Dictionary methods",
+    "lesson": "<p>Some useful dictionary methods:</p>\n<table>\n<thead>\n<tr>\n<th>Method</th>\n<th>Does</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>d.get(key)</code></td>\n<td>the value for <code>key</code>, or <code>None</code> if it is missing (no <code>KeyError</code>)</td>\n</tr>\n<tr>\n<td><code>d.get(key, default)</code></td>\n<td>the value for <code>key</code>, or <code>default</code> if it is missing</td>\n</tr>\n<tr>\n<td><code>d.pop(key)</code></td>\n<td>removes <code>key</code> and returns its value</td>\n</tr>\n<tr>\n<td><code>d.keys()</code>, <code>d.values()</code>, <code>d.items()</code></td>\n<td>views of the keys, values, and pairs</td>\n</tr>\n</tbody>\n</table>\n<p>Functions like <code>sum</code>, <code>max</code>, <code>len</code>, and <code>sorted</code> work on those views, too.</p>",
+    "task": "<p>What does each expression evaluate to? They are evaluated in order, so <code>pop</code> changes <code>prices</code> for the expressions after it.</p>",
+    "hint": "<p><code>get</code> returns <code>None</code> for a missing key, unless you give it a default. <code>sorted</code> on a dictionary sorts its keys.</p>",
+    "toolbox": "<pre><code class=\"language-python\">d.get(key, 0)         # no KeyError\ntotal = sum(d.values())\nd.pop(key)\n</code></pre>\n<p>Dictionary methods.</p>",
+    "code": "prices = {\"tea\": 3, \"cake\": 5, \"pie\": 4}",
+    "items": [
+     {
+      "expr": "prices.get(\"cake\")",
+      "answer": "5"
+     },
+     {
+      "expr": "prices.get(\"soup\")",
+      "answer": "None"
+     },
+     {
+      "expr": "prices.get(\"soup\", 0)",
+      "answer": "0"
+     },
+     {
+      "expr": "sum(prices.values())",
+      "answer": "12"
+     },
+     {
+      "expr": "sorted(prices)",
+      "answer": "['cake', 'pie', 'tea']"
+     },
+     {
+      "expr": "prices.pop(\"tea\")",
+      "answer": "3"
+     },
+     {
+      "expr": "prices",
+      "answer": "{'cake': 5, 'pie': 4}"
+     }
+    ]
+   },
+   {
+    "id": "dicts-tally-get",
+    "type": "write",
+    "title": "Tally with get",
+    "lesson": "<p><code>get</code> with a default shortens the tally pattern to a single line.\nIf the word isn't a key yet, <code>counts.get(word, 0)</code> is 0, so the count starts at 1:</p>\n<pre><code class=\"language-python\">counts[word] = counts.get(word, 0) + 1\n</code></pre>",
+    "require": [
+     "get",
+     "for"
+    ],
+    "forbid": [
+     "Counter"
+    ],
+    "task": "<p>Write a function named <code>count_words</code> that takes a list of words and returns a dictionary that maps each word to the number of times it appears. Use <code>get</code>.</p>",
+    "hint": "<p>Start with <code>counts = {}</code>. In the loop: <code>counts[word] = counts.get(word, 0) + 1</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">counts[word] = counts.get(word, 0) + 1\n</code></pre>\n<p>Tally in one line.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def count_words(words: list[str]) -> dict[str, int]:\n    counts = {}\n    for word in words:\n        counts[word] = counts.get(word, 0) + 1\n    return counts",
+    "checks": [
+     "expect('count_words([\"to\", \"be\", \"or\", \"not\", \"to\", \"be\"])', count_words([\"to\", \"be\", \"or\", \"not\", \"to\", \"be\"]), {\"to\": 2, \"be\": 2, \"or\": 1, \"not\": 1})\nexpect('count_words([\"hi\"])', count_words([\"hi\"]), {\"hi\": 1})\nexpect(\"count_words([])\", count_words([]), {})"
+    ]
+   },
+   {
+    "id": "dicts-most-common",
+    "type": "write",
+    "title": "The most common",
+    "lesson": "<p>To find the key with the largest value, loop over the items and keep the best so far, as you did with lists.</p>",
+    "require": [
+     "items"
+    ],
+    "task": "<p>Write a function named <code>most_common</code> that takes a dictionary of counts (with at least one key) and returns the key with the largest count. If there is a tie, return the key that comes first.</p>",
+    "hint": "<p>Loop with <code>for key, count in counts.items():</code>. Replace the best only when <code>count</code> is strictly greater, so the first one wins a tie.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for key, count in counts.items():\n    if count &gt; best_count:\n        best, best_count = key, count\n</code></pre>\n<p>Find the key with the largest value.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def most_common(counts: dict[str, int]) -> str:\n    best = \"\"\n    best_count = -1\n    for key, count in counts.items():\n        if count > best_count:\n            best = key\n            best_count = count\n    return best",
+    "checks": [
+     "expect('most_common({\"a\": 3, \"b\": 7, \"c\": 2})', most_common({\"a\": 3, \"b\": 7, \"c\": 2}), \"b\")\nexpect('most_common({\"x\": 1})', most_common({\"x\": 1}), \"x\")\nexpect('most_common({\"p\": 4, \"q\": 4})', most_common({\"p\": 4, \"q\": 4}), \"p\")\nexpect('most_common({\"n\": 0, \"m\": 0})', most_common({\"n\": 0, \"m\": 0}), \"n\")"
+    ]
+   },
+   {
+    "id": "dicts-group",
+    "type": "write",
+    "title": "Group into lists",
+    "lesson": "<p>A dictionary's values can be lists.\nTo <strong>group</strong> things, use the group's name as the key, and append each thing to its group's list, making the list the first time you see the key:</p>\n<pre><code class=\"language-python\">if key not in groups:\n    groups[key] = []\ngroups[key].append(thing)\n</code></pre>",
+    "require": [
+     "for",
+     "append"
+    ],
+    "task": "<p>Write a function named <code>group_by_letter</code> that takes a list of words and returns a dictionary that maps each first letter to the list of words that start with it, in their original order.</p>",
+    "hint": "<p>For each word, the key is <code>word[0]</code>. If it's not in <code>groups</code>, set <code>groups[letter] = []</code> first; then append the word.</p>",
+    "toolbox": "<pre><code class=\"language-python\">if key not in groups:\n    groups[key] = []\ngroups[key].append(item)\n</code></pre>\n<p>Group items into lists.</p>",
+    "terms": [
+     {
+      "term": "group",
+      "meaning": "sort items into collections by some key, such as words by their first letter."
+     }
+    ],
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def group_by_letter(words: list[str]) -> dict[str, list[str]]:\n    groups = {}\n    for word in words:\n        letter = word[0]\n        if letter not in groups:\n            groups[letter] = []\n        groups[letter].append(word)\n    return groups",
+    "checks": [
+     "expect('group_by_letter([\"ant\", \"bee\", \"ape\", \"cat\", \"bat\"])', group_by_letter([\"ant\", \"bee\", \"ape\", \"cat\", \"bat\"]), {\"a\": [\"ant\", \"ape\"], \"b\": [\"bee\", \"bat\"], \"c\": [\"cat\"]})\nexpect('group_by_letter([\"one\"])', group_by_letter([\"one\"]), {\"o\": [\"one\"]})\nexpect(\"group_by_letter([])\", group_by_letter([]), {})"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "comps",
+  "title": "Comprehensions",
+  "week": "11",
+  "intro": "<p>A comprehension builds a list, set, or dictionary in a single line.</p>",
+  "levels": [
+   {
+    "id": "comps-read",
+    "type": "predict",
+    "title": "Read a comprehension",
+    "lesson": "<p>A <strong>list comprehension</strong> is a short way to write the \"build a new list in a loop\" pattern:</p>\n<pre><code class=\"language-python\">[expression for item in collection if condition]\n</code></pre>\n<p>It means: for each <code>item</code> in the <code>collection</code> that passes the <code>condition</code>, put the value of the <code>expression</code> in a new list.\nThe <code>if</code> part is optional.\nWith curly braces, the same idea makes a <strong>set comprehension</strong>, and <code>{key: value for ...}</code> makes a <strong>dictionary comprehension</strong>.</p>",
+    "task": "<p>What does each expression evaluate to?</p>",
+    "hint": "<p>Read each one from the <code>for</code>: for each item, if it passes the test, compute the expression at the front.</p>",
+    "toolbox": "<pre><code class=\"language-python\">[expr for item in items if test]\n{expr for item in items}\n{key: value for item in items}\n</code></pre>\n<p>List, set, and dictionary comprehensions.</p>",
+    "terms": [
+     {
+      "term": "list comprehension",
+      "meaning": "an expression like `[n * 2 for n in nums]` that builds a new list."
+     },
+     {
+      "term": "set comprehension",
+      "meaning": "the same, in curly braces, building a set."
+     },
+     {
+      "term": "dictionary comprehension",
+      "meaning": "`{key: value for ...}`, building a dictionary."
+     }
+    ],
+    "code": "nums = [1, 2, 3, 4]\nwords = [\"hi\", \"hey\", \"yo\"]",
+    "items": [
+     {
+      "expr": "[n * 10 for n in nums]",
+      "answer": "[10, 20, 30, 40]"
+     },
+     {
+      "expr": "[n for n in nums if n > 2]",
+      "answer": "[3, 4]"
+     },
+     {
+      "expr": "[w.upper() for w in words]",
+      "answer": "['HI', 'HEY', 'YO']"
+     },
+     {
+      "expr": "[len(w) for w in words if w.startswith(\"h\")]",
+      "answer": "[2, 3]"
+     },
+     {
+      "expr": "{len(w) for w in words}",
+      "answer": "{2, 3}"
+     },
+     {
+      "expr": "{w: len(w) for w in words}",
+      "answer": "{'hi': 2, 'hey': 3, 'yo': 2}"
+     }
+    ]
+   },
+   {
+    "id": "comps-filter",
+    "type": "write",
+    "title": "Keep the odds again",
+    "lesson": "<p>Back in the lists chapter, you filtered a list with a loop and <code>append</code>.\nA comprehension with an <code>if</code> does the same in one line.</p>",
+    "require": [
+     "for"
+    ],
+    "forbid": [
+     "append"
+    ],
+    "lines": 1,
+    "task": "<p>Using a list comprehension, make a new list named <code>odds</code> with only the odd numbers from <code>nums</code>, in order.</p>",
+    "hint": "<p><code>[n for n in nums if ...]</code>, with the same test as before: <code>n % 2 == 1</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">odds = [n for n in nums if n % 2 == 1]\n</code></pre>\n<p>Filter with a comprehension.</p>",
+    "given": "nums = [3, 8, 5, 12, 7]",
+    "starter": "",
+    "input": [],
+    "solution": "odds = [n for n in nums if n % 2 == 1]",
+    "checks": [
+     "expect(\"odds\", odds, [3, 5, 7])",
+     "nums = [2, 4]\n...\nexpect(\"odds when nums is [2, 4]\", odds, [])"
+    ]
+   },
+   {
+    "id": "comps-map",
+    "type": "write",
+    "title": "Transform every element",
+    "lesson": "<p>Without an <code>if</code>, a comprehension <strong>transforms</strong> every element: it computes something from each one.</p>",
+    "require": [
+     "for"
+    ],
+    "forbid": [
+     "append"
+    ],
+    "lines": 1,
+    "task": "<p>Using a list comprehension, make a list named <code>lengths</code> of the length of each word in <code>words</code>, in order.</p>",
+    "hint": "<p>The expression at the front is <code>len(w)</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">lengths = [len(w) for w in words]\n</code></pre>\n<p>Transform every element.</p>",
+    "terms": [
+     {
+      "term": "transform",
+      "meaning": "compute a new value from each element, keeping one result per element."
+     }
+    ],
+    "given": "words = [\"to\", \"be\", \"or\", \"not\"]",
+    "starter": "",
+    "input": [],
+    "solution": "lengths = [len(w) for w in words]",
+    "checks": [
+     "expect(\"lengths\", lengths, [2, 2, 2, 3])",
+     "words = []\n...\nexpect(\"lengths when words is empty\", lengths, [])"
+    ]
+   },
+   {
+    "id": "comps-set",
+    "type": "write",
+    "title": "A set comprehension",
+    "lesson": "<p>A set comprehension uses curly braces, and like any set, it drops duplicates.</p>",
+    "require": [
+     "for"
+    ],
+    "lines": 1,
+    "task": "<p>Using a set comprehension, make a set named <code>firsts</code> of the first letters of the words in <code>words</code>.</p>",
+    "hint": "<p><code>{w[0] for w in words}</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">firsts = {w[0] for w in words}\n</code></pre>\n<p>Build a set in one line.</p>",
+    "given": "words = [\"apple\", \"avocado\", \"banana\", \"cherry\", \"blueberry\"]",
+    "starter": "",
+    "input": [],
+    "solution": "firsts = {w[0] for w in words}",
+    "checks": [
+     "expect(\"firsts\", firsts, {\"a\", \"b\", \"c\"})"
+    ]
+   },
+   {
+    "id": "comps-dict",
+    "type": "write",
+    "title": "A dictionary comprehension",
+    "lesson": "<p>A dictionary comprehension has a key and a value, separated by a colon, in front of the <code>for</code>.</p>",
+    "require": [
+     "for"
+    ],
+    "lines": 1,
+    "task": "<p>Using a dictionary comprehension, make a dictionary named <code>sizes</code> that maps each word in <code>words</code> to its length.</p>",
+    "hint": "<p><code>{w: len(w) for w in words}</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">sizes = {w: len(w) for w in words}\n</code></pre>\n<p>Build a dictionary in one line.</p>",
+    "given": "words = [\"hi\", \"hello\", \"hey\"]",
+    "starter": "",
+    "input": [],
+    "solution": "sizes = {w: len(w) for w in words}",
+    "checks": [
+     "expect(\"sizes\", sizes, {\"hi\": 2, \"hello\": 5, \"hey\": 3})"
+    ]
+   },
+   {
+    "id": "comps-rewrite",
+    "type": "fill",
+    "title": "Rewrite a loop",
+    "lesson": "<p>Every comprehension can be written as a loop, and many short loops can be written as a comprehension.\nMatch up the parts: the expression that is appended goes at the front, then the <code>for</code>, then the condition of the <code>if</code>.</p>\n<pre><code class=\"language-python\">evens_squared = []\nfor n in nums:\n    if n % 2 == 0:\n        evens_squared.append(n * n)\n</code></pre>",
+    "task": "<p>Fill in the blanks so that the comprehension makes the same list as the loop above.</p>",
+    "hint": "<p>The first blank is what the loop appends. The second blank is the loop's if condition.</p>",
+    "toolbox": "<pre><code class=\"language-python\">[n * n for n in nums if n % 2 == 0]\n</code></pre>\n<p>Turn a filtering loop into a comprehension.</p>",
+    "given": "nums = [1, 2, 3, 4, 5, 6]",
+    "starter": "",
+    "input": [],
+    "solution": "evens_squared = [n * n for n in nums if n % 2 == 0]",
+    "checks": [
+     "expect(\"evens_squared\", evens_squared, [4, 16, 36])",
+     "nums = [3, 10]\n...\nexpect(\"evens_squared when nums is [3, 10]\", evens_squared, [100])"
+    ],
+    "code": "evens_squared = [___ for n in nums if ___]",
+    "blanks": [
+     "n * n",
+     "n % 2 == 0"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nested",
+  "title": "Nested data",
+  "week": "12",
+  "intro": "<p>Real data is containers inside containers: lists of dictionaries, dictionaries of lists, and so on.</p>",
+  "levels": [
+   {
+    "id": "nested-grid",
+    "type": "predict",
+    "title": "Lists of lists",
+    "lesson": "<p>A list can hold other lists, which is a natural way to store a grid or a table.\nIndex it one level at a time, from the left: <code>grid[1]</code> is a row (a list), and <code>grid[1][2]</code> is the element at column 2 of that row.</p>",
+    "task": "<p>After this code runs, what is the value of each expression?</p>",
+    "hint": "<p><code>grid</code> has 2 rows, and each row has 3 elements. The first index picks the row.</p>",
+    "toolbox": "<pre><code class=\"language-python\">grid[row][col]\n</code></pre>\n<p>Index into a list of lists.</p>",
+    "terms": [
+     {
+      "term": "nested",
+      "meaning": "containers inside containers, such as a list of lists or a list of dictionaries."
+     }
+    ],
+    "code": "grid = [[1, 2, 3],\n        [4, 5, 6]]",
+    "items": [
+     {
+      "expr": "grid[1]",
+      "answer": "[4, 5, 6]"
+     },
+     {
+      "expr": "grid[1][2]",
+      "answer": "6"
+     },
+     {
+      "expr": "grid[0][-1]",
+      "answer": "3"
+     },
+     {
+      "expr": "len(grid)",
+      "answer": "2"
+     },
+     {
+      "expr": "len(grid[0])",
+      "answer": "3"
+     },
+     {
+      "expr": "grid[1][0] + grid[0][1]",
+      "answer": "6"
+     }
+    ]
+   },
+   {
+    "id": "nested-records",
+    "type": "predict",
+    "title": "Lists of dictionaries",
+    "lesson": "<p>A list of dictionaries is the most common shape for data: each dictionary is one <strong>record</strong>, and every record has the same keys.\nTo reach into it, follow the <strong>path</strong> one step at a time: an index for the list, then a key for the dictionary, and so on.</p>",
+    "task": "<p>After this code runs, what is the value of each expression?</p>",
+    "hint": "<p><code>people[0]</code> is Ada's whole dictionary. Then <code>[\"langs\"]</code> is her list of languages.</p>",
+    "toolbox": "<pre><code class=\"language-python\">people[i][&quot;name&quot;]\npeople[i][&quot;langs&quot;][0]\n</code></pre>\n<p>Follow the path into nested data.</p>",
+    "terms": [
+     {
+      "term": "record",
+      "meaning": "one entry of related data, often a dictionary with the same keys as the others."
+     }
+    ],
+    "code": "people = [\n    {\"name\": \"Ada\", \"born\": 1815, \"langs\": [\"Python\", \"C\"]},\n    {\"name\": \"Grace\", \"born\": 1906, \"langs\": [\"COBOL\"]},\n]",
+    "items": [
+     {
+      "expr": "people[1][\"name\"]",
+      "answer": "'Grace'"
+     },
+     {
+      "expr": "people[0][\"born\"]",
+      "answer": "1815"
+     },
+     {
+      "expr": "people[0][\"langs\"][1]",
+      "answer": "'C'"
+     },
+     {
+      "expr": "len(people[1][\"langs\"])",
+      "answer": "1"
+     },
+     {
+      "expr": "people[-1][\"langs\"][0]",
+      "answer": "'COBOL'"
+     },
+     {
+      "expr": "len(people)",
+      "answer": "2"
+     }
+    ]
+   },
+   {
+    "id": "nested-paths",
+    "type": "choose",
+    "title": "Choose the path",
+    "lesson": "<p>Exam questions often describe the shape of the data and ask for an expression that reaches part of it.\nSay each step out loud: \"the list, then the first record, then its <code>\"temps\"</code> list, then the last temperature.\"</p>\n<pre><code class=\"language-python\">cities = {\n    &quot;VA&quot;: [{&quot;name&quot;: &quot;Harrisonburg&quot;, &quot;temps&quot;: [40, 55, 61]}],\n    &quot;MD&quot;: [{&quot;name&quot;: &quot;Baltimore&quot;, &quot;temps&quot;: [44, 58]},\n           {&quot;name&quot;: &quot;Frederick&quot;, &quot;temps&quot;: [39, 52]}],\n}\n</code></pre>",
+    "task": "<p><code>cities</code> is the dictionary above: it maps a state to a list of city records. Choose the expression for each description.</p>",
+    "hint": "<p>At each step, ask what kind of thing you have. A dictionary needs a key; a list needs an index.</p>",
+    "toolbox": "<pre><code class=\"language-python\">cities[&quot;MD&quot;][1][&quot;temps&quot;][-1]\n</code></pre>\n<p>Build a path one step at a time.</p>",
+    "terms": [
+     {
+      "term": "path",
+      "meaning": "the sequence of keys and indexes that leads to a value inside nested data."
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "<p>The list of Maryland's cities.</p>",
+      "options": [
+       "<code>cities[\"MD\"]</code>",
+       "<code>cities[1]</code>",
+       "<code>cities[\"MD\"][0]</code>"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p>The name of the first city in Virginia.</p>",
+      "options": [
+       "<code>cities[\"VA\"][\"name\"]</code>",
+       "<code>cities[\"VA\"][0][\"name\"]</code>",
+       "<code>cities[\"name\"][\"VA\"]</code>"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p>Frederick's last temperature.</p>",
+      "options": [
+       "<code>cities[\"MD\"][\"Frederick\"][-1]</code>",
+       "<code>cities[\"MD\"][1][-1]</code>",
+       "<code>cities[\"MD\"][1][\"temps\"][-1]</code>"
+      ],
+      "answer": 2
+     },
+     {
+      "prompt": "<p>The number of cities in Maryland.</p>",
+      "options": [
+       "<code>len(cities[\"MD\"])</code>",
+       "<code>len(cities)</code>",
+       "<code>len(cities[\"MD\"][0])</code>"
+      ],
+      "answer": 0
+     }
+    ]
+   },
+   {
+    "id": "nested-filter",
+    "type": "write",
+    "title": "Filter and collect",
+    "lesson": "<p>The most common job with a list of records: go through them, keep the ones that pass a test (<strong>filter</strong>), and collect one field from each (<strong>project</strong>).</p>",
+    "require": [
+     "for"
+    ],
+    "task": "<p>Write a function named <code>old_titles</code> that takes a list of book records (dictionaries with the keys <code>\"title\"</code>, <code>\"author\"</code>, and <code>\"year\"</code>) and a year, and returns a list of the titles of the books published before that year, in order.</p>",
+    "hint": "<p>Loop over the books. If <code>book[\"year\"] &lt; year</code>, append <code>book[\"title\"]</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for book in books:\n    if book[&quot;year&quot;] &lt; year:\n        titles.append(book[&quot;title&quot;])\n</code></pre>\n<p>Filter records and collect a field.</p>",
+    "terms": [
+     {
+      "term": "project",
+      "meaning": "take one field from each record, such as just the titles."
+     }
+    ],
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def old_titles(books: list[dict], year: int) -> list[str]:\n    titles = []\n    for book in books:\n        if book[\"year\"] < year:\n            titles.append(book[\"title\"])\n    return titles",
+    "checks": [
+     "books = [\n    {\"title\": \"Emma\", \"author\": \"Austen\", \"year\": 1815},\n    {\"title\": \"Dune\", \"author\": \"Herbert\", \"year\": 1965},\n    {\"title\": \"Dracula\", \"author\": \"Stoker\", \"year\": 1897},\n]\nexpect(\"old_titles(books, 1900)\", old_titles(books, 1900), [\"Emma\", \"Dracula\"])\nexpect(\"old_titles(books, 1800)\", old_titles(books, 1800), [])\nexpect(\"old_titles([], 2000)\", old_titles([], 2000), [])"
+    ]
+   },
+   {
+    "id": "nested-json",
+    "type": "write",
+    "title": "Load JSON",
+    "lesson": "<p><strong>JSON</strong> is a text format for nested data, used by many files and web APIs.\nIt looks almost like Python: objects in curly braces become dictionaries, arrays in square brackets become lists, and <code>true</code>, <code>false</code>, and <code>null</code> become <code>True</code>, <code>False</code>, and <code>None</code>.</p>\n<p><code>json.load(file)</code> reads a whole JSON file into Python data; <code>json.loads(text)</code> does the same for a string.\nAfter that, it's ordinary nested data.</p>",
+    "require": [
+     "import json",
+     "json.load"
+    ],
+    "task": "<p>Load <code>movies.json</code> with the <code>json</code> module. Assign the title of the first movie in its <code>\"results\"</code> list to <code>first</code>, and the number of movies to <code>count</code>.</p>",
+    "hint": "<p>After <code>data = json.load(file)</code>, <code>data[\"results\"]</code> is a list of dictionaries.</p>",
+    "toolbox": "<pre><code class=\"language-python\">import json\n\nwith open(&quot;data.json&quot;) as file:\n    data = json.load(file)\n</code></pre>\n<p>Load nested data from a JSON file.</p>",
+    "terms": [
+     {
+      "term": "JSON",
+      "meaning": "a text format for nested data that maps to Python dictionaries, lists, strings, numbers, Booleans, and `None`."
+     }
+    ],
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "import json\n\nwith open(\"movies.json\") as file:\n    data = json.load(file)\nfirst = data[\"results\"][0][\"title\"]\ncount = len(data[\"results\"])",
+    "checks": [
+     "expect(\"first\", first, \"Arrival\")\nexpect(\"count\", count, 3)"
+    ],
+    "files": {
+     "movies.json": "{\"page\": 1, \"results\": [\n  {\"title\": \"Arrival\", \"year\": 2016},\n  {\"title\": \"Hidden Figures\", \"year\": 2016},\n  {\"title\": \"Apollo 13\", \"year\": 1995}\n]}\n"
+    }
+   },
+   {
+    "id": "nested-csv",
+    "type": "write",
+    "title": "Read a CSV file",
+    "lesson": "<p>A <strong>CSV</strong> file (\"comma-separated values\") is a table: the first line, the <strong>header</strong>, names the columns, and each line after it is one row.\nReading it into a list of dictionaries, one per row, gives you records you can work with.</p>\n<p>(Python's <code>csv</code> module can do this for you, but this app's Python doesn't include it, so split the lines yourself.)</p>",
+    "require": [
+     "open",
+     "split"
+    ],
+    "task": "<p>Write a function named <code>read_scores</code> that takes the name of a CSV file with the columns <code>name</code> and <code>score</code>, and returns a list of records like <code>{\"name\": \"Ada\", \"score\": 95}</code>, with the score as an <code>int</code>. Skip the header line.</p>",
+    "hint": "<p>Read and ignore the header with <code>file.readline()</code> before the loop. For each other line, strip and split it, then append a dictionary.</p>",
+    "toolbox": "<pre><code class=\"language-python\">file.readline()              # skip the header\nfor line in file:\n    fields = line.strip().split(&quot;,&quot;)\n    rows.append({&quot;name&quot;: fields[0], &quot;score&quot;: int(fields[1])})\n</code></pre>\n<p>Read a CSV file into records.</p>",
+    "terms": [
+     {
+      "term": "CSV",
+      "meaning": "a text file holding a table, with commas between the fields of each row."
+     },
+     {
+      "term": "header",
+      "meaning": "the first line of a CSV file, which names the columns."
+     }
+    ],
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def read_scores(path: str) -> list[dict]:\n    rows = []\n    with open(path) as file:\n        file.readline()\n        for line in file:\n            fields = line.strip().split(\",\")\n            rows.append({\"name\": fields[0], \"score\": int(fields[1])})\n    return rows",
+    "checks": [
+     "expect('read_scores(\"scores.csv\")', read_scores(\"scores.csv\"), [{\"name\": \"Ada\", \"score\": 95}, {\"name\": \"Alan\", \"score\": 88}, {\"name\": \"Grace\", \"score\": 100}])"
+    ],
+    "files": {
+     "scores.csv": "name,score\nAda,95\nAlan,88\nGrace,100\n"
+    }
+   },
+   {
+    "id": "nested-cities",
+    "type": "write",
+    "title": "Warm cities",
+    "lesson": "<p>This one combines it all: two levels of nesting, a filter, and a projection.</p>",
+    "require": [
+     "for"
+    ],
+    "task": "<p>Write a function named <code>warm_cities</code> that takes a dictionary like <code>cities</code> in the earlier level (mapping each state to a list of city records with <code>\"name\"</code> and <code>\"temps\"</code>) and a state, and returns a list of the names of the cities in that state whose average temperature is above 50. If the state isn't in the dictionary, return an empty list.</p>",
+    "hint": "<p>Get the state's list with <code>cities.get(state, [])</code>. For each city, average its <code>\"temps\"</code> with <code>sum</code> and <code>len</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for city in cities.get(state, []):\n    temps = city[&quot;temps&quot;]\n    if sum(temps) / len(temps) &gt; 50:\n        names.append(city[&quot;name&quot;])\n</code></pre>\n<p>Filter and project nested data.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def warm_cities(cities: dict[str, list[dict]], state: str) -> list[str]:\n    names = []\n    for city in cities.get(state, []):\n        temps = city[\"temps\"]\n        if sum(temps) / len(temps) > 50:\n            names.append(city[\"name\"])\n    return names",
+    "checks": [
+     "cities = {\n    \"VA\": [{\"name\": \"Harrisonburg\", \"temps\": [40, 55, 61]}],\n    \"MD\": [{\"name\": \"Baltimore\", \"temps\": [44, 58]},\n           {\"name\": \"Frederick\", \"temps\": [39, 52]}],\n}\nexpect('warm_cities(cities, \"VA\")', warm_cities(cities, \"VA\"), [\"Harrisonburg\"])\nexpect('warm_cities(cities, \"MD\")', warm_cities(cities, \"MD\"), [\"Baltimore\"])\nexpect('warm_cities(cities, \"WV\")', warm_cities(cities, \"WV\"), [])"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "review",
+  "title": "Final review",
+  "week": "12",
+  "intro": "<p>Mixed problems with no hints about which tool to use, like the computer half of the final exam.</p>",
+  "levels": [
+   {
+    "id": "review-odds",
+    "type": "write",
+    "title": "Keep the odd numbers",
+    "lesson": "<p>These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.</p>",
+    "task": "<p>Write a function named <code>keep_odds</code> that takes a list of integers and returns a new list of just the odd ones, in order. The original list must not change.</p>",
+    "hint": "<p>This is a filter: a new list, a loop, and a test. A comprehension works too.</p>",
+    "toolbox": "<pre><code class=\"language-python\">[n for n in nums if n % 2 == 1]\n</code></pre>\n<p>Filter a list.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def keep_odds(nums: list[int]) -> list[int]:\n    odds = []\n    for n in nums:\n        if n % 2 == 1:\n            odds.append(n)\n    return odds",
+    "checks": [
+     "nums = [3, 8, 5, -7, 0]\nexpect(\"keep_odds([3, 8, 5, -7, 0])\", keep_odds(nums), [3, 5, -7])\nexpect(\"the original list after keep_odds\", nums, [3, 8, 5, -7, 0])\nexpect(\"keep_odds([2, 4])\", keep_odds([2, 4]), [])\nexpect(\"keep_odds([])\", keep_odds([]), [])"
+    ]
+   },
+   {
+    "id": "review-capitalize",
+    "type": "write",
+    "title": "Capitalize each word",
+    "lesson": "<p>These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.</p>",
+    "forbid": [
+     "title",
+     "capitalize"
+    ],
+    "task": "<p>Without using the <code>title</code> or <code>capitalize</code> methods, write a function named <code>capitalize_words</code> that takes a string of words separated by spaces and returns a string of the same words, separated by single spaces, with the first letter of each word in uppercase and the rest unchanged.</p>",
+    "hint": "<p>Split into words, change each with <code>word[0].upper() + word[1:]</code>, and join them back with spaces.</p>",
+    "toolbox": "<pre><code class=\"language-python\">word[0].upper() + word[1:]\n</code></pre>\n<p>Split, change, and join.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def capitalize_words(text: str) -> str:\n    words = []\n    for word in text.split():\n        words.append(word[0].upper() + word[1:])\n    return \" \".join(words)",
+    "checks": [
+     "expect('capitalize_words(\"hello world\")', capitalize_words(\"hello world\"), \"Hello World\")\nexpect('capitalize_words(\"go  JMU dukes\")', capitalize_words(\"go  JMU dukes\"), \"Go JMU Dukes\")\nexpect('capitalize_words(\"a\")', capitalize_words(\"a\"), \"A\")\nexpect('capitalize_words(\"\")', capitalize_words(\"\"), \"\")"
+    ]
+   },
+   {
+    "id": "review-unique",
+    "type": "write",
+    "title": "Unique, in order",
+    "lesson": "<p>These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.</p>",
+    "task": "<p>Write a function named <code>unique</code> that takes a list of strings and returns a new list with the duplicates removed, keeping the first copy of each string in its original position.</p>",
+    "hint": "<p><code>set(items)</code> loses the order. Keep a set of what you've already seen, and a list of the results.</p>",
+    "toolbox": "<pre><code class=\"language-python\">if item not in seen:\n    seen.add(item)\n    result.append(item)\n</code></pre>\n<p>Remove duplicates but keep the order.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def unique(items: list[str]) -> list[str]:\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            result.append(item)\n    return result",
+    "checks": [
+     "expect('unique([\"b\", \"a\", \"b\", \"c\", \"a\"])', unique([\"b\", \"a\", \"b\", \"c\", \"a\"]), [\"b\", \"a\", \"c\"])\nexpect('unique([\"x\", \"x\", \"x\"])', unique([\"x\", \"x\", \"x\"]), [\"x\"])\nexpect(\"unique([])\", unique([]), [])"
+    ]
+   },
+   {
+    "id": "review-goal",
+    "type": "write",
+    "title": "Days to the goal",
+    "lesson": "<p>These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.</p>",
+    "task": "<p>Write a function named <code>days_to_goal</code> that takes a list of daily step counts and a goal, and returns how many days it takes for the running total to reach at least the goal. If the total never reaches the goal, return <code>-1</code>.</p>",
+    "hint": "<p>Keep a running total. Return as soon as it reaches the goal; after the loop, return <code>-1</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">total = 0\nfor day in range(len(steps)):\n    total += steps[day]\n    if total &gt;= goal:\n        return day + 1\nreturn -1\n</code></pre>\n<p>Accumulate, and stop at the goal.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def days_to_goal(steps: list[int], goal: int) -> int:\n    total = 0\n    for day in range(len(steps)):\n        total += steps[day]\n        if total >= goal:\n            return day + 1\n    return -1",
+    "checks": [
+     "expect(\"days_to_goal([3000, 5000, 4000], 8000)\", days_to_goal([3000, 5000, 4000], 8000), 2)\nexpect(\"days_to_goal([3000, 5000, 4000], 3000)\", days_to_goal([3000, 5000, 4000], 3000), 1)\nexpect(\"days_to_goal([3000, 5000, 4000], 20000)\", days_to_goal([3000, 5000, 4000], 20000), -1)\nexpect(\"days_to_goal([], 1)\", days_to_goal([], 1), -1)"
+    ]
+   },
+   {
+    "id": "review-word-counts",
+    "type": "write",
+    "title": "Count the words in a file",
+    "lesson": "<p>These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.</p>",
+    "task": "<p>Write a function named <code>word_counts</code> that takes the name of a text file and returns a dictionary that maps each word in the file, in lowercase, to the number of times it appears. Words are separated by spaces and newlines.</p>",
+    "hint": "<p>Read the file line by line, split each lowercased line into words, and tally them.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for word in line.lower().split():\n    counts[word] = counts.get(word, 0) + 1\n</code></pre>\n<p>Tally the words in a file.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def word_counts(path: str) -> dict[str, int]:\n    counts = {}\n    with open(path) as file:\n        for line in file:\n            for word in line.lower().split():\n                counts[word] = counts.get(word, 0) + 1\n    return counts",
+    "checks": [
+     "expect('word_counts(\"poem.txt\")', word_counts(\"poem.txt\"), {\"the\": 2, \"rain\": 1, \"in\": 1, \"spain\": 1, \"falls\": 1, \"mainly\": 1, \"on\": 1, \"plain\": 1})"
+    ],
+    "files": {
+     "poem.txt": "The rain in Spain\nfalls mainly on the plain\n"
+    }
+   },
+   {
+    "id": "review-busiest",
+    "type": "write",
+    "title": "The busiest day",
+    "lesson": "<p>These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.</p>",
+    "task": "<p>Write a function named <code>busiest_day</code> that takes a list of records like <code>{\"day\": \"Mon\", \"visits\": 12}</code> (at least one) and returns the <code>\"day\"</code> with the most visits. If there is a tie, return the earliest one in the list.</p>",
+    "hint": "<p>Keep the best record so far, starting with the first one, and compare the <code>\"visits\"</code> of each record with it.</p>",
+    "toolbox": "<pre><code class=\"language-python\">best = records[0]\nfor record in records:\n    if record[&quot;visits&quot;] &gt; best[&quot;visits&quot;]:\n        best = record\n</code></pre>\n<p>Find the best record.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def busiest_day(records: list[dict]) -> str:\n    best = records[0]\n    for record in records:\n        if record[\"visits\"] > best[\"visits\"]:\n            best = record\n    return best[\"day\"]",
+    "checks": [
+     "week = [{\"day\": \"Mon\", \"visits\": 12}, {\"day\": \"Tue\", \"visits\": 30}, {\"day\": \"Wed\", \"visits\": 30}]\nexpect(\"busiest_day(week)\", busiest_day(week), \"Tue\")\nexpect('busiest_day([{\"day\": \"Sun\", \"visits\": 0}])', busiest_day([{\"day\": \"Sun\", \"visits\": 0}]), \"Sun\")"
+    ]
+   }
+  ]
  }
 ];

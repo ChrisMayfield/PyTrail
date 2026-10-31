@@ -556,5 +556,155 @@
   "title": "Count the long words",
   "chapter": "Files",
   "week": 10
+ },
+ {
+  "id": "dicts-set-or-dict",
+  "title": "Set or dictionary?",
+  "chapter": "Dictionaries in depth",
+  "week": 11
+ },
+ {
+  "id": "dicts-loop",
+  "title": "Loop over a dictionary",
+  "chapter": "Dictionaries in depth",
+  "week": 11
+ },
+ {
+  "id": "dicts-methods",
+  "title": "Dictionary methods",
+  "chapter": "Dictionaries in depth",
+  "week": 11
+ },
+ {
+  "id": "dicts-tally-get",
+  "title": "Tally with get",
+  "chapter": "Dictionaries in depth",
+  "week": 11
+ },
+ {
+  "id": "dicts-most-common",
+  "title": "The most common",
+  "chapter": "Dictionaries in depth",
+  "week": 11
+ },
+ {
+  "id": "dicts-group",
+  "title": "Group into lists",
+  "chapter": "Dictionaries in depth",
+  "week": 11
+ },
+ {
+  "id": "comps-read",
+  "title": "Read a comprehension",
+  "chapter": "Comprehensions",
+  "week": 11
+ },
+ {
+  "id": "comps-filter",
+  "title": "Keep the odds again",
+  "chapter": "Comprehensions",
+  "week": 11
+ },
+ {
+  "id": "comps-map",
+  "title": "Transform every element",
+  "chapter": "Comprehensions",
+  "week": 11
+ },
+ {
+  "id": "comps-set",
+  "title": "A set comprehension",
+  "chapter": "Comprehensions",
+  "week": 11
+ },
+ {
+  "id": "comps-dict",
+  "title": "A dictionary comprehension",
+  "chapter": "Comprehensions",
+  "week": 11
+ },
+ {
+  "id": "comps-rewrite",
+  "title": "Rewrite a loop",
+  "chapter": "Comprehensions",
+  "week": 11
+ },
+ {
+  "id": "nested-grid",
+  "title": "Lists of lists",
+  "chapter": "Nested data",
+  "week": 12
+ },
+ {
+  "id": "nested-records",
+  "title": "Lists of dictionaries",
+  "chapter": "Nested data",
+  "week": 12
+ },
+ {
+  "id": "nested-paths",
+  "title": "Choose the path",
+  "chapter": "Nested data",
+  "week": 12
+ },
+ {
+  "id": "nested-filter",
+  "title": "Filter and collect",
+  "chapter": "Nested data",
+  "week": 12
+ },
+ {
+  "id": "nested-json",
+  "title": "Load JSON",
+  "chapter": "Nested data",
+  "week": 12
+ },
+ {
+  "id": "nested-csv",
+  "title": "Read a CSV file",
+  "chapter": "Nested data",
+  "week": 12
+ },
+ {
+  "id": "nested-cities",
+  "title": "Warm cities",
+  "chapter": "Nested data",
+  "week": 12
+ },
+ {
+  "id": "review-odds",
+  "title": "Keep the odd numbers",
+  "chapter": "Final review",
+  "week": 12
+ },
+ {
+  "id": "review-capitalize",
+  "title": "Capitalize each word",
+  "chapter": "Final review",
+  "week": 12
+ },
+ {
+  "id": "review-unique",
+  "title": "Unique, in order",
+  "chapter": "Final review",
+  "week": 12
+ },
+ {
+  "id": "review-goal",
+  "title": "Days to the goal",
+  "chapter": "Final review",
+  "week": 12
+ },
+ {
+  "id": "review-word-counts",
+  "title": "Count the words in a file",
+  "chapter": "Final review",
+  "week": 12
+ },
+ {
+  "id": "review-busiest",
+  "title": "The busiest day",
+  "chapter": "Final review",
+  "week": 12
  }
 ]

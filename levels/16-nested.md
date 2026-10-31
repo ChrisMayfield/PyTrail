@@ -1,0 +1,341 @@
+---
+id: nested
+title: Nested data
+week: 12
+---
+
+Real data is containers inside containers: lists of dictionaries, dictionaries of lists, and so on.
+
+## Lists of lists
+id: nested-grid
+type: predict
+
+A list can hold other lists, which is a natural way to store a grid or a table.
+Index it one level at a time, from the left: `grid[1]` is a row (a list), and `grid[1][2]` is the element at column 2 of that row.
+
+### Task
+After this code runs, what is the value of each expression?
+
+### Code
+```python
+grid = [[1, 2, 3],
+        [4, 5, 6]]
+```
+
+### Items
+```python
+grid[1]
+grid[1][2]
+grid[0][-1]
+len(grid)
+len(grid[0])
+grid[1][0] + grid[0][1]
+```
+
+### Hint
+`grid` has 2 rows, and each row has 3 elements. The first index picks the row.
+
+### Toolbox
+```python
+grid[row][col]
+```
+Index into a list of lists.
+
+### Terms
+- **nested**: containers inside containers, such as a list of lists or a list of dictionaries.
+
+## Lists of dictionaries
+id: nested-records
+type: predict
+
+A list of dictionaries is the most common shape for data: each dictionary is one **record**, and every record has the same keys.
+To reach into it, follow the **path** one step at a time: an index for the list, then a key for the dictionary, and so on.
+
+### Task
+After this code runs, what is the value of each expression?
+
+### Code
+```python
+people = [
+    {"name": "Ada", "born": 1815, "langs": ["Python", "C"]},
+    {"name": "Grace", "born": 1906, "langs": ["COBOL"]},
+]
+```
+
+### Items
+```python
+people[1]["name"]
+people[0]["born"]
+people[0]["langs"][1]
+len(people[1]["langs"])
+people[-1]["langs"][0]
+len(people)
+```
+
+### Hint
+`people[0]` is Ada's whole dictionary. Then `["langs"]` is her list of languages.
+
+### Toolbox
+```python
+people[i]["name"]
+people[i]["langs"][0]
+```
+Follow the path into nested data.
+
+### Terms
+- **record**: one entry of related data, often a dictionary with the same keys as the others.
+
+## Choose the path
+id: nested-paths
+type: choose
+
+Exam questions often describe the shape of the data and ask for an expression that reaches part of it.
+Say each step out loud: "the list, then the first record, then its `"temps"` list, then the last temperature."
+
+```python
+cities = {
+    "VA": [{"name": "Harrisonburg", "temps": [40, 55, 61]}],
+    "MD": [{"name": "Baltimore", "temps": [44, 58]},
+           {"name": "Frederick", "temps": [39, 52]}],
+}
+```
+
+### Task
+`cities` is the dictionary above: it maps a state to a list of city records. Choose the expression for each description.
+
+### Question
+The list of Maryland's cities.
+- [x] `cities["MD"]`
+- [ ] `cities[1]`
+- [ ] `cities["MD"][0]`
+
+### Question
+The name of the first city in Virginia.
+- [ ] `cities["VA"]["name"]`
+- [x] `cities["VA"][0]["name"]`
+- [ ] `cities["name"]["VA"]`
+
+### Question
+Frederick's last temperature.
+- [ ] `cities["MD"]["Frederick"][-1]`
+- [ ] `cities["MD"][1][-1]`
+- [x] `cities["MD"][1]["temps"][-1]`
+
+### Question
+The number of cities in Maryland.
+- [x] `len(cities["MD"])`
+- [ ] `len(cities)`
+- [ ] `len(cities["MD"][0])`
+
+### Hint
+At each step, ask what kind of thing you have. A dictionary needs a key; a list needs an index.
+
+### Toolbox
+```python
+cities["MD"][1]["temps"][-1]
+```
+Build a path one step at a time.
+
+### Terms
+- **path**: the sequence of keys and indexes that leads to a value inside nested data.
+
+## Filter and collect
+id: nested-filter
+type: write
+require: for
+
+The most common job with a list of records: go through them, keep the ones that pass a test (**filter**), and collect one field from each (**project**).
+
+### Task
+Write a function named `old_titles` that takes a list of book records (dictionaries with the keys `"title"`, `"author"`, and `"year"`) and a year, and returns a list of the titles of the books published before that year, in order.
+
+### Solution
+```python
+def old_titles(books: list[dict], year: int) -> list[str]:
+    titles = []
+    for book in books:
+        if book["year"] < year:
+            titles.append(book["title"])
+    return titles
+```
+
+### Check
+```python
+books = [
+    {"title": "Emma", "author": "Austen", "year": 1815},
+    {"title": "Dune", "author": "Herbert", "year": 1965},
+    {"title": "Dracula", "author": "Stoker", "year": 1897},
+]
+expect("old_titles(books, 1900)", old_titles(books, 1900), ["Emma", "Dracula"])
+expect("old_titles(books, 1800)", old_titles(books, 1800), [])
+expect("old_titles([], 2000)", old_titles([], 2000), [])
+```
+
+### Hint
+Loop over the books. If `book["year"] < year`, append `book["title"]`.
+
+### Toolbox
+```python
+for book in books:
+    if book["year"] < year:
+        titles.append(book["title"])
+```
+Filter records and collect a field.
+
+### Terms
+- **project**: take one field from each record, such as just the titles.
+
+## Load JSON
+id: nested-json
+type: write
+require: import json, json.load
+
+**JSON** is a text format for nested data, used by many files and web APIs.
+It looks almost like Python: objects in curly braces become dictionaries, arrays in square brackets become lists, and `true`, `false`, and `null` become `True`, `False`, and `None`.
+
+`json.load(file)` reads a whole JSON file into Python data; `json.loads(text)` does the same for a string.
+After that, it's ordinary nested data.
+
+### Task
+Load `movies.json` with the `json` module. Assign the title of the first movie in its `"results"` list to `first`, and the number of movies to `count`.
+
+### Files
+`movies.json`:
+```text
+{"page": 1, "results": [
+  {"title": "Arrival", "year": 2016},
+  {"title": "Hidden Figures", "year": 2016},
+  {"title": "Apollo 13", "year": 1995}
+]}
+```
+
+### Solution
+```python
+import json
+
+with open("movies.json") as file:
+    data = json.load(file)
+first = data["results"][0]["title"]
+count = len(data["results"])
+```
+
+### Check
+```python
+expect("first", first, "Arrival")
+expect("count", count, 3)
+```
+
+### Hint
+After `data = json.load(file)`, `data["results"]` is a list of dictionaries.
+
+### Toolbox
+```python
+import json
+
+with open("data.json") as file:
+    data = json.load(file)
+```
+Load nested data from a JSON file.
+
+### Terms
+- **JSON**: a text format for nested data that maps to Python dictionaries, lists, strings, numbers, Booleans, and `None`.
+
+## Read a CSV file
+id: nested-csv
+type: write
+require: open, split
+
+A **CSV** file ("comma-separated values") is a table: the first line, the **header**, names the columns, and each line after it is one row.
+Reading it into a list of dictionaries, one per row, gives you records you can work with.
+
+(Python's `csv` module can do this for you, but this app's Python doesn't include it, so split the lines yourself.)
+
+### Task
+Write a function named `read_scores` that takes the name of a CSV file with the columns `name` and `score`, and returns a list of records like `{"name": "Ada", "score": 95}`, with the score as an `int`. Skip the header line.
+
+### Files
+`scores.csv`:
+```text
+name,score
+Ada,95
+Alan,88
+Grace,100
+```
+
+### Solution
+```python
+def read_scores(path: str) -> list[dict]:
+    rows = []
+    with open(path) as file:
+        file.readline()
+        for line in file:
+            fields = line.strip().split(",")
+            rows.append({"name": fields[0], "score": int(fields[1])})
+    return rows
+```
+
+### Check
+```python
+expect('read_scores("scores.csv")', read_scores("scores.csv"), [{"name": "Ada", "score": 95}, {"name": "Alan", "score": 88}, {"name": "Grace", "score": 100}])
+```
+
+### Hint
+Read and ignore the header with `file.readline()` before the loop. For each other line, strip and split it, then append a dictionary.
+
+### Toolbox
+```python
+file.readline()              # skip the header
+for line in file:
+    fields = line.strip().split(",")
+    rows.append({"name": fields[0], "score": int(fields[1])})
+```
+Read a CSV file into records.
+
+### Terms
+- **CSV**: a text file holding a table, with commas between the fields of each row.
+- **header**: the first line of a CSV file, which names the columns.
+
+## Warm cities
+id: nested-cities
+type: write
+require: for
+
+This one combines it all: two levels of nesting, a filter, and a projection.
+
+### Task
+Write a function named `warm_cities` that takes a dictionary like `cities` in the earlier level (mapping each state to a list of city records with `"name"` and `"temps"`) and a state, and returns a list of the names of the cities in that state whose average temperature is above 50. If the state isn't in the dictionary, return an empty list.
+
+### Solution
+```python
+def warm_cities(cities: dict[str, list[dict]], state: str) -> list[str]:
+    names = []
+    for city in cities.get(state, []):
+        temps = city["temps"]
+        if sum(temps) / len(temps) > 50:
+            names.append(city["name"])
+    return names
+```
+
+### Check
+```python
+cities = {
+    "VA": [{"name": "Harrisonburg", "temps": [40, 55, 61]}],
+    "MD": [{"name": "Baltimore", "temps": [44, 58]},
+           {"name": "Frederick", "temps": [39, 52]}],
+}
+expect('warm_cities(cities, "VA")', warm_cities(cities, "VA"), ["Harrisonburg"])
+expect('warm_cities(cities, "MD")', warm_cities(cities, "MD"), ["Baltimore"])
+expect('warm_cities(cities, "WV")', warm_cities(cities, "WV"), [])
+```
+
+### Hint
+Get the state's list with `cities.get(state, [])`. For each city, average its `"temps"` with `sum` and `len`.
+
+### Toolbox
+```python
+for city in cities.get(state, []):
+    temps = city["temps"]
+    if sum(temps) / len(temps) > 50:
+        names.append(city["name"])
+```
+Filter and project nested data.

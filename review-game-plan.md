@@ -315,7 +315,8 @@ Students are in Week 11 now, so the first release covers Weeks 2–10 and the la
    a review against the learning objectives (83 levels in all). Next, **release 1** on the course site.
 4. **Autograder:** done 2026-10-30 (`python-refresher/grader/`, published as `autograder_refresher.zip`);
    the Gradescope assignment still needs to be created.
-5. **Chapters 14–17** (Weeks 11–12 and final review) as **release 2**, ideally before Quiz 5.
+5. **Chapters 14–17** (Weeks 11–12 and final review): written 2026-10-30, 118 levels in all. Raise `MAX_WEEK`
+   to 12 in the autograder before Quiz 5.
 
 The level list above is the outline; I'll draft each chapter's actual wording and examples as I build it,
 and you can review the chapters in the running app rather than on paper.

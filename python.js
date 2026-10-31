@@ -38,6 +38,18 @@ def printed():
   };
 };`;
 
+  const JSON_PY = `
+import _jsonjs
+
+
+def loads(text):
+    return _jsonjs.loads(text)
+
+
+def load(file):
+    return loads(file.read())
+`;
+
   // Access to the in-memory files and the output so far
   const IO_JS = `var $builtinmodule = function (name) {
   return {
@@ -159,7 +171,8 @@ def open(name, mode="r", encoding=None):
     const loading = typeof Sk !== "undefined" ? Promise.resolve() : script(SKULPT).then(() => script(SKULPT_LIB));
     ready = loading.then(() => {
       const lib = Sk.builtinFiles.files;
-      lib["src/lib/json/__init__.js"] = JSON_JS;
+      lib["src/lib/_jsonjs.js"] = JSON_JS;
+      lib["src/lib/json/__init__.py"] = JSON_PY;   // replaces Skulpt's "not yet implemented" stub
       lib["src/lib/_io.js"] = IO_JS;
       lib["src/lib/_check.py"] = CHECK_PY;
       lib["src/lib/_open.py"] = OPEN_PY;

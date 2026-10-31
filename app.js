@@ -616,8 +616,30 @@ function canonical(s) {
   return out;
 }
 
+/** Split a canonical answer at its top-level commas, outside of brackets and quotes. */
+function topLevel(s) {
+  const parts = [];
+  let depth = 0, quote = null, start = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (quote) { if (c === "\\") i++; else if (c === quote) quote = null; continue; }
+    if (c === "'" || c === '"') quote = c;
+    else if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth--;
+    else if (c === "," && depth === 0) { parts.push(s.slice(start, i)); start = i + 1; }
+  }
+  parts.push(s.slice(start));
+  return parts.filter(p => p !== "");
+}
+
+/** Sets and dictionaries are equal in any order, so compare their elements sorted. */
+function unordered(s) {
+  return /^\{.*\}$/.test(s) ? topLevel(s.slice(1, -1)).sort().join(",") : null;
+}
+
 function judgeItem(given, answer) {
   const g = canonical(given), a = canonical(answer);
+  if (unordered(a) !== null && unordered(a) === unordered(g)) return { ok: true };
   const cls = answer.match(/^<class '(\w+)'>$/);
   if (g === a || (cls && g === cls[1]) || (/^[A-Z]\w*Error$/.test(answer) && g.toLowerCase() === a.toLowerCase())) return { ok: true };
   let note = "";

@@ -1,0 +1,241 @@
+---
+id: review
+title: Final review
+week: 12
+---
+
+Mixed problems with no hints about which tool to use, like the computer half of the final exam.
+
+## Keep the odd numbers
+id: review-odds
+type: write
+
+These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.
+
+### Task
+Write a function named `keep_odds` that takes a list of integers and returns a new list of just the odd ones, in order. The original list must not change.
+
+### Solution
+```python
+def keep_odds(nums: list[int]) -> list[int]:
+    odds = []
+    for n in nums:
+        if n % 2 == 1:
+            odds.append(n)
+    return odds
+```
+
+### Check
+```python
+nums = [3, 8, 5, -7, 0]
+expect("keep_odds([3, 8, 5, -7, 0])", keep_odds(nums), [3, 5, -7])
+expect("the original list after keep_odds", nums, [3, 8, 5, -7, 0])
+expect("keep_odds([2, 4])", keep_odds([2, 4]), [])
+expect("keep_odds([])", keep_odds([]), [])
+```
+
+### Hint
+This is a filter: a new list, a loop, and a test. A comprehension works too.
+
+### Toolbox
+```python
+[n for n in nums if n % 2 == 1]
+```
+Filter a list.
+
+## Capitalize each word
+id: review-capitalize
+type: write
+forbid: title, capitalize
+
+These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.
+
+### Task
+Without using the `title` or `capitalize` methods, write a function named `capitalize_words` that takes a string of words separated by spaces and returns a string of the same words, separated by single spaces, with the first letter of each word in uppercase and the rest unchanged.
+
+### Solution
+```python
+def capitalize_words(text: str) -> str:
+    words = []
+    for word in text.split():
+        words.append(word[0].upper() + word[1:])
+    return " ".join(words)
+```
+
+### Check
+```python
+expect('capitalize_words("hello world")', capitalize_words("hello world"), "Hello World")
+expect('capitalize_words("go  JMU dukes")', capitalize_words("go  JMU dukes"), "Go JMU Dukes")
+expect('capitalize_words("a")', capitalize_words("a"), "A")
+expect('capitalize_words("")', capitalize_words(""), "")
+```
+
+### Hint
+Split into words, change each with `word[0].upper() + word[1:]`, and join them back with spaces.
+
+### Toolbox
+```python
+word[0].upper() + word[1:]
+```
+Split, change, and join.
+
+## Unique, in order
+id: review-unique
+type: write
+
+These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.
+
+### Task
+Write a function named `unique` that takes a list of strings and returns a new list with the duplicates removed, keeping the first copy of each string in its original position.
+
+### Solution
+```python
+def unique(items: list[str]) -> list[str]:
+    seen = set()
+    result = []
+    for item in items:
+        if item not in seen:
+            seen.add(item)
+            result.append(item)
+    return result
+```
+
+### Check
+```python
+expect('unique(["b", "a", "b", "c", "a"])', unique(["b", "a", "b", "c", "a"]), ["b", "a", "c"])
+expect('unique(["x", "x", "x"])', unique(["x", "x", "x"]), ["x"])
+expect("unique([])", unique([]), [])
+```
+
+### Hint
+`set(items)` loses the order. Keep a set of what you've already seen, and a list of the results.
+
+### Toolbox
+```python
+if item not in seen:
+    seen.add(item)
+    result.append(item)
+```
+Remove duplicates but keep the order.
+
+## Days to the goal
+id: review-goal
+type: write
+
+These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.
+
+### Task
+Write a function named `days_to_goal` that takes a list of daily step counts and a goal, and returns how many days it takes for the running total to reach at least the goal. If the total never reaches the goal, return `-1`.
+
+### Solution
+```python
+def days_to_goal(steps: list[int], goal: int) -> int:
+    total = 0
+    for day in range(len(steps)):
+        total += steps[day]
+        if total >= goal:
+            return day + 1
+    return -1
+```
+
+### Check
+```python
+expect("days_to_goal([3000, 5000, 4000], 8000)", days_to_goal([3000, 5000, 4000], 8000), 2)
+expect("days_to_goal([3000, 5000, 4000], 3000)", days_to_goal([3000, 5000, 4000], 3000), 1)
+expect("days_to_goal([3000, 5000, 4000], 20000)", days_to_goal([3000, 5000, 4000], 20000), -1)
+expect("days_to_goal([], 1)", days_to_goal([], 1), -1)
+```
+
+### Hint
+Keep a running total. Return as soon as it reaches the goal; after the loop, return `-1`.
+
+### Toolbox
+```python
+total = 0
+for day in range(len(steps)):
+    total += steps[day]
+    if total >= goal:
+        return day + 1
+return -1
+```
+Accumulate, and stop at the goal.
+
+## Count the words in a file
+id: review-word-counts
+type: write
+
+These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.
+
+### Task
+Write a function named `word_counts` that takes the name of a text file and returns a dictionary that maps each word in the file, in lowercase, to the number of times it appears. Words are separated by spaces and newlines.
+
+### Files
+`poem.txt`:
+```text
+The rain in Spain
+falls mainly on the plain
+```
+
+### Solution
+```python
+def word_counts(path: str) -> dict[str, int]:
+    counts = {}
+    with open(path) as file:
+        for line in file:
+            for word in line.lower().split():
+                counts[word] = counts.get(word, 0) + 1
+    return counts
+```
+
+### Check
+```python
+expect('word_counts("poem.txt")', word_counts("poem.txt"), {"the": 2, "rain": 1, "in": 1, "spain": 1, "falls": 1, "mainly": 1, "on": 1, "plain": 1})
+```
+
+### Hint
+Read the file line by line, split each lowercased line into words, and tally them.
+
+### Toolbox
+```python
+for word in line.lower().split():
+    counts[word] = counts.get(word, 0) + 1
+```
+Tally the words in a file.
+
+## The busiest day
+id: review-busiest
+type: write
+
+These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.
+
+### Task
+Write a function named `busiest_day` that takes a list of records like `{"day": "Mon", "visits": 12}` (at least one) and returns the `"day"` with the most visits. If there is a tie, return the earliest one in the list.
+
+### Solution
+```python
+def busiest_day(records: list[dict]) -> str:
+    best = records[0]
+    for record in records:
+        if record["visits"] > best["visits"]:
+            best = record
+    return best["day"]
+```
+
+### Check
+```python
+week = [{"day": "Mon", "visits": 12}, {"day": "Tue", "visits": 30}, {"day": "Wed", "visits": 30}]
+expect("busiest_day(week)", busiest_day(week), "Tue")
+expect('busiest_day([{"day": "Sun", "visits": 0}])', busiest_day([{"day": "Sun", "visits": 0}]), "Sun")
+```
+
+### Hint
+Keep the best record so far, starting with the first one, and compare the `"visits"` of each record with it.
+
+### Toolbox
+```python
+best = records[0]
+for record in records:
+    if record["visits"] > best["visits"]:
+        best = record
+```
+Find the best record.

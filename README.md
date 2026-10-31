@@ -163,7 +163,7 @@ The autograder in `grader/` scores a progress file out of 10 points:
 The weights and thresholds are constants at the top of `grader/test_python_refresher.py`. `MAX_WEEK` sets
 the last week whose chapters are scored (levels from later chapters are ignored), so the autograder can be
 rebuilt as the course goes on, for example once per quiz: through Week 3 that is 15 levels, through
-Week 5 34, through Week 8 63, and through Week 10 all 93.
+Week 5 34, through Week 8 63, through Week 10 93, and through Week 12 (with the final review) all 118.
 
 The course uses one Gradescope assignment and one `autograder_refresher.zip`, raising `MAX_WEEK` and
 republishing before each quiz. Each submission is graded by the autograder published at the time, so

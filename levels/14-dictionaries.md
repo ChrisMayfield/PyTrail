@@ -1,0 +1,268 @@
+---
+id: dicts
+title: Dictionaries in depth
+week: 11
+---
+
+Dictionary methods and loops turn a pile of data into a summary.
+
+## Set or dictionary?
+id: dicts-set-or-dict
+type: choose
+
+A set and a dictionary both answer "is this key here?" quickly.
+The difference is what you get back:
+
+- A **set** only tests for presence: is `"Ada"` in the set of students who came to class?
+- A **dictionary** looks up associated data: what is Ada's score?
+
+If all you need is yes or no, use a set. If each key has something that goes with it, use a dictionary.
+
+### Task
+Which collection fits each job best?
+
+### Question
+Keep track of which students attended class today.
+- [x] set
+- [ ] dictionary
+
+### Question
+Store each student's score on the quiz.
+- [ ] set
+- [x] dictionary
+
+### Question
+Count how many times each word appears in a book.
+- [ ] set
+- [x] dictionary
+
+### Question
+Remove the duplicates from a list of email addresses.
+- [x] set
+- [ ] dictionary
+
+### Hint
+Ask: is there a value that goes with each key?
+
+### Toolbox
+- **set**: is it there?
+- **dictionary**: what goes with it?
+
+Choose between a set and a dictionary.
+
+## Loop over a dictionary
+id: dicts-loop
+type: predict
+
+A for loop over a dictionary gives you its **keys**.
+To get the values too, loop over one of these views:
+
+- `d.keys()`: the keys (the same as looping over `d` itself)
+- `d.values()`: the values
+- `d.items()`: the key-value pairs, as tuples you can unpack into two loop variables
+
+A dictionary remembers the order in which its keys were added.
+
+### Task
+What does this program print?
+
+### Code
+```python
+stock = {"apple": 3, "fig": 5}
+for fruit in stock:
+    print(fruit)
+for count in stock.values():
+    print(count)
+for fruit, count in stock.items():
+    print(fruit, count)
+```
+
+### Hint
+The first loop gives keys, the second gives values, and the third gives both.
+
+### Toolbox
+```python
+for key, value in d.items():
+    ...
+```
+Loop over a dictionary's keys, values, or items.
+
+### Terms
+- **item**: a key-value pair from a dictionary, as a tuple.
+
+## Dictionary methods
+id: dicts-methods
+type: predict
+
+Some useful dictionary methods:
+
+| Method | Does |
+| --- | --- |
+| `d.get(key)` | the value for `key`, or `None` if it is missing (no `KeyError`) |
+| `d.get(key, default)` | the value for `key`, or `default` if it is missing |
+| `d.pop(key)` | removes `key` and returns its value |
+| `d.keys()`, `d.values()`, `d.items()` | views of the keys, values, and pairs |
+
+Functions like `sum`, `max`, `len`, and `sorted` work on those views, too.
+
+### Task
+What does each expression evaluate to? They are evaluated in order, so `pop` changes `prices` for the expressions after it.
+
+### Code
+```python
+prices = {"tea": 3, "cake": 5, "pie": 4}
+```
+
+### Items
+```python
+prices.get("cake")
+prices.get("soup")
+prices.get("soup", 0)
+sum(prices.values())
+sorted(prices)
+prices.pop("tea")
+prices
+```
+
+### Hint
+`get` returns `None` for a missing key, unless you give it a default. `sorted` on a dictionary sorts its keys.
+
+### Toolbox
+```python
+d.get(key, 0)         # no KeyError
+total = sum(d.values())
+d.pop(key)
+```
+Dictionary methods.
+
+## Tally with get
+id: dicts-tally-get
+type: write
+require: get, for
+forbid: Counter
+
+`get` with a default shortens the tally pattern to a single line.
+If the word isn't a key yet, `counts.get(word, 0)` is 0, so the count starts at 1:
+
+```python
+counts[word] = counts.get(word, 0) + 1
+```
+
+### Task
+Write a function named `count_words` that takes a list of words and returns a dictionary that maps each word to the number of times it appears. Use `get`.
+
+### Solution
+```python
+def count_words(words: list[str]) -> dict[str, int]:
+    counts = {}
+    for word in words:
+        counts[word] = counts.get(word, 0) + 1
+    return counts
+```
+
+### Check
+```python
+expect('count_words(["to", "be", "or", "not", "to", "be"])', count_words(["to", "be", "or", "not", "to", "be"]), {"to": 2, "be": 2, "or": 1, "not": 1})
+expect('count_words(["hi"])', count_words(["hi"]), {"hi": 1})
+expect("count_words([])", count_words([]), {})
+```
+
+### Hint
+Start with `counts = {}`. In the loop: `counts[word] = counts.get(word, 0) + 1`.
+
+### Toolbox
+```python
+counts[word] = counts.get(word, 0) + 1
+```
+Tally in one line.
+
+## The most common
+id: dicts-most-common
+type: write
+require: items
+
+To find the key with the largest value, loop over the items and keep the best so far, as you did with lists.
+
+### Task
+Write a function named `most_common` that takes a dictionary of counts (with at least one key) and returns the key with the largest count. If there is a tie, return the key that comes first.
+
+### Solution
+```python
+def most_common(counts: dict[str, int]) -> str:
+    best = ""
+    best_count = -1
+    for key, count in counts.items():
+        if count > best_count:
+            best = key
+            best_count = count
+    return best
+```
+
+### Check
+```python
+expect('most_common({"a": 3, "b": 7, "c": 2})', most_common({"a": 3, "b": 7, "c": 2}), "b")
+expect('most_common({"x": 1})', most_common({"x": 1}), "x")
+expect('most_common({"p": 4, "q": 4})', most_common({"p": 4, "q": 4}), "p")
+expect('most_common({"n": 0, "m": 0})', most_common({"n": 0, "m": 0}), "n")
+```
+
+### Hint
+Loop with `for key, count in counts.items():`. Replace the best only when `count` is strictly greater, so the first one wins a tie.
+
+### Toolbox
+```python
+for key, count in counts.items():
+    if count > best_count:
+        best, best_count = key, count
+```
+Find the key with the largest value.
+
+## Group into lists
+id: dicts-group
+type: write
+require: for, append
+
+A dictionary's values can be lists.
+To **group** things, use the group's name as the key, and append each thing to its group's list, making the list the first time you see the key:
+
+```python
+if key not in groups:
+    groups[key] = []
+groups[key].append(thing)
+```
+
+### Task
+Write a function named `group_by_letter` that takes a list of words and returns a dictionary that maps each first letter to the list of words that start with it, in their original order.
+
+### Solution
+```python
+def group_by_letter(words: list[str]) -> dict[str, list[str]]:
+    groups = {}
+    for word in words:
+        letter = word[0]
+        if letter not in groups:
+            groups[letter] = []
+        groups[letter].append(word)
+    return groups
+```
+
+### Check
+```python
+expect('group_by_letter(["ant", "bee", "ape", "cat", "bat"])', group_by_letter(["ant", "bee", "ape", "cat", "bat"]), {"a": ["ant", "ape"], "b": ["bee", "bat"], "c": ["cat"]})
+expect('group_by_letter(["one"])', group_by_letter(["one"]), {"o": ["one"]})
+expect("group_by_letter([])", group_by_letter([]), {})
+```
+
+### Hint
+For each word, the key is `word[0]`. If it's not in `groups`, set `groups[letter] = []` first; then append the word.
+
+### Toolbox
+```python
+if key not in groups:
+    groups[key] = []
+groups[key].append(item)
+```
+Group items into lists.
+
+### Terms
+- **group**: sort items into collections by some key, such as words by their first letter.
