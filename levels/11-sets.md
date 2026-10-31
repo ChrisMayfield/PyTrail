@@ -1,6 +1,6 @@
 ---
 id: sets
-title: Sets
+title: Sets and membership
 week: 9
 ---
 
@@ -49,6 +49,49 @@ Make a set, and add to it.
 ### Terms
 - **set**: a collection of values with no duplicates and no order.
 - **duplicate**: a value that appears more than once.
+
+## List or set?
+id: sets-list-or-set
+type: choose
+
+Lists and sets both hold many values, but they suit different jobs:
+
+- A **list** keeps its elements in order, allows duplicates, and lets you use indexes.
+- A **set** has no order and no duplicates, and testing membership with `in` is fast, even for a huge set.
+
+So choose a list when order or repeats matter, and a set when you only care whether something is there.
+
+### Task
+Which collection fits each job best?
+
+### Question
+The scores on a quiz, in the order the students turned it in.
+- [x] list
+- [ ] set
+
+### Question
+The usernames that have already been taken, to check whether a new one is free.
+- [ ] list
+- [x] set
+
+### Question
+Every roll of a die in a game, to show the history of the game.
+- [x] list
+- [ ] set
+
+### Question
+The different words in a book, to count how many different words it uses.
+- [ ] list
+- [x] set
+
+### Hint
+Ask: do order and repeats matter? If not, and you mostly ask "is it there?", use a set.
+
+### Toolbox
+- **list**: order, duplicates, indexes
+- **set**: no duplicates, fast `in`
+
+Choose between a list and a set.
 
 ## Count the distinct words
 id: sets-distinct
@@ -140,3 +183,58 @@ Keep track of what you've already seen.
 
 ### Terms
 - **already seen**: the pattern of keeping a set of the values a loop has passed, to spot repeats.
+
+## Stop at a repeat
+id: sets-repeat
+type: write
+require: while, input, add
+
+A set and a while loop work well together when you repeat until something happens twice.
+The condition tests membership, and the body adds to the set.
+
+### Task
+Read words with `input()` until the user types a word they have already typed. Keep the words in a set named `seen`, and when the loop ends, store the repeated word in a variable named `repeat`.
+
+### Input
+```text
+red
+blue
+green
+blue
+```
+
+### Solution
+```python
+seen = set()
+word = input()
+while word not in seen:
+    seen.add(word)
+    word = input()
+repeat = word
+```
+
+### Check
+```python
+expect("seen", seen, {"red", "blue", "green"})
+expect("repeat", repeat, "blue")
+```
+
+### Check
+```python
+# input: hi
+# input: hi
+...
+expect("seen when the user types hi twice", seen, {"hi"})
+expect("repeat when the user types hi twice", repeat, "hi")
+```
+
+### Hint
+Start with `seen = set()` and read the first word. While the word isn't in `seen`, add it and read the next one.
+
+### Toolbox
+```python
+while word not in seen:
+    seen.add(word)
+    word = input()
+```
+Repeat until a value comes up again.

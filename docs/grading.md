@@ -43,8 +43,8 @@ Students also see how many levels of each chapter they've finished.
 
 The weights and thresholds are constants at the top of `grader/test_python_refresher.py`. `MAX_WEEK` sets
 the last week whose chapters are scored (levels from later chapters are ignored): through Week 3 that is
-16 levels, through Week 5 34, through Week 8 64, through Week 10 95, and through Week 12 (with the final
-review) all 123. The course uses one Gradescope assignment and one `autograder_refresher.zip`, raising
+16 levels, through Week 5 34, through Week 8 64, through Week 10 97, and through Week 12 (with the final
+review) all 125. The course uses one Gradescope assignment and one `autograder_refresher.zip`, raising
 `MAX_WEEK` and republishing before each quiz. Each submission is graded by the autograder published at the
 time, so earlier scores stay as they were unless the assignment is regraded on Gradescope.
 

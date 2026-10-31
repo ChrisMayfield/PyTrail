@@ -1,6 +1,6 @@
 ---
 id: logic
-title: Decisions
+title: Decisions and logic
 week: 4
 ---
 

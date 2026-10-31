@@ -1,6 +1,6 @@
 ---
 id: files
-title: Files
+title: File I/O
 week: 10
 ---
 

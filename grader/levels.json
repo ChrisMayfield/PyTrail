@@ -98,49 +98,49 @@
  {
   "id": "logic-booleans",
   "title": "Boolean expressions",
-  "chapter": "Decisions",
+  "chapter": "Decisions and logic",
   "week": 4
  },
  {
   "id": "logic-even-odd",
   "title": "Even or odd",
-  "chapter": "Decisions",
+  "chapter": "Decisions and logic",
   "week": 4
  },
  {
   "id": "logic-grade",
   "title": "Letter grades",
-  "chapter": "Decisions",
+  "chapter": "Decisions and logic",
   "week": 4
  },
  {
   "id": "logic-range",
   "title": "In range",
-  "chapter": "Decisions",
+  "chapter": "Decisions and logic",
   "week": 4
  },
  {
   "id": "logic-nested",
   "title": "Nested ifs",
-  "chapter": "Decisions",
+  "chapter": "Decisions and logic",
   "week": 4
  },
  {
   "id": "logic-truthy",
   "title": "Truthy and falsy",
-  "chapter": "Decisions",
+  "chapter": "Decisions and logic",
   "week": 4
  },
  {
   "id": "logic-mistakes",
   "title": "Common mistakes",
-  "chapter": "Decisions",
+  "chapter": "Decisions and logic",
   "week": 4
  },
  {
   "id": "logic-help",
   "title": "Read the documentation",
-  "chapter": "Decisions",
+  "chapter": "Decisions and logic",
   "week": 4
  },
  {
@@ -386,79 +386,91 @@
  {
   "id": "while-parts",
   "title": "Three parts of a loop",
-  "chapter": "While loops and random numbers",
+  "chapter": "While loops and random",
   "week": 9
  },
  {
   "id": "while-trace",
   "title": "Trace a while loop",
-  "chapter": "While loops and random numbers",
+  "chapter": "While loops and random",
   "week": 9
  },
  {
   "id": "while-goal",
   "title": "Until the goal",
-  "chapter": "While loops and random numbers",
+  "chapter": "While loops and random",
   "week": 9
  },
  {
   "id": "while-validate",
   "title": "Ask until valid",
-  "chapter": "While loops and random numbers",
+  "chapter": "While loops and random",
   "week": 9
  },
  {
   "id": "while-random",
   "title": "Random numbers",
-  "chapter": "While loops and random numbers",
+  "chapter": "While loops and random",
   "week": 9
  },
  {
   "id": "while-six",
   "title": "Roll until six",
-  "chapter": "While loops and random numbers",
+  "chapter": "While loops and random",
   "week": 9
  },
  {
   "id": "while-true",
   "title": "Loop until done",
-  "chapter": "While loops and random numbers",
+  "chapter": "While loops and random",
   "week": 9
  },
  {
   "id": "while-break-for",
   "title": "Break out of a for loop",
-  "chapter": "While loops and random numbers",
+  "chapter": "While loops and random",
   "week": 9
  },
  {
   "id": "while-continue",
   "title": "Skip the rest",
-  "chapter": "While loops and random numbers",
+  "chapter": "While loops and random",
   "week": 9
  },
  {
   "id": "while-or-for",
   "title": "For or while?",
-  "chapter": "While loops and random numbers",
+  "chapter": "While loops and random",
   "week": 9
  },
  {
   "id": "sets-basics",
   "title": "Sets of values",
-  "chapter": "Sets",
+  "chapter": "Sets and membership",
+  "week": 9
+ },
+ {
+  "id": "sets-list-or-set",
+  "title": "List or set?",
+  "chapter": "Sets and membership",
   "week": 9
  },
  {
   "id": "sets-distinct",
   "title": "Count the distinct words",
-  "chapter": "Sets",
+  "chapter": "Sets and membership",
   "week": 9
  },
  {
   "id": "sets-seen",
   "title": "First repeated word",
-  "chapter": "Sets",
+  "chapter": "Sets and membership",
+  "week": 9
+ },
+ {
+  "id": "sets-repeat",
+  "title": "Stop at a repeat",
+  "chapter": "Sets and membership",
   "week": 9
  },
  {
@@ -518,55 +530,55 @@
  {
   "id": "files-count",
   "title": "Read a file",
-  "chapter": "Files",
+  "chapter": "File I/O",
   "week": 10
  },
  {
   "id": "files-parse",
   "title": "Read the fields",
-  "chapter": "Files",
+  "chapter": "File I/O",
   "week": 10
  },
  {
   "id": "files-fill",
   "title": "Fill in a with statement",
-  "chapter": "Files",
+  "chapter": "File I/O",
   "week": 10
  },
  {
   "id": "files-write",
   "title": "Write a file",
-  "chapter": "Files",
+  "chapter": "File I/O",
   "week": 10
  },
  {
   "id": "files-append",
   "title": "Append to a file",
-  "chapter": "Files",
+  "chapter": "File I/O",
   "week": 10
  },
  {
   "id": "files-try",
   "title": "Catch an error",
-  "chapter": "Files",
+  "chapter": "File I/O",
   "week": 10
  },
  {
   "id": "files-missing",
   "title": "A missing file",
-  "chapter": "Files",
+  "chapter": "File I/O",
   "week": 10
  },
  {
   "id": "files-bad-data",
   "title": "Skip the bad data",
-  "chapter": "Files",
+  "chapter": "File I/O",
   "week": 10
  },
  {
   "id": "files-long-words",
   "title": "Count the long words",
-  "chapter": "Files",
+  "chapter": "File I/O",
   "week": 10
  },
  {

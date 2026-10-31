@@ -1,6 +1,6 @@
 ---
 id: while
-title: While loops and random numbers
+title: While loops and random
 week: 9
 ---
 

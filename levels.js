@@ -681,7 +681,7 @@ const CHAPTERS = [
  },
  {
   "id": "logic",
-  "title": "Decisions",
+  "title": "Decisions and logic",
   "week": "4",
   "intro": "<p>Boolean expressions and if statements let a program choose what to do.</p>",
   "levels": [
@@ -2256,7 +2256,7 @@ const CHAPTERS = [
  },
  {
   "id": "while",
-  "title": "While loops and random numbers",
+  "title": "While loops and random",
   "week": "9",
   "intro": "<p>A while loop repeats as long as a condition is true, for when you don't know in advance how many times.</p>",
   "levels": [
@@ -2532,7 +2532,7 @@ const CHAPTERS = [
  },
  {
   "id": "sets",
-  "title": "Sets",
+  "title": "Sets and membership",
   "week": "9",
   "intro": "<p>A set holds values without duplicates, and answers \"have I seen this?\" quickly.</p>",
   "levels": [
@@ -2583,6 +2583,49 @@ const CHAPTERS = [
     ]
    },
    {
+    "id": "sets-list-or-set",
+    "type": "choose",
+    "title": "List or set?",
+    "lesson": "<p>Lists and sets both hold many values, but they suit different jobs:</p>\n<ul>\n<li>A <strong>list</strong> keeps its elements in order, allows duplicates, and lets you use indexes.</li>\n<li>A <strong>set</strong> has no order and no duplicates, and testing membership with <code>in</code> is fast, even for a huge set.</li>\n</ul>\n<p>So choose a list when order or repeats matter, and a set when you only care whether something is there.</p>",
+    "task": "<p>Which collection fits each job best?</p>",
+    "hint": "<p>Ask: do order and repeats matter? If not, and you mostly ask \"is it there?\", use a set.</p>",
+    "toolbox": "<ul>\n<li><strong>list</strong>: order, duplicates, indexes</li>\n<li><strong>set</strong>: no duplicates, fast <code>in</code></li>\n</ul>\n<p>Choose between a list and a set.</p>",
+    "questions": [
+     {
+      "prompt": "<p>The scores on a quiz, in the order the students turned it in.</p>",
+      "options": [
+       "list",
+       "set"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p>The usernames that have already been taken, to check whether a new one is free.</p>",
+      "options": [
+       "list",
+       "set"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p>Every roll of a die in a game, to show the history of the game.</p>",
+      "options": [
+       "list",
+       "set"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p>The different words in a book, to count how many different words it uses.</p>",
+      "options": [
+       "list",
+       "set"
+      ],
+      "answer": 1
+     }
+    ]
+   },
+   {
     "id": "sets-distinct",
     "type": "write",
     "title": "Count the distinct words",
@@ -2627,6 +2670,33 @@ const CHAPTERS = [
     "solution": "def first_repeat(words: list[str]) -> str:\n    seen = set()\n    for word in words:\n        if word in seen:\n            return word\n        seen.add(word)\n    return \"\"",
     "checks": [
      "expect('first_repeat([\"a\", \"b\", \"c\", \"b\", \"a\"])', first_repeat([\"a\", \"b\", \"c\", \"b\", \"a\"]), \"b\")\nexpect('first_repeat([\"x\", \"x\"])', first_repeat([\"x\", \"x\"]), \"x\")\nexpect('first_repeat([\"a\", \"b\", \"c\"])', first_repeat([\"a\", \"b\", \"c\"]), \"\")\nexpect(\"first_repeat([])\", first_repeat([]), \"\")"
+    ]
+   },
+   {
+    "id": "sets-repeat",
+    "type": "write",
+    "title": "Stop at a repeat",
+    "lesson": "<p>A set and a while loop work well together when you repeat until something happens twice.\nThe condition tests membership, and the body adds to the set.</p>",
+    "require": [
+     "while",
+     "input",
+     "add"
+    ],
+    "task": "<p>Read words with <code>input()</code> until the user types a word they have already typed. Keep the words in a set named <code>seen</code>, and when the loop ends, store the repeated word in a variable named <code>repeat</code>.</p>",
+    "hint": "<p>Start with <code>seen = set()</code> and read the first word. While the word isn't in <code>seen</code>, add it and read the next one.</p>",
+    "toolbox": "<pre><code class=\"language-python\">while word not in seen:\n    seen.add(word)\n    word = input()\n</code></pre>\n<p>Repeat until a value comes up again.</p>",
+    "given": "",
+    "starter": "",
+    "input": [
+     "red",
+     "blue",
+     "green",
+     "blue"
+    ],
+    "solution": "seen = set()\nword = input()\nwhile word not in seen:\n    seen.add(word)\n    word = input()\nrepeat = word",
+    "checks": [
+     "expect(\"seen\", seen, {\"red\", \"blue\", \"green\"})\nexpect(\"repeat\", repeat, \"blue\")",
+     "# input: hi\n# input: hi\n...\nexpect(\"seen when the user types hi twice\", seen, {\"hi\"})\nexpect(\"repeat when the user types hi twice\", repeat, \"hi\")"
     ]
    }
   ]
@@ -2904,7 +2974,7 @@ const CHAPTERS = [
  },
  {
   "id": "files",
-  "title": "Files",
+  "title": "File I/O",
   "week": "10",
   "intro": "<p>Programs read data from files and write their results to files.</p>",
   "levels": [
