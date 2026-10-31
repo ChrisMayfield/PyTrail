@@ -208,6 +208,41 @@ Write lines to a file.
 - **write mode**: opening a file with `"w"`, which erases it before writing.
 - **append mode**: opening a file with `"a"`, which writes after what is already there.
 
+## Append to a file
+id: files-append
+type: predict
+
+Opening a file in write mode `"w"` erases whatever was in it.
+Opening it in **append mode** `"a"` keeps what is there and adds to the end.
+Append mode is how a program adds to a log, or saves results from several runs.
+
+### Task
+What does this program print?
+
+### Code
+```python
+with open("log.txt", "w") as file:
+    file.write("one\n")
+with open("log.txt", "a") as file:
+    file.write("two\n")
+with open("log.txt") as file:
+    print(file.read().split())
+with open("log.txt", "w") as file:
+    file.write("three\n")
+with open("log.txt") as file:
+    print(file.read().split())
+```
+
+### Hint
+The second `"w"` erases the file before it writes.
+
+### Toolbox
+```python
+with open("log.txt", "a") as file:
+    file.write("more\n")
+```
+Add to the end of a file.
+
 ## Catch an error
 id: files-try
 type: predict

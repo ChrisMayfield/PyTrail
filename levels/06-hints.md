@@ -173,3 +173,48 @@ def is_teen(age: int) -> bool:
     return 13 <= age <= 19
 ```
 A function with type hints.
+
+## Count the matches
+id: hints-count
+type: write
+require: : list[int], -> int, for
+
+A **counter** is an accumulator that adds 1 each time something happens.
+Put an if statement inside the loop to count only the elements that pass a test.
+Here, write it as a function with type hints.
+
+### Task
+Write a function named `count_negatives` with type hints. It takes a list of integers named `temps`, and returns how many of them are less than 0. Use a for loop.
+
+### Solution
+```python
+def count_negatives(temps: list[int]) -> int:
+    count = 0
+    for t in temps:
+        if t < 0:
+            count += 1
+    return count
+```
+
+### Check
+```python
+expect("count_negatives([12, -3, 0, -8, 5])", count_negatives([12, -3, 0, -8, 5]), 2)
+expect("count_negatives([1, 2, 3])", count_negatives([1, 2, 3]), 0)
+expect("count_negatives([-1])", count_negatives([-1]), 1)
+expect("count_negatives([])", count_negatives([]), 0)
+```
+
+### Hint
+The header is `def count_negatives(temps: list[int]) -> int:`. Start `count` at 0, and add 1 inside an if statement in the loop.
+
+### Toolbox
+```python
+count = 0
+for t in temps:
+    if t < 0:
+        count += 1
+```
+Count the elements that pass a test.
+
+### Terms
+- **counter**: an accumulator that goes up by 1 each time something happens.

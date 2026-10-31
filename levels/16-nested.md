@@ -44,6 +44,84 @@ Index into a list of lists.
 ### Terms
 - **nested**: containers inside containers, such as a list of lists or a list of dictionaries.
 
+## Loops inside loops
+id: nested-loops
+type: predict
+
+A loop can go inside another loop.
+The **inner loop** runs all the way through, from start to finish, for each iteration of the **outer loop**.
+So if the outer loop runs 3 times and the inner loop runs 2 times, the inner body runs 3 × 2 = 6 times.
+
+### Task
+What does this program print?
+
+### Code
+```python
+for i in range(3):
+    for j in range(2):
+        print(i, j)
+print("done")
+```
+
+### Hint
+`i` stays at 0 while `j` goes through 0 and 1; then `i` becomes 1, and `j` starts over.
+
+### Toolbox
+```python
+for row in range(rows):
+    for col in range(cols):
+        ...
+```
+Nested loops: the inner loop runs fully each time.
+
+### Terms
+- **nested loop**: a loop inside the body of another loop.
+
+## Row totals
+id: nested-rows
+type: write
+require: for
+forbid: sum
+
+To compute something for each row of a table, put one loop inside another: the outer loop goes through the rows, and the inner loop goes through the values in one row.
+Anything that should start over for each row, like a running total, is initialized inside the outer loop.
+
+### Task
+Without using `sum()`, write a function named `row_totals` that takes a list of lists of integers and returns a list of the total of each row, in order.
+
+### Solution
+```python
+def row_totals(grid: list[list[int]]) -> list[int]:
+    totals = []
+    for row in grid:
+        total = 0
+        for value in row:
+            total += value
+        totals.append(total)
+    return totals
+```
+
+### Check
+```python
+expect("row_totals([[1, 2, 3], [4, 5, 6]])", row_totals([[1, 2, 3], [4, 5, 6]]), [6, 15])
+expect("row_totals([[7]])", row_totals([[7]]), [7])
+expect("row_totals([[], [1, -1]])", row_totals([[], [1, -1]]), [0, 0])
+expect("row_totals([])", row_totals([]), [])
+```
+
+### Hint
+Set `total = 0` inside the outer loop, before the inner loop. Append it after the inner loop.
+
+### Toolbox
+```python
+for row in grid:
+    total = 0
+    for value in row:
+        total += value
+    totals.append(total)
+```
+Compute a result for each row.
+
 ## Lists of dictionaries
 id: nested-records
 type: predict

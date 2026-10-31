@@ -267,3 +267,43 @@ The first blank is what the loop appends. The second blank is the loop's if cond
 [n * n for n in nums if n % 2 == 0]
 ```
 Turn a filtering loop into a comprehension.
+
+## Loop or comprehension?
+id: comps-when
+type: choose
+
+A comprehension is clearer than a loop when it **builds a new collection** from another one, with at most a simple filter.
+Use a loop when each element needs several steps, an `if`/`elif` chain, or an action such as `print` or `append` to another list, rather than a value to collect.
+If a comprehension doesn't fit comfortably on one line, it's probably better as a loop.
+
+### Task
+Which fits each job better?
+
+### Question
+Make a list of the squares of the numbers in `nums`.
+- [x] A comprehension
+- [ ] A loop
+
+### Question
+Print each name in a list, numbered from 1.
+- [ ] A comprehension
+- [x] A loop
+
+### Question
+Make a list of the names that start with `"A"`.
+- [x] A comprehension
+- [ ] A loop
+
+### Question
+For each order, look up its price, add tax, apply a discount if it's over $50, and write a line to a receipt file.
+- [ ] A comprehension
+- [x] A loop
+
+### Hint
+Ask: is the goal a new list, set, or dictionary, with one simple expression per element?
+
+### Toolbox
+- **comprehension**: build a new collection, with a simple filter
+- **loop**: several steps, branches, or actions for each element
+
+Choose between a loop and a comprehension.

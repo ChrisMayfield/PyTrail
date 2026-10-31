@@ -38,6 +38,43 @@ Loop over the characters of a string.
 - **sequence**: an ordered collection, such as a string or a list, that you can index and loop over.
 - **character**: one letter, digit, space, or symbol in a string.
 
+## Testing characters
+id: chars-tests
+type: predict
+
+Strings have methods that test what kind of characters they hold.
+Each returns `True` only if the string isn't empty and **every** character passes:
+
+- `isalpha()`: letters
+- `isdigit()`: digits
+- `isspace()`: spaces, tabs, and newlines
+
+Two more methods break text apart: `split()` splits at any run of spaces (and newlines), and `splitlines()` splits at newlines only, so each line stays whole.
+
+### Task
+What does each expression evaluate to?
+
+### Items
+```python
+"a".isalpha()
+"x1".isalpha()
+"7".isdigit()
+" ".isspace()
+"Hi there".split()
+"one two\nthree".splitlines()
+```
+
+### Hint
+`"x1"` has a digit in it, so it isn't all letters. `splitlines` keeps the spaces within a line.
+
+### Toolbox
+```python
+ch.isalpha()       # a letter?
+ch.isdigit()       # a digit?
+text.splitlines()  # a list of lines
+```
+Test and split text.
+
 ## Count the vowels
 id: chars-count-vowels
 type: write
@@ -81,6 +118,62 @@ Count the characters that pass a test.
 
 ### Terms
 - **membership**: whether a value is in a sequence, tested with `in`.
+
+## Use a helper function
+id: chars-helper
+type: write
+require: is_vowel, for
+
+Functions can call other functions.
+Splitting a problem into small **helper functions**, each with one job, makes each piece easy to write and test, and lets you reuse a piece instead of repeating code.
+This is called **decomposition**.
+
+Here `is_vowel` does one small job, so a function that works with whole words can just call it:
+
+```python
+def is_vowel(ch: str) -> bool:
+    return ch.lower() in "aeiou"
+```
+
+### Task
+Write a function named `count_vowel_words` that takes a list of words (none of them empty) and returns how many of them start with a vowel. Call the given `is_vowel` function to test each first letter.
+
+### Given
+```python
+def is_vowel(ch: str) -> bool:
+    return ch.lower() in "aeiou"
+```
+
+### Solution
+```python
+def count_vowel_words(words: list[str]) -> int:
+    count = 0
+    for word in words:
+        if is_vowel(word[0]):
+            count += 1
+    return count
+```
+
+### Check
+```python
+expect('count_vowel_words(["apple", "Banana", "Egg", "kiwi"])', count_vowel_words(["apple", "Banana", "Egg", "kiwi"]), 2)
+expect('count_vowel_words(["Ice"])', count_vowel_words(["Ice"]), 1)
+expect("count_vowel_words([])", count_vowel_words([]), 0)
+```
+
+### Hint
+Loop over the words, and add 1 to a counter when `is_vowel(word[0])` is true.
+
+### Toolbox
+```python
+if is_vowel(word[0]):
+    count += 1
+```
+Call a helper function instead of repeating its code.
+
+### Terms
+- **helper function**: a small function that does one job for another function.
+- **decomposition**: splitting a problem into smaller functions, each with one job.
 
 ## Search a string
 id: chars-has-digit

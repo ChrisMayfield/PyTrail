@@ -223,6 +223,63 @@ const CHAPTERS = [
     ]
    },
    {
+    "id": "values-style",
+    "type": "choose",
+    "title": "Style rules",
+    "lesson": "<p>A <strong>PEP</strong> (Python Enhancement Proposal) is a document that describes a feature or a convention for Python.\n<strong>PEP 8</strong> is the style guide: rules that make code easier for people to read.\nThe course uses <code>ruff</code> to check them, along with rules for docstrings. Some of the most common:</p>\n<ul>\n<li>Names of variables and functions are lowercase, with underscores between words: <code>total_price</code>, not <code>totalPrice</code>.</li>\n<li>Put a space on each side of <code>=</code> and of most operators: <code>x = y + 1</code>.</li>\n<li>Every module and function has a docstring that says what it does.</li>\n<li>Lines are no longer than the limit (100 characters in this course's <code>ruff</code> settings; PEP 8 itself says 79).</li>\n</ul>",
+    "task": "<p>Choose the answer that follows the course's style rules.</p>",
+    "hint": "<p>Variable names use lowercase and underscores. Operators get a space on each side.</p>",
+    "toolbox": "<pre><code class=\"language-python\">total_price = price * quantity    # snake_case, spaces around operators\n</code></pre>\n<p>Follow PEP 8.</p>",
+    "terms": [
+     {
+      "term": "PEP 8",
+      "meaning": "the style guide for Python code."
+     },
+     {
+      "term": "snake_case",
+      "meaning": "lowercase names with underscores between the words, used for variables and functions."
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "<p>Which is the best name for a variable that holds a total price?</p>",
+      "options": [
+       "<code>total_price</code>",
+       "<code>TotalPrice</code>",
+       "<code>totalprice</code>"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p>Which line follows PEP 8?</p>",
+      "options": [
+       "<code>count=count+1</code>",
+       "<code>count = count + 1</code>",
+       "<code>count =count+ 1</code>"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p>What does PEP stand for?</p>",
+      "options": [
+       "Python Error Prevention",
+       "Python Enhancement Proposal",
+       "Program Execution Policy"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p>A function works correctly, but <code>ruff</code> reports a problem with it. What kind of problem is it?</p>",
+      "options": [
+       "An error caught before the program runs",
+       "An error that happens while the program runs",
+       "A style violation"
+      ],
+      "answer": 2
+     }
+    ]
+   },
+   {
     "id": "values-errors",
     "type": "choose",
     "title": "Kinds of errors",
@@ -295,9 +352,9 @@ const CHAPTERS = [
     "id": "expr-operators",
     "type": "predict",
     "title": "Arithmetic operators",
-    "lesson": "<p>An <strong>expression</strong> combines values and <strong>operators</strong> to compute a new value.\nThe values an operator works on are its <strong>operands</strong>.\nPython has two kinds of division:</p>\n<table>\n<thead>\n<tr>\n<th>Operator</th>\n<th>Meaning</th>\n<th>Example</th>\n<th>Result</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>/</code></td>\n<td>division</td>\n<td><code>7 / 2</code></td>\n<td><code>3.5</code></td>\n</tr>\n<tr>\n<td><code>//</code></td>\n<td>floor division (round down)</td>\n<td><code>7 // 2</code></td>\n<td><code>3</code></td>\n</tr>\n<tr>\n<td><code>%</code></td>\n<td>remainder</td>\n<td><code>7 % 2</code></td>\n<td><code>1</code></td>\n</tr>\n<tr>\n<td><code>**</code></td>\n<td>exponent (power)</td>\n<td><code>7 ** 2</code></td>\n<td><code>49</code></td>\n</tr>\n</tbody>\n</table>\n<p><code>/</code> always gives a <code>float</code>, even when the answer is a whole number.\nWhen an <code>int</code> and a <code>float</code> meet in one operation, the result is a <code>float</code>.</p>",
+    "lesson": "<p>An <strong>expression</strong> combines values and <strong>operators</strong> to compute a new value.\nThe values an operator works on are its <strong>operands</strong>.\nPython has two kinds of division:</p>\n<table>\n<thead>\n<tr>\n<th>Operator</th>\n<th>Meaning</th>\n<th>Example</th>\n<th>Result</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>/</code></td>\n<td>division</td>\n<td><code>7 / 2</code></td>\n<td><code>3.5</code></td>\n</tr>\n<tr>\n<td><code>//</code></td>\n<td>floor division (round down)</td>\n<td><code>7 // 2</code></td>\n<td><code>3</code></td>\n</tr>\n<tr>\n<td><code>%</code></td>\n<td>remainder</td>\n<td><code>7 % 2</code></td>\n<td><code>1</code></td>\n</tr>\n<tr>\n<td><code>**</code></td>\n<td>exponent (power)</td>\n<td><code>7 ** 2</code></td>\n<td><code>49</code></td>\n</tr>\n</tbody>\n</table>\n<p><code>/</code> always gives a <code>float</code>, even when the answer is a whole number.\nWhen an <code>int</code> and a <code>float</code> meet in one operation, the result is a <code>float</code>.</p>\n<p>A <code>float</code> is stored in binary, so most decimal fractions are only approximations: <code>0.1 + 0.2</code> is <code>0.30000000000000004</code>.\nThat is why you shouldn't compare floats with <code>==</code>; round them first, or check that they are close.</p>",
     "task": "<p>What does each expression evaluate to? Be careful to write a <code>float</code> with a decimal point, such as <code>2.0</code>.</p>",
-    "hint": "<p>Only <code>/</code> and operands of type <code>float</code> produce a <code>float</code>. The rest of these give an <code>int</code>.</p>",
+    "hint": "<p>Only <code>/</code> and operands of type <code>float</code> produce a <code>float</code>; the others give an <code>int</code>. For the last two, remember that <code>0.1 + 0.2</code> isn't exactly <code>0.3</code>.</p>",
     "toolbox": "<pre><code class=\"language-python\">7 / 2    # 3.5\n7 // 2   # 3\n7 % 2    # 1\n7 ** 2   # 49\n</code></pre>\n<p>Division, floor division, remainder, and exponent.</p>",
     "terms": [
      {
@@ -346,6 +403,14 @@ const CHAPTERS = [
      {
       "expr": "5 + 2.0",
       "answer": "7.0"
+     },
+     {
+      "expr": "0.1 + 0.2 == 0.3",
+      "answer": "False"
+     },
+     {
+      "expr": "round(0.1 + 0.2, 2) == 0.3",
+      "answer": "True"
      }
     ]
    },
@@ -1098,32 +1163,6 @@ const CHAPTERS = [
     ]
    },
    {
-    "id": "func-helper",
-    "type": "write",
-    "title": "Use a helper function",
-    "lesson": "<p>Functions can call other functions.\nSplitting a problem into small functions, each with one job, makes each piece easy to write and test, and lets you reuse a piece instead of repeating code.\nThis is called <strong>decomposition</strong>.</p>",
-    "require": [
-     "square",
-     "math.sqrt"
-    ],
-    "task": "<p>Write a function named <code>hypotenuse</code> that takes the two shorter sides <code>a</code> and <code>b</code> of a right triangle, and returns the length of the long side: the square root of <code>a</code> squared plus <code>b</code> squared. Call the given <code>square</code> function and <code>math.sqrt</code> to do it.</p>",
-    "hint": "<p>The body is one line: <code>return math.sqrt(square(a) + square(b))</code>.</p>",
-    "toolbox": "<pre><code class=\"language-python\">def hypotenuse(a, b):\n    return math.sqrt(square(a) + square(b))\n</code></pre>\n<p>Build a function from smaller ones.</p>",
-    "terms": [
-     {
-      "term": "decomposition",
-      "meaning": "splitting a problem into smaller functions, each with one job."
-     }
-    ],
-    "given": "import math\n\n\ndef square(n):\n    return n * n",
-    "starter": "",
-    "input": [],
-    "solution": "def hypotenuse(a, b):\n    return math.sqrt(square(a) + square(b))",
-    "checks": [
-     "expect(\"hypotenuse(3, 4)\", hypotenuse(3, 4), 5.0)\nexpect(\"hypotenuse(5, 12)\", hypotenuse(5, 12), 13.0)\nexpect(\"hypotenuse(0, 2)\", hypotenuse(0, 2), 2.0)"
-    ]
-   },
-   {
     "id": "func-scope",
     "type": "predict",
     "title": "Local and global",
@@ -1264,15 +1303,19 @@ const CHAPTERS = [
    {
     "id": "lists-range",
     "type": "predict",
-    "title": "Ranges",
-    "lesson": "<p><code>range(start, stop, step)</code> produces a sequence of integers from <code>start</code> up to, but <strong>not including</strong>, <code>stop</code>.\nIf you leave out <code>start</code>, it is 0, and if you leave out <code>step</code>, it is 1.\nA negative step counts down.</p>\n<p><code>range</code> is mostly used to control for loops, but you can see the numbers by turning a range into a list.\n<code>len(range(...))</code> is how many times a loop over that range will run.</p>",
+    "title": "Ranges and enumerate",
+    "lesson": "<p><code>range(start, stop, step)</code> produces a sequence of integers from <code>start</code> up to, but <strong>not including</strong>, <code>stop</code>.\nIf you leave out <code>start</code>, it is 0, and if you leave out <code>step</code>, it is 1.\nA negative step counts down.</p>\n<p><code>range</code> is mostly used to control for loops, but you can see the numbers by turning a range into a list.\n<code>len(range(...))</code> is how many times a loop over that range will run.</p>\n<p><code>enumerate(items)</code> pairs each element with its index, as tuples <code>(index, element)</code>, starting from 0 (or from its second argument).\nA loop can unpack each pair: <code>for i, fruit in enumerate(fruits):</code>.</p>",
     "task": "<p>What does each expression evaluate to?</p>",
-    "hint": "<p>The stop value is never included. With a step of 3, add 3 each time until you reach the stop.</p>",
-    "toolbox": "<pre><code class=\"language-python\">range(5)            # 0, 1, 2, 3, 4\nrange(2, 6)         # 2, 3, 4, 5\nrange(10, 0, -2)    # 10, 8, 6, 4, 2\n</code></pre>\n<p>Count with a range; the stop is not included.</p>",
+    "hint": "<p>The stop value is never included. With a step of 3, add 3 each time until you reach the stop. <code>enumerate</code> makes tuples of an index and an element.</p>",
+    "toolbox": "<pre><code class=\"language-python\">range(5)            # 0, 1, 2, 3, 4\nrange(2, 6)         # 2, 3, 4, 5\nrange(10, 0, -2)    # 10, 8, 6, 4, 2\nfor i, x in enumerate(items):\n</code></pre>\n<p>Count with a range, or number the elements with enumerate.</p>",
     "terms": [
      {
       "term": "range",
       "meaning": "a sequence of integers from a start up to (not including) a stop."
+     },
+     {
+      "term": "enumerate",
+      "meaning": "a built-in function that pairs each element of a sequence with its index."
      }
     ],
     "code": "",
@@ -1296,6 +1339,14 @@ const CHAPTERS = [
      {
       "expr": "len(range(10, 20))",
       "answer": "10"
+     },
+     {
+      "expr": "list(enumerate([\"a\", \"b\"]))",
+      "answer": "[(0, 'a'), (1, 'b')]"
+     },
+     {
+      "expr": "list(enumerate(\"hi\", 1))",
+      "answer": "[(1, 'h'), (2, 'i')]"
      }
     ]
    },
@@ -1368,38 +1419,10 @@ const CHAPTERS = [
     ]
    },
    {
-    "id": "lists-count",
-    "type": "write",
-    "title": "Count the matches",
-    "lesson": "<p>A <strong>counter</strong> is an accumulator that adds 1 each time something happens.\nPut an if statement inside the loop to count only the elements that pass a test.</p>",
-    "require": [
-     "for"
-    ],
-    "task": "<p>Use a for loop to assign to a variable named <code>count</code> the number of elements in <code>temps</code> that are less than 0.</p>",
-    "hint": "<p>Start <code>count</code> at 0, and add 1 inside an if statement in the loop.</p>",
-    "toolbox": "<pre><code class=\"language-python\">count = 0\nfor t in temps:\n    if t &lt; 0:\n        count += 1\n</code></pre>\n<p>Count the elements that pass a test.</p>",
-    "terms": [
-     {
-      "term": "counter",
-      "meaning": "an accumulator that goes up by 1 each time something happens."
-     }
-    ],
-    "given": "temps = [12, -3, 0, -8, 5]",
-    "starter": "",
-    "input": [],
-    "solution": "count = 0\nfor t in temps:\n    if t < 0:\n        count = count + 1",
-    "checks": [
-     "expect(\"count\", count, 2)",
-     "temps = [1, 2, 3]\n...\nexpect(\"count when temps is [1, 2, 3]\", count, 0)",
-     "temps = [-1]\n...\nexpect(\"count when temps is [-1]\", count, 1)",
-     "temps = []\n...\nexpect(\"count when temps is empty\", count, 0)"
-    ]
-   },
-   {
     "id": "lists-indexes",
     "type": "write",
     "title": "Loop over the indexes",
-    "lesson": "<p>Sometimes you need each element's <strong>index</strong> as well as the element, for example to compare neighbors or to change the list.\nThen loop over the indexes, with <code>range(len(...))</code>, and use the index to get the element:</p>\n<pre><code class=\"language-python\">for i in range(len(nums)):\n    print(i, nums[i])\n</code></pre>",
+    "lesson": "<p>Sometimes you need each element's <strong>index</strong> as well as the element, for example to compare neighbors or to change the list.\nThen loop over the indexes, with <code>range(len(...))</code>, and use the index to get the element:</p>\n<pre><code class=\"language-python\">for i in range(len(nums)):\n    print(i, nums[i])\n</code></pre>\n<p><code>for i, n in enumerate(nums):</code> also gives you both, and reads well when you only need to look at the elements.\nBut to change elements by index, as in the next level, you need the <code>range(len(...))</code> form, so practice it here.</p>",
     "require": [
      "range",
      "len"
@@ -1439,23 +1462,6 @@ const CHAPTERS = [
      "expect(\"nums\", nums, [6, 2, 8])",
      "nums = [1, -5]\noriginal = nums\n...\nexpect(\"nums when it starts as [1, -5]\", nums, [2, -10])\nexpect(\"nums is still the same list (changed in place)\", nums is original, True)"
     ]
-   },
-   {
-    "id": "lists-nested",
-    "type": "predict",
-    "title": "Loops inside loops",
-    "lesson": "<p>A loop can go inside another loop.\nThe <strong>inner loop</strong> runs all the way through, from start to finish, for each iteration of the <strong>outer loop</strong>.\nSo if the outer loop runs 3 times and the inner loop runs 2 times, the inner body runs 3 × 2 = 6 times.</p>",
-    "task": "<p>What does this program print?</p>",
-    "hint": "<p><code>i</code> stays at 0 while <code>j</code> goes through 0 and 1; then <code>i</code> becomes 1, and <code>j</code> starts over.</p>",
-    "toolbox": "<pre><code class=\"language-python\">for row in range(rows):\n    for col in range(cols):\n        ...\n</code></pre>\n<p>Nested loops: the inner loop runs fully each time.</p>",
-    "terms": [
-     {
-      "term": "nested loop",
-      "meaning": "a loop inside the body of another loop."
-     }
-    ],
-    "code": "for i in range(3):\n    for j in range(2):\n        print(i, j)\nprint(\"done\")",
-    "output": "0 0\n0 1\n1 0\n1 1\n2 0\n2 1\ndone"
    },
    {
     "id": "lists-filter",
@@ -1737,6 +1743,33 @@ const CHAPTERS = [
     "checks": [
      "expect(\"is_teen(13)\", is_teen(13), True)\nexpect(\"is_teen(19)\", is_teen(19), True)\nexpect(\"is_teen(12)\", is_teen(12), False)\nexpect(\"is_teen(20)\", is_teen(20), False)"
     ]
+   },
+   {
+    "id": "hints-count",
+    "type": "write",
+    "title": "Count the matches",
+    "lesson": "<p>A <strong>counter</strong> is an accumulator that adds 1 each time something happens.\nPut an if statement inside the loop to count only the elements that pass a test.\nHere, write it as a function with type hints.</p>",
+    "require": [
+     ": list[int]",
+     "-> int",
+     "for"
+    ],
+    "task": "<p>Write a function named <code>count_negatives</code> with type hints. It takes a list of integers named <code>temps</code>, and returns how many of them are less than 0. Use a for loop.</p>",
+    "hint": "<p>The header is <code>def count_negatives(temps: list[int]) -&gt; int:</code>. Start <code>count</code> at 0, and add 1 inside an if statement in the loop.</p>",
+    "toolbox": "<pre><code class=\"language-python\">count = 0\nfor t in temps:\n    if t &lt; 0:\n        count += 1\n</code></pre>\n<p>Count the elements that pass a test.</p>",
+    "terms": [
+     {
+      "term": "counter",
+      "meaning": "an accumulator that goes up by 1 each time something happens."
+     }
+    ],
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def count_negatives(temps: list[int]) -> int:\n    count = 0\n    for t in temps:\n        if t < 0:\n            count += 1\n    return count",
+    "checks": [
+     "expect(\"count_negatives([12, -3, 0, -8, 5])\", count_negatives([12, -3, 0, -8, 5]), 2)\nexpect(\"count_negatives([1, 2, 3])\", count_negatives([1, 2, 3]), 0)\nexpect(\"count_negatives([-1])\", count_negatives([-1]), 1)\nexpect(\"count_negatives([])\", count_negatives([]), 0)"
+    ]
    }
   ]
  },
@@ -1768,6 +1801,42 @@ const CHAPTERS = [
     "output": "h True\ni True\n! False"
    },
    {
+    "id": "chars-tests",
+    "type": "predict",
+    "title": "Testing characters",
+    "lesson": "<p>Strings have methods that test what kind of characters they hold.\nEach returns <code>True</code> only if the string isn't empty and <strong>every</strong> character passes:</p>\n<ul>\n<li><code>isalpha()</code>: letters</li>\n<li><code>isdigit()</code>: digits</li>\n<li><code>isspace()</code>: spaces, tabs, and newlines</li>\n</ul>\n<p>Two more methods break text apart: <code>split()</code> splits at any run of spaces (and newlines), and <code>splitlines()</code> splits at newlines only, so each line stays whole.</p>",
+    "task": "<p>What does each expression evaluate to?</p>",
+    "hint": "<p><code>\"x1\"</code> has a digit in it, so it isn't all letters. <code>splitlines</code> keeps the spaces within a line.</p>",
+    "toolbox": "<pre><code class=\"language-python\">ch.isalpha()       # a letter?\nch.isdigit()       # a digit?\ntext.splitlines()  # a list of lines\n</code></pre>\n<p>Test and split text.</p>",
+    "code": "",
+    "items": [
+     {
+      "expr": "\"a\".isalpha()",
+      "answer": "True"
+     },
+     {
+      "expr": "\"x1\".isalpha()",
+      "answer": "False"
+     },
+     {
+      "expr": "\"7\".isdigit()",
+      "answer": "True"
+     },
+     {
+      "expr": "\" \".isspace()",
+      "answer": "True"
+     },
+     {
+      "expr": "\"Hi there\".split()",
+      "answer": "['Hi', 'there']"
+     },
+     {
+      "expr": "\"one two\\nthree\".splitlines()",
+      "answer": "['one two', 'three']"
+     }
+    ]
+   },
+   {
     "id": "chars-count-vowels",
     "type": "write",
     "title": "Count the vowels",
@@ -1790,6 +1859,36 @@ const CHAPTERS = [
     "solution": "def count_vowels(text: str) -> int:\n    count = 0\n    for ch in text:\n        if ch in \"aeiouAEIOU\":\n            count += 1\n    return count",
     "checks": [
      "expect('count_vowels(\"banana\")', count_vowels(\"banana\"), 3)\nexpect('count_vowels(\"AEIOU\")', count_vowels(\"AEIOU\"), 5)\nexpect('count_vowels(\"rhythm\")', count_vowels(\"rhythm\"), 0)\nexpect('count_vowels(\"\")', count_vowels(\"\"), 0)"
+    ]
+   },
+   {
+    "id": "chars-helper",
+    "type": "write",
+    "title": "Use a helper function",
+    "lesson": "<p>Functions can call other functions.\nSplitting a problem into small <strong>helper functions</strong>, each with one job, makes each piece easy to write and test, and lets you reuse a piece instead of repeating code.\nThis is called <strong>decomposition</strong>.</p>\n<p>Here <code>is_vowel</code> does one small job, so a function that works with whole words can just call it:</p>\n<pre><code class=\"language-python\">def is_vowel(ch: str) -&gt; bool:\n    return ch.lower() in &quot;aeiou&quot;\n</code></pre>",
+    "require": [
+     "is_vowel",
+     "for"
+    ],
+    "task": "<p>Write a function named <code>count_vowel_words</code> that takes a list of words (none of them empty) and returns how many of them start with a vowel. Call the given <code>is_vowel</code> function to test each first letter.</p>",
+    "hint": "<p>Loop over the words, and add 1 to a counter when <code>is_vowel(word[0])</code> is true.</p>",
+    "toolbox": "<pre><code class=\"language-python\">if is_vowel(word[0]):\n    count += 1\n</code></pre>\n<p>Call a helper function instead of repeating its code.</p>",
+    "terms": [
+     {
+      "term": "helper function",
+      "meaning": "a small function that does one job for another function."
+     },
+     {
+      "term": "decomposition",
+      "meaning": "splitting a problem into smaller functions, each with one job."
+     }
+    ],
+    "given": "def is_vowel(ch: str) -> bool:\n    return ch.lower() in \"aeiou\"",
+    "starter": "",
+    "input": [],
+    "solution": "def count_vowel_words(words: list[str]) -> int:\n    count = 0\n    for word in words:\n        if is_vowel(word[0]):\n            count += 1\n    return count",
+    "checks": [
+     "expect('count_vowel_words([\"apple\", \"Banana\", \"Egg\", \"kiwi\"])', count_vowel_words([\"apple\", \"Banana\", \"Egg\", \"kiwi\"]), 2)\nexpect('count_vowel_words([\"Ice\"])', count_vowel_words([\"Ice\"]), 1)\nexpect(\"count_vowel_words([])\", count_vowel_words([]), 0)"
     ]
    },
    {
@@ -2925,6 +3024,17 @@ const CHAPTERS = [
     ]
    },
    {
+    "id": "files-append",
+    "type": "predict",
+    "title": "Append to a file",
+    "lesson": "<p>Opening a file in write mode <code>\"w\"</code> erases whatever was in it.\nOpening it in <strong>append mode</strong> <code>\"a\"</code> keeps what is there and adds to the end.\nAppend mode is how a program adds to a log, or saves results from several runs.</p>",
+    "task": "<p>What does this program print?</p>",
+    "hint": "<p>The second <code>\"w\"</code> erases the file before it writes.</p>",
+    "toolbox": "<pre><code class=\"language-python\">with open(&quot;log.txt&quot;, &quot;a&quot;) as file:\n    file.write(&quot;more\\n&quot;)\n</code></pre>\n<p>Add to the end of a file.</p>",
+    "code": "with open(\"log.txt\", \"w\") as file:\n    file.write(\"one\\n\")\nwith open(\"log.txt\", \"a\") as file:\n    file.write(\"two\\n\")\nwith open(\"log.txt\") as file:\n    print(file.read().split())\nwith open(\"log.txt\", \"w\") as file:\n    file.write(\"three\\n\")\nwith open(\"log.txt\") as file:\n    print(file.read().split())",
+    "output": "['one', 'two']\n['three']"
+   },
+   {
     "id": "files-try",
     "type": "predict",
     "title": "Catch an error",
@@ -3370,6 +3480,49 @@ const CHAPTERS = [
      "n * n",
      "n % 2 == 0"
     ]
+   },
+   {
+    "id": "comps-when",
+    "type": "choose",
+    "title": "Loop or comprehension?",
+    "lesson": "<p>A comprehension is clearer than a loop when it <strong>builds a new collection</strong> from another one, with at most a simple filter.\nUse a loop when each element needs several steps, an <code>if</code>/<code>elif</code> chain, or an action such as <code>print</code> or <code>append</code> to another list, rather than a value to collect.\nIf a comprehension doesn't fit comfortably on one line, it's probably better as a loop.</p>",
+    "task": "<p>Which fits each job better?</p>",
+    "hint": "<p>Ask: is the goal a new list, set, or dictionary, with one simple expression per element?</p>",
+    "toolbox": "<ul>\n<li><strong>comprehension</strong>: build a new collection, with a simple filter</li>\n<li><strong>loop</strong>: several steps, branches, or actions for each element</li>\n</ul>\n<p>Choose between a loop and a comprehension.</p>",
+    "questions": [
+     {
+      "prompt": "<p>Make a list of the squares of the numbers in <code>nums</code>.</p>",
+      "options": [
+       "A comprehension",
+       "A loop"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p>Print each name in a list, numbered from 1.</p>",
+      "options": [
+       "A comprehension",
+       "A loop"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p>Make a list of the names that start with <code>\"A\"</code>.</p>",
+      "options": [
+       "A comprehension",
+       "A loop"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p>For each order, look up its price, add tax, apply a discount if it's over $50, and write a line to a receipt file.</p>",
+      "options": [
+       "A comprehension",
+       "A loop"
+      ],
+      "answer": 1
+     }
+    ]
    }
   ]
  },
@@ -3419,6 +3572,45 @@ const CHAPTERS = [
       "expr": "grid[1][0] + grid[0][1]",
       "answer": "6"
      }
+    ]
+   },
+   {
+    "id": "nested-loops",
+    "type": "predict",
+    "title": "Loops inside loops",
+    "lesson": "<p>A loop can go inside another loop.\nThe <strong>inner loop</strong> runs all the way through, from start to finish, for each iteration of the <strong>outer loop</strong>.\nSo if the outer loop runs 3 times and the inner loop runs 2 times, the inner body runs 3 × 2 = 6 times.</p>",
+    "task": "<p>What does this program print?</p>",
+    "hint": "<p><code>i</code> stays at 0 while <code>j</code> goes through 0 and 1; then <code>i</code> becomes 1, and <code>j</code> starts over.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for row in range(rows):\n    for col in range(cols):\n        ...\n</code></pre>\n<p>Nested loops: the inner loop runs fully each time.</p>",
+    "terms": [
+     {
+      "term": "nested loop",
+      "meaning": "a loop inside the body of another loop."
+     }
+    ],
+    "code": "for i in range(3):\n    for j in range(2):\n        print(i, j)\nprint(\"done\")",
+    "output": "0 0\n0 1\n1 0\n1 1\n2 0\n2 1\ndone"
+   },
+   {
+    "id": "nested-rows",
+    "type": "write",
+    "title": "Row totals",
+    "lesson": "<p>To compute something for each row of a table, put one loop inside another: the outer loop goes through the rows, and the inner loop goes through the values in one row.\nAnything that should start over for each row, like a running total, is initialized inside the outer loop.</p>",
+    "require": [
+     "for"
+    ],
+    "forbid": [
+     "sum"
+    ],
+    "task": "<p>Without using <code>sum()</code>, write a function named <code>row_totals</code> that takes a list of lists of integers and returns a list of the total of each row, in order.</p>",
+    "hint": "<p>Set <code>total = 0</code> inside the outer loop, before the inner loop. Append it after the inner loop.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for row in grid:\n    total = 0\n    for value in row:\n        total += value\n    totals.append(total)\n</code></pre>\n<p>Compute a result for each row.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def row_totals(grid: list[list[int]]) -> list[int]:\n    totals = []\n    for row in grid:\n        total = 0\n        for value in row:\n            total += value\n        totals.append(total)\n    return totals",
+    "checks": [
+     "expect(\"row_totals([[1, 2, 3], [4, 5, 6]])\", row_totals([[1, 2, 3], [4, 5, 6]]), [6, 15])\nexpect(\"row_totals([[7]])\", row_totals([[7]]), [7])\nexpect(\"row_totals([[], [1, -1]])\", row_totals([[], [1, -1]]), [0, 0])\nexpect(\"row_totals([])\", row_totals([]), [])"
     ]
    },
    {

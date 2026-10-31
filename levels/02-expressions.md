@@ -24,6 +24,9 @@ Python has two kinds of division:
 `/` always gives a `float`, even when the answer is a whole number.
 When an `int` and a `float` meet in one operation, the result is a `float`.
 
+A `float` is stored in binary, so most decimal fractions are only approximations: `0.1 + 0.2` is `0.30000000000000004`.
+That is why you shouldn't compare floats with `==`; round them first, or check that they are close.
+
 ### Task
 What does each expression evaluate to? Be careful to write a `float` with a decimal point, such as `2.0`.
 
@@ -35,10 +38,12 @@ What does each expression evaluate to? Be careful to write a `float` with a deci
 2 ** 3
 6 / 3
 5 + 2.0
+0.1 + 0.2 == 0.3
+round(0.1 + 0.2, 2) == 0.3
 ```
 
 ### Hint
-Only `/` and operands of type `float` produce a `float`. The rest of these give an `int`.
+Only `/` and operands of type `float` produce a `float`; the others give an `int`. For the last two, remember that `0.1 + 0.2` isn't exactly `0.3`.
 
 ### Toolbox
 ```python

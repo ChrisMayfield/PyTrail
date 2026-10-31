@@ -48,7 +48,7 @@ Index into a list.
 - **list**: a sequence of values in square brackets, which can be changed.
 - **element**: one of the values in a list.
 
-## Ranges
+## Ranges and enumerate
 id: lists-range
 type: predict
 
@@ -58,6 +58,9 @@ A negative step counts down.
 
 `range` is mostly used to control for loops, but you can see the numbers by turning a range into a list.
 `len(range(...))` is how many times a loop over that range will run.
+
+`enumerate(items)` pairs each element with its index, as tuples `(index, element)`, starting from 0 (or from its second argument).
+A loop can unpack each pair: `for i, fruit in enumerate(fruits):`.
 
 ### Task
 What does each expression evaluate to?
@@ -69,21 +72,25 @@ list(range(2, 6))
 list(range(2, 10, 3))
 list(range(5, 0, -1))
 len(range(10, 20))
+list(enumerate(["a", "b"]))
+list(enumerate("hi", 1))
 ```
 
 ### Hint
-The stop value is never included. With a step of 3, add 3 each time until you reach the stop.
+The stop value is never included. With a step of 3, add 3 each time until you reach the stop. `enumerate` makes tuples of an index and an element.
 
 ### Toolbox
 ```python
 range(5)            # 0, 1, 2, 3, 4
 range(2, 6)         # 2, 3, 4, 5
 range(10, 0, -2)    # 10, 8, 6, 4, 2
+for i, x in enumerate(items):
 ```
-Count with a range; the stop is not included.
+Count with a range, or number the elements with enumerate.
 
 ### Terms
 - **range**: a sequence of integers from a start up to (not including) a stop.
+- **enumerate**: a built-in function that pairs each element of a sequence with its index.
 
 ## Loop over a list
 id: lists-print-each
@@ -208,71 +215,6 @@ Accumulate a sum (or use `sum(nums)`).
 - **accumulator**: a variable that builds up a result over the iterations of a loop.
 - **initialize**: give a variable its first value, before a loop uses it.
 
-## Count the matches
-id: lists-count
-type: write
-require: for
-
-A **counter** is an accumulator that adds 1 each time something happens.
-Put an if statement inside the loop to count only the elements that pass a test.
-
-### Task
-Use a for loop to assign to a variable named `count` the number of elements in `temps` that are less than 0.
-
-### Given
-```python
-temps = [12, -3, 0, -8, 5]
-```
-
-### Solution
-```python
-count = 0
-for t in temps:
-    if t < 0:
-        count = count + 1
-```
-
-### Check
-```python
-expect("count", count, 2)
-```
-
-### Check
-```python
-temps = [1, 2, 3]
-...
-expect("count when temps is [1, 2, 3]", count, 0)
-```
-
-### Check
-```python
-temps = [-1]
-...
-expect("count when temps is [-1]", count, 1)
-```
-
-### Check
-```python
-temps = []
-...
-expect("count when temps is empty", count, 0)
-```
-
-### Hint
-Start `count` at 0, and add 1 inside an if statement in the loop.
-
-### Toolbox
-```python
-count = 0
-for t in temps:
-    if t < 0:
-        count += 1
-```
-Count the elements that pass a test.
-
-### Terms
-- **counter**: an accumulator that goes up by 1 each time something happens.
-
 ## Loop over the indexes
 id: lists-indexes
 type: write
@@ -286,6 +228,9 @@ Then loop over the indexes, with `range(len(...))`, and use the index to get the
 for i in range(len(nums)):
     print(i, nums[i])
 ```
+
+`for i, n in enumerate(nums):` also gives you both, and reads well when you only need to look at the elements.
+But to change elements by index, as in the next level, you need the `range(len(...))` form, so practice it here.
 
 ### Task
 Use `range` and `len` to loop over the indexes of `fruits`, and print each index and element in the form shown below.
@@ -375,39 +320,6 @@ for i in range(len(nums)):
     nums[i] = nums[i] * 2
 ```
 Change every element in place.
-
-## Loops inside loops
-id: lists-nested
-type: predict
-
-A loop can go inside another loop.
-The **inner loop** runs all the way through, from start to finish, for each iteration of the **outer loop**.
-So if the outer loop runs 3 times and the inner loop runs 2 times, the inner body runs 3 × 2 = 6 times.
-
-### Task
-What does this program print?
-
-### Code
-```python
-for i in range(3):
-    for j in range(2):
-        print(i, j)
-print("done")
-```
-
-### Hint
-`i` stays at 0 while `j` goes through 0 and 1; then `i` becomes 1, and `j` starts over.
-
-### Toolbox
-```python
-for row in range(rows):
-    for col in range(cols):
-        ...
-```
-Nested loops: the inner loop runs fully each time.
-
-### Terms
-- **nested loop**: a loop inside the body of another loop.
 
 ## Keep only the odds
 id: lists-filter

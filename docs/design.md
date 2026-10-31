@@ -11,9 +11,9 @@ How the app works for students, and the decisions behind it.
 
   | Type | Count | The student... |
   | --- | --- | --- |
-  | Write | 64 | writes a line or a few lines of code, which is run and checked |
-  | Predict | 32 | reads code and types its output, or the value of each of several expressions |
-  | Choose | 10 | picks one answer to each of several multiple-choice questions |
+  | Write | 65 | writes a line or a few lines of code, which is run and checked |
+  | Predict | 34 | reads code and types its output, or the value of each of several expressions |
+  | Choose | 12 | picks one answer to each of several multiple-choice questions |
   | Click | 6 | clicks the parts of some code that match a term (Ex: every *argument*) |
   | Fill | 6 | fills in the blanks in some code |
 

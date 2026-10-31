@@ -42,6 +42,12 @@
   "week": 2
  },
  {
+  "id": "values-style",
+  "title": "Style rules",
+  "chapter": "Values and variables",
+  "week": 2
+ },
+ {
   "id": "values-errors",
   "title": "Kinds of errors",
   "chapter": "Values and variables",
@@ -180,12 +186,6 @@
   "week": 5
  },
  {
-  "id": "func-helper",
-  "title": "Use a helper function",
-  "chapter": "Functions and tuples",
-  "week": 5
- },
- {
   "id": "func-scope",
   "title": "Local and global",
   "chapter": "Functions and tuples",
@@ -211,7 +211,7 @@
  },
  {
   "id": "lists-range",
-  "title": "Ranges",
+  "title": "Ranges and enumerate",
   "chapter": "Lists and for loops",
   "week": 6
  },
@@ -228,12 +228,6 @@
   "week": 6
  },
  {
-  "id": "lists-count",
-  "title": "Count the matches",
-  "chapter": "Lists and for loops",
-  "week": 6
- },
- {
   "id": "lists-indexes",
   "title": "Loop over the indexes",
   "chapter": "Lists and for loops",
@@ -242,12 +236,6 @@
  {
   "id": "lists-double",
   "title": "Change every element",
-  "chapter": "Lists and for loops",
-  "week": 6
- },
- {
-  "id": "lists-nested",
-  "title": "Loops inside loops",
   "chapter": "Lists and for loops",
   "week": 6
  },
@@ -294,14 +282,32 @@
   "week": 7
  },
  {
+  "id": "hints-count",
+  "title": "Count the matches",
+  "chapter": "Type hints",
+  "week": 7
+ },
+ {
   "id": "chars-loop",
   "title": "Loop over a string",
   "chapter": "Strings and characters",
   "week": 8
  },
  {
+  "id": "chars-tests",
+  "title": "Testing characters",
+  "chapter": "Strings and characters",
+  "week": 8
+ },
+ {
   "id": "chars-count-vowels",
   "title": "Count the vowels",
+  "chapter": "Strings and characters",
+  "week": 8
+ },
+ {
+  "id": "chars-helper",
+  "title": "Use a helper function",
   "chapter": "Strings and characters",
   "week": 8
  },
@@ -534,6 +540,12 @@
   "week": 10
  },
  {
+  "id": "files-append",
+  "title": "Append to a file",
+  "chapter": "Files",
+  "week": 10
+ },
+ {
   "id": "files-try",
   "title": "Catch an error",
   "chapter": "Files",
@@ -630,8 +642,26 @@
   "week": 11
  },
  {
+  "id": "comps-when",
+  "title": "Loop or comprehension?",
+  "chapter": "Comprehensions",
+  "week": 11
+ },
+ {
   "id": "nested-grid",
   "title": "Lists of lists",
+  "chapter": "Nested data",
+  "week": 12
+ },
+ {
+  "id": "nested-loops",
+  "title": "Loops inside loops",
+  "chapter": "Nested data",
+  "week": 12
+ },
+ {
+  "id": "nested-rows",
+  "title": "Row totals",
   "chapter": "Nested data",
   "week": 12
  },

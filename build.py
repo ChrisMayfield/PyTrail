@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 
 import markdown
 
@@ -146,8 +147,9 @@ def run_code(code, inputs=()):
     feed = iter(inputs)
     space = {"__name__": "__main__", "input": lambda prompt="": print(prompt, end="") or next(feed)}
     out = io.StringIO()
-    with contextlib.redirect_stdout(out):
-        exec(code, space)
+    with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
+        with contextlib.redirect_stdout(out):   # in a scratch folder, in case the code writes files
+            exec(code, space)
     return out.getvalue(), space
 
 

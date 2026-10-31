@@ -346,6 +346,59 @@ Import a module and call one of its functions.
 - **import**: a statement that loads a module so your program can use it.
 - **dot notation**: `module.name`, which reaches a function or value inside a module.
 
+## Style rules
+id: values-style
+type: choose
+
+A **PEP** (Python Enhancement Proposal) is a document that describes a feature or a convention for Python.
+**PEP 8** is the style guide: rules that make code easier for people to read.
+The course uses `ruff` to check them, along with rules for docstrings. Some of the most common:
+
+- Names of variables and functions are lowercase, with underscores between words: `total_price`, not `totalPrice`.
+- Put a space on each side of `=` and of most operators: `x = y + 1`.
+- Every module and function has a docstring that says what it does.
+- Lines are no longer than the limit (100 characters in this course's `ruff` settings; PEP 8 itself says 79).
+
+### Task
+Choose the answer that follows the course's style rules.
+
+### Question
+Which is the best name for a variable that holds a total price?
+- [x] `total_price`
+- [ ] `TotalPrice`
+- [ ] `totalprice`
+
+### Question
+Which line follows PEP 8?
+- [ ] `count=count+1`
+- [x] `count = count + 1`
+- [ ] `count =count+ 1`
+
+### Question
+What does PEP stand for?
+- [ ] Python Error Prevention
+- [x] Python Enhancement Proposal
+- [ ] Program Execution Policy
+
+### Question
+A function works correctly, but `ruff` reports a problem with it. What kind of problem is it?
+- [ ] An error caught before the program runs
+- [ ] An error that happens while the program runs
+- [x] A style violation
+
+### Hint
+Variable names use lowercase and underscores. Operators get a space on each side.
+
+### Toolbox
+```python
+total_price = price * quantity    # snake_case, spaces around operators
+```
+Follow PEP 8.
+
+### Terms
+- **PEP 8**: the style guide for Python code.
+- **snake_case**: lowercase names with underscores between the words, used for variables and functions.
+
 ## Kinds of errors
 id: values-errors
 type: choose
