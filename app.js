@@ -43,6 +43,8 @@ const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true">
   <circle cx="29" cy="9.5" r="2.1" fill="#fff"/><circle cx="29.6" cy="9.6" r="1.1" fill="#1D1A24"/>
   <path d="M33.5 12.5 l3.4 1.3 m-3.4 -1.3 l2.3 2.6" stroke="var(--bad)" stroke-width="1.2" stroke-linecap="round" fill="none"/>
 </svg>`;
+const CLOSE_X = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"
+  stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
 const PRAISE = ["Nice work!", "That's it!", "Exactly right.", "Well done!", "Correct!", "You've got it."];
 
 /* ---------- saved progress ---------- */
@@ -235,7 +237,9 @@ const list = $("#level-list");
 const scrim = $("#scrim");
 
 function openList() {
-  list.innerHTML = `<h2>All levels</h2>` + CHAPTERS.map((chapter, ci) => {
+  list.innerHTML = `<div class="panel-title"><h2>All levels</h2>
+    <button class="close-x" id="list-close" type="button" aria-label="Close" title="Close">${CLOSE_X}</button></div>` +
+    CHAPTERS.map((chapter, ci) => {
     const done = chapter.levels.filter(level => resultOf(level.id)).length;
     return `<div class="chapter-row">
       <h3>${ci + 1}. ${esc(chapter.title)} <span>Week ${esc(chapter.week)} · ${done}/${chapter.levels.length}</span></h3>
@@ -244,6 +248,7 @@ function openList() {
   }).join("");
   list.hidden = false;
   scrim.hidden = false;
+  $("#list-close", list).addEventListener("click", closeList);
   const here = list.querySelector('[aria-current="page"]') || list.querySelector(".dot");
   if (here) here.focus();
 }
@@ -968,7 +973,8 @@ const dialog = $("#dialog");
 function openProgress() {
   const c = counts();
   dialog.innerHTML = `<form method="dialog" class="dialog-body">
-    <h2>Your progress</h2>
+    <div class="panel-title"><h2>Your progress</h2>
+      <button class="close-x" value="close" aria-label="Close" title="Close">${CLOSE_X}</button></div>
     <div class="stats">
       <div class="stat"><b>${c.solved}</b><span>solved${c.hinted ? ` (${c.hinted} with a hint)` : ""}</span></div>
       <div class="stat"><b>${c.shown}</b><span>finished with Show me</span></div>
@@ -980,18 +986,15 @@ function openProgress() {
     <p class="note-small">Active time counts only while you are typing or clicking here. The progress file records each level's result,
     your attempts, and the time you spent, which your instructor uses for participation credit.</p>
     ${studentFields()}
-    <div class="row">
-      <button class="btn primary" id="download-button" type="button">Download progress file</button>
-      <button class="btn" value="close">Close</button>
-    </div>
-    <p class="note-small" id="download-note" aria-live="polite"></p>
     <div>
-      <div class="label">Moving to another computer?</div>
-      <p class="note-small">Download your file here, then load it on the other computer. Levels you finished on either one are kept.</p>
-      <div class="row" style="margin-top:6px">
+      <div class="row">
+        <button class="btn primary" id="download-button" type="button">Download progress file</button>
         <label class="btn" for="load-file">Load a progress file</label>
         <input type="file" id="load-file" accept=".json,application/json" hidden>
       </div>
+      <p class="note-small" style="margin-top:6px">To move to another computer, download your file here and load it there.
+      Levels you finished on either one are kept.</p>
+      <p class="note-small" id="download-note" aria-live="polite"></p>
       <p class="note-small" id="load-note" aria-live="polite"></p>
     </div>
     <div>
@@ -1051,6 +1054,10 @@ function openProgress() {
 }
 
 $("#progress-button").addEventListener("click", openProgress);
+// A click on the backdrop lands on the dialog itself; its content fills it everywhere else
+let pressedOutside = false;
+dialog.addEventListener("pointerdown", e => { pressedOutside = e.target === dialog; });
+dialog.addEventListener("click", e => { if (pressedOutside && e.target === dialog) dialog.close(); });
 
 /* ---------- theme ---------- */
 
