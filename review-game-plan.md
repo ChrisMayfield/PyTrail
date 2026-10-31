@@ -1,6 +1,11 @@
 # Plan: Python Refresher, a review app for CS 149
 
-Working draft, updated 2026-10-30. Chapters 1–5 are built in `python-refresher/`.
+> This is the original design plan, kept as a record of the decisions and why they were made. For the
+> current state of the app and how it works, start with
+> [`python-refresher/README.md`](python-refresher/README.md); what is left to do is in
+> [`python-refresher/TODO.md`](python-refresher/TODO.md).
+
+Last updated 2026-10-30, when all 17 chapters had been built in `python-refresher/`.
 
 ## Goal
 
