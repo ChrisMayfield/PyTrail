@@ -108,6 +108,8 @@ header.top {
 .bar .solved { background: var(--accent); }
 .bar .shown { background: var(--gold-strong); }
 .actions { display: flex; gap: 8px; }
+.btn.icon { padding: 7px 9px; }
+.btn.icon svg { width: 18px; height: 18px; display: block; }
 
 .btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px;

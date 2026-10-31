@@ -5,6 +5,9 @@ How the app's code is organized, and how it runs Python.
 ## Inside the app
 
 - `CHAPTERS` (from `levels.js`) is flattened into `LEVELS`, with `BY_ID` for lookups by id.
+- The light/dark choice, if the student made one, is `"light"` or `"dark"` in `localStorage` under
+  `python-refresher-theme`; a tiny script in `index.html` applies it before the page is drawn. Reset
+  progress removes it too.
 - Progress is one JSON object in `localStorage` under the key `python-refresher`. It has `install` (a
   random id for the browser), `student`, `current` (the level last opened), `days` (dates with activity),
   `active_ms`, and `levels`: one record per level opened, with `first_seen`, `finished`, `result`

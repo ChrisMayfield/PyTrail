@@ -1016,7 +1016,12 @@ function openProgress() {
   });
   $("#reset-no", dialog).addEventListener("click", () => { $("#reset-confirm", dialog).hidden = true; });
   $("#reset-yes", dialog).addEventListener("click", () => {
-    try { localStorage.removeItem(STORE); } catch (e) { /* nothing was saved */ }
+    try {
+      localStorage.removeItem(STORE);
+      localStorage.removeItem(THEME);
+    } catch (e) { /* nothing was saved */ }
+    delete document.documentElement.dataset.theme;
+    paintThemeButton();
     state = freshState();
     dialog.close();
     location.hash = "#/start";
@@ -1046,6 +1051,38 @@ function openProgress() {
 }
 
 $("#progress-button").addEventListener("click", openProgress);
+
+/* ---------- theme ---------- */
+
+// The page follows the system's light or dark setting until the student picks one with this button
+const THEME = "python-refresher-theme";
+const SUN = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+  <circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>`;
+const MOON = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+  <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>`;
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+function isDark() {
+  const chosen = document.documentElement.dataset.theme;
+  return chosen ? chosen === "dark" : systemDark.matches;
+}
+
+function paintThemeButton() {
+  const button = $("#theme-button");
+  const label = isDark() ? "Switch to the light theme" : "Switch to the dark theme";
+  button.innerHTML = isDark() ? SUN : MOON;
+  button.title = label;
+  button.setAttribute("aria-label", label);
+}
+
+$("#theme-button").addEventListener("click", () => {
+  const theme = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem(THEME, theme); } catch (e) { /* the choice lasts until the page is closed */ }
+  paintThemeButton();
+});
+systemDark.addEventListener("change", paintThemeButton);
+paintThemeButton();
 
 /* ---------- start ---------- */
 

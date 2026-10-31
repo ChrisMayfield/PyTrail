@@ -55,6 +55,8 @@ These were settled with the course coordinator during development:
   [Python in the browser](internals.md#python-in-the-browser)).
 - **Colors:** JMU purple marks the task and the student's answers (the task box, Check, selections, the
   current level); JMU gold marks help and rewards (Hint, Show me, the toolbox). Everything else is
-  neutral. All text has at least 4.5:1 contrast in both light and dark themes (`test_contrast.py`).
+  neutral. All text has at least 4.5:1 contrast in both light and dark themes (`test_contrast.py`). The
+  app follows the system's light or dark setting until the student picks one with the sun/moon button in
+  the header, which the browser remembers.
 - **Grading:** participation credit, so copying isn't a big concern. The autograder reports anything
   unusual about a file but doesn't take points off for it. See [Grading](grading.md).
