@@ -1774,6 +1774,145 @@ const CHAPTERS = [
   ]
  },
  {
+  "id": "tests",
+  "title": "Testing with assert",
+  "week": "7",
+  "intro": "<p>An assert statement checks that a function gives the result you expect.</p>",
+  "levels": [
+   {
+    "id": "tests-assert",
+    "type": "choose",
+    "title": "What assert does",
+    "lesson": "<p>An <strong>assert statement</strong> checks a condition: <code>assert double(5) == 10</code>.\nIf the condition is <code>True</code>, nothing happens and the program goes on.\nIf it is <code>False</code>, Python raises an <code>AssertionError</code>.\nA <strong>test</strong> is a function full of asserts, which <code>pytest</code> runs and reports on.</p>\n<p>The <strong>expected value</strong> (the <code>10</code>) must come from working out the answer yourself, by hand, from the problem.\nIf you copy it from what your function returns, the test only checks that the function does what it already does, bugs and all.</p>",
+    "task": "<p>Choose the correct answer to each question.</p>",
+    "hint": "<p>An assert is silent when it passes. For Booleans, <code>assert x</code> and <code>assert not x</code> read better than comparing with <code>True</code> or <code>False</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">assert double(5) == 10\nassert is_even(4)\nassert not is_even(7)\n</code></pre>\n<p>Check results with assert.</p>",
+    "terms": [
+     {
+      "term": "assert statement",
+      "meaning": "a statement that raises an `AssertionError` if its condition is false."
+     },
+     {
+      "term": "test",
+      "meaning": "a function of asserts that checks another function's results."
+     },
+     {
+      "term": "expected value",
+      "meaning": "the correct answer, worked out by hand, that a test compares against."
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "<p>What happens when <code>assert total == 10</code> runs and <code>total</code> is <code>10</code>?</p>",
+      "options": [
+       "Nothing; the program continues with the next line",
+       "It prints <code>True</code>",
+       "It raises an <code>AssertionError</code>"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p>What happens when <code>assert total == 10</code> runs and <code>total</code> is <code>9</code>?</p>",
+      "options": [
+       "It prints <code>False</code>",
+       "It raises an <code>AssertionError</code>",
+       "It changes <code>total</code> to <code>10</code>"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p>Which is the best way to test that <code>is_even(4)</code> returns <code>True</code>?</p>",
+      "options": [
+       "<code>assert is_even(4)</code>",
+       "<code>assert is_even(4) == True</code>",
+       "<code>assert True</code>"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p>Which is the best way to test that <code>is_even(7)</code> returns <code>False</code>?</p>",
+      "options": [
+       "<code>assert is_even(7) == False</code>",
+       "<code>assert not is_even(7)</code>",
+       "<code>assert is_even(7) != True</code>"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p>Where should the expected value in a test come from?</p>",
+      "options": [
+       "Run the function, and copy what it returns",
+       "Work it out by hand from the description of the problem",
+       "Use any value; the test only checks that the function runs"
+      ],
+      "answer": 1
+     }
+    ]
+   },
+   {
+    "id": "tests-write",
+    "type": "write",
+    "title": "Write an assert",
+    "lesson": "",
+    "require": [
+     "assert",
+     "double"
+    ],
+    "lines": 1,
+    "task": "<p>Write an assert statement that checks that <code>double(5)</code> returns <code>10</code>.</p>",
+    "hint": "<p><code>assert</code>, then the call, then <code>==</code>, then the expected value.</p>",
+    "toolbox": "<pre><code class=\"language-python\">assert double(5) == 10\n</code></pre>\n<p>Assert that a call returns the expected value.</p>",
+    "given": "def double(n: int) -> int:\n    return n * 2",
+    "starter": "",
+    "input": [],
+    "solution": "assert double(5) == 10",
+    "checks": [
+     "def double(n: int) -> int:\n    return n * 3\n\n\ntry:\n    ...\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your assert should fail when double is wrong, but it passed.\")"
+    ]
+   },
+   {
+    "id": "tests-failing",
+    "type": "click",
+    "title": "Which tests fail?",
+    "lesson": "<p>A failing test means the function has a bug, as long as the expected value is right.\nTo decide whether an assert passes, trace the call by hand and compare the result with the expected value.</p>",
+    "task": "<p>This function has a bug: its <code>return</code> is indented one level too far, so it is inside the loop.</p>",
+    "hint": "<p>The function returns at the end of the first time through the loop. If the loop never runs, it reaches the end of the function without a return. What does it return then?</p>",
+    "toolbox": "<pre><code class=\"language-python\">for n in nums:\n    ...\nreturn count      # after the loop\n</code></pre>\n<p>Trace each test by hand.</p>",
+    "code": "def count_evens(nums: list[int]) -> int:\n    count = 0\n    for n in nums:\n        if n % 2 == 0:\n            count += 1\n        return count\n\n\n{{assert count_evens([]) == 0|1}}\n{{assert count_evens([2]) == 1|0}}\n{{assert count_evens([1, 2]) == 1|1}}\n{{assert count_evens([3]) == 0|0}}\n{{assert count_evens([4, 6]) == 2|1}}",
+    "steps": [
+     "<p>Click every assert that <strong>fails</strong>.</p>"
+    ]
+   },
+   {
+    "id": "tests-edge",
+    "type": "write",
+    "title": "Test the edge cases",
+    "lesson": "<p>An <strong>edge case</strong> is an input at the edge of what the function handles, where bugs like to hide: an empty list or string, a single element, no matches at all, or all matches.\nGood tests cover the ordinary cases and the edge cases.</p>",
+    "require": [
+     "assert",
+     "count_evens"
+    ],
+    "task": "<p><code>count_evens</code> returns how many numbers in a list are even. Write two asserts: one that checks the result for an <strong>empty list</strong>, and one for a list that has <strong>no even numbers</strong>.</p>",
+    "hint": "<p>What should <code>count_evens([])</code> return? What about <code>count_evens([1, 3])</code>?</p>",
+    "toolbox": "<pre><code class=\"language-python\">assert count_evens([]) == 0\nassert count_evens([1, 3, 5]) == 0\n</code></pre>\n<p>Test the edge cases.</p>",
+    "terms": [
+     {
+      "term": "edge case",
+      "meaning": "an unusual input, such as an empty list, where a function is most likely to go wrong."
+     }
+    ],
+    "given": "def count_evens(nums: list[int]) -> int:\n    count = 0\n    for n in nums:\n        if n % 2 == 0:\n            count += 1\n    return count",
+    "starter": "",
+    "input": [],
+    "solution": "assert count_evens([]) == 0\nassert count_evens([1, 3, 5]) == 0",
+    "checks": [
+     "def count_evens(nums: list[int]) -> int:\n    count = 0\n    for n in nums:\n        if n % 2 == 0:\n            count += 1\n        return count\n\n\ntry:\n    ...\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your asserts should catch a count_evens whose return is inside the loop. Did you test an empty list?\")",
+     "def count_evens(nums: list[int]) -> int:\n    return len(nums)\n\n\ntry:\n    ...\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your asserts should catch a count_evens that counts every number. Did you test a list with no even numbers?\")"
+    ]
+   }
+  ]
+ },
+ {
   "id": "chars",
   "title": "Strings and characters",
   "week": "8",
@@ -2111,145 +2250,6 @@ const CHAPTERS = [
       "expr": "ages[\"Grace\"]",
       "answer": "KeyError"
      }
-    ]
-   }
-  ]
- },
- {
-  "id": "tests",
-  "title": "Testing with assert",
-  "week": "8",
-  "intro": "<p>An assert statement checks that a function gives the result you expect.</p>",
-  "levels": [
-   {
-    "id": "tests-assert",
-    "type": "choose",
-    "title": "What assert does",
-    "lesson": "<p>An <strong>assert statement</strong> checks a condition: <code>assert double(5) == 10</code>.\nIf the condition is <code>True</code>, nothing happens and the program goes on.\nIf it is <code>False</code>, Python raises an <code>AssertionError</code>.\nA <strong>test</strong> is a function full of asserts, which <code>pytest</code> runs and reports on.</p>\n<p>The <strong>expected value</strong> (the <code>10</code>) must come from working out the answer yourself, by hand, from the problem.\nIf you copy it from what your function returns, the test only checks that the function does what it already does, bugs and all.</p>",
-    "task": "<p>Choose the correct answer to each question.</p>",
-    "hint": "<p>An assert is silent when it passes. For Booleans, <code>assert x</code> and <code>assert not x</code> read better than comparing with <code>True</code> or <code>False</code>.</p>",
-    "toolbox": "<pre><code class=\"language-python\">assert double(5) == 10\nassert is_even(4)\nassert not is_even(7)\n</code></pre>\n<p>Check results with assert.</p>",
-    "terms": [
-     {
-      "term": "assert statement",
-      "meaning": "a statement that raises an `AssertionError` if its condition is false."
-     },
-     {
-      "term": "test",
-      "meaning": "a function of asserts that checks another function's results."
-     },
-     {
-      "term": "expected value",
-      "meaning": "the correct answer, worked out by hand, that a test compares against."
-     }
-    ],
-    "questions": [
-     {
-      "prompt": "<p>What happens when <code>assert total == 10</code> runs and <code>total</code> is <code>10</code>?</p>",
-      "options": [
-       "Nothing; the program continues with the next line",
-       "It prints <code>True</code>",
-       "It raises an <code>AssertionError</code>"
-      ],
-      "answer": 0
-     },
-     {
-      "prompt": "<p>What happens when <code>assert total == 10</code> runs and <code>total</code> is <code>9</code>?</p>",
-      "options": [
-       "It prints <code>False</code>",
-       "It raises an <code>AssertionError</code>",
-       "It changes <code>total</code> to <code>10</code>"
-      ],
-      "answer": 1
-     },
-     {
-      "prompt": "<p>Which is the best way to test that <code>is_even(4)</code> returns <code>True</code>?</p>",
-      "options": [
-       "<code>assert is_even(4)</code>",
-       "<code>assert is_even(4) == True</code>",
-       "<code>assert True</code>"
-      ],
-      "answer": 0
-     },
-     {
-      "prompt": "<p>Which is the best way to test that <code>is_even(7)</code> returns <code>False</code>?</p>",
-      "options": [
-       "<code>assert is_even(7) == False</code>",
-       "<code>assert not is_even(7)</code>",
-       "<code>assert is_even(7) != True</code>"
-      ],
-      "answer": 1
-     },
-     {
-      "prompt": "<p>Where should the expected value in a test come from?</p>",
-      "options": [
-       "Run the function, and copy what it returns",
-       "Work it out by hand from the description of the problem",
-       "Use any value; the test only checks that the function runs"
-      ],
-      "answer": 1
-     }
-    ]
-   },
-   {
-    "id": "tests-write",
-    "type": "write",
-    "title": "Write an assert",
-    "lesson": "",
-    "require": [
-     "assert",
-     "double"
-    ],
-    "lines": 1,
-    "task": "<p>Write an assert statement that checks that <code>double(5)</code> returns <code>10</code>.</p>",
-    "hint": "<p><code>assert</code>, then the call, then <code>==</code>, then the expected value.</p>",
-    "toolbox": "<pre><code class=\"language-python\">assert double(5) == 10\n</code></pre>\n<p>Assert that a call returns the expected value.</p>",
-    "given": "def double(n: int) -> int:\n    return n * 2",
-    "starter": "",
-    "input": [],
-    "solution": "assert double(5) == 10",
-    "checks": [
-     "def double(n: int) -> int:\n    return n * 3\n\n\ntry:\n    ...\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your assert should fail when double is wrong, but it passed.\")"
-    ]
-   },
-   {
-    "id": "tests-failing",
-    "type": "click",
-    "title": "Which tests fail?",
-    "lesson": "<p>A failing test means the function has a bug, as long as the expected value is right.\nTo decide whether an assert passes, trace the call by hand and compare the result with the expected value.</p>",
-    "task": "<p>This function has a bug: its <code>return</code> is indented one level too far, so it is inside the loop.</p>",
-    "hint": "<p>The function returns at the end of the first time through the loop. If the loop never runs, it reaches the end of the function without a return. What does it return then?</p>",
-    "toolbox": "<pre><code class=\"language-python\">for n in nums:\n    ...\nreturn count      # after the loop\n</code></pre>\n<p>Trace each test by hand.</p>",
-    "code": "def count_evens(nums: list[int]) -> int:\n    count = 0\n    for n in nums:\n        if n % 2 == 0:\n            count += 1\n        return count\n\n\n{{assert count_evens([]) == 0|1}}\n{{assert count_evens([2]) == 1|0}}\n{{assert count_evens([1, 2]) == 1|1}}\n{{assert count_evens([3]) == 0|0}}\n{{assert count_evens([4, 6]) == 2|1}}",
-    "steps": [
-     "<p>Click every assert that <strong>fails</strong>.</p>"
-    ]
-   },
-   {
-    "id": "tests-edge",
-    "type": "write",
-    "title": "Test the edge cases",
-    "lesson": "<p>An <strong>edge case</strong> is an input at the edge of what the function handles, where bugs like to hide: an empty list or string, a single element, no matches at all, or all matches.\nGood tests cover the ordinary cases and the edge cases.</p>",
-    "require": [
-     "assert",
-     "count_evens"
-    ],
-    "task": "<p><code>count_evens</code> returns how many numbers in a list are even. Write two asserts: one that checks the result for an <strong>empty list</strong>, and one for a list that has <strong>no even numbers</strong>.</p>",
-    "hint": "<p>What should <code>count_evens([])</code> return? What about <code>count_evens([1, 3])</code>?</p>",
-    "toolbox": "<pre><code class=\"language-python\">assert count_evens([]) == 0\nassert count_evens([1, 3, 5]) == 0\n</code></pre>\n<p>Test the edge cases.</p>",
-    "terms": [
-     {
-      "term": "edge case",
-      "meaning": "an unusual input, such as an empty list, where a function is most likely to go wrong."
-     }
-    ],
-    "given": "def count_evens(nums: list[int]) -> int:\n    count = 0\n    for n in nums:\n        if n % 2 == 0:\n            count += 1\n    return count",
-    "starter": "",
-    "input": [],
-    "solution": "assert count_evens([]) == 0\nassert count_evens([1, 3, 5]) == 0",
-    "checks": [
-     "def count_evens(nums: list[int]) -> int:\n    count = 0\n    for n in nums:\n        if n % 2 == 0:\n            count += 1\n        return count\n\n\ntry:\n    ...\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your asserts should catch a count_evens whose return is inside the loop. Did you test an empty list?\")",
-     "def count_evens(nums: list[int]) -> int:\n    return len(nums)\n\n\ntry:\n    ...\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your asserts should catch a count_evens that counts every number. Did you test a list with no even numbers?\")"
     ]
    }
   ]

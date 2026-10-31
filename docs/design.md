@@ -41,8 +41,8 @@ These were settled with the course coordinator during development:
   and it isn't a package name on PyPI. The id `python-refresher` is used for storage, the progress file,
   and the autograder.
 - **Scope:** the levels review the whole course (Weeks 2–12), not just the first half, so the app is
-  useful throughout the semester and before the final. Weeks 1 and 7 are tools weeks; only type hints come
-  from Week 7. There is no fixed number of levels; more can be added where they're needed.
+  useful throughout the semester and before the final. Week 1 is a tools week, so it has no chapter; Week 7
+  pairs the VS Code setup with type hints and testing, which each have a chapter. There is no fixed number of levels; more can be added where they're needed.
 - **Course objectives first:** levels follow [`claude/learning-objectives.md`](../../../claude/learning-objectives.md)
   and general CS1 practice, not only the materials in this repository, since other instructors keep
   materials elsewhere. Each chapter uses only the constructs taught by its week (see

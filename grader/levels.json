@@ -288,6 +288,30 @@
   "week": 7
  },
  {
+  "id": "tests-assert",
+  "title": "What assert does",
+  "chapter": "Testing with assert",
+  "week": 7
+ },
+ {
+  "id": "tests-write",
+  "title": "Write an assert",
+  "chapter": "Testing with assert",
+  "week": 7
+ },
+ {
+  "id": "tests-failing",
+  "title": "Which tests fail?",
+  "chapter": "Testing with assert",
+  "week": 7
+ },
+ {
+  "id": "tests-edge",
+  "title": "Test the edge cases",
+  "chapter": "Testing with assert",
+  "week": 7
+ },
+ {
   "id": "chars-loop",
   "title": "Loop over a string",
   "chapter": "Strings and characters",
@@ -357,30 +381,6 @@
   "id": "tally-missing",
   "title": "Missing keys",
   "chapter": "Counting with dictionaries",
-  "week": 8
- },
- {
-  "id": "tests-assert",
-  "title": "What assert does",
-  "chapter": "Testing with assert",
-  "week": 8
- },
- {
-  "id": "tests-write",
-  "title": "Write an assert",
-  "chapter": "Testing with assert",
-  "week": 8
- },
- {
-  "id": "tests-failing",
-  "title": "Which tests fail?",
-  "chapter": "Testing with assert",
-  "week": 8
- },
- {
-  "id": "tests-edge",
-  "title": "Test the edge cases",
-  "chapter": "Testing with assert",
   "week": 8
  },
  {
