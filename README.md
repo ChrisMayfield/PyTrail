@@ -34,7 +34,7 @@ node check_browser.mjs --sample         # the same, and remake grader/python-ref
 ```
 
 To review the levels quickly, open the app, go to any level, and press `.` and `,` to move forward and back
-(`Alt+.` and `Alt+,` while typing), as on the course website. The app saves progress in the browser's `localStorage`, so use a
+(`Alt+.` and `Alt+,` while typing), as on the course website; press `/` to search for a level. The app saves progress in the browser's `localStorage`, so use a
 private window for a fresh start.
 
 ## Files

@@ -236,21 +236,48 @@ function dots(chapter, active) {
 const list = $("#level-list");
 const scrim = $("#scrim");
 
-function openList() {
-  list.innerHTML = `<div class="panel-title"><h2>All levels</h2>
-    <button class="close-x" id="list-close" type="button" aria-label="Close" title="Close">${CLOSE_X}</button></div>` +
-    CHAPTERS.map((chapter, ci) => {
+function chapterRows() {
+  return CHAPTERS.map((chapter, ci) => {
     const done = chapter.levels.filter(level => resultOf(level.id)).length;
     return `<div class="chapter-row">
       <h3>${ci + 1}. ${esc(chapter.title)} <span>Week ${esc(chapter.week)} · ${done}/${chapter.levels.length}</span></h3>
       <div class="chapter-dots">${dots(chapter, current.level)}</div>
     </div>`;
   }).join("");
+}
+
+function resultRows(query) {
+  const found = search(query);
+  if (!found.length) return `<p class="note-small">No levels match “${esc(query)}”.</p>`;
+  return `<ol class="results">${found.map(({ level, snippet }) => `<li><a class="result" href="#/level/${level.id}">
+      <span class="result-title">${resultOf(level.id) ? '<span class="check" aria-label="finished">✓</span> ' : ""}${highlightWords(level.title, query)}</span>
+      <span class="where">${level.ci + 1}. ${esc(level.chapter.title)} · Week ${esc(level.chapter.week)}</span>
+      ${snippet ? `<span class="snippet">${snippet}</span>` : ""}</a></li>`).join("")}</ol>`;
+}
+
+function openList(focusSearch = false) {
+  list.innerHTML = `<div class="panel-title"><h2>All levels</h2>
+    <button class="close-x" id="list-close" type="button" aria-label="Close" title="Close">${CLOSE_X}</button></div>
+    <input type="search" id="level-search" class="search" placeholder="Search (Ex: enumerate, KeyError, accumulator)"
+      aria-label="Search the levels" autocomplete="off" spellcheck="false">
+    <div id="list-body">${chapterRows()}</div>`;
   list.hidden = false;
   scrim.hidden = false;
   $("#list-close", list).addEventListener("click", closeList);
+  const box = $("#level-search", list);
+  box.addEventListener("input", () => {
+    const query = box.value.trim();
+    $("#list-body", list).innerHTML = query ? resultRows(query) : chapterRows();
+  });
+  box.addEventListener("keydown", e => {
+    const first = $(".result", list);
+    if (e.key === "Enter" && first) {
+      e.preventDefault();
+      first.click();
+    }
+  });
   const here = list.querySelector('[aria-current="page"]') || list.querySelector(".dot");
-  if (here) here.focus();
+  if (focusSearch) box.focus(); else if (here) here.focus();
 }
 
 function closeList() {
@@ -260,8 +287,91 @@ function closeList() {
 
 $("#levels-button").addEventListener("click", () => (list.hidden ? openList() : closeList()));
 scrim.addEventListener("click", closeList);
-list.addEventListener("click", e => { if (e.target.closest(".dot")) closeList(); });
+list.addEventListener("click", e => { if (e.target.closest(".dot, .result")) closeList(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && !list.hidden) closeList(); });
+
+/* ---------- search ---------- */
+
+// Where a word is found decides how well a level ranks: a title or vocabulary term beats a mention in a lesson
+const FIELDS = [["title", 8], ["terms", 5], ["chapter", 3], ["toolbox", 3], ["task", 2], ["meanings", 1], ["lesson", 1]];
+const EXCERPTED = ["terms", "toolbox", "task", "meanings", "lesson"];   // the fields an excerpt can come from
+let searchIndex = null;
+
+function getIndex() {
+  if (!searchIndex) {
+    searchIndex = LEVELS.map(level => {
+      const text = {
+        title: level.title,
+        terms: (level.terms || []).map(t => t.term).join(" · "),
+        meanings: (level.terms || []).map(t => `${t.term}: ${plain(t.meaning)}`).join(" · "),
+        chapter: level.chapter.title,
+        toolbox: plain(level.toolbox),
+        task: plain(level.task),
+        lesson: plain(level.lesson),
+      };
+      const lower = Object.fromEntries(Object.entries(text).map(([k, v]) => [k, v.toLowerCase()]));
+      return { level, text, lower };
+    });
+  }
+  return searchIndex;
+}
+
+const escapeRegExp = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** HTML of some text, with the words of the query marked. */
+function highlightWords(text, query) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean).map(escapeRegExp);
+  if (!words.length) return esc(text);
+  // Split around the matches (the odd pieces) before escaping, so a match can't land inside &quot; or &lt;
+  return text.split(new RegExp(`(${words.join("|")})`, "gi"))
+    .map((piece, i) => (i % 2 ? `<mark>${esc(piece)}</mark>` : esc(piece))).join("");
+}
+
+/** The levels that contain every word of the query, best first, each with an excerpt around a match. */
+function search(query) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const found = [];
+  for (const entry of getIndex()) {
+    let score = 0;
+    for (const word of words) {
+      let best = 0;
+      for (const [field, weight] of FIELDS) {
+        const at = entry.lower[field].indexOf(word);
+        if (at < 0) continue;
+        const startsWord = at === 0 || /\W/.test(entry.lower[field][at - 1]);
+        best = Math.max(best, weight * (startsWord ? 2 : 1));
+      }
+      if (!best) { score = 0; break; }
+      score += best;
+    }
+    if (!score) continue;
+    if (words.length > 1) {   // the whole phrase, in the best field that has it
+      const phrase = words.join(" ");
+      const field = FIELDS.find(([name]) => entry.lower[name].includes(phrase));
+      if (field) score += 4 * field[1];
+    }
+    let snippet = "";
+    for (const field of EXCERPTED) {
+      const at = entry.lower[field].indexOf(words[0]);
+      if (at < 0) continue;
+      const start = Math.max(0, at - 40), end = Math.min(entry.text[field].length, at + words[0].length + 60);
+      snippet = (start ? "…" : "") + highlightWords(entry.text[field].slice(start, end), query) + (end < entry.text[field].length ? "…" : "");
+      break;
+    }
+    found.push({ level: entry.level, score, snippet });
+  }
+  return found.sort((a, b) => b.score - a.score || a.level.n - b.level.n).slice(0, 25);
+}
+
+// /, s, or f opens the search, as on the course website
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || dialog.open) return;
+  if (e.target.closest && e.target.closest("input, textarea, .CodeMirror")) return;
+  if (["/", "s", "f"].includes(e.key)) {
+    e.preventDefault();
+    if (list.hidden) openList(true); else $("#level-search", list).focus();
+  }
+});
 
 /* ---------- start page ---------- */
 
