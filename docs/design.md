@@ -28,7 +28,9 @@ How the app works for students, and the decisions behind it.
 - **Toolbox:** finished levels add their code example and vocabulary to the toolbox page, which can be
   printed. Each chapter is a "drawer" that fills as its levels are finished.
 - **Progress** shows the student's totals and active time, downloads the progress file, and loads a
-  progress file on another computer (levels finished on either one are kept).
+  progress file on another computer (levels finished on either one are kept). **Reset progress** erases
+  everything the app has saved in the browser, after a confirmation that suggests downloading the progress
+  file first.
 - **Keyboard:** `Ctrl+Enter` checks; `[` and `]` go to the previous and next level. `Enter` checks in a
   one-line editor or a blank, and moves to the next empty box (or checks) in a list of Predict items.
 - **Indy**, a small green snake (named for indentation), appears in the success messages and the logo.

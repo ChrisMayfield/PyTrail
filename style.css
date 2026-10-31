@@ -19,6 +19,8 @@
   --ok-soft: #E3F3EA;
   --bad: #A61F15;
   --bad-soft: #FCE9E7;
+  --danger: #A61F15;
+  --danger-ink: #FFFFFF;
   --snake: #3E8E46;
   --snake-dark: #2F6B34;
   --tok-kw: #6B1FB8;
@@ -39,7 +41,7 @@
     --bg: #151418; --surface: #1E1C22; --surface-2: #2A2730; --ink: #EEEBF2; --muted: #B4AEBD;
     --line: #3B3742; --line-strong: #7D7787; --accent: #C4A5F7; --accent-ink: #1A1026; --accent-soft: #2F2541;
     --gold: #D9C78E; --gold-soft: #2F2A1C; --gold-strong: #D9C78E; --shown: #E8CF8A;
-    --ok: #6BD49A; --ok-soft: #173325; --bad: #FF9483; --bad-soft: #3A1C1A;
+    --ok: #6BD49A; --ok-soft: #173325; --bad: #FF9483; --bad-soft: #3A1C1A; --danger: #FF9483; --danger-ink: #1F1B24;
     --snake: #5DB866; --snake-dark: #45914D;
     --tok-kw: #CDAEFF; --tok-fn: #E8C882; --tok-str: #8FD9A8; --tok-num: #FFB27F; --tok-com: #A39DAD;
     --code-bg: #19171D; --term-bg: #0E0D10; --term-ink: #ECE7F5;
@@ -51,7 +53,7 @@
   --bg: #151418; --surface: #1E1C22; --surface-2: #2A2730; --ink: #EEEBF2; --muted: #B4AEBD;
   --line: #3B3742; --line-strong: #7D7787; --accent: #C4A5F7; --accent-ink: #1A1026; --accent-soft: #2F2541;
   --gold: #D9C78E; --gold-soft: #2F2A1C; --gold-strong: #D9C78E; --shown: #E8CF8A;
-  --ok: #6BD49A; --ok-soft: #173325; --bad: #FF9483; --bad-soft: #3A1C1A;
+  --ok: #6BD49A; --ok-soft: #173325; --bad: #FF9483; --bad-soft: #3A1C1A; --danger: #FF9483; --danger-ink: #1F1B24;
   --snake: #5DB866; --snake-dark: #45914D;
   --tok-kw: #CDAEFF; --tok-fn: #E8C882; --tok-str: #8FD9A8; --tok-num: #FFB27F; --tok-com: #A39DAD;
   --code-bg: #19171D; --term-bg: #0E0D10; --term-ink: #ECE7F5;
@@ -118,6 +120,11 @@ header.top {
 .btn.quiet { background: transparent; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn.show { background: var(--gold-soft); border: 1px dashed var(--gold-strong); color: var(--shown); }
+.btn.danger { background: var(--danger); border-color: var(--danger); color: var(--danger-ink); }
+.btn.danger:hover { filter: brightness(1.1); }
+.btn.danger-outline { color: var(--bad); border-color: var(--bad); }
+.confirm { margin-top: 10px; padding: 12px 14px; border-radius: 10px; background: var(--bad-soft); border: 1px solid var(--bad); }
+.confirm p { margin: 0 0 10px; }
 .btn.show:hover { border-style: solid; }
 .btn .count { font-weight: 400; color: var(--muted); }
 

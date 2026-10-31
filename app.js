@@ -994,7 +994,34 @@ function openProgress() {
       </div>
       <p class="note-small" id="load-note" aria-live="polite"></p>
     </div>
+    <div>
+      <div class="label">Start over?</div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn danger-outline" id="reset-button" type="button">Reset progress…</button>
+      </div>
+      <div class="confirm" id="reset-confirm" hidden>
+        <p><strong>Erase all your progress in this browser?</strong> This removes every level you've finished,
+        your attempts and active time, your toolbox, and your name and eID. It can't be undone.
+        If you might need your progress for credit, download your progress file first.</p>
+        <div class="row">
+          <button class="btn danger" id="reset-yes" type="button">Erase my progress</button>
+          <button class="btn" id="reset-no" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
   </form>`;
+  $("#reset-button", dialog).addEventListener("click", () => {
+    $("#reset-confirm", dialog).hidden = false;
+    $("#reset-no", dialog).focus();   // the safe choice has the focus
+  });
+  $("#reset-no", dialog).addEventListener("click", () => { $("#reset-confirm", dialog).hidden = true; });
+  $("#reset-yes", dialog).addEventListener("click", () => {
+    try { localStorage.removeItem(STORE); } catch (e) { /* nothing was saved */ }
+    state = freshState();
+    dialog.close();
+    location.hash = "#/start";
+    route();
+  });
   $("#download-button", dialog).addEventListener("click", async () => {
     if (!readStudent(true, dialog)) {
       $("#download-note", dialog).textContent = "Enter your name and JMU eID first.";

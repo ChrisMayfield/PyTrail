@@ -22,6 +22,7 @@ TEXT = {
     "shown": ["surface", "gold-soft"],
     "ok": ["surface", "ok-soft"],
     "bad": ["surface", "bad-soft"],
+    "danger-ink": ["danger"],
     "tok-kw": ["code-bg", "surface-2", "surface"],
     "tok-fn": ["code-bg", "surface-2", "surface"],
     "tok-str": ["code-bg", "surface-2", "surface"],
