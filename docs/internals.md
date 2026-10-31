@@ -16,8 +16,6 @@ How the app's code is organized, and how it runs Python.
   if the record came from a loaded file. `loads` lists those files' sources, `emails` the history of the
   email (`setStudent()` records each change), and `asked` whether the Progress dialog has asked for a name
   and email (it does once, after `ASK_AFTER` finished levels). See [grading.md](grading.md#the-progress-file).
-  Format 5 replaced the JMU eID with an email address; `migrate()` turns an old eID into an
-  @dukes.jmu.edu address.
 - **Active time** grows by a second whenever the tab is visible and focused and the student has typed,
   clicked, or scrolled in the last 60 seconds.
 - **Routes** are hashes: `#/start`, `#/toolbox`, and `#/level/<id>`.
@@ -25,9 +23,10 @@ How the app's code is organized, and how it runs Python.
   `chooseSpace`) that draws it and returns `check()`, `answer()` (the text recorded in an attempt), and
   `reveal()` (for Show me). `doCheck()` records attempts and results, and `showFeedback()` shows them.
 - Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `IDLE_MS`,
-  `MAX_ATTEMPTS`, `MAX_ANSWER`, and `FORMAT`, the version of the saved progress. `migrate()` brings saved
-  progress up to date when it is loaded: it moves the records of renamed levels to their new ids (from each
-  level's `formerly`), and any future change to the saved format belongs there too. A saved draft is
+  `MAX_ATTEMPTS`, `MAX_ANSWER`, and `FORMAT`, the version of the saved progress (1 at the first release).
+  `migrate()` brings saved progress up to date when it is loaded: it fills in any missing fields and moves
+  the records of renamed levels to their new ids (from each level's `formerly`). A future change to the
+  saved format adds a step there and raises `FORMAT`. A saved draft is
   discarded if its level has changed type, and ignored where it no longer fits (Ex: fewer blanks).
 - **Versions:** `build.py` gives the levels a version, a hash of their content, as `LEVELS_VERSION` in
   `levels.js` and `version` in `grader/levels.json`, so it changes whenever a level does. It also adds a hash

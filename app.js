@@ -22,7 +22,7 @@ CHAPTERS.forEach((chapter, ci) => chapter.levels.forEach((level, li) => {
 const BY_ID = Object.fromEntries(LEVELS.map(level => [level.id, level]));
 // Renamed levels list their old ids, so saved progress and progress files can follow them
 const RENAMED = Object.fromEntries(LEVELS.flatMap(level => (level.formerly || []).map(old => [old, level.id])));
-const FORMAT = 5;   // of the saved progress; migrate() brings older saves up to date
+const FORMAT = 1;   // of the saved progress; migrate() brings older saves up to date
 
 const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true">
   <g fill="none" stroke-linecap="round">
@@ -66,19 +66,13 @@ function freshState() {
   return { app: APP, format: FORMAT, install: randomId(), created: iso(), student: { name: "", email: "" }, current: null, levels: {}, days: [], active_ms: 0, loads: [], emails: [], asked: false };
 }
 
-/** Bring saved progress up to date: move the records of renamed levels to their new ids. */
+/**
+ * Bring saved progress up to date: fill in any missing fields, and move the records of renamed levels
+ * to their new ids. A future change to the saved format adds a step here and raises FORMAT.
+ */
 function migrate(saved) {
-  if (!Array.isArray(saved.loads)) saved.loads = [];   // format 3 added the sources of loaded files
-  if (!Array.isArray(saved.eids) && !Array.isArray(saved.emails)) {   // format 4 added the history of the eID
-    saved.eids = saved.student.eid ? [{ eid: saved.student.eid, at: saved.created }] : [];
-  }
-  if (!("email" in saved.student)) {   // format 5 replaced the JMU eID with an email address
-    const email = eid => (eid ? `${eid}@dukes.jmu.edu` : "");
-    saved.student = { name: saved.student.name || "", email: email(saved.student.eid) };
-    saved.emails = (saved.eids || []).map(e => ({ email: email(e.eid), at: e.at }));
-    saved.loads = saved.loads.map(l => ({ email: email(l.eid), install: l.install, at: l.at }));
-    delete saved.eids;
-  }
+  saved = Object.assign(freshState(), saved);
+  saved.student = Object.assign({ name: "", email: "" }, saved.student);
   for (const [old, id] of Object.entries(RENAMED)) {
     if (saved.levels[old] && !saved.levels[id]) saved.levels[id] = saved.levels[old];
     delete saved.levels[old];
@@ -449,7 +443,7 @@ function renderStart() {
     </section>
     <section class="card prose">
       <p><strong>PyTrail</strong> is a self-paced tutorial and practice site for the building blocks of Python, from your first variable to nested data structures.
-      Follow it week by week alongside a course or on your own, and come back to it whenever you need a refresher.</p>
+      Follow it week by week in a course or on your own, and come back to it whenever you need a refresher.</p>
       <p>A level covers one idea: a short explanation, then a small task.
       Some tasks ask you to <strong>write</strong> a line or two of code, and others ask you to <strong>read</strong> code and predict what it does.
       Pay attention to the <strong>vocabulary</strong>, too: it's the language that quiz and exam questions use.</p>
@@ -463,7 +457,7 @@ function renderStart() {
       (or <kbd>Alt</kbd>+<kbd>,</kbd> and <kbd>Alt</kbd>+<kbd>.</kbd> while you're typing).</p>
     </section>
     <section class="card">
-      <div class="row">
+      <div class="row start-actions">
         <button class="btn primary" id="start-button">${started ? `Continue: ${esc(next.title)}` : "Get started"}</button>
       </div>
     </section>

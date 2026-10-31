@@ -41,13 +41,18 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
   with Show me. With 125 levels, that is 125 points.
 - **Effort:** the rest of the 200 (75 points with 125 levels), times the share of levels with at least
   one attempt and 10 seconds of active time.
-- **File checks (0 points):** anything unusual, for the instructor to look at: an edited file (the
-  checksum doesn't match), an email that isn't the submitter's Gradescope email, more than a quarter of the finished levels
-  done in under 5 seconds, more than half finished with Show me, times out of order, levels loaded from
-  a file belonging to someone else (or with no email), or levels finished while the email was someone
-  else's (for example, two students sharing a browser; a fixed typo in an email shows up here too).
-  Emails are compared ignoring case, with @jmu.edu treated as @dukes.jmu.edu. Students see
-  these too, along with how many levels of each chapter they've finished.
+- **File checks (0 points):** anything unusual, for the instructor to look at. Students see these too,
+  along with how many levels of each chapter they've finished. The checks are:
+  - an edited file (the checksum doesn't match);
+  - an email that isn't the submitter's Gradescope email;
+  - more than a quarter of the finished levels done in under 5 seconds, or more than half finished with
+    Show me;
+  - times out of order;
+  - levels loaded from a file belonging to someone else (or with no email);
+  - levels finished while the email was someone else's (for example, two students sharing a browser; a
+    fixed typo in an email shows up here too).
+
+  Emails are compared ignoring case, with @jmu.edu treated as @dukes.jmu.edu.
 
 The points and thresholds are constants at the top of the file. Adding levels keeps achievement at 1 point
 per level and takes the extra points from effort, so the total is always 200.

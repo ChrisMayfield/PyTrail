@@ -7,7 +7,7 @@ cover the building blocks of Weeks 2–12, from `x = 123` to nested data. Each l
 a task, and the vocabulary that quiz and exam questions use.
 
 Students work through it on the side, at their own pace: some finish in one sitting, and others come back
-to it before each quiz or the final. Each finished level adds a code example to a **toolbox**, a reference
+to it before each quiz or the final. Each finished level adds a code example to the **Toolbox**, a reference
 page grouped by chapter. Progress stays in the student's browser until they download a progress file and
 submit it to Gradescope, where an autograder scores effort and achievement for participation credit.
 
@@ -35,9 +35,9 @@ node check_browser.mjs                  # solve every level through the real app
 node check_browser.mjs --sample         # the same, and remake grader/pytrail.json
 ```
 
-To review the levels quickly, open the app, go to any level, and press `.` and `,` to move forward and back
-(`Alt+.` and `Alt+,` while typing), as on the course website; press `/` to search for a level. The app saves progress in the browser's `localStorage`, so use a
-private window for a fresh start.
+To review the levels quickly, open the app, go to any level, and press `.` and `,` to move forward and
+back (`Alt+.` and `Alt+,` while typing), as on the course website; press `/` to search for a level. The app
+saves progress in the browser's `localStorage`, so use a private window for a fresh start.
 
 ## Files
 

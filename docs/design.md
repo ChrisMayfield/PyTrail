@@ -6,13 +6,13 @@ How the app works for students, and the decisions behind it.
 
 - **Start page:** an explanation and one button, "Get started" (or "Continue: *level*" once there is
   progress). It asks for nothing, so no one skips past a form.
-- **Name and email:** after a student finishes three levels, the next level they open brings up the Progress
-  dialog once, asking for their name and email "so your progress can count toward your course" (and saying
-  that anyone not taking a course can just close it). Closing it counts as an answer; after that, the
-  message shows only when the student opens Progress with the fields blank, and the Progress button has a
-  small dot until both are filled in. Email (not a JMU eID) works for anyone; JMU students are told to use
-  their @dukes.jmu.edu address, which the autograder compares with their Gradescope account (treating
-  @jmu.edu as the same). Downloading the progress file requires both.
+- **Name and email:** after a student finishes three levels, the next level they open brings up the
+  Progress dialog once, asking for a name and email "so your progress can count toward your course" (and
+  telling anyone not taking a course that everything works without them). Closing the dialog counts as an
+  answer. After that, the message shows only when Progress is opened with a field blank, and the Progress
+  button has a small dot until both are filled in. An email address works for anyone; JMU students are
+  asked for their @dukes.jmu.edu address, which the autograder compares with their Gradescope account.
+  Downloading the progress file requires both.
 - **Levels:** the lesson and its vocabulary are on the left; the task is on the right. There are five
   types of levels:
 
@@ -37,20 +37,19 @@ How the app works for students, and the decisions behind it.
   progress bar, and a badge when it's complete); clicking a chapter opens it. Finished levels are marked
   in gold with a ✓. Printing opens every chapter.
 - **Progress** shows the student's totals and active time, downloads the progress file, and loads a
-  progress file on another computer, merging it with what is there (for each level, whichever is
-  further along is kept). It only loads the student's own file (the same email), unedited (the checksum matches),
-  so progress can't be passed from one student to another. Levels taken from a loaded file stay marked
-  with their source, so the autograder can point out progress that came from someone else's file, even if
-  the email was changed afterward. The app also keeps a history of the email, so levels finished under
-  one email still show that if the email is later changed to another. **Reset progress** erases
-  everything the app has saved in the browser, after a confirmation that suggests downloading the progress
-  file first.
+  progress file on another computer, merging it with what is there (for each level, whichever record is
+  further along is kept). It loads only the student's own, unedited file (the same email, and a checksum
+  that matches). Levels taken from a loaded file stay marked with their source, and the app keeps a history
+  of the email, so the autograder can point out work that came from someone else even if the email was
+  changed (see [grading.md](grading.md)). **Reset progress** erases everything the app has saved in the
+  browser, after a confirmation that suggests downloading the progress file first.
 - **Search:** the Levels panel has a search box (also opened with `/`, `s`, or `f`, as on the course
   website). It looks through each level's title, vocabulary, chapter, toolbox example, task, and lesson, and
   ranks a match in a title or vocabulary term above one in a lesson, so `enumerate` or `KeyError` finds the
   level that teaches it. Results show the chapter and an excerpt with the matching words marked.
-- **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level, as on the course website. `Enter` checks in a
-  one-line editor or a blank, and moves to the next empty box (or checks) in a list of Predict items.
+- **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level, as on the course
+  website. `Enter` checks in a one-line editor or a blank, and moves to the next empty box (or checks) in a
+  list of Predict items.
 - **Indy**, a small green snake (named for indentation), appears in the success messages and the logo.
 
 ## Design decisions
@@ -64,9 +63,9 @@ These were settled with the course coordinator during development:
   a web app, not a package, so the two don't collide.)
 - **Scope:** the levels review the whole course (Weeks 2–12), so the app is useful all semester and before
   the final, at about 10 levels per week. Week 1 (tools) has no chapter. The number of levels isn't fixed.
-- **Course objectives first:** levels follow [`claude/learning-objectives.md`](../../../claude/learning-objectives.md)
-  and general CS1 practice, not only the materials in this repository, since other instructors keep
-  materials elsewhere. Each chapter uses only the constructs taught by its week (see
+- **Course objectives first:** levels follow
+  [`claude/learning-objectives.md`](../../../claude/learning-objectives.md) and general CS1 practice, not
+  only the materials in this repository, since other instructors keep materials elsewhere. Each chapter uses only the constructs taught by its week (see
   [Matching the course](levels.md#matching-the-course)).
 - **Vocabulary matters:** task wording follows exam wording ("Write a function named `x` that takes ...
   and returns ..."), and each level defines its new terms.

@@ -314,6 +314,7 @@ mark { background: var(--gold-soft); color: var(--ink); border-radius: 2px; padd
 .field .help { font-size: 0.82rem; color: var(--muted); }
 .field input[aria-invalid="true"] { border-color: var(--bad); }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.start-actions { justify-content: center; }
 
 /* Toolbox */
 .toolbox-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 16px; }

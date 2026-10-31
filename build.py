@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Build levels.js for the PyTrail from the chapter files in levels/.
+"""Build PyTrail's levels.js, and the autograder's levels.json, from the chapters in levels/.
 
 Each chapter is one Markdown file. Its front matter names the chapter, and
 each level is a "## Title" section. The answers to Predict levels are computed
-here by running the code with real Python, so they can't contain typos. Run
-"python build.py" after editing a chapter, and "pytest" to check that every
-model solution passes its own checks.
+here by running the code with real Python, so they can't contain typos. The
+build also records new level ids in levels/released.txt and updates the links
+in index.html. Run "python build.py" after editing a chapter or the app, and
+"pytest" to check that every model solution passes its own checks.
 """
 
 import contextlib
