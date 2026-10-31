@@ -108,6 +108,51 @@ for line in file:
 ```
 Split each line into fields.
 
+## Fill in a with statement
+id: files-fill
+type: fill
+
+Every file program has the same shape: `open` the file with a mode, name the file object in a `with` statement, and call its methods inside the block.
+
+### Task
+Fill in the blanks so that the program writes each color in `colors` to `colors.txt`, one per line.
+
+### Given
+```python
+colors = ["red", "green", "blue"]
+```
+
+### Code
+```python
+with ___("colors.txt", ___) as ___:
+    for color in colors:
+        file.___(color + "\n")
+```
+
+### Solution
+```python
+with open("colors.txt", "w") as file:
+    for color in colors:
+        file.write(color + "\n")
+```
+
+### Check
+```python
+with open("colors.txt") as file:
+    text = file.read()
+expect("the text of colors.txt", text, "red\ngreen\nblue\n")
+```
+
+### Hint
+The function is `open`, the mode for writing is `"w"`, and the body already calls the file object `file`.
+
+### Toolbox
+```python
+with open("colors.txt", "w") as file:
+    file.write("red\n")
+```
+The parts of a with statement.
+
 ## Write a file
 id: files-write
 type: write

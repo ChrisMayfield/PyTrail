@@ -52,6 +52,67 @@ Slice a string or a list.
 ### Terms
 - **slice**: part of a string or list, written `[start:stop:step]`.
 
+## Fill in the slices
+id: slices-fill
+type: fill
+
+Now write the indexes and slices yourself.
+Remember that the stop index isn't included, negative numbers count from the end, and a missing start or stop means "from the beginning" or "to the end."
+
+### Task
+Fill in each blank so that the variable gets the part of `word` shown in the comment. Your answers must work for any word, not just `"Dukes"`.
+
+### Given
+```python
+word = "Dukes"
+```
+
+### Code
+```python
+first = word[___]  # "D"
+first_three = word[___]  # "Duk"
+last_two = word[___]  # "es"
+backward = word[___]  # "sekuD"
+```
+
+### Solution
+```python
+first = word[0]  # "D"
+first_three = word[:3]  # "Duk"
+last_two = word[-2:]  # "es"
+backward = word[::-1]  # "sekuD"
+```
+
+### Check
+```python
+expect("first", first, "D")
+expect("first_three", first_three, "Duk")
+expect("last_two", last_two, "es")
+expect("backward", backward, "sekuD")
+```
+
+### Check
+```python
+word = "Python"
+...
+expect('first when word is "Python"', first, "P")
+expect('first_three when word is "Python"', first_three, "Pyt")
+expect('last_two when word is "Python"', last_two, "on")
+expect('backward when word is "Python"', backward, "nohtyP")
+```
+
+### Hint
+The first character is an index, not a slice. For the last two, start at `-2` and leave out the stop.
+
+### Toolbox
+```python
+word[0]       # first character
+word[:3]      # first three
+word[-2:]     # last two
+word[::-1]    # backward
+```
+Write indexes and slices.
+
 ## Split a line into fields
 id: slices-split
 type: write
@@ -151,6 +212,51 @@ if "cat" in text.lower():
 text.replace("old", "new")
 ```
 Search and change text with string methods.
+
+## Functions and methods
+id: slices-calls
+type: click
+
+There are two ways to call something in Python:
+
+- A **function call** puts every input in the parentheses: `len(words)`, `print(x)`.
+- A **method call** names a value, then a dot, then the method: `line.split()`. The method works on the value before the dot, and any other inputs go in the parentheses: `", ".join(words)`.
+
+Methods belong to a type: `split` and `upper` are string methods, and `append` is a list method.
+Exam questions often say "call the method" or "use the function," so it helps to know which is which.
+
+### Task
+Look at this program.
+
+### Code
+```python
+line = {{input()|2}}
+words = {{line.split()|1}}
+count = {{len(words)|2}}
+first = {{words[0].upper()|1}}
+{{print(first, count)|2}}
+clean = {{" ".join(words)|1}}
+{{words.append("end")|1}}
+```
+
+### Step
+Click every **method** call.
+
+### Step
+Click every **function** call.
+
+### Hint
+Method calls have a dot right before the method's name. Function calls start with the function's name.
+
+### Toolbox
+```python
+len(words)         # function call
+line.split()       # method call
+```
+Function calls and method calls.
+
+### Terms
+- **method call**: calling a method on a value with dot notation, such as `line.split()`.
 
 ## Join a list into a string
 id: slices-join

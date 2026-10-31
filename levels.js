@@ -1922,6 +1922,31 @@ const CHAPTERS = [
     ]
    },
    {
+    "id": "tally-anatomy",
+    "type": "click",
+    "title": "Keys and values",
+    "lesson": "<p>Each entry in a dictionary is a <strong>key-value pair</strong>.\nIn <code>ages[\"Ada\"] = 36</code>, the string inside the square brackets is the key, and the value is on the right of <code>=</code>.\nSquare brackets after a dictionary's name, used in an expression, <strong>look up</strong> the value stored for a key.</p>",
+    "task": "<p>Look at this program.</p>",
+    "hint": "<p>Keys go inside the square brackets on the left of <code>=</code>. A lookup uses square brackets on the right side of <code>=</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">ages[&quot;Ada&quot;] = 36     # key &quot;Ada&quot;, value 36\nage = ages[&quot;Ada&quot;]    # look up\n</code></pre>\n<p>Keys, values, and lookups.</p>",
+    "terms": [
+     {
+      "term": "key-value pair",
+      "meaning": "one entry in a dictionary: a key and the value stored for it."
+     },
+     {
+      "term": "look up",
+      "meaning": "get the value stored for a key, as in `ages[\"Ada\"]`."
+     }
+    ],
+    "code": "ages = {}\nages[{{\"Ada\"|1}}] = {{36|2}}\nages[{{\"Alan\"|1}}] = {{41|2}}\n{{oldest|0}} = {{ages[\"Alan\"]|3}}\nprint({{oldest|0}}, {{len(ages)|0}})",
+    "steps": [
+     "<p>Click every <strong>key</strong> that is added to the dictionary.</p>",
+     "<p>Click every <strong>value</strong> that is added to the dictionary.</p>",
+     "<p>Click the expression that <strong>looks up</strong> a value.</p>"
+    ]
+   },
+   {
     "id": "tally-letters",
     "type": "write",
     "title": "Tally the letters",
@@ -2564,6 +2589,30 @@ const CHAPTERS = [
     ]
    },
    {
+    "id": "slices-fill",
+    "type": "fill",
+    "title": "Fill in the slices",
+    "lesson": "<p>Now write the indexes and slices yourself.\nRemember that the stop index isn't included, negative numbers count from the end, and a missing start or stop means \"from the beginning\" or \"to the end.\"</p>",
+    "task": "<p>Fill in each blank so that the variable gets the part of <code>word</code> shown in the comment. Your answers must work for any word, not just <code>\"Dukes\"</code>.</p>",
+    "hint": "<p>The first character is an index, not a slice. For the last two, start at <code>-2</code> and leave out the stop.</p>",
+    "toolbox": "<pre><code class=\"language-python\">word[0]       # first character\nword[:3]      # first three\nword[-2:]     # last two\nword[::-1]    # backward\n</code></pre>\n<p>Write indexes and slices.</p>",
+    "given": "word = \"Dukes\"",
+    "starter": "",
+    "input": [],
+    "solution": "first = word[0]  # \"D\"\nfirst_three = word[:3]  # \"Duk\"\nlast_two = word[-2:]  # \"es\"\nbackward = word[::-1]  # \"sekuD\"",
+    "checks": [
+     "expect(\"first\", first, \"D\")\nexpect(\"first_three\", first_three, \"Duk\")\nexpect(\"last_two\", last_two, \"es\")\nexpect(\"backward\", backward, \"sekuD\")",
+     "word = \"Python\"\n...\nexpect('first when word is \"Python\"', first, \"P\")\nexpect('first_three when word is \"Python\"', first_three, \"Pyt\")\nexpect('last_two when word is \"Python\"', last_two, \"on\")\nexpect('backward when word is \"Python\"', backward, \"nohtyP\")"
+    ],
+    "code": "first = word[___]  # \"D\"\nfirst_three = word[___]  # \"Duk\"\nlast_two = word[___]  # \"es\"\nbackward = word[___]  # \"sekuD\"",
+    "blanks": [
+     "0",
+     ":3",
+     "-2:",
+     "::-1"
+    ]
+   },
+   {
     "id": "slices-split",
     "type": "write",
     "title": "Split a line into fields",
@@ -2633,6 +2682,26 @@ const CHAPTERS = [
       "expr": "text.lower() == \"hello, world\"",
       "answer": "True"
      }
+    ]
+   },
+   {
+    "id": "slices-calls",
+    "type": "click",
+    "title": "Functions and methods",
+    "lesson": "<p>There are two ways to call something in Python:</p>\n<ul>\n<li>A <strong>function call</strong> puts every input in the parentheses: <code>len(words)</code>, <code>print(x)</code>.</li>\n<li>A <strong>method call</strong> names a value, then a dot, then the method: <code>line.split()</code>. The method works on the value before the dot, and any other inputs go in the parentheses: <code>\", \".join(words)</code>.</li>\n</ul>\n<p>Methods belong to a type: <code>split</code> and <code>upper</code> are string methods, and <code>append</code> is a list method.\nExam questions often say \"call the method\" or \"use the function,\" so it helps to know which is which.</p>",
+    "task": "<p>Look at this program.</p>",
+    "hint": "<p>Method calls have a dot right before the method's name. Function calls start with the function's name.</p>",
+    "toolbox": "<pre><code class=\"language-python\">len(words)         # function call\nline.split()       # method call\n</code></pre>\n<p>Function calls and method calls.</p>",
+    "terms": [
+     {
+      "term": "method call",
+      "meaning": "calling a method on a value with dot notation, such as `line.split()`."
+     }
+    ],
+    "code": "line = {{input()|2}}\nwords = {{line.split()|1}}\ncount = {{len(words)|2}}\nfirst = {{words[0].upper()|1}}\n{{print(first, count)|2}}\nclean = {{\" \".join(words)|1}}\n{{words.append(\"end\")|1}}",
+    "steps": [
+     "<p>Click every <strong>method</strong> call.</p>",
+     "<p>Click every <strong>function</strong> call.</p>"
     ]
    },
    {
@@ -2800,6 +2869,29 @@ const CHAPTERS = [
     "files": {
      "scores.txt": "Ada,95\nAlan,88\nGrace,100\n"
     }
+   },
+   {
+    "id": "files-fill",
+    "type": "fill",
+    "title": "Fill in a with statement",
+    "lesson": "<p>Every file program has the same shape: <code>open</code> the file with a mode, name the file object in a <code>with</code> statement, and call its methods inside the block.</p>",
+    "task": "<p>Fill in the blanks so that the program writes each color in <code>colors</code> to <code>colors.txt</code>, one per line.</p>",
+    "hint": "<p>The function is <code>open</code>, the mode for writing is <code>\"w\"</code>, and the body already calls the file object <code>file</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">with open(&quot;colors.txt&quot;, &quot;w&quot;) as file:\n    file.write(&quot;red\\n&quot;)\n</code></pre>\n<p>The parts of a with statement.</p>",
+    "given": "colors = [\"red\", \"green\", \"blue\"]",
+    "starter": "",
+    "input": [],
+    "solution": "with open(\"colors.txt\", \"w\") as file:\n    for color in colors:\n        file.write(color + \"\\n\")",
+    "checks": [
+     "with open(\"colors.txt\") as file:\n    text = file.read()\nexpect(\"the text of colors.txt\", text, \"red\\ngreen\\nblue\\n\")"
+    ],
+    "code": "with ___(\"colors.txt\", ___) as ___:\n    for color in colors:\n        file.___(color + \"\\n\")",
+    "blanks": [
+     "open",
+     "\"w\"",
+     "file",
+     "write"
+    ]
    },
    {
     "id": "files-write",

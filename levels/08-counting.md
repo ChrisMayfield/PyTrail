@@ -59,6 +59,49 @@ Look up, change, and add values.
 - **key**: what you look a value up by; each key appears only once.
 - **value**: the data stored for a key.
 
+## Keys and values
+id: tally-anatomy
+type: click
+
+Each entry in a dictionary is a **key-value pair**.
+In `ages["Ada"] = 36`, the string inside the square brackets is the key, and the value is on the right of `=`.
+Square brackets after a dictionary's name, used in an expression, **look up** the value stored for a key.
+
+### Task
+Look at this program.
+
+### Code
+```python
+ages = {}
+ages[{{"Ada"|1}}] = {{36|2}}
+ages[{{"Alan"|1}}] = {{41|2}}
+{{oldest|0}} = {{ages["Alan"]|3}}
+print({{oldest|0}}, {{len(ages)|0}})
+```
+
+### Step
+Click every **key** that is added to the dictionary.
+
+### Step
+Click every **value** that is added to the dictionary.
+
+### Step
+Click the expression that **looks up** a value.
+
+### Hint
+Keys go inside the square brackets on the left of `=`. A lookup uses square brackets on the right side of `=`.
+
+### Toolbox
+```python
+ages["Ada"] = 36     # key "Ada", value 36
+age = ages["Ada"]    # look up
+```
+Keys, values, and lookups.
+
+### Terms
+- **key-value pair**: one entry in a dictionary: a key and the value stored for it.
+- **look up**: get the value stored for a key, as in `ages["Ada"]`.
+
 ## Tally the letters
 id: tally-letters
 type: write
