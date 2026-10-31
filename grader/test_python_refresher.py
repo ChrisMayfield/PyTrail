@@ -1,22 +1,12 @@
 """Grade a Python Refresher progress file.
 
-Students download python-refresher.json from the app (Progress, then Download
-progress file) and submit it. The score has two parts: achievement, for the
-levels they finished, and effort, for the levels they really worked on. A third
-check reports anything unusual about the file; it is worth no points, and the
-instructor decides what, if anything, to do about it.
+Achievement is 1 point per level solved (SHOWN_CREDIT for Show me), and effort
+is worth the rest of TOTAL, as the share of levels worked on. A third check lists
+anything unusual about the file, for the instructor; it is worth no points. See
+../docs/grading.md for how the course uses this.
 
-The assignment is worth TOTAL points. Achievement is 1 point for each level
-solved (SHOWN_CREDIT for Show me), which is easy for students to follow, and
-effort is worth the rest, scored as the share of the levels worked on. With 125
-levels, that is 125 points for achievement and 75 for effort; if levels are
-added or removed, effort's share changes and the total stays the same.
-Students resubmit as they go, and the course sets the minimum score they need
-by each quiz, so the autograder never needs rebuilding for a new week.
-
-levels.json lists every level, with its week, and is written by ../build.py.
-Levels in the progress file that aren't in it are ignored, and levels missing
-from the progress file count as unfinished.
+levels.json, written by ../build.py, lists the levels. Levels in the progress
+file that aren't in it are ignored, and levels missing from it count as unfinished.
 """
 
 import hashlib
@@ -89,14 +79,16 @@ def records(data, levels):
 
     Args:
         data (dict): The progress file.
-        levels (list): The levels to score, from levels.json.
+        levels (list): The levels to score.
 
     Returns:
         list: (level, record) pairs, where record is {} for a level never opened.
     """
-    saved = data["levels"]
-    return [(level, saved.get(level["id"]) if isinstance(saved.get(level["id"]), dict) else {})
-            for level in levels]
+    pairs = []
+    for level in levels:
+        record = data["levels"].get(level["id"])
+        pairs.append((level, record if isinstance(record, dict) else {}))
+    return pairs
 
 
 def achievement(data, levels):
@@ -237,7 +229,7 @@ def out_of_order(data, levels):
     return count
 
 
-SCORED = load("levels.json")  # the weights below depend on how many levels there are
+LEVELS = load("levels.json")  # the weights below depend on how many levels there are
 
 
 @required()
@@ -252,18 +244,18 @@ def test_file():
                         f"downloaded {str(data.get('exported', '?'))[:10]}.")
 
 
-@weight(len(SCORED))
+@weight(len(LEVELS))
 def test_achievement():
     """Achievement: levels finished"""
-    score, text = achievement(load("python-refresher.json"), SCORED)
+    score, text = achievement(load("python-refresher.json"), LEVELS)
     test_achievement.score = score
     test_achievement.output = text
 
 
-@weight(effort_points(SCORED))
+@weight(effort_points(LEVELS))
 def test_effort():
     """Effort: levels worked on"""
-    score, text = effort(load("python-refresher.json"), SCORED)
+    score, text = effort(load("python-refresher.json"), LEVELS)
     test_effort.score = score
     test_effort.output = text
 
@@ -272,5 +264,5 @@ def test_effort():
 def test_concerns():
     """File checks"""
     username = get_username(default="")
-    found = concerns(load("python-refresher.json"), SCORED, username)
+    found = concerns(load("python-refresher.json"), LEVELS, username)
     test_concerns.output = "\n".join(found) if found else "No problems found."

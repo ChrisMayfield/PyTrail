@@ -850,6 +850,7 @@ function renderToolbox() {
       const terms = done.flatMap(level => level.terms || []);
       return `<section class="card drawer-card${done.length === chapter.levels.length ? " full" : ""}">
         <h2>${ci + 1}. ${esc(chapter.title)} <span>Week ${esc(chapter.week)} · ${done.length} of ${chapter.levels.length} tools</span></h2>
+        <div class="drawer-intro">${chapter.intro}</div>
         <div class="tools">${chapter.levels.map(level => resultOf(level.id)
           ? `<div class="tool"><div class="prose">${level.toolbox}</div><a class="from" href="#/level/${level.id}">${esc(level.title)}</a></div>`
           : `<div class="tool locked"><span>Finish <a href="#/level/${level.id}">${esc(level.title)}</a> to add this tool.</span></div>`).join("")}</div>

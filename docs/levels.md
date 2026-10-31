@@ -49,10 +49,10 @@ One-line caption for the reference page.
 - **filter**: make a new list of only the elements that pass a test.
 ````
 
-A chapter's `week` is an integer: the week of the course it reviews, which the toolbox shows and the
-autograder uses in its feedback. Level ids start with the chapter id and **must never change** once students have
-started, because saved progress and the autograder use them. Titles, wording, and order can change freely.
-To insert a level, just add its section where it belongs.
+A chapter's `week` is the week of the course it reviews (an integer), and the text after the front matter
+is a one-sentence introduction shown in the toolbox. Level ids start with the chapter id and **must never
+change** once students have started, because saved progress and the autograder use them. Titles, wording,
+and order can change freely; to insert a level, add its section where it belongs.
 
 Every level needs `### Task`, `### Hint`, and `### Toolbox`; `### Terms` is optional. The rest depends
 on `type`:
@@ -94,14 +94,14 @@ expect("odds when nums is [2, 4]", odds, [])
 
 After changing levels, run `python build.py` and `pytest`; for a new kind of level or a change to
 `app.js`, also run `node check_browser.mjs`. If any level is added, removed, or renamed, rebuild and
-republish the autograder too (see [grading.md](grading.md#the-autograder)).
+republish the autograder too (see [grading.md](grading.md#gradescope)).
 
 ## Matching the course
 
 Levels should use the idioms students saw in class, up to the week of their chapter. As of Fall 2026:
 
 - `break`, `continue`, and `while True` first appear in the While chapter (Week 9), and `try`/`except`
-  in the Files chapter (Week 10); earlier levels don't use them. No `readlines()`, and no comprehensions
+  in File I/O (Week 10); earlier levels don't use them. No `readlines()`, and no comprehensions
   before Week 11.
 - Dictionaries count with `if key in counts: ... else: ...` in Week 8; `get()` and looping over a
   dictionary wait for Week 11. Sets use only `set()`, `add`, `in`, and `len`.

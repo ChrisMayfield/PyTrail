@@ -214,7 +214,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
 }
 .answer-box { min-height: 7em; resize: vertical; line-height: 1.45; }
 .item input:focus, .answer-box:focus, .blank:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px var(--accent-soft); }
-.item .mark, .blank-mark { font-weight: 700; text-align: center; }
+.item .mark { font-weight: 700; text-align: center; }
 .mark.ok { color: var(--ok); }
 .mark.bad { color: var(--bad); }
 .item .note { grid-column: 1 / -1; font-size: 0.85rem; color: var(--muted); margin-top: -4px; }
@@ -297,6 +297,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
 .drawers { display: grid; gap: 18px; }
 .drawer-card h2 { margin: 0; font-size: 1.2rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; align-items: baseline; }
 .drawer-card h2 span { font-size: 0.85rem; color: var(--muted); font-weight: 400; }
+.drawer-intro p { margin: 4px 0 0; color: var(--muted); }
 .drawer-card.full { border-color: var(--gold); box-shadow: inset 0 4px 0 var(--gold-strong); }
 .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
 .tool { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; align-content: start; min-width: 0; }

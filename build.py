@@ -147,8 +147,9 @@ def run_code(code, inputs=()):
     feed = iter(inputs)
     space = {"__name__": "__main__", "input": lambda prompt="": print(prompt, end="") or next(feed)}
     out = io.StringIO()
+    # In a scratch folder, in case the code writes files
     with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
-        with contextlib.redirect_stdout(out):   # in a scratch folder, in case the code writes files
+        with contextlib.redirect_stdout(out):
             exec(code, space)
     return out.getvalue(), space
 

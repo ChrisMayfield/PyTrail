@@ -28,28 +28,27 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 
 ## The autograder
 
-The autograder in `grader/` scores a progress file out of 200 points (`TOTAL`):
+`grader/test_python_refresher.py` scores a progress file out of 200 points:
 
-- **Achievement (1 point per level, so 125 now):** 1 point for each level solved (with or without a hint),
-  0.5 for a level finished with Show me, and 0 otherwise. This is fixed, so it's easy for students to follow.
-- **Effort (the rest of the 200, so 75 now):** the same share of these points as the share of the levels
-  with at least one attempt and 10 seconds of active time. If levels are added or removed, effort's points
-  shrink or grow to keep the total at 200.
-- **File checks (0 points):** lists anything unusual for the instructor to look at: a checksum that doesn't
-  match (the file was edited), an eID that isn't the submitter's, more than a quarter of the finished
-  levels done in under 5 seconds, more than half the finished levels shown, or times out of order.
-  Students see this list too.
+- **Achievement:** 1 point for each level solved (with or without a hint), and 0.5 for a level finished
+  with Show me. With 125 levels, that is 125 points.
+- **Effort:** the rest of the 200 (75 points with 125 levels), times the share of levels with at least
+  one attempt and 10 seconds of active time.
+- **File checks (0 points):** anything unusual, for the instructor to look at: an edited file (the
+  checksum doesn't match), an eID that isn't the submitter's, more than a quarter of the finished levels
+  done in under 5 seconds, more than half finished with Show me, or times out of order. Students see
+  these too, along with how many levels of each chapter they've finished.
 
-Students also see how many levels of each chapter they've finished.
+The points and thresholds are constants at the top of the file. Adding levels keeps achievement at 1 point
+per level and takes the extra points from effort, so the total is always 200.
 
-The weights and thresholds are constants at the top of `grader/test_python_refresher.py`.
+### Minimum scores
 
-The autograder always scores every level. Students resubmit their progress file periodically (for example,
-before each quiz) to one Gradescope assignment, so faculty can follow their progress, and the course sets a
-minimum score to reach by each deadline. A student who solves a level and works on it earns 200 divided by the
-number of levels for it (1.6 points with the current 125 levels), so these are the scores for finishing
-everything taught so far. `test_grader.py` checks that this table matches the current levels, so update it
-when levels are added or removed:
+Students resubmit their progress file to the same Gradescope assignment as they go, and the course sets a
+minimum score to reach by each deadline, such as each quiz; Gradescope keeps the earlier submissions, so
+faculty can follow a student's progress. A level that is solved and worked on is worth 200 ÷ (number of
+levels) in all, so these are the scores for finishing every level taught before each quiz
+(`test_grader.py` fails if this table no longer matches the levels):
 
 | Before | Weeks | Levels through then | Score if all are solved |
 | --- | --- | --- | --- |
@@ -59,28 +58,24 @@ when levels are added or removed:
 | Quiz 4 | 9–10 | 97 | 155.2 |
 | Quiz 5 | 11–12 | 125 | 200 |
 
-The scores shown on Gradescope are a student's latest submission; earlier submissions stay in its history.
+### Gradescope
 
-The autograder works with the repo's [generic autograder](../../../generic/README.md): give the Gradescope
+The autograder works with the repo's [generic autograder](../../../generic/README.md). Give the Gradescope
 assignment a title that starts with `Refresher ` (for example, "Refresher Python Refresher"), so that it
 downloads `website/docs/graders/autograder_refresher.zip`. The submission must be named exactly
 `python-refresher.json`; Gradescope rejects anything else, such as `python-refresher (1).json`.
 
-To rebuild and republish the autograder after changing the levels or the scoring, from
-`apps/python-refresher/`:
+After changing the levels or the grader, rebuild the zip from `apps/python-refresher/`
+(`jmu_pytest_utils build` names it after its folder, hence the rename):
 
     python build.py
     cd grader && jmu_pytest_utils build && mv autograder_grader.zip ../../../website/docs/graders/autograder_refresher.zip
 
-The zip goes live when the change is pushed to `main`. `jmu_pytest_utils build` names the zip after its
-folder, hence the rename. Adding levels lowers everyone's score a little until they finish the new ones (and leaves less for
-effort), and removing levels raises it.
+`grader/python-refresher.json` is a sample made by the app itself (`node check_browser.mjs --sample`), so
+its checksum is real. `test_grader.py` scores only the levels in it, so it needn't be remade for every new
+level.
 
-`grader/python-refresher.json` is a sample exported by the app itself (`node check_browser.mjs --sample`),
-so its checksum is real. `test_grader.py` scores only the levels the sample contains, so the sample needn't
-be remade when levels are added, but remaking it keeps it complete.
-
-To try the built autograder offline, unzip it into an empty folder with a progress file named
-`python-refresher.json` and run `bash run_autograder`, which writes `results.json`. If the computer has an
-`/autograder/submission_metadata.json` (left over from testing other autograders), the eID check compares
-against the user in it.
+To try the zip offline, unzip it into an empty folder with a `python-refresher.json`, and run
+`bash run_autograder`, which writes `results.json`. If the computer has an
+`/autograder/submission_metadata.json` (left over from testing other autograders), the eID check uses the
+user in it.

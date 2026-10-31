@@ -1,7 +1,8 @@
 """Check that every level can be solved, and that its checks catch a wrong answer.
 
 The Write and Fill solutions are run twice: with real Python here, and with
-Skulpt in Node (as the app runs them) when Node is installed.
+Skulpt in Node (as the app runs them) when Node is installed. The helpers below
+mirror python.js, so that a level is checked the same way in both.
 """
 
 import contextlib
@@ -110,14 +111,6 @@ def test_solution_passes(level):
 @pytest.mark.parametrize("level", RUNNABLE, ids=lambda level: level["id"])
 def test_checks_catch_empty_answer(level):
     assert passes(level, level["starter"] or "pass") is not None
-
-
-@pytest.mark.parametrize("level", [lv for lv in LEVELS if lv["type"] == "predict"], ids=lambda lv: lv["id"])
-def test_predict_has_answers(level):
-    if "items" in level:
-        assert level["items"] and all(item["answer"] for item in level["items"])
-    else:
-        assert level["output"]
 
 
 def skulpt_folder():

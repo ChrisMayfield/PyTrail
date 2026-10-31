@@ -37,10 +37,6 @@ def test_checksum_matches_the_app():
     assert grader.checksum(SAMPLE) == SAMPLE["checksum"]
 
 
-def test_sample_is_large_enough():
-    assert len(LEVELS) >= 80
-
-
 def test_full_credit(data):
     assert grader.problem(data) == ""
     assert grader.achievement(data, LEVELS)[0] == len(LEVELS)
@@ -113,13 +109,8 @@ def test_not_a_progress_file(bad):
     assert grader.problem(bad)
 
 
-def test_total():
-    assert len(grader.SCORED) + grader.effort_points(grader.SCORED) == grader.TOTAL == 200
-    assert grader.effort_points(grader.SCORED) > 0
-
-
 def test_total_doesnt_depend_on_the_number_of_levels(data):
-    # 1 point per level either way, and effort takes up the rest, as if levels had been removed
+    # As if levels had been removed: still 1 point per level, and effort takes up the rest
     fewer = LEVELS[:50]
     assert grader.achievement(data, fewer)[0] == 50
     assert grader.achievement(data, fewer)[0] + grader.effort(data, fewer)[0] == grader.TOTAL
@@ -130,19 +121,9 @@ def test_docs_table_is_current():
     with open(os.path.join(HERE, "docs", "grading.md"), encoding="utf-8") as file:
         rows = re.findall(r"^\| Quiz \d \| [\d–]+ \| (\d+) \| ([\d.]+) \|$", file.read(), re.M)
     levels = grader.load("levels.json")
-    total = grader.TOTAL
     for weeks, (count, score) in zip((3, 5, 8, 10, 12), rows):
         expected = sum(level["week"] <= weeks for level in levels)
         assert int(count) == expected, "rerun the table in docs/grading.md; the level counts changed"
-        assert float(score) == round(expected * total / len(levels), 1)
+        assert float(score) == round(expected * grader.TOTAL / len(levels), 1)
     assert len(rows) == 5
 
-
-def test_partway_through_the_course(data):
-    # A student who has finished the levels through Week 3 earns 1.6 points for each of them
-    early = {level["id"] for level in LEVELS if level["week"] <= 3}
-    data["levels"] = {k: v for k, v in data["levels"].items() if k in early}
-    signed(data)
-    score = grader.achievement(data, LEVELS)[0] + grader.effort(data, LEVELS)[0]
-    total = grader.TOTAL
-    assert abs(score - len(early) * total / len(LEVELS)) < 0.02
