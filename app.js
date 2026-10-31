@@ -21,7 +21,7 @@ CHAPTERS.forEach((chapter, ci) => chapter.levels.forEach((level, li) => {
 const BY_ID = Object.fromEntries(LEVELS.map(level => [level.id, level]));
 // Renamed levels list their old ids, so saved progress and progress files can follow them
 const RENAMED = Object.fromEntries(LEVELS.flatMap(level => (level.formerly || []).map(old => [old, level.id])));
-const FORMAT = 2;   // of the saved progress; migrate() brings older saves up to date
+const FORMAT = 3;   // of the saved progress; migrate() brings older saves up to date
 
 const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true">
   <g fill="none" stroke-linecap="round">
@@ -62,11 +62,12 @@ function randomId() {
 }
 
 function freshState() {
-  return { app: APP, format: FORMAT, install: randomId(), created: iso(), student: { name: "", eid: "" }, current: null, levels: {}, days: [], active_ms: 0 };
+  return { app: APP, format: FORMAT, install: randomId(), created: iso(), student: { name: "", eid: "" }, current: null, levels: {}, days: [], active_ms: 0, loads: [] };
 }
 
 /** Bring saved progress up to date: move the records of renamed levels to their new ids. */
 function migrate(saved) {
+  if (!Array.isArray(saved.loads)) saved.loads = [];   // format 3 added the sources of loaded files
   for (const [old, id] of Object.entries(RENAMED)) {
     if (saved.levels[old] && !saved.levels[id]) saved.levels[id] = saved.levels[old];
     delete saved.levels[old];
@@ -1045,6 +1046,7 @@ async function exportData() {
       tries: r.tries,
       attempts: r.attempts,
     };
+    if (Number.isInteger(r.load)) levels[level.id].load = r.load;
   }
   const data = {
     app: APP,
@@ -1059,6 +1061,7 @@ async function exportData() {
       active_minutes: Math.round(state.active_ms / 60000), days_played: state.days.length,
     },
     days: state.days.slice(),
+    loads: state.loads.slice(),
     levels,
   };
   data.checksum = await checksum(data);
@@ -1078,7 +1081,25 @@ async function checkFile(data) {
   }
 }
 
+/** The index of a file's source in state.loads, adding it the first time. */
+function loadIndex(source) {
+  const eid = String(source.eid || "").toLowerCase(), install = String(source.install || "");
+  let i = state.loads.findIndex(l => l.eid === eid && l.install === install);
+  if (i < 0) {
+    state.loads.push({ eid, install, at: source.at || iso() });
+    i = state.loads.length - 1;
+  }
+  return i;
+}
+
+/**
+ * Merge a progress file into the saved progress: for each level, keep whichever record is further along.
+ * A record taken from the file is marked with where it came from (an index into state.loads): the file
+ * itself, or, if the file had loaded it from somewhere else, that original source.
+ */
 function importData(data) {
+  const self = { eid: data.student && data.student.eid, install: data.install };
+  const sources = Array.isArray(data.loads) ? data.loads : [];
   let taken = 0;
   for (const [saved, lv] of Object.entries(data.levels)) {
     const id = RENAMED[saved] || saved;
@@ -1091,6 +1112,7 @@ function importData(data) {
       misses: distinctMisses(attempts), attempts, draft: null,
     };
     if (!mine || (!mine.finished && (theirs.finished || theirs.tries > mine.tries))) {
+      theirs.load = loadIndex(Number.isInteger(lv.load) && sources[lv.load] ? sources[lv.load] : self);
       state.levels[id] = theirs;
       taken++;
     }

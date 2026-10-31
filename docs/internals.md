@@ -12,7 +12,9 @@ How the app's code is organized, and how it runs Python.
   random id for the browser), `student`, `current` (the level last opened), `days` (dates with activity),
   `active_ms`, and `levels`: one record per level opened, with `first_seen`, `finished`, `result`
   (`"solved"`, `"shown"`, or null), `hint`, `shown`, `active_ms`, `tries`, `misses` (different wrong
-  answers, for Show me), the last 20 `attempts`, and a `draft` of the student's unfinished answer.
+  answers, for Show me), the last 20 `attempts`, a `draft` of the student's unfinished answer, and `load`
+  if the record came from a loaded file. `loads` lists those files' sources (see
+  [grading.md](grading.md#the-progress-file)).
 - **Active time** grows by a second whenever the tab is visible and focused and the student has typed,
   clicked, or scrolled in the last 60 seconds.
 - **Routes** are hashes: `#/start`, `#/toolbox`, and `#/level/<id>`.

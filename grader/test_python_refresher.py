@@ -202,10 +202,38 @@ def concerns(data, levels, username):
         if shown > SHOWN_SHARE * len(finished):
             found.append(f"{shown} of the {len(finished)} finished levels were finished with Show me.")
 
+    found += loaded_from_others(data, levels, eid)
     count = out_of_order(data, levels)
     if count:
         found.append(f"{count} levels have times that are out of order.")
     return found
+
+
+def loaded_from_others(data, levels, eid):
+    """Describe the levels that were loaded from a file belonging to someone else.
+
+    When a progress file is loaded, the app marks each level it takes from the file with
+    "load", an index into the file's "loads" list of sources (eID and browser).
+
+    Args:
+        data (dict): The progress file.
+        levels (list): The levels to score.
+        eid (str): The eID of the progress file, in lowercase.
+
+    Returns:
+        list: One sentence per other source; empty if there are none.
+    """
+    loads = data.get("loads") if isinstance(data.get("loads"), list) else []
+    counts = {}
+    for _, record in records(data, levels):
+        index = record.get("load")
+        if isinstance(index, int) and 0 <= index < len(loads):
+            source = str(loads[index].get("eid") or "").lower()
+            if source != eid:
+                counts[source] = counts.get(source, 0) + 1
+    return [f"{n} {'level was' if n == 1 else 'levels were'} loaded from a file "
+            + (f"belonging to {source}." if source else "with no eID.")
+            for source, n in counts.items()]
 
 
 def out_of_order(data, levels):

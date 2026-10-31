@@ -99,6 +99,15 @@ def test_too_fast(data):
     assert any("less than" in c for c in grader.concerns(data, LEVELS, "lovelaam"))
 
 
+def test_loaded_from_someone_else(data):
+    data["loads"] = [{"eid": "lovelaam", "install": "a1", "at": "2026-11-01T00:00:00Z"},
+                     {"eid": "turinga", "install": "b2", "at": "2026-11-02T00:00:00Z"}]
+    for i, level in enumerate(LEVELS[:3]):
+        data["levels"][level["id"]]["load"] = i % 2   # two from the student's own file, one from turinga's
+    found = grader.concerns(signed(data), LEVELS, "lovelaam")
+    assert found == ["1 level was loaded from a file belonging to turinga."]
+
+
 def test_times_out_of_order(data):
     first = next(iter(data["levels"].values()))
     first["finished"] = "2020-01-01T00:00:00Z"

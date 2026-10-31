@@ -12,6 +12,10 @@ autograder requires it, and the eID is inside the file. It has:
 - `total_levels` and a `summary`: `solved`, `hinted`, `shown`, `unfinished`, `attempts`,
   `active_minutes`, and `days_played`.
 - `days`: the dates the student was active.
+- `loads`: the sources of any progress files loaded into this browser, each with `eid`, `install` (browser
+  id), and `at` (when). Levels taken from a loaded file have `load`, an index into this list, pointing to
+  where the level was really done (if A's file was loaded into B's, and B's into C's, A's levels still point
+  to A).
 - `levels`: one entry per level opened, with `result` (`solved`, `shown`, or `unfinished`), `hint`,
   `shown`, `first_seen`, `finished`, `active_seconds`, `tries`, and the last 20 `attempts`. Each attempt
   has `t` (the level's active seconds at the time), `answer` (up to 2,000 characters), `ok`, and `error`
@@ -37,7 +41,8 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
   one attempt and 10 seconds of active time.
 - **File checks (0 points):** anything unusual, for the instructor to look at: an edited file (the
   checksum doesn't match), an eID that isn't the submitter's, more than a quarter of the finished levels
-  done in under 5 seconds, more than half finished with Show me, or times out of order. Students see
+  done in under 5 seconds, more than half finished with Show me, times out of order, or levels loaded from
+  a file belonging to someone else (or with no eID). Students see
   these too, along with how many levels of each chapter they've finished.
 
 The points and thresholds are constants at the top of the file. Adding levels keeps achievement at 1 point
