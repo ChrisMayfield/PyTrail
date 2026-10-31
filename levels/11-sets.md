@@ -1,0 +1,142 @@
+---
+id: sets
+title: Sets
+week: 9
+---
+
+A set holds values without duplicates, and answers "have I seen this?" quickly.
+
+## Sets of values
+id: sets-basics
+type: predict
+
+A **set** is a collection with no **duplicates** and no order.
+`set(...)` makes a set from a list or a string, dropping the repeats, and `len` tells how many different values there are.
+Test **membership** with `in`, and add a value with `add`.
+
+Careful: `{}` is an empty **dictionary**. An empty set is written `set()`.
+
+### Task
+After this code runs, what is the value of each expression?
+
+### Code
+```python
+letters = set("banana")
+nums = [3, 1, 3, 2, 1]
+```
+
+### Items
+```python
+len(letters)
+"a" in letters
+"z" in letters
+len(nums)
+len(set(nums))
+type({})
+```
+
+### Hint
+"banana" has only three different letters. A set keeps one copy of each value.
+
+### Toolbox
+```python
+letters = set("banana")   # {'b', 'a', 'n'}
+seen = set()              # empty set (not {})
+seen.add("x")
+```
+Make a set, and add to it.
+
+### Terms
+- **set**: a collection of values with no duplicates and no order.
+- **duplicate**: a value that appears more than once.
+
+## Count the distinct words
+id: sets-distinct
+type: write
+require: set
+
+Turning a list into a set is the quickest way to remove its duplicates.
+
+### Task
+Assign to `unique` a set of the words in `words`, and assign to `count` the number of different words.
+
+### Given
+```python
+words = ["to", "be", "or", "not", "to", "be"]
+```
+
+### Solution
+```python
+unique = set(words)
+count = len(unique)
+```
+
+### Check
+```python
+expect("unique", unique, {"to", "be", "or", "not"})
+expect("count", count, 4)
+```
+
+### Check
+```python
+words = []
+...
+expect("count when words is empty", count, 0)
+```
+
+### Hint
+`set(words)` makes the set, and `len` counts it.
+
+### Toolbox
+```python
+count = len(set(words))
+```
+Count the different values.
+
+## First repeated word
+id: sets-seen
+type: write
+require: for, set, add
+
+To find repeats, keep a set of the values you've **already seen**.
+For each new value, check whether it is in the set before adding it.
+
+A `return` inside a loop ends the function right away, so you can stop as soon as you find the answer.
+
+### Task
+Write a function named `first_repeat` that takes a list of words and returns the first word that appears for a second time. If no word repeats, return the empty string `""`.
+
+### Solution
+```python
+def first_repeat(words: list[str]) -> str:
+    seen = set()
+    for word in words:
+        if word in seen:
+            return word
+        seen.add(word)
+    return ""
+```
+
+### Check
+```python
+expect('first_repeat(["a", "b", "c", "b", "a"])', first_repeat(["a", "b", "c", "b", "a"]), "b")
+expect('first_repeat(["x", "x"])', first_repeat(["x", "x"]), "x")
+expect('first_repeat(["a", "b", "c"])', first_repeat(["a", "b", "c"]), "")
+expect("first_repeat([])", first_repeat([]), "")
+```
+
+### Hint
+Start with `seen = set()`. In the loop, if the word is in `seen`, return it; otherwise add it. After the loop, return `""`.
+
+### Toolbox
+```python
+seen = set()
+for word in words:
+    if word in seen:
+        return word
+    seen.add(word)
+```
+Keep track of what you've already seen.
+
+### Terms
+- **already seen**: the pattern of keeping a set of the values a loop has passed, to spot repeats.

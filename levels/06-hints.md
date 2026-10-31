@@ -1,0 +1,175 @@
+---
+id: hints
+title: Type hints
+week: 7
+---
+
+Type hints document what a function takes and returns, so an editor can catch mistakes.
+
+## Add type hints
+id: hints-add
+type: fill
+
+A **type hint** says what type a parameter should be, or what type a function returns.
+Write it after a colon for a parameter, and after `->` for the return value:
+
+```python
+def pizza_cost(diameter: float, toppings: int, delivery: bool) -> float:
+```
+
+Python itself ignores type hints; the program runs the same with or without them.
+But an editor such as VS Code reads them and underlines code that passes the wrong type.
+A function that only prints, and returns nothing, is marked `-> None`.
+
+### Task
+Fill in the blanks with `int`, `float`, `str`, or `None`, to match the docstrings.
+
+### Code
+```python
+def average(total: ___, count: ___) -> ___:
+    """Return the average of count numbers that add up to total.
+
+    Args:
+        total (float): The sum of the numbers.
+        count (int): How many numbers there are.
+
+    Returns:
+        float: The average.
+    """
+    return total / count
+
+
+def greet(name: ___) -> ___:
+    """Print a greeting.
+
+    Args:
+        name (str): Who to greet.
+    """
+    print(f"Hello, {name}!")
+```
+
+### Solution
+```python
+def average(total: float, count: int) -> float:
+    """Return the average of count numbers that add up to total.
+
+    Args:
+        total (float): The sum of the numbers.
+        count (int): How many numbers there are.
+
+    Returns:
+        float: The average.
+    """
+    return total / count
+
+
+def greet(name: str) -> None:
+    """Print a greeting.
+
+    Args:
+        name (str): Who to greet.
+    """
+    print(f"Hello, {name}!")
+```
+
+### Hint
+The docstring gives the type of each parameter in parentheses. `greet` has no return statement.
+
+### Toolbox
+```python
+def average(total: float, count: int) -> float:
+    ...
+
+
+def greet(name: str) -> None:
+    ...
+```
+Type hints for parameters and return values.
+
+### Terms
+- **type hint**: a note such as `: int` or `-> str` that says what type a parameter or return value should be.
+
+## Hints for containers
+id: hints-signature
+type: choose
+
+For a list, a set, or a dictionary, the hint also says what is inside it:
+
+| Hint | Means |
+| --- | --- |
+| `list[int]` | a list of integers |
+| `list[str]` | a list of strings |
+| `set[str]` | a set of strings |
+| `dict[str, int]` | a dictionary from string keys to integer values |
+| `tuple` | a tuple |
+
+### Task
+Choose the function header that matches each description.
+
+### Question
+`count_vowels("banana")` returns `3`.
+- [ ] `def count_vowels(text: int) -> str:`
+- [x] `def count_vowels(text: str) -> int:`
+- [ ] `def count_vowels(text: str) -> str:`
+
+### Question
+`evens([1, 2, 4])` returns `[2, 4]`.
+- [ ] `def evens(nums: int) -> int:`
+- [ ] `def evens(nums: list[int]) -> int:`
+- [x] `def evens(nums: list[int]) -> list[int]:`
+
+### Question
+`show_report(scores)` prints a table of the scores in a list of floats, and returns nothing.
+- [x] `def show_report(scores: list[float]) -> None:`
+- [ ] `def show_report(scores: list[float]) -> str:`
+- [ ] `def show_report(scores: float) -> None:`
+
+### Question
+`word_lengths(["hi", "hello"])` returns `{"hi": 2, "hello": 5}`.
+- [ ] `def word_lengths(words: list[str]) -> list[int]:`
+- [x] `def word_lengths(words: list[str]) -> dict[str, int]:`
+- [ ] `def word_lengths(words: dict[str, int]) -> list[str]:`
+
+### Hint
+Look at the type of each argument, and the type of the value it returns. In a `dict[...]` hint, the key type comes first.
+
+### Toolbox
+```python
+def evens(nums: list[int]) -> list[int]:
+def word_lengths(words: list[str]) -> dict[str, int]:
+```
+Type hints for containers.
+
+## Write a function with hints
+id: hints-write
+type: write
+require: : int, -> bool
+
+From now on, the functions you write in this app should have type hints, as in your programming assignments.
+
+### Task
+Write a function named `is_teen` with type hints. It takes an `int` parameter named `age`, and returns `True` if `age` is from 13 through 19, and `False` otherwise.
+
+### Solution
+```python
+def is_teen(age: int) -> bool:
+    return 13 <= age <= 19
+```
+
+### Check
+```python
+expect("is_teen(13)", is_teen(13), True)
+expect("is_teen(19)", is_teen(19), True)
+expect("is_teen(12)", is_teen(12), False)
+expect("is_teen(20)", is_teen(20), False)
+```
+
+### Hint
+The header is `def is_teen(age: int) -> bool:`. The body can return a chained comparison.
+
+### Toolbox
+```python
+def is_teen(age: int) -> bool:
+    return 13 <= age <= 19
+```
+A function with type hints.

@@ -51,9 +51,12 @@ def uses(code, pattern):
     return False
 
 
-def run(program, level):
+INPUT = re.compile(r"^\s*#\s*input:\s?(.*)$")
+
+
+def run(program, level, inputs=None):
     # Run a program the way the app does, in a folder holding the level's files
-    feed = iter(level["input"])
+    feed = iter(level["input"] if inputs is None else inputs)
     out = io.StringIO()
     space = {"__name__": "__main__", "input": lambda prompt="": print(prompt, end="") or next(feed),
              "expect": expect, "printed": out.getvalue}
@@ -81,12 +84,15 @@ def passes(level, code):
             return f"output {output!r}"
         for template in level["checks"]:
             lines = template.split("\n")
+            inputs = [m.group(1) for m in map(INPUT.match, lines) if m]
             if "..." in [line.strip() for line in lines]:
                 at = [line.strip() for line in lines].index("...")
-                program = "\n".join(lines[:at] + [code] + lines[at + 1:])
+                indent = lines[at][:len(lines[at]) - len(lines[at].lstrip())]
+                inner = [indent + line if line else line for line in code.split("\n")]
+                program = "\n".join(lines[:at] + inner + lines[at + 1:])
             else:
                 program = given + code + "\n" + template
-            run(program, level)
+            run(program, level, inputs or None)
     except Exception as error:
         return f"{type(error).__name__}: {error}"
     return None
@@ -145,3 +151,9 @@ def test_skulpt(level, skulpt_results):
     result = skulpt_results[level["id"]]
     assert result["solution"]["ok"], result["solution"]
     assert not result["empty"]["ok"], "the checks pass an empty answer in Skulpt"
+
+
+def test_skulpt_error_line(skulpt_results):
+    # The third line of the student's code is wrong, after a Given block
+    probe = skulpt_results["_probe"]
+    assert probe["error"] == "NameError" and probe["line"] == 3, probe

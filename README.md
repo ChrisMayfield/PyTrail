@@ -106,8 +106,25 @@ nums = [2, 4]
 expect("odds when nums is [2, 4]", odds, [])
 ```
 
-Skulpt has no `help()`, `eval()`, `csv`, or `f"{x=}"`, and prints some floats differently from CPython
+Skulpt has no `help()`, `eval()`, `csv`, or `f"{x=}"`, can't run a variable annotation with a subscript
+(`counts: dict[str, int] = {}`; the course doesn't annotate variables anyway), and prints some floats differently from CPython
 (`0.1 + 0.2` shows `0.3`), so avoid those in Write checks. Predict answers come from real Python.
+
+### Matching the course
+
+Levels should use the idioms students saw in class, up to the week of their chapter. As of Fall 2026:
+
+- No `break`, `while True`, `try`/`except`, `readlines()`, or comprehensions before Week 11.
+- Dictionaries count with `if key in counts: ... else: ...`; `get()` and looping over a dictionary wait
+  for Week 11. Sets use only `set()`, `add`, `in`, and `len`.
+- Files are opened in a `with` statement as `file` (never `f`), without `encoding=`.
+- From Week 7, functions have type hints (`int`, `float`, `str`, `bool`, `None`, `list[int]`,
+  `dict[str, int]`, `set[str]`, `tuple`); variables don't.
+- Tests use `assert f(x) == expected`, `assert f(x)`, and `assert not f(x)`, never `== True`.
+
+Checks themselves may use anything, since students never see them; the testing chapter wraps the
+student's asserts in `try` to make sure they fail on a buggy function. Files listed under `### Files` are
+shown to the student above the editor.
 
 ## The progress file
 

@@ -48,6 +48,9 @@ named `count_odd` that takes a list of integers as a parameter and returns how m
 
 ## Draft level list
 
+This is the original outline. The built levels in `python-refresher/levels/` supersede it where they differ
+(for example, `get()` moved to Week 11, and the Week 7–10 chapters follow the course's own idioms).
+
 Sixteen chapters (drawers), about 85 levels, in course order; Weeks 1 and 7 are tools weeks, so only type
 hints appear from Week 7. Levels are numbered by chapter here; in the app every level has a stable id such
 as `lists-filter-odds`, so levels can be added or reordered after students have started.
@@ -308,7 +311,7 @@ Students are in Week 11 now, so the first release covers Weeks 2–10 and the la
 1. **Skulpt spike:** done 2026-10-30; Skulpt chosen (see *Running Python*).
 2. **Engine and Chapters 1–5:** done 2026-10-30, in `python-refresher/` (36 levels; see its README).
    Ready for a round of review on look, feel, and difficulty.
-3. **Chapters 6–13** (Weeks 7–10), then **release 1** on the course site.
+3. **Chapters 6–13** (Weeks 7–10): written 2026-10-30 (68 levels in all). Next, **release 1** on the course site.
 4. **Autograder** and the Gradescope assignment, tested on exports from a full, a partial, and a tampered
    run.
 5. **Chapters 14–17** (Weeks 11–12 and final review) as **release 2**, ideally before Quiz 5.

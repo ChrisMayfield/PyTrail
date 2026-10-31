@@ -1305,5 +1305,1034 @@ const CHAPTERS = [
     ]
    }
   ]
+ },
+ {
+  "id": "hints",
+  "title": "Type hints",
+  "week": "7",
+  "intro": "<p>Type hints document what a function takes and returns, so an editor can catch mistakes.</p>",
+  "levels": [
+   {
+    "id": "hints-add",
+    "type": "fill",
+    "title": "Add type hints",
+    "lesson": "<p>A <strong>type hint</strong> says what type a parameter should be, or what type a function returns.\nWrite it after a colon for a parameter, and after <code>-&gt;</code> for the return value:</p>\n<pre><code class=\"language-python\">def pizza_cost(diameter: float, toppings: int, delivery: bool) -&gt; float:\n</code></pre>\n<p>Python itself ignores type hints; the program runs the same with or without them.\nBut an editor such as VS Code reads them and underlines code that passes the wrong type.\nA function that only prints, and returns nothing, is marked <code>-&gt; None</code>.</p>",
+    "task": "<p>Fill in the blanks with <code>int</code>, <code>float</code>, <code>str</code>, or <code>None</code>, to match the docstrings.</p>",
+    "hint": "<p>The docstring gives the type of each parameter in parentheses. <code>greet</code> has no return statement.</p>",
+    "toolbox": "<pre><code class=\"language-python\">def average(total: float, count: int) -&gt; float:\n    ...\n\n\ndef greet(name: str) -&gt; None:\n    ...\n</code></pre>\n<p>Type hints for parameters and return values.</p>",
+    "terms": [
+     {
+      "term": "type hint",
+      "meaning": "a note such as `: int` or `-> str` that says what type a parameter or return value should be."
+     }
+    ],
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def average(total: float, count: int) -> float:\n    \"\"\"Return the average of count numbers that add up to total.\n\n    Args:\n        total (float): The sum of the numbers.\n        count (int): How many numbers there are.\n\n    Returns:\n        float: The average.\n    \"\"\"\n    return total / count\n\n\ndef greet(name: str) -> None:\n    \"\"\"Print a greeting.\n\n    Args:\n        name (str): Who to greet.\n    \"\"\"\n    print(f\"Hello, {name}!\")",
+    "checks": [],
+    "code": "def average(total: ___, count: ___) -> ___:\n    \"\"\"Return the average of count numbers that add up to total.\n\n    Args:\n        total (float): The sum of the numbers.\n        count (int): How many numbers there are.\n\n    Returns:\n        float: The average.\n    \"\"\"\n    return total / count\n\n\ndef greet(name: ___) -> ___:\n    \"\"\"Print a greeting.\n\n    Args:\n        name (str): Who to greet.\n    \"\"\"\n    print(f\"Hello, {name}!\")",
+    "blanks": [
+     "float",
+     "int",
+     "float",
+     "str",
+     "None"
+    ]
+   },
+   {
+    "id": "hints-signature",
+    "type": "choose",
+    "title": "Hints for containers",
+    "lesson": "<p>For a list, a set, or a dictionary, the hint also says what is inside it:</p>\n<table>\n<thead>\n<tr>\n<th>Hint</th>\n<th>Means</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>list[int]</code></td>\n<td>a list of integers</td>\n</tr>\n<tr>\n<td><code>list[str]</code></td>\n<td>a list of strings</td>\n</tr>\n<tr>\n<td><code>set[str]</code></td>\n<td>a set of strings</td>\n</tr>\n<tr>\n<td><code>dict[str, int]</code></td>\n<td>a dictionary from string keys to integer values</td>\n</tr>\n<tr>\n<td><code>tuple</code></td>\n<td>a tuple</td>\n</tr>\n</tbody>\n</table>",
+    "task": "<p>Choose the function header that matches each description.</p>",
+    "hint": "<p>Look at the type of each argument, and the type of the value it returns. In a <code>dict[...]</code> hint, the key type comes first.</p>",
+    "toolbox": "<pre><code class=\"language-python\">def evens(nums: list[int]) -&gt; list[int]:\ndef word_lengths(words: list[str]) -&gt; dict[str, int]:\n</code></pre>\n<p>Type hints for containers.</p>",
+    "questions": [
+     {
+      "prompt": "<p><code>count_vowels(\"banana\")</code> returns <code>3</code>.</p>",
+      "options": [
+       "<code>def count_vowels(text: int) -&gt; str:</code>",
+       "<code>def count_vowels(text: str) -&gt; int:</code>",
+       "<code>def count_vowels(text: str) -&gt; str:</code>"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p><code>evens([1, 2, 4])</code> returns <code>[2, 4]</code>.</p>",
+      "options": [
+       "<code>def evens(nums: int) -&gt; int:</code>",
+       "<code>def evens(nums: list[int]) -&gt; int:</code>",
+       "<code>def evens(nums: list[int]) -&gt; list[int]:</code>"
+      ],
+      "answer": 2
+     },
+     {
+      "prompt": "<p><code>show_report(scores)</code> prints a table of the scores in a list of floats, and returns nothing.</p>",
+      "options": [
+       "<code>def show_report(scores: list[float]) -&gt; None:</code>",
+       "<code>def show_report(scores: list[float]) -&gt; str:</code>",
+       "<code>def show_report(scores: float) -&gt; None:</code>"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p><code>word_lengths([\"hi\", \"hello\"])</code> returns <code>{\"hi\": 2, \"hello\": 5}</code>.</p>",
+      "options": [
+       "<code>def word_lengths(words: list[str]) -&gt; list[int]:</code>",
+       "<code>def word_lengths(words: list[str]) -&gt; dict[str, int]:</code>",
+       "<code>def word_lengths(words: dict[str, int]) -&gt; list[str]:</code>"
+      ],
+      "answer": 1
+     }
+    ]
+   },
+   {
+    "id": "hints-write",
+    "type": "write",
+    "title": "Write a function with hints",
+    "lesson": "<p>From now on, the functions you write in this app should have type hints, as in your programming assignments.</p>",
+    "require": [
+     ": int",
+     "-> bool"
+    ],
+    "task": "<p>Write a function named <code>is_teen</code> with type hints. It takes an <code>int</code> parameter named <code>age</code>, and returns <code>True</code> if <code>age</code> is from 13 through 19, and <code>False</code> otherwise.</p>",
+    "hint": "<p>The header is <code>def is_teen(age: int) -&gt; bool:</code>. The body can return a chained comparison.</p>",
+    "toolbox": "<pre><code class=\"language-python\">def is_teen(age: int) -&gt; bool:\n    return 13 &lt;= age &lt;= 19\n</code></pre>\n<p>A function with type hints.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def is_teen(age: int) -> bool:\n    return 13 <= age <= 19",
+    "checks": [
+     "expect(\"is_teen(13)\", is_teen(13), True)\nexpect(\"is_teen(19)\", is_teen(19), True)\nexpect(\"is_teen(12)\", is_teen(12), False)\nexpect(\"is_teen(20)\", is_teen(20), False)"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "chars",
+  "title": "Strings and characters",
+  "week": "8",
+  "intro": "<p>A for loop can step through a string one character at a time.</p>",
+  "levels": [
+   {
+    "id": "chars-loop",
+    "type": "predict",
+    "title": "Loop over a string",
+    "lesson": "<p>A string is a <strong>sequence</strong> of characters, so a for loop can go through it just like a list.\nEach time through the loop, the loop variable is the next <strong>character</strong>, which is itself a string of length 1.</p>\n<p>String methods such as <code>isalpha()</code> (is it a letter?) and <code>isspace()</code> (is it a space?) answer questions about a character.</p>",
+    "task": "<p>What does this program print?</p>",
+    "hint": "<p>The loop runs once for each of the three characters. <code>print</code> puts a space between its two arguments.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for ch in text:\n    ...\n</code></pre>\n<p>Loop over the characters of a string.</p>",
+    "terms": [
+     {
+      "term": "sequence",
+      "meaning": "an ordered collection, such as a string or a list, that you can index and loop over."
+     },
+     {
+      "term": "character",
+      "meaning": "one letter, digit, space, or symbol in a string."
+     }
+    ],
+    "code": "for ch in \"hi!\":\n    print(ch, ch.isalpha())",
+    "output": "h True\ni True\n! False"
+   },
+   {
+    "id": "chars-count-vowels",
+    "type": "write",
+    "title": "Count the vowels",
+    "lesson": "<p><code>in</code> works on strings too: <code>ch in \"aeiou\"</code> is <code>True</code> when <code>ch</code> is one of those letters.\nCombine it with a counter to count characters that pass a test.</p>",
+    "require": [
+     "for"
+    ],
+    "task": "<p>Write a function named <code>count_vowels</code> that takes a string and returns how many of its characters are vowels (<code>a</code>, <code>e</code>, <code>i</code>, <code>o</code>, <code>u</code>, in lowercase or uppercase). Use a for loop.</p>",
+    "hint": "<p>Start a counter at 0. For each character, <code>if ch in \"aeiouAEIOU\":</code> add 1.</p>",
+    "toolbox": "<pre><code class=\"language-python\">count = 0\nfor ch in text:\n    if ch in &quot;aeiouAEIOU&quot;:\n        count += 1\n</code></pre>\n<p>Count the characters that pass a test.</p>",
+    "terms": [
+     {
+      "term": "membership",
+      "meaning": "whether a value is in a sequence, tested with `in`."
+     }
+    ],
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def count_vowels(text: str) -> int:\n    count = 0\n    for ch in text:\n        if ch in \"aeiouAEIOU\":\n            count += 1\n    return count",
+    "checks": [
+     "expect('count_vowels(\"banana\")', count_vowels(\"banana\"), 3)\nexpect('count_vowels(\"AEIOU\")', count_vowels(\"AEIOU\"), 5)\nexpect('count_vowels(\"rhythm\")', count_vowels(\"rhythm\"), 0)\nexpect('count_vowels(\"\")', count_vowels(\"\"), 0)"
+    ]
+   },
+   {
+    "id": "chars-reverse",
+    "type": "write",
+    "title": "Build a string",
+    "lesson": "<p>Strings can't be changed, but you can <strong>build</strong> a new one: start with the empty string <code>\"\"</code> and add characters to it in a loop.\nAdding to the end keeps the order; adding to the front reverses it:</p>\n<pre><code class=\"language-python\">result = &quot;&quot;\nfor ch in &quot;abc&quot;:\n    result = ch + result   # &quot;a&quot;, then &quot;ba&quot;, then &quot;cba&quot;\n</code></pre>",
+    "require": [
+     "for"
+    ],
+    "forbid": [
+     "::",
+     "reversed"
+    ],
+    "task": "<p>Without using slicing or <code>reversed</code>, write a function named <code>reverse</code> that takes a string and returns it backward.</p>",
+    "hint": "<p>Start with <code>result = \"\"</code>, and put each character in front of what you have so far.</p>",
+    "toolbox": "<pre><code class=\"language-python\">result = &quot;&quot;\nfor ch in word:\n    result = result + ch\n</code></pre>\n<p>Build up a new string.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def reverse(word: str) -> str:\n    result = \"\"\n    for ch in word:\n        result = ch + result\n    return result",
+    "checks": [
+     "expect('reverse(\"abc\")', reverse(\"abc\"), \"cba\")\nexpect('reverse(\"Dukes\")', reverse(\"Dukes\"), \"sekuD\")\nexpect('reverse(\"a\")', reverse(\"a\"), \"a\")\nexpect('reverse(\"\")', reverse(\"\"), \"\")"
+    ]
+   },
+   {
+    "id": "chars-remove-vowels",
+    "type": "write",
+    "title": "Remove the vowels",
+    "lesson": "<p>This one puts together the last two levels: test each character, and build a new string from the ones you keep.</p>",
+    "require": [
+     "for"
+    ],
+    "task": "<p>Write a function named <code>remove_vowels</code> that takes a string and returns a new string with all the vowels (lowercase and uppercase) removed. Everything else, including spaces and punctuation, stays in order.</p>",
+    "hint": "<p>Keep a character when <code>ch not in \"aeiouAEIOU\"</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">result = &quot;&quot;\nfor ch in text:\n    if ch not in &quot;aeiouAEIOU&quot;:\n        result += ch\n</code></pre>\n<p>Filter the characters of a string.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def remove_vowels(text: str) -> str:\n    result = \"\"\n    for ch in text:\n        if ch not in \"aeiouAEIOU\":\n            result += ch\n    return result",
+    "checks": [
+     "expect('remove_vowels(\"banana\")', remove_vowels(\"banana\"), \"bnn\")\nexpect('remove_vowels(\"Python\")', remove_vowels(\"Python\"), \"Pythn\")\nexpect('remove_vowels(\"I love it!\")', remove_vowels(\"I love it!\"), \" lv t!\")\nexpect('remove_vowels(\"\")', remove_vowels(\"\"), \"\")"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tally",
+  "title": "Counting with dictionaries",
+  "week": "8",
+  "intro": "<p>A dictionary maps keys to values, which makes it the natural way to count things.</p>",
+  "levels": [
+   {
+    "id": "tally-basics",
+    "type": "write",
+    "title": "Look up and change",
+    "lesson": "<p>A <strong>dictionary</strong> stores <strong>key</strong>-<strong>value</strong> pairs, written <code>{key: value, ...}</code>.\nYou use the key to look up its value, the way you use an index for a list:</p>\n<pre><code class=\"language-python\">ages = {&quot;Ada&quot;: 36, &quot;Alan&quot;: 41}\nprint(ages[&quot;Ada&quot;])     # 36\nages[&quot;Ada&quot;] = 37       # change a value\nages[&quot;Grace&quot;] = 85     # add a new key\n</code></pre>\n<p>Assigning to a key that isn't in the dictionary yet adds it.</p>",
+    "require": [
+     "ages[\"Alan\"]|ages['Alan']"
+    ],
+    "task": "<p>Assign Alan's age to a variable named <code>alan</code>, by looking it up in <code>ages</code>. Then change Ada's age to <code>37</code>, and add <code>\"Grace\"</code> with the age <code>85</code>.</p>",
+    "hint": "<p>Use square brackets with the key: <code>ages[\"Alan\"]</code>. Assigning <code>ages[key] = value</code> both changes and adds.</p>",
+    "toolbox": "<pre><code class=\"language-python\">value = ages[&quot;Ada&quot;]    # look up\nages[&quot;Ada&quot;] = 37       # change or add\n</code></pre>\n<p>Look up, change, and add values.</p>",
+    "terms": [
+     {
+      "term": "dictionary",
+      "meaning": "a collection that maps each key to a value."
+     },
+     {
+      "term": "key",
+      "meaning": "what you look a value up by; each key appears only once."
+     },
+     {
+      "term": "value",
+      "meaning": "the data stored for a key."
+     }
+    ],
+    "given": "ages = {\"Ada\": 36, \"Alan\": 41}",
+    "starter": "",
+    "input": [],
+    "solution": "alan = ages[\"Alan\"]\nages[\"Ada\"] = 37\nages[\"Grace\"] = 85",
+    "checks": [
+     "expect(\"alan\", alan, 41)\nexpect(\"ages\", ages, {\"Ada\": 37, \"Alan\": 41, \"Grace\": 85})"
+    ]
+   },
+   {
+    "id": "tally-letters",
+    "type": "write",
+    "title": "Tally the letters",
+    "lesson": "<p>To <strong>tally</strong> (count) things with a dictionary, loop over them.\nThe first time you see a key, it isn't in the dictionary yet, so add it with a count of 1.\nAfter that, add 1 to its count:</p>\n<pre><code class=\"language-python\">if word in counts:\n    counts[word] += 1\nelse:\n    counts[word] = 1\n</code></pre>\n<p><code>key in counts</code> checks the keys of a dictionary, not its values.</p>",
+    "require": [
+     "for",
+     "in"
+    ],
+    "forbid": [
+     "get",
+     "Counter"
+    ],
+    "task": "<p>Write a function named <code>count_letters</code> that takes a string and returns a dictionary that maps each character in it to the number of times it appears.</p>",
+    "hint": "<p>Start with <code>counts = {}</code>. In the loop, use the if/else above with <code>ch</code> as the key.</p>",
+    "toolbox": "<pre><code class=\"language-python\">counts = {}\nfor ch in word:\n    if ch in counts:\n        counts[ch] += 1\n    else:\n        counts[ch] = 1\n</code></pre>\n<p>Tally with a dictionary.</p>",
+    "terms": [
+     {
+      "term": "tally",
+      "meaning": "count how many times each value appears."
+     }
+    ],
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def count_letters(word: str) -> dict[str, int]:\n    counts = {}\n    for ch in word:\n        if ch in counts:\n            counts[ch] += 1\n        else:\n            counts[ch] = 1\n    return counts",
+    "checks": [
+     "expect('count_letters(\"banana\")', count_letters(\"banana\"), {\"b\": 1, \"a\": 3, \"n\": 2})\nexpect('count_letters(\"aaa\")', count_letters(\"aaa\"), {\"a\": 3})\nexpect('count_letters(\"\")', count_letters(\"\"), {})"
+    ]
+   },
+   {
+    "id": "tally-missing",
+    "type": "predict",
+    "title": "Missing keys",
+    "lesson": "<p>Looking up a key that isn't in a dictionary raises a <code>KeyError</code>, which is why the tally pattern checks with <code>in</code> first.\nRemember that <code>in</code> checks only the keys.</p>",
+    "task": "<p>After this code runs, what is the value of each expression? If it causes an error, type the name of the error.</p>",
+    "hint": "<p><code>36</code> is a value, not a key. <code>\"Grace\"</code> was never added.</p>",
+    "toolbox": "<pre><code class=\"language-python\">if key in ages:\n    print(ages[key])\n</code></pre>\n<p>Check for a key before looking it up.</p>",
+    "terms": [
+     {
+      "term": "KeyError",
+      "meaning": "the error raised when you look up a key that isn't in a dictionary."
+     }
+    ],
+    "code": "ages = {\"Ada\": 36, \"Alan\": 41}",
+    "items": [
+     {
+      "expr": "ages[\"Ada\"]",
+      "answer": "36"
+     },
+     {
+      "expr": "\"Ada\" in ages",
+      "answer": "True"
+     },
+     {
+      "expr": "36 in ages",
+      "answer": "False"
+     },
+     {
+      "expr": "len(ages)",
+      "answer": "2"
+     },
+     {
+      "expr": "ages[\"Grace\"]",
+      "answer": "KeyError"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tests",
+  "title": "Testing with assert",
+  "week": "8",
+  "intro": "<p>An assert statement checks that a function gives the result you expect.</p>",
+  "levels": [
+   {
+    "id": "tests-assert",
+    "type": "choose",
+    "title": "What assert does",
+    "lesson": "<p>An <strong>assert statement</strong> checks a condition: <code>assert double(5) == 10</code>.\nIf the condition is <code>True</code>, nothing happens and the program goes on.\nIf it is <code>False</code>, Python raises an <code>AssertionError</code>.\nA <strong>test</strong> is a function full of asserts, which <code>pytest</code> runs and reports on.</p>\n<p>The <strong>expected value</strong> (the <code>10</code>) must come from working out the answer yourself, by hand, from the problem.\nIf you copy it from what your function returns, the test only checks that the function does what it already does, bugs and all.</p>",
+    "task": "<p>Choose the correct answer to each question.</p>",
+    "hint": "<p>An assert is silent when it passes. For Booleans, <code>assert x</code> and <code>assert not x</code> read better than comparing with <code>True</code> or <code>False</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">assert double(5) == 10\nassert is_even(4)\nassert not is_even(7)\n</code></pre>\n<p>Check results with assert.</p>",
+    "terms": [
+     {
+      "term": "assert statement",
+      "meaning": "a statement that raises an `AssertionError` if its condition is false."
+     },
+     {
+      "term": "test",
+      "meaning": "a function of asserts that checks another function's results."
+     },
+     {
+      "term": "expected value",
+      "meaning": "the correct answer, worked out by hand, that a test compares against."
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "<p>What happens when <code>assert total == 10</code> runs and <code>total</code> is <code>10</code>?</p>",
+      "options": [
+       "Nothing; the program continues with the next line",
+       "It prints <code>True</code>",
+       "It raises an <code>AssertionError</code>"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p>What happens when <code>assert total == 10</code> runs and <code>total</code> is <code>9</code>?</p>",
+      "options": [
+       "It prints <code>False</code>",
+       "It raises an <code>AssertionError</code>",
+       "It changes <code>total</code> to <code>10</code>"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p>Which is the best way to test that <code>is_even(4)</code> returns <code>True</code>?</p>",
+      "options": [
+       "<code>assert is_even(4)</code>",
+       "<code>assert is_even(4) == True</code>",
+       "<code>assert True</code>"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p>Which is the best way to test that <code>is_even(7)</code> returns <code>False</code>?</p>",
+      "options": [
+       "<code>assert is_even(7) == False</code>",
+       "<code>assert not is_even(7)</code>",
+       "<code>assert is_even(7) != True</code>"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p>Where should the expected value in a test come from?</p>",
+      "options": [
+       "Run the function, and copy what it returns",
+       "Work it out by hand from the description of the problem",
+       "Use any value; the test only checks that the function runs"
+      ],
+      "answer": 1
+     }
+    ]
+   },
+   {
+    "id": "tests-write",
+    "type": "write",
+    "title": "Write an assert",
+    "lesson": "",
+    "require": [
+     "assert",
+     "double"
+    ],
+    "lines": 1,
+    "task": "<p>Write an assert statement that checks that <code>double(5)</code> returns <code>10</code>.</p>",
+    "hint": "<p><code>assert</code>, then the call, then <code>==</code>, then the expected value.</p>",
+    "toolbox": "<pre><code class=\"language-python\">assert double(5) == 10\n</code></pre>\n<p>Assert that a call returns the expected value.</p>",
+    "given": "def double(n: int) -> int:\n    return n * 2",
+    "starter": "",
+    "input": [],
+    "solution": "assert double(5) == 10",
+    "checks": [
+     "def double(n: int) -> int:\n    return n * 3\n\n\ntry:\n    ...\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your assert should fail when double is wrong, but it passed.\")"
+    ]
+   },
+   {
+    "id": "tests-failing",
+    "type": "click",
+    "title": "Which tests fail?",
+    "lesson": "<p>A failing test means the function has a bug, as long as the expected value is right.\nTo decide whether an assert passes, trace the call by hand and compare the result with the expected value.</p>",
+    "task": "<p>This function has a bug: its <code>return</code> is indented one level too far, so it is inside the loop.</p>",
+    "hint": "<p>The function returns at the end of the first time through the loop. If the loop never runs, it reaches the end of the function without a return. What does it return then?</p>",
+    "toolbox": "<pre><code class=\"language-python\">for n in nums:\n    ...\nreturn count      # after the loop\n</code></pre>\n<p>Trace each test by hand.</p>",
+    "code": "def count_evens(nums: list[int]) -> int:\n    count = 0\n    for n in nums:\n        if n % 2 == 0:\n            count += 1\n        return count\n\n\n{{assert count_evens([]) == 0|1}}\n{{assert count_evens([2]) == 1|0}}\n{{assert count_evens([1, 2]) == 1|1}}\n{{assert count_evens([3]) == 0|0}}\n{{assert count_evens([4, 6]) == 2|1}}",
+    "steps": [
+     "<p>Click every assert that <strong>fails</strong>.</p>"
+    ]
+   },
+   {
+    "id": "tests-edge",
+    "type": "write",
+    "title": "Test the edge cases",
+    "lesson": "<p>An <strong>edge case</strong> is an input at the edge of what the function handles, where bugs like to hide: an empty list or string, a single element, no matches at all, or all matches.\nGood tests cover the ordinary cases and the edge cases.</p>",
+    "require": [
+     "assert",
+     "count_evens"
+    ],
+    "task": "<p><code>count_evens</code> returns how many numbers in a list are even. Write two asserts: one that checks the result for an <strong>empty list</strong>, and one for a list that has <strong>no even numbers</strong>.</p>",
+    "hint": "<p>What should <code>count_evens([])</code> return? What about <code>count_evens([1, 3])</code>?</p>",
+    "toolbox": "<pre><code class=\"language-python\">assert count_evens([]) == 0\nassert count_evens([1, 3, 5]) == 0\n</code></pre>\n<p>Test the edge cases.</p>",
+    "terms": [
+     {
+      "term": "edge case",
+      "meaning": "an unusual input, such as an empty list, where a function is most likely to go wrong."
+     }
+    ],
+    "given": "def count_evens(nums: list[int]) -> int:\n    count = 0\n    for n in nums:\n        if n % 2 == 0:\n            count += 1\n    return count",
+    "starter": "",
+    "input": [],
+    "solution": "assert count_evens([]) == 0\nassert count_evens([1, 3, 5]) == 0",
+    "checks": [
+     "def count_evens(nums: list[int]) -> int:\n    count = 0\n    for n in nums:\n        if n % 2 == 0:\n            count += 1\n        return count\n\n\ntry:\n    ...\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your asserts should catch a count_evens whose return is inside the loop. Did you test an empty list?\")",
+     "def count_evens(nums: list[int]) -> int:\n    return len(nums)\n\n\ntry:\n    ...\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your asserts should catch a count_evens that counts every number. Did you test a list with no even numbers?\")"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "while",
+  "title": "While loops and random numbers",
+  "week": "9",
+  "intro": "<p>A while loop repeats as long as a condition is true, for when you don't know in advance how many times.</p>",
+  "levels": [
+   {
+    "id": "while-parts",
+    "type": "click",
+    "title": "Three parts of a loop",
+    "lesson": "<p>A <strong>while loop</strong> runs its body again and again, as long as its condition is <code>True</code>.\nEvery while loop needs three parts:</p>\n<ol>\n<li><strong>Initialization</strong>: give the loop variable its first value, before the loop.</li>\n<li><strong>Condition</strong>: the test at the top, checked before each iteration.</li>\n<li><strong>Update</strong>: change the loop variable in the body, so the condition eventually becomes <code>False</code>.</li>\n</ol>\n<p>Forget the update, and the condition never changes: an <strong>infinite loop</strong>.</p>",
+    "task": "<p>Look at this loop.</p>",
+    "hint": "<p>The initialization comes before the loop. The update is the line in the body that changes <code>count</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">count = 3              # initialization\nwhile count &gt; 0:       # condition\n    print(count)\n    count = count - 1  # update\n</code></pre>\n<p>The three parts of a while loop.</p>",
+    "terms": [
+     {
+      "term": "while loop",
+      "meaning": "a loop that repeats its body as long as its condition is true."
+     },
+     {
+      "term": "initialization",
+      "meaning": "setting a loop variable's first value, before the loop."
+     },
+     {
+      "term": "update",
+      "meaning": "changing the loop variable in the body, so the loop can end."
+     },
+     {
+      "term": "infinite loop",
+      "meaning": "a loop whose condition never becomes false, so it never stops."
+     }
+    ],
+    "code": "{{count = 3|1}}\nwhile {{count > 0|2}}:\n    {{print(count)|0}}\n    {{count = count - 1|3}}\n{{print(\"Liftoff!\")|0}}",
+    "steps": [
+     "<p>Click the <strong>initialization</strong>.</p>",
+     "<p>Click the <strong>condition</strong>.</p>",
+     "<p>Click the <strong>update</strong>.</p>"
+    ]
+   },
+   {
+    "id": "while-trace",
+    "type": "predict",
+    "title": "Trace a while loop",
+    "lesson": "<p>A while loop is the right tool when you can't tell in advance how many times it will run.\nThis loop follows a famous rule: halve an even number, and triple an odd number and add 1, until you reach 1.\nNobody knows a formula for how many steps it takes; you just have to run it.</p>",
+    "task": "<p>What does this program print? Trace it with a table of <code>n</code> and <code>steps</code>.</p>",
+    "hint": "<p>6 is even, so <code>n</code> becomes 3. Then 3 is odd, so <code>n</code> becomes 10. Keep going until <code>n</code> is 1, counting the steps.</p>",
+    "toolbox": "<pre><code class=\"language-python\">while n != 1:\n    ...\n</code></pre>\n<p>Repeat until a condition is met.</p>",
+    "code": "n = 6\nsteps = 0\nwhile n != 1:\n    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = 3 * n + 1\n    steps += 1\nprint(steps)",
+    "output": "8"
+   },
+   {
+    "id": "while-validate",
+    "type": "write",
+    "title": "Ask until valid",
+    "lesson": "<p>A common use of a while loop is <strong>input validation</strong>: keep asking until the user types something acceptable.\nRead once before the loop (initialization), test it in the condition, and read again in the body (update):</p>\n<pre><code class=\"language-python\">answer = input(&quot;yes or no? &quot;)\nwhile answer != &quot;yes&quot; and answer != &quot;no&quot;:\n    answer = input(&quot;yes or no? &quot;)\n</code></pre>",
+    "require": [
+     "while",
+     "input"
+    ],
+    "task": "<p>Read an integer from the user with <code>input()</code>. While it isn't positive (greater than 0), read another one. When the loop ends, the positive number should be in a variable named <code>n</code>.</p>",
+    "hint": "<p>Call <code>int(input())</code> once before the loop and once inside it. The condition is <code>n &lt;= 0</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">n = int(input())\nwhile n &lt;= 0:\n    n = int(input())\n</code></pre>\n<p>Ask until the input is valid.</p>",
+    "terms": [
+     {
+      "term": "input validation",
+      "meaning": "checking that input is acceptable, and asking again until it is."
+     }
+    ],
+    "given": "",
+    "starter": "",
+    "input": [
+     "-5",
+     "0",
+     "7"
+    ],
+    "solution": "n = int(input())\nwhile n <= 0:\n    n = int(input())",
+    "checks": [
+     "expect(\"n\", n, 7)",
+     "# input: 3\n...\nexpect(\"n when the user types 3\", n, 3)",
+     "# input: -1\n# input: -1\n# input: -1\n# input: 12\n...\nexpect(\"n when the user types -1, -1, -1, 12\", n, 12)"
+    ]
+   },
+   {
+    "id": "while-random",
+    "type": "write",
+    "title": "Random numbers",
+    "lesson": "<p>The <code>random</code> module makes random choices:</p>\n<ul>\n<li><code>random.randint(a, b)</code> returns a random integer from <code>a</code> to <code>b</code>, <strong>including</strong> both <code>a</code> and <code>b</code> (unlike <code>range</code>).</li>\n<li><code>random.choice(items)</code> returns a random element of a list.</li>\n<li><code>random.seed(149)</code> makes the \"random\" numbers come out the same every run, which helps when testing.</li>\n</ul>",
+    "require": [
+     "import random",
+     "randint",
+     "choice"
+    ],
+    "task": "<p>Import the <code>random</code> module. Assign to <code>roll</code> a random integer from 1 to 6, and assign to <code>color</code> a random element of the list <code>colors</code>.</p>",
+    "hint": "<p><code>random.randint(1, 6)</code> includes both 1 and 6. <code>random.choice</code> takes the list as its argument.</p>",
+    "toolbox": "<pre><code class=\"language-python\">import random\n\nroll = random.randint(1, 6)\ncolor = random.choice(colors)\n</code></pre>\n<p>Make a random choice.</p>",
+    "terms": [
+     {
+      "term": "inclusive range",
+      "meaning": "a range that includes both endpoints, as `randint(1, 6)` can return 1 or 6."
+     }
+    ],
+    "given": "colors = [\"red\", \"green\", \"blue\"]",
+    "starter": "",
+    "input": [],
+    "solution": "import random\n\nroll = random.randint(1, 6)\ncolor = random.choice(colors)",
+    "checks": [
+     "expect(\"roll is from 1 to 6\", 1 <= roll <= 6, True)\nexpect(\"type(roll)\", type(roll), int)\nexpect(\"color is one of the colors\", color in colors, True)",
+     "import random\nrandom.seed(2)\ncolors = [\"just one\"]\n...\nexpect(\"roll is from 1 to 6\", 1 <= roll <= 6, True)\nexpect(\"color\", color, \"just one\")"
+    ]
+   },
+   {
+    "id": "while-six",
+    "type": "write",
+    "title": "Roll until six",
+    "lesson": "<p>A random event is a classic reason for a while loop: you can't know how many tries it will take.</p>",
+    "require": [
+     "while",
+     "randint"
+    ],
+    "task": "<p>Import <code>random</code> and roll a die with <code>random.randint(1, 6)</code>, storing the result in <code>die</code>. Keep rolling until it shows a 6, and count every roll (including the first and the last) in a variable named <code>rolls</code>.</p>",
+    "hint": "<p>Roll once before the loop and set <code>rolls = 1</code>. In the loop, roll again and add 1 to <code>rolls</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">die = random.randint(1, 6)\nwhile die != 6:\n    die = random.randint(1, 6)\n</code></pre>\n<p>Repeat until a random event happens.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "import random\n\ndie = random.randint(1, 6)\nrolls = 1\nwhile die != 6:\n    die = random.randint(1, 6)\n    rolls += 1",
+    "checks": [
+     "import random\nrandom.seed(1)\n...\nexpect(\"die\", die, 6)\nrandom.seed(1)\ncount = 1\nwhile random.randint(1, 6) != 6:\n    count += 1\nexpect(\"rolls\", rolls, count)",
+     "import random\nrandom.seed(9)\n...\nrandom.seed(9)\ncount = 1\nwhile random.randint(1, 6) != 6:\n    count += 1\nexpect(\"rolls\", rolls, count)"
+    ]
+   },
+   {
+    "id": "while-or-for",
+    "type": "choose",
+    "title": "For or while?",
+    "lesson": "<p>Use a <strong>for loop</strong> when you know what to loop over: every element of a list, every character of a string, every number in a range.\nUse a <strong>while loop</strong> when you repeat until something happens, and can't know in advance how many times.\nA while loop that just counts through a range is a for loop written the hard way, with more places to make a mistake.</p>",
+    "task": "<p>Which kind of loop fits each job best?</p>",
+    "hint": "<p>Ask: do you know, before the loop starts, how many times it will run?</p>",
+    "toolbox": "<ul>\n<li><strong>for</strong>: once per element, character, or number in a range</li>\n<li><strong>while</strong>: until something happens</li>\n</ul>\n<p>Choose the right loop.</p>",
+    "terms": [
+     {
+      "term": "definite loop",
+      "meaning": "a loop that runs a known number of times, usually a for loop."
+     },
+     {
+      "term": "indefinite loop",
+      "meaning": "a loop that runs until a condition changes, usually a while loop."
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "<p>Print every name in a list of names.</p>",
+      "options": [
+       "for loop",
+       "while loop"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p>Keep asking for a password until the user types the right one.</p>",
+      "options": [
+       "for loop",
+       "while loop"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p>Add up the numbers from 1 to 100.</p>",
+      "options": [
+       "for loop",
+       "while loop"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p>Flip a coin until it comes up heads three times in a row.</p>",
+      "options": [
+       "for loop",
+       "while loop"
+      ],
+      "answer": 1
+     },
+     {
+      "prompt": "<p>What happens when this code runs?</p>\n<pre><code class=\"language-python\">count = 3\nwhile count &gt; 0:\n    print(count)\n</code></pre>",
+      "options": [
+       "It prints 3, 2, 1",
+       "It prints 3 once",
+       "It prints 3 forever, because nothing changes <code>count</code>"
+      ],
+      "answer": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sets",
+  "title": "Sets",
+  "week": "9",
+  "intro": "<p>A set holds values without duplicates, and answers \"have I seen this?\" quickly.</p>",
+  "levels": [
+   {
+    "id": "sets-basics",
+    "type": "predict",
+    "title": "Sets of values",
+    "lesson": "<p>A <strong>set</strong> is a collection with no <strong>duplicates</strong> and no order.\n<code>set(...)</code> makes a set from a list or a string, dropping the repeats, and <code>len</code> tells how many different values there are.\nTest <strong>membership</strong> with <code>in</code>, and add a value with <code>add</code>.</p>\n<p>Careful: <code>{}</code> is an empty <strong>dictionary</strong>. An empty set is written <code>set()</code>.</p>",
+    "task": "<p>After this code runs, what is the value of each expression?</p>",
+    "hint": "<p>\"banana\" has only three different letters. A set keeps one copy of each value.</p>",
+    "toolbox": "<pre><code class=\"language-python\">letters = set(&quot;banana&quot;)   # {'b', 'a', 'n'}\nseen = set()              # empty set (not {})\nseen.add(&quot;x&quot;)\n</code></pre>\n<p>Make a set, and add to it.</p>",
+    "terms": [
+     {
+      "term": "set",
+      "meaning": "a collection of values with no duplicates and no order."
+     },
+     {
+      "term": "duplicate",
+      "meaning": "a value that appears more than once."
+     }
+    ],
+    "code": "letters = set(\"banana\")\nnums = [3, 1, 3, 2, 1]",
+    "items": [
+     {
+      "expr": "len(letters)",
+      "answer": "3"
+     },
+     {
+      "expr": "\"a\" in letters",
+      "answer": "True"
+     },
+     {
+      "expr": "\"z\" in letters",
+      "answer": "False"
+     },
+     {
+      "expr": "len(nums)",
+      "answer": "5"
+     },
+     {
+      "expr": "len(set(nums))",
+      "answer": "3"
+     },
+     {
+      "expr": "type({})",
+      "answer": "<class 'dict'>"
+     }
+    ]
+   },
+   {
+    "id": "sets-distinct",
+    "type": "write",
+    "title": "Count the distinct words",
+    "lesson": "<p>Turning a list into a set is the quickest way to remove its duplicates.</p>",
+    "require": [
+     "set"
+    ],
+    "task": "<p>Assign to <code>unique</code> a set of the words in <code>words</code>, and assign to <code>count</code> the number of different words.</p>",
+    "hint": "<p><code>set(words)</code> makes the set, and <code>len</code> counts it.</p>",
+    "toolbox": "<pre><code class=\"language-python\">count = len(set(words))\n</code></pre>\n<p>Count the different values.</p>",
+    "given": "words = [\"to\", \"be\", \"or\", \"not\", \"to\", \"be\"]",
+    "starter": "",
+    "input": [],
+    "solution": "unique = set(words)\ncount = len(unique)",
+    "checks": [
+     "expect(\"unique\", unique, {\"to\", \"be\", \"or\", \"not\"})\nexpect(\"count\", count, 4)",
+     "words = []\n...\nexpect(\"count when words is empty\", count, 0)"
+    ]
+   },
+   {
+    "id": "sets-seen",
+    "type": "write",
+    "title": "First repeated word",
+    "lesson": "<p>To find repeats, keep a set of the values you've <strong>already seen</strong>.\nFor each new value, check whether it is in the set before adding it.</p>\n<p>A <code>return</code> inside a loop ends the function right away, so you can stop as soon as you find the answer.</p>",
+    "require": [
+     "for",
+     "set",
+     "add"
+    ],
+    "task": "<p>Write a function named <code>first_repeat</code> that takes a list of words and returns the first word that appears for a second time. If no word repeats, return the empty string <code>\"\"</code>.</p>",
+    "hint": "<p>Start with <code>seen = set()</code>. In the loop, if the word is in <code>seen</code>, return it; otherwise add it. After the loop, return <code>\"\"</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">seen = set()\nfor word in words:\n    if word in seen:\n        return word\n    seen.add(word)\n</code></pre>\n<p>Keep track of what you've already seen.</p>",
+    "terms": [
+     {
+      "term": "already seen",
+      "meaning": "the pattern of keeping a set of the values a loop has passed, to spot repeats."
+     }
+    ],
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def first_repeat(words: list[str]) -> str:\n    seen = set()\n    for word in words:\n        if word in seen:\n            return word\n        seen.add(word)\n    return \"\"",
+    "checks": [
+     "expect('first_repeat([\"a\", \"b\", \"c\", \"b\", \"a\"])', first_repeat([\"a\", \"b\", \"c\", \"b\", \"a\"]), \"b\")\nexpect('first_repeat([\"x\", \"x\"])', first_repeat([\"x\", \"x\"]), \"x\")\nexpect('first_repeat([\"a\", \"b\", \"c\"])', first_repeat([\"a\", \"b\", \"c\"]), \"\")\nexpect(\"first_repeat([])\", first_repeat([]), \"\")"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "slices",
+  "title": "Slicing and string methods",
+  "week": "10",
+  "intro": "<p>Slices and string methods take text apart and put it back together.</p>",
+  "levels": [
+   {
+    "id": "slices-predict",
+    "type": "predict",
+    "title": "Slices",
+    "lesson": "<p>A <strong>slice</strong> takes part of a string or a list: <code>word[start:stop:step]</code>.\nIt works just like <code>range(start, stop, step)</code>: from <code>start</code> up to, but not including, <code>stop</code>.\nLeave out <code>start</code> to begin at the beginning, and leave out <code>stop</code> to go to the end.\nA step of <code>-1</code> goes backward.</p>\n<p>Slices never raise an <code>IndexError</code>. A stop past the end just stops at the end, and an empty range gives an empty string.</p>",
+    "task": "<p>What does each expression evaluate to? Include the quotes.</p>",
+    "hint": "<p>Number the letters from 0: p=0, y=1, t=2, h=3, o=4, n=5. The stop index isn't included.</p>",
+    "toolbox": "<pre><code class=\"language-python\">word[1:4]     # characters 1, 2, 3\nword[:2]      # the first two\nword[-3:]     # the last three\nword[::-1]    # backward\n</code></pre>\n<p>Slice a string or a list.</p>",
+    "terms": [
+     {
+      "term": "slice",
+      "meaning": "part of a string or list, written `[start:stop:step]`."
+     }
+    ],
+    "code": "word = \"python\"",
+    "items": [
+     {
+      "expr": "word[1:4]",
+      "answer": "'yth'"
+     },
+     {
+      "expr": "word[:2]",
+      "answer": "'py'"
+     },
+     {
+      "expr": "word[3:]",
+      "answer": "'hon'"
+     },
+     {
+      "expr": "word[-3:]",
+      "answer": "'hon'"
+     },
+     {
+      "expr": "word[::2]",
+      "answer": "'pto'"
+     },
+     {
+      "expr": "word[::-1]",
+      "answer": "'nohtyp'"
+     },
+     {
+      "expr": "word[2:100]",
+      "answer": "'thon'"
+     },
+     {
+      "expr": "word[4:2]",
+      "answer": "''"
+     }
+    ]
+   },
+   {
+    "id": "slices-split",
+    "type": "write",
+    "title": "Split a line into fields",
+    "lesson": "<p>Text from a file usually needs cleaning up. Three string methods do most of the work:</p>\n<ul>\n<li><code>text.strip()</code> returns a copy without the spaces (and newline) at each end.</li>\n<li><code>text.split(\",\")</code> returns a list of the pieces between the commas. With no argument, <code>split()</code> splits at any spaces.</li>\n<li><code>\", \".join(items)</code> does the opposite: it glues a list of strings together with <code>\", \"</code> between them.</li>\n</ul>",
+    "require": [
+     "split",
+     "strip",
+     "for"
+    ],
+    "task": "<p><code>line</code> holds fields separated by commas, with extra spaces. Make a list named <code>fields</code> of the pieces, each one stripped of spaces. Use <code>split</code>, a for loop, and <code>strip</code>.</p>",
+    "hint": "<p>Loop over <code>line.split(\",\")</code>, and append <code>piece.strip()</code> for each piece.</p>",
+    "toolbox": "<pre><code class=\"language-python\">fields = []\nfor piece in line.split(&quot;,&quot;):\n    fields.append(piece.strip())\n</code></pre>\n<p>Split a line and clean up each piece.</p>",
+    "terms": [
+     {
+      "term": "delimiter",
+      "meaning": "the character that separates fields, such as the comma in `\"a,b,c\"`."
+     }
+    ],
+    "given": "line = \"  Ada Lovelace , 1815 ,London\\n\"",
+    "starter": "",
+    "input": [],
+    "solution": "fields = []\nfor piece in line.split(\",\"):\n    fields.append(piece.strip())",
+    "checks": [
+     "expect(\"fields\", fields, [\"Ada Lovelace\", \"1815\", \"London\"])",
+     "line = \"a,b\"\n...\nexpect('fields when line is \"a,b\"', fields, [\"a\", \"b\"])"
+    ]
+   },
+   {
+    "id": "slices-initials",
+    "type": "write",
+    "title": "Initials",
+    "lesson": "<p><code>split()</code> with no argument breaks text into words, and <code>upper()</code> returns an uppercase copy.</p>",
+    "require": [
+     "split",
+     "upper"
+    ],
+    "task": "<p>Write a function named <code>initials</code> that takes a full name and returns its initials in uppercase. For example, <code>initials(\"ada king lovelace\")</code> returns <code>\"AKL\"</code>.</p>",
+    "hint": "<p>Loop over <code>full_name.split()</code>, and add the first character <code>name[0]</code> of each word to a result string. Make it uppercase at the end.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for name in full_name.split():\n    result += name[0]\n</code></pre>\n<p>Split text into words.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def initials(full_name: str) -> str:\n    result = \"\"\n    for name in full_name.split():\n        result += name[0]\n    return result.upper()",
+    "checks": [
+     "expect('initials(\"ada king lovelace\")', initials(\"ada king lovelace\"), \"AKL\")\nexpect('initials(\"Grace Hopper\")', initials(\"Grace Hopper\"), \"GH\")\nexpect('initials(\"  alan   turing \")', initials(\"  alan   turing \"), \"AT\")"
+    ]
+   },
+   {
+    "id": "slices-immutable",
+    "type": "predict",
+    "title": "Strings don't change",
+    "lesson": "<p>Strings are <strong>immutable</strong>: no method can change a string.\nMethods like <code>upper()</code> and <code>strip()</code> <strong>return a new string</strong>, and the original stays as it was.\nSo <code>line.strip()</code> on its own line does nothing useful; you have to assign the result: <code>line = line.strip()</code>.</p>",
+    "task": "<p>After this code runs, what is the value of each expression?</p>",
+    "hint": "<p>The second and third lines make new strings, but nothing keeps them.</p>",
+    "toolbox": "<pre><code class=\"language-python\">line = line.strip()    # keep the new string\n</code></pre>\n<p>String methods return a new string.</p>",
+    "terms": [
+     {
+      "term": "immutable",
+      "meaning": "unable to be changed; strings, numbers, and tuples are immutable."
+     }
+    ],
+    "code": "name = \"  ada  \"\nname.strip()\nname.upper()\nshout = name.strip().upper()",
+    "items": [
+     {
+      "expr": "name",
+      "answer": "'  ada  '"
+     },
+     {
+      "expr": "shout",
+      "answer": "'ADA'"
+     },
+     {
+      "expr": "len(name)",
+      "answer": "7"
+     }
+    ]
+   },
+   {
+    "id": "slices-alias",
+    "type": "predict",
+    "title": "Lists do change",
+    "lesson": "<p>Lists are <strong>mutable</strong>, and that matters when a list is passed to a function.\nThe parameter refers to the <strong>same list</strong> as the argument, so <code>append</code> inside the function changes the caller's list.\nBut assigning a new list to the parameter only changes what the local name refers to; the caller's list is untouched.\nTwo names for one list are called <strong>aliases</strong>.</p>",
+    "task": "<p>After this code runs, what is the value of each expression?</p>",
+    "hint": "<p><code>add_cheer</code> changes the list in place. <code>reset</code> only makes its local <code>items</code> refer to a new list. <code>same</code> is another name for <code>cheers</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">def add_cheer(items: list[str]) -&gt; None:\n    items.append(&quot;hooray&quot;)    # changes the caller's list\n</code></pre>\n<p>A function can change a list passed to it.</p>",
+    "terms": [
+     {
+      "term": "alias",
+      "meaning": "another name for the same object, such as two variables that refer to one list."
+     }
+    ],
+    "code": "def add_cheer(items: list[str]) -> None:\n    items.append(\"hooray\")\n\n\ndef reset(items: list[str]) -> None:\n    items = []\n\n\ncheers = [\"hip\"]\nadd_cheer(cheers)\nreset(cheers)\nsame = cheers\nsame.append(\"hip\")",
+    "items": [
+     {
+      "expr": "cheers",
+      "answer": "['hip', 'hooray', 'hip']"
+     },
+     {
+      "expr": "len(same)",
+      "answer": "3"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "files",
+  "title": "Files",
+  "week": "10",
+  "intro": "<p>Programs read data from files and write their results to files.</p>",
+  "levels": [
+   {
+    "id": "files-count",
+    "type": "write",
+    "title": "Read a file",
+    "lesson": "<p>To read a text file, open it in a <code>with</code> statement, which closes the file for you when the block ends.\nA for loop over the <strong>file object</strong> gives you one <strong>line</strong> at a time, as a string that ends with a newline <code>\"\\n\"</code>:</p>\n<pre><code class=\"language-python\">with open(&quot;scores.txt&quot;) as file:\n    for line in file:\n        print(repr(line))    # 'Ada,95\\n'\n</code></pre>",
+    "require": [
+     "with",
+     "open",
+     "for"
+    ],
+    "forbid": [
+     "readlines"
+    ],
+    "task": "<p>Count the lines in <code>scores.txt</code>, and store the count in a variable named <code>count</code>.</p>",
+    "hint": "<p>Start a counter at 0, then add 1 for each line in the file.</p>",
+    "toolbox": "<pre><code class=\"language-python\">with open(&quot;scores.txt&quot;) as file:\n    for line in file:\n        ...\n</code></pre>\n<p>Read a file line by line.</p>",
+    "terms": [
+     {
+      "term": "file object",
+      "meaning": "what `open` returns; looping over it gives the lines of the file."
+     },
+     {
+      "term": "with statement",
+      "meaning": "a block that closes the file automatically when it ends."
+     }
+    ],
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "count = 0\nwith open(\"scores.txt\") as file:\n    for line in file:\n        count += 1",
+    "checks": [
+     "expect(\"count\", count, 3)"
+    ],
+    "files": {
+     "scores.txt": "Ada,95\nAlan,88\nGrace,100\n"
+    }
+   },
+   {
+    "id": "files-parse",
+    "type": "write",
+    "title": "Read the fields",
+    "lesson": "<p>Each line of a data file usually holds several fields.\nStrip the newline off the line, split it at the delimiter, and convert any numbers with <code>int()</code> or <code>float()</code>.</p>",
+    "require": [
+     "open",
+     "strip",
+     "split"
+    ],
+    "task": "<p>Each line of <code>scores.txt</code> holds a name and a score. Make a list named <code>names</code> of the names, in order, and add up the scores in a variable named <code>total</code>.</p>",
+    "hint": "<p>For each line, <code>fields = line.strip().split(\",\")</code>. The name is <code>fields[0]</code>, and the score is <code>int(fields[1])</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for line in file:\n    fields = line.strip().split(&quot;,&quot;)\n    name = fields[0]\n    score = int(fields[1])\n</code></pre>\n<p>Split each line into fields.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "names = []\ntotal = 0\nwith open(\"scores.txt\") as file:\n    for line in file:\n        fields = line.strip().split(\",\")\n        names.append(fields[0])\n        total += int(fields[1])",
+    "checks": [
+     "expect(\"names\", names, [\"Ada\", \"Alan\", \"Grace\"])\nexpect(\"total\", total, 283)"
+    ],
+    "files": {
+     "scores.txt": "Ada,95\nAlan,88\nGrace,100\n"
+    }
+   },
+   {
+    "id": "files-write",
+    "type": "write",
+    "title": "Write a file",
+    "lesson": "<p>Open a file in <strong>write mode</strong> with <code>open(name, \"w\")</code>.\nWrite mode creates the file, or erases it if it already exists.\n<code>file.write(text)</code> writes exactly the text you give it, with no newline added, so end each line with <code>\"\\n\"</code> yourself.\n<strong>Append mode</strong>, <code>\"a\"</code>, adds to the end of the file instead of erasing it.</p>",
+    "require": [
+     "open",
+     "write"
+    ],
+    "task": "<p>Write each color in <code>colors</code> to a file named <code>colors.txt</code>, one per line.</p>",
+    "hint": "<p>Open the file with <code>\"w\"</code>, loop over the colors, and write each one followed by <code>\"\\n\"</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">with open(&quot;colors.txt&quot;, &quot;w&quot;) as file:\n    file.write(color + &quot;\\n&quot;)\n</code></pre>\n<p>Write lines to a file.</p>",
+    "terms": [
+     {
+      "term": "write mode",
+      "meaning": "opening a file with `\"w\"`, which erases it before writing."
+     },
+     {
+      "term": "append mode",
+      "meaning": "opening a file with `\"a\"`, which writes after what is already there."
+     }
+    ],
+    "given": "colors = [\"red\", \"green\", \"blue\"]",
+    "starter": "",
+    "input": [],
+    "solution": "with open(\"colors.txt\", \"w\") as file:\n    for color in colors:\n        file.write(color + \"\\n\")",
+    "checks": [
+     "with open(\"colors.txt\") as file:\n    text = file.read()\nexpect(\"the text of colors.txt\", text, \"red\\ngreen\\nblue\\n\")",
+     "colors = [\"gold\"]\n...\nwith open(\"colors.txt\") as file:\n    text = file.read()\nexpect('the text of colors.txt when colors is [\"gold\"]', text, \"gold\\n\")"
+    ]
+   },
+   {
+    "id": "files-long-words",
+    "type": "write",
+    "title": "Count the long words",
+    "lesson": "<p>This one puts the chapter together: open a file, read it line by line, split the lines into words, and count.</p>",
+    "require": [
+     "open",
+     "split"
+    ],
+    "task": "<p>Write a function named <code>count_long_words</code> that takes the name of a file and returns how many words in the file have more than 3 letters. Words are separated by spaces, and may be on several lines.</p>",
+    "hint": "<p>Loop over the lines of the file, and inside that, loop over <code>line.split()</code>. Count the words with <code>len(word) &gt; 3</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">with open(path) as file:\n    for line in file:\n        for word in line.split():\n            ...\n</code></pre>\n<p>Read a file word by word.</p>",
+    "given": "",
+    "starter": "",
+    "input": [],
+    "solution": "def count_long_words(path: str) -> int:\n    count = 0\n    with open(path) as file:\n        for line in file:\n            for word in line.split():\n                if len(word) > 3:\n                    count += 1\n    return count",
+    "checks": [
+     "expect('count_long_words(\"fox.txt\")', count_long_words(\"fox.txt\"), 5)\nexpect('count_long_words(\"empty.txt\")', count_long_words(\"empty.txt\"), 0)"
+    ],
+    "files": {
+     "fox.txt": "the quick brown fox\njumps over the lazy dog\n",
+     "empty.txt": ""
+    }
+   }
+  ]
  }
 ];

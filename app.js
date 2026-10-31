@@ -507,6 +507,8 @@ function writeSpace(level, r, el) {
   const oneLine = level.lines === 1;
   el.innerHTML = `
     ${level.given ? `<div><div class="label">Given: this runs before your code</div>${codeBlock(level.given)}</div>` : ""}
+    ${Object.entries(level.files || {}).map(([name, text]) => `<div><div class="label">The file <code>${esc(name)}</code>${text ? "" : " (empty)"}</div>
+      <pre><code class="language-text">${esc(text.replace(/\n$/, ""))}</code></pre></div>`).join("")}
     ${level.input.length ? `<div><div class="label">Input: what the user types when your code calls input()</div><pre><code class="language-text">${esc(level.input.join("\n"))}</code></pre></div>` : ""}
     ${level.output !== undefined ? `<div class="expected"><div class="label">Expected output</div><pre><code class="language-text">${esc(level.output)}</code></pre></div>` : ""}
     <div><div class="label">Your code${oneLine ? " (one line; press Enter to check)" : ""}</div><div class="editor${oneLine ? " one-line" : ""}" id="editor"></div></div>`;

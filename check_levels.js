@@ -20,5 +20,8 @@ eval(require("fs").readFileSync(path.join(__dirname, "levels.js"), "utf8").repla
       results[level.id] = { solution, empty };
     }
   }
+  // Error messages must point at the right line of the student's code
+  const probe = Object.assign({}, CHAPTERS.flatMap(ch => ch.levels).find(l => l.given), { require: [], forbid: [] });
+  results._probe = await Py.check(probe, "x = 1\ny = 2\nz = undefined_name");
   console.log(JSON.stringify(results));
 })();

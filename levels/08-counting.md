@@ -1,0 +1,155 @@
+---
+id: tally
+title: Counting with dictionaries
+week: 8
+---
+
+A dictionary maps keys to values, which makes it the natural way to count things.
+
+## Look up and change
+id: tally-basics
+type: write
+require: ages["Alan"]|ages['Alan']
+
+A **dictionary** stores **key**-**value** pairs, written `{key: value, ...}`.
+You use the key to look up its value, the way you use an index for a list:
+
+```python
+ages = {"Ada": 36, "Alan": 41}
+print(ages["Ada"])     # 36
+ages["Ada"] = 37       # change a value
+ages["Grace"] = 85     # add a new key
+```
+
+Assigning to a key that isn't in the dictionary yet adds it.
+
+### Task
+Assign Alan's age to a variable named `alan`, by looking it up in `ages`. Then change Ada's age to `37`, and add `"Grace"` with the age `85`.
+
+### Given
+```python
+ages = {"Ada": 36, "Alan": 41}
+```
+
+### Solution
+```python
+alan = ages["Alan"]
+ages["Ada"] = 37
+ages["Grace"] = 85
+```
+
+### Check
+```python
+expect("alan", alan, 41)
+expect("ages", ages, {"Ada": 37, "Alan": 41, "Grace": 85})
+```
+
+### Hint
+Use square brackets with the key: `ages["Alan"]`. Assigning `ages[key] = value` both changes and adds.
+
+### Toolbox
+```python
+value = ages["Ada"]    # look up
+ages["Ada"] = 37       # change or add
+```
+Look up, change, and add values.
+
+### Terms
+- **dictionary**: a collection that maps each key to a value.
+- **key**: what you look a value up by; each key appears only once.
+- **value**: the data stored for a key.
+
+## Tally the letters
+id: tally-letters
+type: write
+require: for, in
+forbid: get, Counter
+
+To **tally** (count) things with a dictionary, loop over them.
+The first time you see a key, it isn't in the dictionary yet, so add it with a count of 1.
+After that, add 1 to its count:
+
+```python
+if word in counts:
+    counts[word] += 1
+else:
+    counts[word] = 1
+```
+
+`key in counts` checks the keys of a dictionary, not its values.
+
+### Task
+Write a function named `count_letters` that takes a string and returns a dictionary that maps each character in it to the number of times it appears.
+
+### Solution
+```python
+def count_letters(word: str) -> dict[str, int]:
+    counts = {}
+    for ch in word:
+        if ch in counts:
+            counts[ch] += 1
+        else:
+            counts[ch] = 1
+    return counts
+```
+
+### Check
+```python
+expect('count_letters("banana")', count_letters("banana"), {"b": 1, "a": 3, "n": 2})
+expect('count_letters("aaa")', count_letters("aaa"), {"a": 3})
+expect('count_letters("")', count_letters(""), {})
+```
+
+### Hint
+Start with `counts = {}`. In the loop, use the if/else above with `ch` as the key.
+
+### Toolbox
+```python
+counts = {}
+for ch in word:
+    if ch in counts:
+        counts[ch] += 1
+    else:
+        counts[ch] = 1
+```
+Tally with a dictionary.
+
+### Terms
+- **tally**: count how many times each value appears.
+
+## Missing keys
+id: tally-missing
+type: predict
+
+Looking up a key that isn't in a dictionary raises a `KeyError`, which is why the tally pattern checks with `in` first.
+Remember that `in` checks only the keys.
+
+### Task
+After this code runs, what is the value of each expression? If it causes an error, type the name of the error.
+
+### Code
+```python
+ages = {"Ada": 36, "Alan": 41}
+```
+
+### Items
+```python
+ages["Ada"]
+"Ada" in ages
+36 in ages
+len(ages)
+ages["Grace"]
+```
+
+### Hint
+`36` is a value, not a key. `"Grace"` was never added.
+
+### Toolbox
+```python
+if key in ages:
+    print(ages[key])
+```
+Check for a key before looking it up.
+
+### Terms
+- **KeyError**: the error raised when you look up a key that isn't in a dictionary.

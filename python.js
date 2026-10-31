@@ -45,6 +45,9 @@ def printed():
       Sk.refresher.files[Sk.ffi.remapToJs(n)] = Sk.ffi.remapToJs(t);
       return Sk.builtin.none.none$;
     }),
+    read: new Sk.builtin.func(function (n) {
+      return Sk.ffi.remapToPy(Sk.refresher.files[Sk.ffi.remapToJs(n)]);
+    }),
     exists: new Sk.builtin.func(function (n) {
       return Sk.ffi.remapToPy(Sk.refresher.files[Sk.ffi.remapToJs(n)] !== undefined);
     }),
@@ -54,11 +57,52 @@ def printed():
   };
 };`;
 
-  // Skulpt can only open files for reading, so writing goes to the in-memory files
+  // Files live in memory: Skulpt can't write files, and in a browser its open() reads from the page
   const OPEN_PY = `
 import _io
 
-_open = open
+
+class _ReadFile:
+    def __init__(self, name):
+        self.name = name
+        parts = _io.read(name).split("\\n")
+        self.lines = [part + "\\n" for part in parts[:-1]]
+        if parts[-1]:
+            self.lines.append(parts[-1])
+        self.pos = 0
+        self.closed = False
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.pos >= len(self.lines):
+            raise StopIteration
+        self.pos += 1
+        return self.lines[self.pos - 1]
+
+    def readline(self):
+        if self.pos >= len(self.lines):
+            return ""
+        self.pos += 1
+        return self.lines[self.pos - 1]
+
+    def readlines(self):
+        rest = self.lines[self.pos:]
+        self.pos = len(self.lines)
+        return rest
+
+    def read(self):
+        return "".join(self.readlines())
+
+    def close(self):
+        self.closed = True
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        self.close()
 
 
 class _WriteFile:
@@ -67,8 +111,7 @@ class _WriteFile:
         self.parts = []
         self.closed = False
         if mode == "a" and _io.exists(name):
-            with _open(name) as file:
-                self.parts.append(file.read())
+            self.parts.append(_io.read(name))
 
     def write(self, text):
         if not isinstance(text, str):
@@ -93,8 +136,8 @@ def open(name, mode="r", encoding=None):
     if mode not in ("r", "rt"):
         raise ValueError("this app can open files only with mode 'r', 'w', or 'a'")
     if not _io.exists(name):
-        raise FileNotFoundError("No such file or directory: " + repr(name))
-    return _open(name)
+        raise FileNotFoundError("[Errno 2] No such file or directory: " + repr(name))
+    return _ReadFile(name)
 `;
 
   let ready = null;
@@ -179,20 +222,31 @@ def open(name, mode="r", encoding=None):
 
   const lineCount = text => (text ? text.split("\n").length : 0);
 
-  /** Build the program for one check: the template's setup, the student's code, then the asserts. */
+  /**
+   * Build the program for one check: the template's setup, the student's code, then the asserts.
+   * In a template, a line holding only "..." marks where the student's code goes (indented to
+   * match, so it can sit inside a try block), and "# input: text" lines replace the level's input.
+   */
   function compose(level, code, template) {
     const parts = template.split("\n");
     const at = parts.findIndex(line => line.trim() === "...");
     let before, after;
     if (at >= 0) {
+      const indent = parts[at].match(/^\s*/)[0];
+      code = code.split("\n").map(line => (line ? indent + line : line)).join("\n");
       before = parts.slice(0, at).join("\n");
       after = parts.slice(at + 1).join("\n");
     } else {
       before = level.given || "";
       after = template;
     }
+    const inputs = parts.map(line => line.match(/^\s*#\s*input:\s?(.*)$/)).filter(Boolean).map(m => m[1]);
     const head = "from _check import expect, printed\n" + (before ? before + "\n" : "");
-    return { program: head + code + "\n" + after, start: lineCount(head) + 1 - (head.endsWith("\n") ? 1 : 0) };
+    return {
+      program: head + code + "\n" + after,
+      start: lineCount(head),
+      inputs: inputs.length ? inputs : level.input || [],
+    };
   }
 
   // Words that need whole-word matching; anything else is matched as text
@@ -238,6 +292,8 @@ def open(name, mode="r", encoding=None):
         return { line: null, text: "Your code ran for more than 3 seconds, so it was stopped. Is there a loop that never ends?" };
       case "TooMuchOutput":
         return { line: null, text: `Your code printed more than ${MAX_LINES} lines, so it was stopped. Is there a loop that never ends?` };
+      case "AssertionError":
+        return { line: at, text: `${head}: this assert statement failed${error.message ? `: ${error.message}` : ""}.` };
       case "EOFError":
         return { line: at, text: `${head}: your code called input() more times than this level types for it.` };
       default:
@@ -265,15 +321,15 @@ def open(name, mode="r", encoding=None):
     const length = lineCount(code);
     const first = await run(given + code, level.input || [], level.files || {});
     if (first.error) {
-      const why = explain(first.error, lineCount(given) + 1, length);
+      const why = explain(first.error, lineCount(given) || 1, length);   // given ends with a newline
       return { ok: false, output: first.output, message: why.text, line: why.line, error: first.error.name };
     }
     if (level.output !== undefined && !sameOutput(first.output, level.output)) {
       return { ok: false, output: first.output, message: "The output doesn't match the expected output exactly. Compare them line by line, including spaces and punctuation.", error: "Output" };
     }
     for (const template of level.checks || []) {
-      const { program, start } = compose(level, code, template);
-      const result = await run(program, level.input || [], level.files || {});
+      const { program, start, inputs } = compose(level, code, template);
+      const result = await run(program, inputs, level.files || {});
       if (result.error) {
         if (result.error.name === "AssertionError") {
           return { ok: false, output: first.output, message: result.error.message || "One of the checks failed.", error: "Check" };
