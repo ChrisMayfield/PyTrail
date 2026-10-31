@@ -106,7 +106,7 @@ Some useful dictionary methods:
 Functions like `sum`, `max`, `len`, and `sorted` work on those views, too.
 
 ### Task
-What does each expression evaluate to? They are evaluated in order, so `pop` changes `prices` for the expressions after it.
+What does each expression evaluate to? The expressions are evaluated in order, so `pop` changes `prices` for the expressions after it.
 
 ### Code
 ```python
@@ -207,7 +207,7 @@ expect('most_common({"n": 0, "m": 0})', most_common({"n": 0, "m": 0}), "n")
 ```
 
 ### Hint
-Loop with `for key, count in counts.items():`. Replace the best only when `count` is strictly greater, so the first one wins a tie.
+Loop with `for key, count in counts.items():`. Replace the best only when `count` is strictly greater, so the first key wins a tie.
 
 ### Toolbox
 ```python
@@ -223,7 +223,8 @@ type: write
 require: for, append
 
 A dictionary's values can be lists.
-To **group** things, use the group's name as the key, and append each thing to its group's list, making the list the first time you see the key:
+To **group** things, use the group's name as the key, and append each thing to its group's list.
+Make the empty list the first time you see the key:
 
 ```python
 if key not in groups:
@@ -254,7 +255,7 @@ expect("group_by_letter([])", group_by_letter([]), {})
 ```
 
 ### Hint
-For each word, the key is `word[0]`. If it's not in `groups`, set `groups[letter] = []` first; then append the word.
+For each word, the key is `word[0]`. If that letter is not in `groups`, set `groups[letter] = []` first; then append the word.
 
 ### Toolbox
 ```python

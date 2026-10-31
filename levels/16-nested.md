@@ -11,7 +11,7 @@ id: list-of-lists
 type: predict
 
 A list can hold other lists, which is a natural way to store a grid or a table.
-Index it one level at a time, from the left: `grid[1]` is a row (a list), and `grid[1][2]` is the element at column 2 of that row.
+Index a list of lists one level at a time, from the left: `grid[1]` is a row (a list), and `grid[1][2]` is the element at column 2 of that row.
 
 ### Task
 After this code runs, what is the value of each expression?
@@ -110,7 +110,7 @@ expect("row_totals([])", row_totals([]), [])
 ```
 
 ### Hint
-Set `total = 0` inside the outer loop, before the inner loop. Append it after the inner loop.
+Set `total = 0` inside the outer loop, before the inner loop. Append `total` after the inner loop.
 
 ### Toolbox
 ```python
@@ -127,7 +127,7 @@ id: list-of-dicts
 type: predict
 
 A list of dictionaries is the most common shape for data: each dictionary is one **record**, and every record has the same keys.
-To reach into it, follow the **path** one step at a time: an index for the list, then a key for the dictionary, and so on.
+To reach a value inside a list of dictionaries, follow the **path** one step at a time: an index for the list, then a key for the dictionary, and so on.
 
 ### Task
 After this code runs, what is the value of each expression?
@@ -272,7 +272,7 @@ require: import json, json.load
 It looks almost like Python: objects in curly braces become dictionaries, arrays in square brackets become lists, and `true`, `false`, and `null` become `True`, `False`, and `None`.
 
 `json.load(file)` reads a whole JSON file into Python data; `json.loads(text)` does the same for a string.
-After that, it's ordinary nested data.
+After loading, the data is ordinary nested data.
 
 ### Task
 Load `movies.json` with the `json` module. Assign the title of the first movie in its `"results"` list to `first`, and the number of movies to `count`.
@@ -326,7 +326,7 @@ require: open, split
 A **CSV** file ("comma-separated values") is a table: the first line, the **header**, names the columns, and each line after it is one row.
 Reading it into a list of dictionaries, one per row, gives you records you can work with.
 
-(Python's `csv` module can do this for you, but this app's Python doesn't include it, so split the lines yourself.)
+(Python's `csv` module can read CSV files for you, but this app's Python doesn't include that module, so split the lines yourself.)
 
 ### Task
 Write a function named `read_scores` that takes the name of a CSV file with the columns `name` and `score`, and returns a list of records like `{"name": "Ada", "score": 95}`, with the score as an `int`. Skip the header line.
@@ -378,7 +378,7 @@ id: warm-cities
 type: write
 require: for
 
-This one combines it all: two levels of nesting, a filter, and a projection.
+This level combines everything in this chapter: two levels of nesting, a filter, and a projection.
 
 ### Task
 Write a function named `warm_cities` that takes a dictionary like `cities` in the earlier level (mapping each state to a list of city records with `"name"` and `"temps"`) and a state, and returns a list of the names of the cities in that state whose average temperature is above 50. If the state isn't in the dictionary, return an empty list.

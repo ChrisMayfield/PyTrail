@@ -453,7 +453,7 @@ function renderStart() {
       <p>A level covers one idea: a short explanation, then a small task.
       Some tasks ask you to <strong>write</strong> a line or two of code, and others ask you to <strong>read</strong> code and predict what it does.
       Pay attention to the <strong>vocabulary</strong>, too: it's the language that quiz and exam questions use.</p>
-      <p>Each time you finish one, it adds a tool to your <strong>Toolbox</strong>, a reference page of everything you've practiced.
+      <p>Finishing a level adds a tool to your <strong>Toolbox</strong>, a reference page of everything you've practiced.
       Go in order or jump around, and come back as often as you like.</p>
       <p>If you get stuck, ask for a <strong>Hint</strong>. After a few tries, <strong>Show me</strong> reveals an answer for you to enter yourself.</p>
       <p class="note-small">Your progress is saved in this browser only. If you're taking a course, use <strong>Progress</strong> to enter your name and email,
@@ -904,7 +904,7 @@ function predictSpace(level, r, el) {
       return { ok: false, error: "Wrong", message: where };
     },
     reveal: () => `<div class="label">The output</div><pre><code class="language-text">${esc(level.output)}</code></pre>
-      <p>Trace the code again to see why, then type it in yourself and check.</p>`,
+      <p>Trace the code again to see why, then type the output in yourself and check.</p>`,
   };
 }
 
@@ -959,7 +959,7 @@ function clickSpace(level, r, el) {
         step = level.steps.length;
         return { ok: true };
       }
-      const all = `there ${want.size === 1 ? "is" : "are"} ${want.size} in all`;
+      const all = `there ${want.size === 1 ? "is" : "are"} ${want.size} to find`;
       return { ok: false, error: "Wrong", message: `You picked ${right} right and ${wrong} wrong, and ${all}.` };
     },
     reveal: () => {
@@ -1213,7 +1213,7 @@ function openProgress() {
         <input type="file" id="load-file" accept=".json,application/json" hidden>
       </div>
       <p class="note-small" style="margin-top:6px">To move to another computer, download your file here and load it there.
-      Loading a file merges it with the progress already in this browser: for each level, whichever is further along is kept.</p>
+      Loading a file merges it with the progress already in this browser: for each level, whichever record is further along is kept.</p>
       <p class="note-small" id="download-note" aria-live="polite"></p>
       <p class="note-small" id="load-note" aria-live="polite"></p>
     </div>

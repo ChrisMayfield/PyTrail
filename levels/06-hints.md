@@ -131,7 +131,7 @@ Choose the function header that matches each description.
 - [ ] `def word_lengths(words: dict[str, int]) -> list[str]:`
 
 ### Hint
-Look at the type of each argument, and the type of the value it returns. In a `dict[...]` hint, the key type comes first.
+Look at the type of each argument, and the type of the value the function returns. In a `dict[...]` hint, the key type comes first.
 
 ### Toolbox
 ```python
@@ -181,7 +181,7 @@ require: : list[int], -> int, for
 
 A **counter** is an accumulator that adds 1 each time something happens.
 Put an if statement inside the loop to count only the elements that pass a test.
-Here, write it as a function with type hints.
+Here, write the counter inside a function with type hints.
 
 ### Task
 Write a function named `count_negatives` with type hints. It takes a list of integers named `temps`, and returns how many of them are less than 0. Use a for loop.

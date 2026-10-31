@@ -21,7 +21,7 @@ ages["Ada"] = 37       # change a value
 ages["Grace"] = 85     # add a new key
 ```
 
-Assigning to a key that isn't in the dictionary yet adds it.
+Assigning to a key that isn't in the dictionary yet adds the key.
 
 ### Task
 Assign Alan's age to a variable named `alan`, by looking it up in `ages`. Then change Ada's age to `37`, and add `"Grace"` with the age `85`.
@@ -122,7 +122,7 @@ else:
 `key in counts` checks the keys of a dictionary, not its values.
 
 ### Task
-Write a function named `count_letters` that takes a string and returns a dictionary that maps each character in it to the number of times it appears.
+Write a function named `count_letters` that takes a string and returns a dictionary that maps each character in the string to the number of times that character appears.
 
 ### Solution
 ```python

@@ -43,7 +43,7 @@ round(0.1 + 0.2, 2) == 0.3
 ```
 
 ### Hint
-Only `/` and operands of type `float` produce a `float`; the others give an `int`. For the last two, remember that `0.1 + 0.2` isn't exactly `0.3`.
+Only `/` and operands of type `float` produce a `float`; otherwise the result is an `int`. For the last two, remember that `0.1 + 0.2` isn't exactly `0.3`.
 
 ### Toolbox
 ```python
@@ -74,7 +74,7 @@ When an expression has several operators, Python follows the **order of operatio
 5. `+`, `-`
 
 Operators of the same level go from left to right (except `**`, which goes right to left).
-When in doubt, add parentheses; they make your intent clear to readers too.
+When you aren't sure, add parentheses; they also make the code clearer to readers.
 
 ### Task
 What does each expression evaluate to?
@@ -221,12 +221,12 @@ You often need to convert a value from one type to another:
 
 - `int(x)` makes an integer. From a `float`, it drops the fractional part (no rounding). From a string, the string must look like a whole number.
 - `float(x)` makes a floating-point number.
-- `str(x)` makes a string, so it can be joined to other strings with `+`.
+- `str(x)` makes a string, so the result can be joined to other strings with `+`.
 
-Built-in functions such as `round`, `abs`, `max`, and `min` also come up all the time.
+Built-in functions such as `round`, `abs`, `max`, and `min` are also used all the time.
 
 ### Task
-What does each expression evaluate to? If it causes an error, type the name of the error.
+What does each expression evaluate to? If an expression causes an error, type the name of the error.
 
 ### Items
 ```python

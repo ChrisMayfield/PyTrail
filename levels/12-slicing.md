@@ -174,7 +174,7 @@ Strings have many more methods. These come up often:
 | Expression | Result |
 | --- | --- |
 | `sub in text` | whether `sub` appears anywhere in `text` |
-| `text.startswith(sub)`, `text.endswith(sub)` | whether it starts or ends with `sub` |
+| `text.startswith(sub)`, `text.endswith(sub)` | whether `text` starts or ends with `sub` |
 | `text.find(sub)` | the index of the first `sub`, or `-1` if it isn't there |
 | `text.count(sub)` | how many times `sub` appears |
 | `text.replace(old, new)` | a copy with every `old` replaced by `new` |
@@ -265,7 +265,7 @@ lines: 1
 require: join
 
 `join` is the opposite of `split`: it glues a list of strings into one string.
-The string you call it on goes **between** the pieces:
+The string you call `join` on goes **between** the pieces:
 
 ```python
 "-".join(["a", "b", "c"])     # 'a-b-c'
@@ -333,7 +333,7 @@ expect('initials("  alan   turing ")', initials("  alan   turing "), "AT")
 ```
 
 ### Hint
-Loop over `full_name.split()`, and add the first character `name[0]` of each word to a result string. Make it uppercase at the end.
+Loop over `full_name.split()`, and add the first character `name[0]` of each word to a result string. Make the result uppercase at the end.
 
 ### Toolbox
 ```python
@@ -369,7 +369,7 @@ len(name)
 ```
 
 ### Hint
-The second and third lines make new strings, but nothing keeps them.
+The second and third lines make new strings, but no variable stores those strings.
 
 ### Toolbox
 ```python

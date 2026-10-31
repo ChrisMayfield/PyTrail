@@ -16,7 +16,7 @@ A **list comprehension** is a short way to write the "build a new list in a loop
 [expression for item in collection if condition]
 ```
 
-It means: for each `item` in the `collection` that passes the `condition`, put the value of the `expression` in a new list.
+The comprehension means: for each `item` in the `collection` that passes the `condition`, put the value of the `expression` in a new list.
 The `if` part is optional.
 With curly braces, the same idea makes a **set comprehension**, and `{key: value for ...}` makes a **dictionary comprehension**.
 
@@ -40,7 +40,7 @@ words = ["hi", "hey", "yo"]
 ```
 
 ### Hint
-Read each one from the `for`: for each item, if it passes the test, compute the expression at the front.
+Read each comprehension starting at the `for`: for each item, if it passes the test, compute the expression at the front.
 
 ### Toolbox
 ```python
@@ -52,7 +52,7 @@ List, set, and dictionary comprehensions.
 
 ### Terms
 - **list comprehension**: an expression like `[n * 2 for n in nums]` that builds a new list.
-- **set comprehension**: the same, in curly braces, building a set.
+- **set comprehension**: like a list comprehension, but in curly braces, so it builds a set.
 - **dictionary comprehension**: `{key: value for ...}`, building a dictionary.
 
 ## Keep the odds again
@@ -106,7 +106,7 @@ lines: 1
 require: for
 forbid: append
 
-Without an `if`, a comprehension **transforms** every element: it computes something from each one.
+Without an `if`, a comprehension **transforms** every element: it computes a new value from each element.
 
 ### Task
 Using a list comprehension, make a list named `lengths` of the length of each word in `words`, in order.

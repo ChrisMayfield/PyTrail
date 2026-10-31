@@ -248,7 +248,9 @@ id: try-except
 type: predict
 
 A **try statement** lets a program handle an error instead of crashing.
-Python runs the code in the `try` block; if it raises the exception named in `except`, Python jumps straight to the `except` block, skipping the rest of the `try` block, and then carries on after the whole statement.
+Python runs the code in the `try` block.
+If that code raises the exception named in `except`, Python skips the rest of the `try` block and jumps straight to the `except` block.
+Then Python carries on after the whole statement.
 If nothing goes wrong, the `except` block is skipped.
 
 ```python
@@ -296,7 +298,7 @@ type: write
 require: try, except FileNotFoundError
 
 Opening a file that doesn't exist raises a `FileNotFoundError`.
-Programs that read a file named by the user should catch it and respond sensibly, rather than crash.
+Programs that read a file named by the user should catch this error and respond in a helpful way, instead of crashing.
 
 ### Task
 Write a function named `count_lines` that takes the name of a file and returns how many lines it has. If the file doesn't exist, return `-1` instead. Use try and except.
@@ -401,7 +403,7 @@ id: count-long-words
 type: write
 require: open, split
 
-This one puts the chapter together: open a file, read it line by line, split the lines into words, and count.
+This level puts the whole chapter together: open a file, read it line by line, split the lines into words, and count.
 
 ### Task
 Write a function named `count_long_words` that takes the name of a file and returns how many words in the file have more than 3 letters. Words are separated by spaces, and may be on several lines.

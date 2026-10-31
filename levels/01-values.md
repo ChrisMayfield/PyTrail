@@ -20,7 +20,7 @@ year = 2026
 
 The `=` sign does not mean "is equal to" the way it does in math.
 Read it as "gets": *`year` gets 2026*.
-The right side is worked out first, and then the name on the left is made to refer to the result.
+Python computes the right side first, and then makes the name on the left refer to the result.
 
 ### Task
 Write an assignment statement that makes the variable `x` refer to the value `123`.
@@ -98,7 +98,7 @@ lines: 1
 require: input, int
 
 The built-in function `input()` waits for the user to type a line, and then **returns** what they typed as a string.
-To do arithmetic with it, convert the string with `int()` or `float()`:
+To do arithmetic with the input, convert the string with `int()` or `float()`:
 
 ```python
 text = input("How old are you? ")   # "19" (a str)
@@ -201,7 +201,7 @@ require: +=, *=
 
 A variable can be assigned again, and the new value can depend on the old one.
 `score = score + 5` means: take the current value of `score`, add 5, and make `score` refer to the result.
-This is so common that Python has a shortcut, called **augmented assignment**:
+This pattern is so common that Python has a shortcut, called **augmented assignment**:
 
 ```python
 score += 5     # same as score = score + 5
@@ -253,7 +253,7 @@ id: print-sep-end
 type: predict
 
 `print()` can take several arguments. It shows them separated by spaces, and then ends the line.
-Two **keyword arguments** change that: `sep` sets what goes between the values, and `end` sets what goes at the end instead of a newline.
+Two **keyword arguments** change this behavior: `sep` sets what goes between the values, and `end` sets what goes at the end instead of a newline.
 
 ```python
 print("a", "b", sep="-")   # a-b
@@ -295,7 +295,7 @@ require: import math, math.sqrt
 
 A **module** is a file of Python code that other programs can use.
 The **standard library** comes with Python and includes many modules, such as `math` and `random`.
-To use one, **import** it at the top of your program, and then use **dot notation** to reach what is inside it:
+To use a module, **import** it at the top of your program, and then use **dot notation** to reach what is inside it:
 
 ```python
 import math
@@ -352,7 +352,7 @@ type: choose
 
 A **PEP** (Python Enhancement Proposal) is a document that describes a feature or a convention for Python.
 **PEP 8** is the style guide: rules that make code easier for people to read.
-The course uses `ruff` to check them, along with rules for docstrings. Some of the most common:
+The course uses `ruff` to check these rules, along with rules for docstrings. Here are some of the most common rules:
 
 - Names of variables and functions are lowercase, with underscores between words: `total_price`, not `totalPrice`.
 - Put a space on each side of `=` and of most operators: `x = y + 1`.
@@ -408,7 +408,7 @@ Python reports three kinds of problems, at different times:
 - A **syntax error** is caught **before the program runs**.
   Python reads the whole file first, and if a line isn't valid Python (a missing parenthesis, a missing colon), nothing runs at all.
 - A **runtime error**, also called an **exception**, happens **while the program runs**, when Python reaches a line it can't carry out.
-  The lines before it have already run. Examples are `NameError`, `TypeError`, and `ValueError`.
+  The lines before the error have already run. Examples are `NameError`, `TypeError`, and `ValueError`.
 - A **style violation** is reported by `ruff`. The program runs correctly, but it breaks a rule that keeps code readable, such as a missing docstring.
 
 ### Task
@@ -446,7 +446,7 @@ print(totl)
 - [ ] By ruff, as a style violation
 
 ### Hint
-Ask: is every line valid Python? If so, could something go wrong when one of them is carried out?
+Ask: is every line valid Python? If so, could something go wrong when one of the lines runs?
 
 ### Toolbox
 - **Before it runs:** `SyntaxError`

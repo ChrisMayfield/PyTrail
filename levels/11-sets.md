@@ -169,7 +169,7 @@ expect("first_repeat([])", first_repeat([]), "")
 ```
 
 ### Hint
-Start with `seen = set()`. In the loop, if the word is in `seen`, return it; otherwise add it. After the loop, return `""`.
+Start with `seen = set()`. In the loop, if the word is in `seen`, return the word; otherwise add it to `seen`. After the loop, return `""`.
 
 ### Toolbox
 ```python
@@ -229,7 +229,7 @@ expect("repeat when the user types hi twice", repeat, "hi")
 ```
 
 ### Hint
-Start with `seen = set()` and read the first word. While the word isn't in `seen`, add it and read the next one.
+Start with `seen = set()` and read the first word. While the word isn't in `seen`, add the word to `seen` and read the next word.
 
 ### Toolbox
 ```python

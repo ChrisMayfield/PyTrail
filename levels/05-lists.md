@@ -16,7 +16,7 @@ Indexing works the same way as for strings: the first element is at index `0`, a
 `len()` returns the number of elements.
 
 ### Task
-What does each expression evaluate to? If it causes an error, type the name of the error.
+What does each expression evaluate to? If an expression causes an error, type the name of the error.
 
 ### Code
 ```python
@@ -53,7 +53,7 @@ id: range-enumerate
 type: predict
 
 `range(start, stop, step)` produces a sequence of integers from `start` up to, but **not including**, `stop`.
-If you leave out `start`, it is 0, and if you leave out `step`, it is 1.
+If you leave out `start`, the range starts at 0, and if you leave out `step`, the step is 1.
 A negative step counts down.
 
 `range` is mostly used to control for loops, but you can see the numbers by turning a range into a list.
@@ -230,7 +230,7 @@ for i in range(len(nums)):
 ```
 
 `for i, n in enumerate(nums):` also gives you both, and reads well when you only need to look at the elements.
-But to change elements by index, as in the next level, you need the `range(len(...))` form, so practice it here.
+But to change elements by index, as in the next level, you need the `range(len(...))` form, so practice that form here.
 
 ### Task
 Use `range` and `len` to loop over the indexes of `fruits`, and print each index and element in the form shown below.
@@ -326,7 +326,7 @@ id: filter-odds
 type: write
 require: for, append
 
-To **filter** a list, make a new empty list, loop over the old one, and **append** each element that passes the test.
+To **filter** a list, make a new empty list, loop over the old list, and **append** each element that passes the test.
 `append` is a list **method**: a function that belongs to the list and is called with dot notation.
 
 ```python
@@ -393,7 +393,7 @@ Filter: build a new list of the elements that pass a test.
 id: in-place-or-new
 type: choose
 
-Lists are **mutable**: some operations change a list **in place**, and others leave it alone and make a new value.
+Lists are **mutable**: some operations change a list **in place**, and others leave the list unchanged and make a new value.
 
 - In place: `nums.append(x)`, `nums.sort()`, `nums.remove(x)`, `nums.pop()`, `nums[i] = x`
 - New value: `sorted(nums)`, `nums + [x]`, `len(nums)`
@@ -437,7 +437,7 @@ What does `nums[0] = 9` do?
 - [ ] Causes an error, because lists can't be changed
 
 ### Hint
-Methods called on the list itself, like `nums.sort()`, change it. Functions that take the list as an argument, like `sorted(nums)`, give back something new.
+Methods called on the list itself, like `nums.sort()`, change the list. Functions that take the list as an argument, like `sorted(nums)`, give back something new.
 
 ### Toolbox
 ```python
@@ -460,7 +460,7 @@ require: for
 forbid: max
 
 To find the largest value yourself, keep track of the **best so far**.
-Start with the first element, not with 0, so that it works even when every number is negative.
+Start with the first element, not with 0, so that the code works even when every number is negative.
 Then compare each element with the best so far.
 
 In real code you would just write `max(nums)`, but this pattern is the basis of many other searches, such as finding the longest word.
@@ -501,7 +501,7 @@ expect("largest when nums is [3]", largest, 3)
 ```
 
 ### Hint
-`largest = nums[0]` before the loop. In the loop, if an element is bigger than `largest`, assign it to `largest`.
+`largest = nums[0]` before the loop. In the loop, if an element is bigger than `largest`, assign that element to `largest`.
 
 ### Toolbox
 ```python
@@ -519,7 +519,7 @@ Keep the best so far (or use `max(nums)`).
 id: list-functions
 type: predict
 
-Many list jobs already have a built-in function or method:
+Many common list tasks already have a built-in function or method:
 
 | Expression | Result |
 | --- | --- |
@@ -550,7 +550,7 @@ nums.count(9)
 ```
 
 ### Hint
-`sorted` makes a new list, so `nums` is unchanged. `index` finds the first one.
+`sorted` makes a new list, so `nums` is unchanged. `index` finds the first match.
 
 ### Toolbox
 ```python

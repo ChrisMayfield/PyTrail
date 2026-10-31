@@ -12,7 +12,7 @@ type: choose
 
 An **assert statement** checks a condition: `assert double(5) == 10`.
 If the condition is `True`, nothing happens and the program goes on.
-If it is `False`, Python raises an `AssertionError`.
+If the condition is `False`, Python raises an `AssertionError`.
 A **test** is a function full of asserts, which `pytest` runs and reports on.
 
 The **expected value** (the `10`) must come from working out the answer yourself, by hand, from the problem.
@@ -141,7 +141,7 @@ def count_evens(nums: list[int]) -> int:
 Click every assert that **fails**.
 
 ### Hint
-The function returns at the end of the first time through the loop. If the loop never runs, it reaches the end of the function without a return. What does it return then?
+The function returns at the end of the first time through the loop. If the loop never runs, the function reaches its end without a return. What does a function return then?
 
 ### Toolbox
 ```python

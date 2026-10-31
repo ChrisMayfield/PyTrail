@@ -4,7 +4,7 @@ title: While loops and random
 week: 9
 ---
 
-A while loop repeats as long as a condition is true, for when you don't know in advance how many times.
+A while loop repeats as long as a condition is true. Use one when you don't know in advance how many times to repeat.
 
 ## Three parts of a loop
 id: while-parts
@@ -17,7 +17,7 @@ Every while loop needs three parts:
 2. **Condition**: the test at the top, checked before each iteration.
 3. **Update**: change the loop variable in the body, so the condition eventually becomes `False`.
 
-Forget the update, and the condition never changes: an **infinite loop**.
+If you forget the update, the condition never changes, and you get an **infinite loop**.
 
 ### Task
 Look at this loop.
@@ -64,7 +64,7 @@ type: predict
 
 A while loop is the right tool when you can't tell in advance how many times it will run.
 This loop follows a famous rule: halve an even number, and triple an odd number and add 1, until you reach 1.
-Nobody knows a formula for how many steps it takes; you just have to run it.
+Nobody knows a formula for how many steps the rule takes; you just have to run the loop.
 
 ### Task
 What does this program print? Trace it with a table of `n` and `steps`.
@@ -156,7 +156,7 @@ type: write
 require: while, input
 
 A common use of a while loop is **input validation**: keep asking until the user types something acceptable.
-Read once before the loop (initialization), test it in the condition, and read again in the body (update):
+Read once before the loop (initialization), test the input in the condition, and read again in the body (update):
 
 ```python
 answer = input("yes or no? ")
@@ -165,7 +165,7 @@ while answer != "yes" and answer != "no":
 ```
 
 ### Task
-Read an integer from the user with `input()`. While it isn't positive (greater than 0), read another one. When the loop ends, the positive number should be in a variable named `n`.
+Read an integer from the user with `input()`. While the number isn't positive (greater than 0), read another one. When the loop ends, the positive number should be in a variable named `n`.
 
 ### Input
 ```text
@@ -284,7 +284,7 @@ require: while, randint
 A random event is a classic reason for a while loop: you can't know how many tries it will take.
 
 ### Task
-Import `random` and roll a die with `random.randint(1, 6)`, storing the result in `die`. Keep rolling until it shows a 6, and count every roll (including the first and the last) in a variable named `rolls`.
+Import `random` and roll a die with `random.randint(1, 6)`, storing the result in `die`. Keep rolling until the die shows a 6, and count every roll (including the first and the last) in a variable named `rolls`.
 
 ### Solution
 ```python
@@ -385,7 +385,7 @@ expect("words when the user types done right away", words, [])
 ```
 
 ### Hint
-Start with `words = []`. Inside `while True:`, read a word; if it is `"done"`, `break`; otherwise append it.
+Start with `words = []`. Inside `while True:`, read a word; if the word is `"done"`, `break`; otherwise append the word to the list.
 
 ### Toolbox
 ```python
@@ -421,7 +421,7 @@ print("stopped at", n)
 ```
 
 ### Hint
-The loop prints each number until it reaches a negative one, and then stops without printing it.
+The loop prints each number until it reaches a negative number, and then stops without printing that number.
 
 ### Toolbox
 ```python
@@ -436,7 +436,7 @@ id: continue-skip
 type: predict
 
 A **continue statement** skips the rest of the loop's body for this iteration, and goes straight on to the next one.
-It's handy for skipping values you don't want, such as blank lines.
+It's useful for skipping values you don't want, such as blank lines.
 
 In a while loop, make sure the update happens before any `continue`; otherwise the loop variable never changes, and the loop never ends.
 
@@ -511,7 +511,7 @@ while count > 0:
 - [x] It prints 3 forever, because nothing changes `count`
 
 ### Hint
-Ask: do you know, before the loop starts, how many times it will run?
+Ask: do you know, before the loop starts, how many times the loop will run?
 
 ### Toolbox
 - **for**: once per element, character, or number in a range

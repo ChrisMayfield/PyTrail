@@ -147,7 +147,7 @@ expect("days_to_goal([], 1)", days_to_goal([], 1), -1)
 ```
 
 ### Hint
-Keep a running total. Return as soon as it reaches the goal; after the loop, return `-1`.
+Keep a running total. Return as soon as the total reaches the goal; after the loop, return `-1`.
 
 ### Toolbox
 ```python
@@ -193,7 +193,7 @@ expect('word_counts("poem.txt")', word_counts("poem.txt"), {"the": 2, "rain": 1,
 ```
 
 ### Hint
-Read the file line by line, split each lowercased line into words, and tally them.
+Read the file line by line, split each lowercased line into words, and tally the words.
 
 ### Toolbox
 ```python
@@ -229,7 +229,7 @@ expect('busiest_day([{"day": "Sun", "visits": 0}])', busiest_day([{"day": "Sun",
 ```
 
 ### Hint
-Keep the best record so far, starting with the first one, and compare the `"visits"` of each record with it.
+Keep the best record so far, starting with the first one, and compare the `"visits"` of each record with the best record.
 
 ### Toolbox
 ```python

@@ -304,7 +304,7 @@ def open(name, mode="r", encoding=None):
         const n = m ? m[1] : "a name";
         return { line: at, text: `${head}: name '${n}' is not defined. ` + (inCode
           ? `Is \`${n}\` spelled the same everywhere, and assigned before this line?`
-          : `Your code didn't create \`${n}\`; it must be spelled exactly as in the task.`) };
+          : `Your code didn't create \`${n}\`; the name must be spelled exactly as in the task.`) };
       }
       case "TimeLimitError":
         return { line: null, text: "Your code ran for more than 3 seconds, so it was stopped. Is there a loop that never ends?" };
@@ -313,7 +313,7 @@ def open(name, mode="r", encoding=None):
       case "AssertionError":
         return { line: at, text: `${head}: this assert statement failed${error.message ? `: ${error.message}` : ""}.` };
       case "EOFError":
-        return { line: at, text: `${head}: your code called input() more times than this level types for it.` };
+        return { line: at, text: `${head}: your code called input() more times than this level has input for.` };
       default:
         return { line: at, text: `${head}: ${error.message}` };
     }

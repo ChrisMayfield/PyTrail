@@ -43,7 +43,7 @@ id: char-tests
 type: predict
 
 Strings have methods that test what kind of characters they hold.
-Each returns `True` only if the string isn't empty and **every** character passes:
+Each method returns `True` only if the string isn't empty and **every** character passes:
 
 - `isalpha()`: letters
 - `isdigit()`: digits
@@ -126,7 +126,7 @@ require: is_vowel, for
 
 Functions can call other functions.
 Splitting a problem into small **helper functions**, each with one job, makes each piece easy to write and test, and lets you reuse a piece instead of repeating code.
-This is called **decomposition**.
+Working this way is called **decomposition**.
 
 Here `is_vowel` does one small job, so a function that works with whole words can just call it:
 
@@ -136,7 +136,7 @@ def is_vowel(ch: str) -> bool:
 ```
 
 ### Task
-Write a function named `count_vowel_words` that takes a list of words (none of them empty) and returns how many of them start with a vowel. Call the given `is_vowel` function to test each first letter.
+Write a function named `count_vowel_words` that takes a list of words (none of them empty) and returns how many of the words start with a vowel. Call the given `is_vowel` function to test each first letter.
 
 ### Given
 ```python
@@ -181,7 +181,7 @@ type: write
 require: for, isdigit
 
 To **search**, loop until you find what you're looking for, and `return` right away.
-Only after the loop has checked everything do you know it isn't there:
+The loop has to check every character before you can be sure the search failed:
 
 ```python
 def has_space(text: str) -> bool:
@@ -223,7 +223,7 @@ for ch in text:
         return True
 return False
 ```
-Search, and stop when you find it.
+Search, and stop when you find a match.
 
 ### Terms
 - **search**: look through a sequence for an element that passes a test, stopping when you find one.
@@ -244,7 +244,7 @@ for ch in "abc":
 ```
 
 ### Task
-Without using slicing or `reversed`, write a function named `reverse` that takes a string and returns it backward.
+Without using slicing or `reversed`, write a function named `reverse` that takes a string and returns the string backward.
 
 ### Solution
 ```python
@@ -288,7 +288,7 @@ for i in range(len(word) - 1):
 ```
 
 ### Task
-Write a function named `count_doubles` that takes a string and returns how many times a character is followed by the same character. For example, `"bookkeeper"` has `oo`, `kk`, and `ee`, so it returns `3`.
+Write a function named `count_doubles` that takes a string and returns how many times a character is followed by the same character. For example, `"bookkeeper"` has `oo`, `kk`, and `ee`, so the function returns `3`.
 
 ### Solution
 ```python
@@ -325,7 +325,7 @@ id: remove-vowels
 type: write
 require: for
 
-This one puts together the last two levels: test each character, and build a new string from the ones you keep.
+This level puts together two earlier ideas: test each character, and build a new string from the ones you keep.
 
 ### Task
 Write a function named `remove_vowels` that takes a string and returns a new string with all the vowels (lowercase and uppercase) removed. Everything else, including spaces and punctuation, stays in order.

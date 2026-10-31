@@ -38,7 +38,7 @@ True or 1 / 0
 ```
 
 ### Hint
-In the second to last one, `not` applies only to `3 > 2`. In the last one, does Python ever reach `1 / 0`?
+In the second-to-last expression, `not` applies only to `3 > 2`. In the last expression, does Python ever reach `1 / 0`?
 
 ### Toolbox
 ```python
@@ -62,7 +62,7 @@ type: write
 require: if, else
 
 An **if statement** runs a block of code only when its **condition** is `True`.
-An `else` block runs when it is `False`.
+An `else` block runs when the condition is `False`.
 The **body** of each **branch** is indented under a line that ends with a colon:
 
 ```python
@@ -372,10 +372,10 @@ Falsy: `False`, `None`, `0`, `0.0`, `""`, `[]`.
 id: condition-mistakes
 type: choose
 
-A few condition mistakes catch nearly everyone at first:
+Almost everyone makes these mistakes with conditions at first:
 
 - `if x == 1 or 2:` reads like English, but Python sees `(x == 1) or 2`, and `2` by itself is truthy. Each side of `or` must be a complete condition: `x == 1 or x == 2`.
-- Two separate `if` statements are checked independently, so both can run. Use `elif` when only one branch should.
+- Two separate `if` statements are checked independently, so both can run. Use `elif` when only one branch should run.
 - `=` assigns and `==` compares. `if x = 5:` is a syntax error.
 
 ### Task
@@ -433,7 +433,7 @@ id: help-docs
 type: choose
 
 Calling `help()` on a function shows its **documentation**: how to call it and what it returns.
-Try it in the Thonny shell; it works on built-in functions and on functions you write with a docstring.
+Try it in the Thonny shell; `help()` works on built-in functions and on functions you write with a docstring.
 Here is part of what `help(round)` shows:
 
 ```text

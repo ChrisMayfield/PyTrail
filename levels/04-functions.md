@@ -13,10 +13,10 @@ type: click
 A **function definition** starts with `def`, the function's **name**, and its **parameters** in parentheses.
 Parameters are the variables that receive the inputs.
 A **function call** runs the function; the values in its parentheses are the **arguments**, and each argument is assigned to the matching parameter.
-A `return` statement ends the call and sends a value back to the caller, called the **return value**.
+A `return` statement ends the call and sends a value, called the **return value**, back to the caller.
 
-Parameters and arguments are easy to mix up, and exam questions use both words, so keep them straight:
-parameters are in the **definition**, and arguments are in the **call**.
+Parameters and arguments are easy to mix up, and exam questions use both words.
+Remember: parameters are in the **definition**, and arguments are in the **call**.
 
 ### Task
 Look at this program.
@@ -125,7 +125,7 @@ type: predict
 `print` and `return` are easy to confuse because both seem to "give back" a value when you try a function in the shell.
 They are very different:
 
-- `print` shows a value on the screen. The program can't use it afterward.
+- `print` shows a value on the screen. The program can't use the printed value afterward.
 - `return` sends a value back to the caller, where it can be assigned, compared, or passed to another function.
 
 A function that ends without a `return` statement returns the special value `None`.
@@ -171,7 +171,7 @@ Return a value so the caller can use it.
 id: trace-calls
 type: predict
 
-When a function is called, Python jumps to its body, runs it, and then returns to the exact spot of the call, continuing where it left off.
+When a function is called, Python jumps to the function's body, runs it, and then goes back to the exact spot of the call, continuing where it left off.
 This is called the **flow of control**.
 Defining a function doesn't run it; only calling it does.
 
@@ -218,7 +218,7 @@ type: write
 forbid: if
 
 A function that answers a yes-or-no question should return `True` or `False`.
-You don't need an if statement for that, because a comparison already is `True` or `False`:
+You don't need an if statement for that, because a comparison is already `True` or `False`:
 
 ```python
 def is_adult(age):
@@ -258,7 +258,7 @@ type: predict
 
 A tuple is like a list that can't be changed.
 You can index it, take its length, and loop over it, but assigning to an element, as in `point[0] = 5`, raises a `TypeError`.
-Because they can't change, tuples are good for small fixed groups of values, like coordinates.
+Because tuples can't change, they are good for small fixed groups of values, like coordinates.
 
 ### Task
 After this code runs, what is the value of each expression?
@@ -296,7 +296,7 @@ type: write
 require: return
 
 A **tuple** groups a fixed number of values, written with commas and usually parentheses: `(3, 4)`.
-A function can return several values at once as a tuple, and the caller can **unpack** it into separate variables:
+A function can return several values at once as a tuple, and the caller can **unpack** the tuple into separate variables:
 
 ```python
 def first_last(word):
@@ -347,7 +347,7 @@ Return a tuple and unpack it.
 id: local-global
 type: predict
 
-A variable assigned inside a function is **local**: it exists only while the function runs, and it is a different variable from any variable with the same name outside.
+A variable assigned inside a function is **local**: it exists only while the function runs, and it is a different variable from any variable with the same name outside the function.
 Variables assigned outside any function are **global**.
 The **scope** of a variable is the part of the program where it can be used.
 
@@ -393,7 +393,7 @@ id: docstring-fill
 type: fill
 
 A **docstring** is a string right under the `def` line that documents the function.
-It is what `help()` shows.
+The docstring is what `help()` shows.
 The style used in this course describes each parameter under `Args:` and the result under `Returns:`, along with their types.
 
 ### Task
@@ -454,8 +454,8 @@ Document a function.
 id: main-block
 type: fill
 
-Test calls at the bottom of a module would run every time another file imports it.
-To run them only when the file itself is run, put them in a **main block**:
+Test calls at the bottom of a module would run every time another file imports the module.
+To run the test calls only when the file itself is run, put them in a **main block**:
 
 ```python
 if __name__ == "__main__":
