@@ -6,6 +6,7 @@ mirror python.js, so that a level is checked the same way in both.
 """
 
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -150,3 +151,23 @@ def test_skulpt_error_line(skulpt_results):
     # The third line of the student's code is wrong, after a Given block
     probe = skulpt_results["_probe"]
     assert probe["error"] == "NameError" and probe["line"] == 3, probe
+
+
+def test_released_levels_still_exist():
+    # build.py records every level id in levels/released.txt; none may vanish without a trace
+    assert build.missing_released(CHAPTERS, build.read_released()) == []
+
+
+def test_a_vanished_level_is_caught():
+    released = {"filter-odds": False, "gone-level": False, "old-level": True}
+    assert build.missing_released(CHAPTERS, released) == ["gone-level"]
+
+
+def test_index_links_are_current():
+    # Run build.py after changing app.js, python.js, or style.css, so browsers fetch the new version
+    with open(os.path.join(HERE, "index.html"), encoding="utf-8") as file:
+        html = file.read()
+    for name in ("style.css", "levels.js", "python.js", "app.js"):
+        with open(os.path.join(HERE, name), "rb") as file:
+            digest = hashlib.sha256(file.read()).hexdigest()[:8]
+        assert f'"{name}?v={digest}"' in html, f"index.html links to an old {name}; run python build.py"

@@ -7,7 +7,7 @@ week: 10
 Slices and string methods take text apart and put it back together.
 
 ## Slices
-id: slices-predict
+id: slice-basics
 type: predict
 
 A **slice** takes part of a string or a list: `word[start:stop:step]`.
@@ -53,7 +53,7 @@ Slice a string or a list.
 - **slice**: part of a string or list, written `[start:stop:step]`.
 
 ## Fill in the slices
-id: slices-fill
+id: slice-fill
 type: fill
 
 Now write the indexes and slices yourself.
@@ -114,7 +114,7 @@ word[::-1]    # backward
 Write indexes and slices.
 
 ## Split a line into fields
-id: slices-split
+id: split-fields
 type: write
 require: split, strip, for
 
@@ -166,7 +166,7 @@ Split a line and clean up each piece.
 - **delimiter**: the character that separates fields, such as the comma in `"a,b,c"`.
 
 ## More string methods
-id: slices-methods
+id: string-methods
 type: predict
 
 Strings have many more methods. These come up often:
@@ -214,7 +214,7 @@ text.replace("old", "new")
 Search and change text with string methods.
 
 ## Functions and methods
-id: slices-calls
+id: function-vs-method
 type: click
 
 There are two ways to call something in Python:
@@ -259,7 +259,7 @@ Function calls and method calls.
 - **method call**: calling a method on a value with dot notation, such as `line.split()`.
 
 ## Join a list into a string
-id: slices-join
+id: join-strings
 type: write
 lines: 1
 require: join
@@ -307,7 +307,7 @@ line = ", ".join(words)
 Join a list of strings.
 
 ## Initials
-id: slices-initials
+id: initials
 type: write
 require: split, upper
 
@@ -343,7 +343,7 @@ for name in full_name.split():
 Split text into words.
 
 ## Strings don't change
-id: slices-immutable
+id: strings-immutable
 type: predict
 
 Strings are **immutable**: no method can change a string.
@@ -381,7 +381,7 @@ String methods return a new string.
 - **immutable**: unable to be changed; strings, numbers, and tuples are immutable.
 
 ## Lists do change
-id: slices-alias
+id: list-aliasing
 type: predict
 
 Lists are **mutable**, and that matters when a list is passed to a function.

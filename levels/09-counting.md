@@ -7,7 +7,7 @@ week: 8
 A dictionary maps keys to values, which makes it the natural way to count things.
 
 ## Look up and change
-id: tally-basics
+id: dict-lookup
 type: write
 require: ages["Alan"]|ages['Alan']
 
@@ -60,7 +60,7 @@ Look up, change, and add values.
 - **value**: the data stored for a key.
 
 ## Keys and values
-id: tally-anatomy
+id: keys-values
 type: click
 
 Each entry in a dictionary is a **key-value pair**.
@@ -161,7 +161,7 @@ Tally with a dictionary.
 - **tally**: count how many times each value appears.
 
 ## Missing keys
-id: tally-missing
+id: missing-keys
 type: predict
 
 Looking up a key that isn't in a dictionary raises a `KeyError`, which is why the tally pattern checks with `in` first.

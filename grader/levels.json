@@ -1,752 +1,755 @@
-[
- {
-  "id": "values-assign",
-  "title": "Store a value",
-  "chapter": "Values and variables",
-  "week": 2
- },
- {
-  "id": "values-types",
-  "title": "Types of values",
-  "chapter": "Values and variables",
-  "week": 2
- },
- {
-  "id": "values-input",
-  "title": "Read a number",
-  "chapter": "Values and variables",
-  "week": 2
- },
- {
-  "id": "values-fstring",
-  "title": "Print with an f-string",
-  "chapter": "Values and variables",
-  "week": 2
- },
- {
-  "id": "values-update",
-  "title": "Update a variable",
-  "chapter": "Values and variables",
-  "week": 2
- },
- {
-  "id": "values-print",
-  "title": "Print several values",
-  "chapter": "Values and variables",
-  "week": 2
- },
- {
-  "id": "values-math",
-  "title": "Use a module",
-  "chapter": "Values and variables",
-  "week": 2
- },
- {
-  "id": "values-style",
-  "title": "Style rules",
-  "chapter": "Values and variables",
-  "week": 2
- },
- {
-  "id": "values-errors",
-  "title": "Kinds of errors",
-  "chapter": "Values and variables",
-  "week": 2
- },
- {
-  "id": "expr-operators",
-  "title": "Arithmetic operators",
-  "chapter": "Expressions",
-  "week": 3
- },
- {
-  "id": "expr-precedence",
-  "title": "Order of operations",
-  "chapter": "Expressions",
-  "week": 3
- },
- {
-  "id": "expr-seconds",
-  "title": "Minutes and seconds",
-  "chapter": "Expressions",
-  "week": 3
- },
- {
-  "id": "expr-strings",
-  "title": "Strings and indexes",
-  "chapter": "Expressions",
-  "week": 3
- },
- {
-  "id": "expr-convert",
-  "title": "Convert between types",
-  "chapter": "Expressions",
-  "week": 3
- },
- {
-  "id": "expr-which-error",
-  "title": "Which error?",
-  "chapter": "Expressions",
-  "week": 3
- },
- {
-  "id": "expr-format",
-  "title": "Format a price",
-  "chapter": "Expressions",
-  "week": 3
- },
- {
-  "id": "logic-booleans",
-  "title": "Boolean expressions",
-  "chapter": "Decisions and logic",
-  "week": 4
- },
- {
-  "id": "logic-even-odd",
-  "title": "Even or odd",
-  "chapter": "Decisions and logic",
-  "week": 4
- },
- {
-  "id": "logic-grade",
-  "title": "Letter grades",
-  "chapter": "Decisions and logic",
-  "week": 4
- },
- {
-  "id": "logic-range",
-  "title": "In range",
-  "chapter": "Decisions and logic",
-  "week": 4
- },
- {
-  "id": "logic-nested",
-  "title": "Nested ifs",
-  "chapter": "Decisions and logic",
-  "week": 4
- },
- {
-  "id": "logic-truthy",
-  "title": "Truthy and falsy",
-  "chapter": "Decisions and logic",
-  "week": 4
- },
- {
-  "id": "logic-mistakes",
-  "title": "Common mistakes",
-  "chapter": "Decisions and logic",
-  "week": 4
- },
- {
-  "id": "logic-help",
-  "title": "Read the documentation",
-  "chapter": "Decisions and logic",
-  "week": 4
- },
- {
-  "id": "func-anatomy",
-  "title": "Parts of a function",
-  "chapter": "Functions and tuples",
-  "week": 5
- },
- {
-  "id": "func-double",
-  "title": "Define a function from examples",
-  "chapter": "Functions and tuples",
-  "week": 5
- },
- {
-  "id": "func-print-vs-return",
-  "title": "Return or print?",
-  "chapter": "Functions and tuples",
-  "week": 5
- },
- {
-  "id": "func-trace",
-  "title": "Follow the calls",
-  "chapter": "Functions and tuples",
-  "week": 5
- },
- {
-  "id": "func-is-even",
-  "title": "Return a Boolean",
-  "chapter": "Functions and tuples",
-  "week": 5
- },
- {
-  "id": "func-tuples",
-  "title": "Tuples",
-  "chapter": "Functions and tuples",
-  "week": 5
- },
- {
-  "id": "func-tuple",
-  "title": "Return two values",
-  "chapter": "Functions and tuples",
-  "week": 5
- },
- {
-  "id": "func-scope",
-  "title": "Local and global",
-  "chapter": "Functions and tuples",
-  "week": 5
- },
- {
-  "id": "func-docstring",
-  "title": "Write a docstring",
-  "chapter": "Functions and tuples",
-  "week": 5
- },
- {
-  "id": "func-main",
-  "title": "Test code in a main block",
-  "chapter": "Functions and tuples",
-  "week": 5
- },
- {
-  "id": "lists-index",
-  "title": "List indexes",
-  "chapter": "Lists and for loops",
-  "week": 6
- },
- {
-  "id": "lists-range",
-  "title": "Ranges and enumerate",
-  "chapter": "Lists and for loops",
-  "week": 6
- },
- {
-  "id": "lists-print-each",
-  "title": "Loop over a list",
-  "chapter": "Lists and for loops",
-  "week": 6
- },
- {
-  "id": "lists-sum",
-  "title": "Add them up",
-  "chapter": "Lists and for loops",
-  "week": 6
- },
- {
-  "id": "lists-indexes",
-  "title": "Loop over the indexes",
-  "chapter": "Lists and for loops",
-  "week": 6
- },
- {
-  "id": "lists-double",
-  "title": "Change every element",
-  "chapter": "Lists and for loops",
-  "week": 6
- },
- {
-  "id": "lists-filter",
-  "title": "Keep only the odds",
-  "chapter": "Lists and for loops",
-  "week": 6
- },
- {
-  "id": "lists-in-place",
-  "title": "In place or new list?",
-  "chapter": "Lists and for loops",
-  "week": 6
- },
- {
-  "id": "lists-largest",
-  "title": "Find the largest",
-  "chapter": "Lists and for loops",
-  "week": 6
- },
- {
-  "id": "lists-functions",
-  "title": "Handy list functions",
-  "chapter": "Lists and for loops",
-  "week": 6
- },
- {
-  "id": "hints-add",
-  "title": "Add type hints",
-  "chapter": "Type hints",
-  "week": 7
- },
- {
-  "id": "hints-signature",
-  "title": "Hints for containers",
-  "chapter": "Type hints",
-  "week": 7
- },
- {
-  "id": "hints-write",
-  "title": "Write a function with hints",
-  "chapter": "Type hints",
-  "week": 7
- },
- {
-  "id": "hints-count",
-  "title": "Count the matches",
-  "chapter": "Type hints",
-  "week": 7
- },
- {
-  "id": "tests-assert",
-  "title": "What assert does",
-  "chapter": "Testing with assert",
-  "week": 7
- },
- {
-  "id": "tests-write",
-  "title": "Write an assert",
-  "chapter": "Testing with assert",
-  "week": 7
- },
- {
-  "id": "tests-failing",
-  "title": "Which tests fail?",
-  "chapter": "Testing with assert",
-  "week": 7
- },
- {
-  "id": "tests-edge",
-  "title": "Test the edge cases",
-  "chapter": "Testing with assert",
-  "week": 7
- },
- {
-  "id": "chars-loop",
-  "title": "Loop over a string",
-  "chapter": "Strings and characters",
-  "week": 8
- },
- {
-  "id": "chars-tests",
-  "title": "Testing characters",
-  "chapter": "Strings and characters",
-  "week": 8
- },
- {
-  "id": "chars-count-vowels",
-  "title": "Count the vowels",
-  "chapter": "Strings and characters",
-  "week": 8
- },
- {
-  "id": "chars-helper",
-  "title": "Use a helper function",
-  "chapter": "Strings and characters",
-  "week": 8
- },
- {
-  "id": "chars-has-digit",
-  "title": "Search a string",
-  "chapter": "Strings and characters",
-  "week": 8
- },
- {
-  "id": "chars-reverse",
-  "title": "Build a string",
-  "chapter": "Strings and characters",
-  "week": 8
- },
- {
-  "id": "chars-doubles",
-  "title": "Compare neighbors",
-  "chapter": "Strings and characters",
-  "week": 8
- },
- {
-  "id": "chars-remove-vowels",
-  "title": "Remove the vowels",
-  "chapter": "Strings and characters",
-  "week": 8
- },
- {
-  "id": "tally-basics",
-  "title": "Look up and change",
-  "chapter": "Counting with dictionaries",
-  "week": 8
- },
- {
-  "id": "tally-anatomy",
-  "title": "Keys and values",
-  "chapter": "Counting with dictionaries",
-  "week": 8
- },
- {
-  "id": "tally-letters",
-  "title": "Tally the letters",
-  "chapter": "Counting with dictionaries",
-  "week": 8
- },
- {
-  "id": "tally-missing",
-  "title": "Missing keys",
-  "chapter": "Counting with dictionaries",
-  "week": 8
- },
- {
-  "id": "while-parts",
-  "title": "Three parts of a loop",
-  "chapter": "While loops and random",
-  "week": 9
- },
- {
-  "id": "while-trace",
-  "title": "Trace a while loop",
-  "chapter": "While loops and random",
-  "week": 9
- },
- {
-  "id": "while-goal",
-  "title": "Until the goal",
-  "chapter": "While loops and random",
-  "week": 9
- },
- {
-  "id": "while-validate",
-  "title": "Ask until valid",
-  "chapter": "While loops and random",
-  "week": 9
- },
- {
-  "id": "while-random",
-  "title": "Random numbers",
-  "chapter": "While loops and random",
-  "week": 9
- },
- {
-  "id": "while-six",
-  "title": "Roll until six",
-  "chapter": "While loops and random",
-  "week": 9
- },
- {
-  "id": "while-true",
-  "title": "Loop until done",
-  "chapter": "While loops and random",
-  "week": 9
- },
- {
-  "id": "while-break-for",
-  "title": "Break out of a for loop",
-  "chapter": "While loops and random",
-  "week": 9
- },
- {
-  "id": "while-continue",
-  "title": "Skip the rest",
-  "chapter": "While loops and random",
-  "week": 9
- },
- {
-  "id": "while-or-for",
-  "title": "For or while?",
-  "chapter": "While loops and random",
-  "week": 9
- },
- {
-  "id": "sets-basics",
-  "title": "Sets of values",
-  "chapter": "Sets and membership",
-  "week": 9
- },
- {
-  "id": "sets-list-or-set",
-  "title": "List or set?",
-  "chapter": "Sets and membership",
-  "week": 9
- },
- {
-  "id": "sets-distinct",
-  "title": "Count the distinct words",
-  "chapter": "Sets and membership",
-  "week": 9
- },
- {
-  "id": "sets-seen",
-  "title": "First repeated word",
-  "chapter": "Sets and membership",
-  "week": 9
- },
- {
-  "id": "sets-repeat",
-  "title": "Stop at a repeat",
-  "chapter": "Sets and membership",
-  "week": 9
- },
- {
-  "id": "slices-predict",
-  "title": "Slices",
-  "chapter": "Slicing and string methods",
-  "week": 10
- },
- {
-  "id": "slices-fill",
-  "title": "Fill in the slices",
-  "chapter": "Slicing and string methods",
-  "week": 10
- },
- {
-  "id": "slices-split",
-  "title": "Split a line into fields",
-  "chapter": "Slicing and string methods",
-  "week": 10
- },
- {
-  "id": "slices-methods",
-  "title": "More string methods",
-  "chapter": "Slicing and string methods",
-  "week": 10
- },
- {
-  "id": "slices-calls",
-  "title": "Functions and methods",
-  "chapter": "Slicing and string methods",
-  "week": 10
- },
- {
-  "id": "slices-join",
-  "title": "Join a list into a string",
-  "chapter": "Slicing and string methods",
-  "week": 10
- },
- {
-  "id": "slices-initials",
-  "title": "Initials",
-  "chapter": "Slicing and string methods",
-  "week": 10
- },
- {
-  "id": "slices-immutable",
-  "title": "Strings don't change",
-  "chapter": "Slicing and string methods",
-  "week": 10
- },
- {
-  "id": "slices-alias",
-  "title": "Lists do change",
-  "chapter": "Slicing and string methods",
-  "week": 10
- },
- {
-  "id": "files-count",
-  "title": "Read a file",
-  "chapter": "File I/O",
-  "week": 10
- },
- {
-  "id": "files-parse",
-  "title": "Read the fields",
-  "chapter": "File I/O",
-  "week": 10
- },
- {
-  "id": "files-fill",
-  "title": "Fill in a with statement",
-  "chapter": "File I/O",
-  "week": 10
- },
- {
-  "id": "files-write",
-  "title": "Write a file",
-  "chapter": "File I/O",
-  "week": 10
- },
- {
-  "id": "files-append",
-  "title": "Append to a file",
-  "chapter": "File I/O",
-  "week": 10
- },
- {
-  "id": "files-try",
-  "title": "Catch an error",
-  "chapter": "File I/O",
-  "week": 10
- },
- {
-  "id": "files-missing",
-  "title": "A missing file",
-  "chapter": "File I/O",
-  "week": 10
- },
- {
-  "id": "files-bad-data",
-  "title": "Skip the bad data",
-  "chapter": "File I/O",
-  "week": 10
- },
- {
-  "id": "files-long-words",
-  "title": "Count the long words",
-  "chapter": "File I/O",
-  "week": 10
- },
- {
-  "id": "dicts-set-or-dict",
-  "title": "Set or dictionary?",
-  "chapter": "Dictionaries in depth",
-  "week": 11
- },
- {
-  "id": "dicts-loop",
-  "title": "Loop over a dictionary",
-  "chapter": "Dictionaries in depth",
-  "week": 11
- },
- {
-  "id": "dicts-methods",
-  "title": "Dictionary methods",
-  "chapter": "Dictionaries in depth",
-  "week": 11
- },
- {
-  "id": "dicts-tally-get",
-  "title": "Tally with get",
-  "chapter": "Dictionaries in depth",
-  "week": 11
- },
- {
-  "id": "dicts-most-common",
-  "title": "The most common",
-  "chapter": "Dictionaries in depth",
-  "week": 11
- },
- {
-  "id": "dicts-group",
-  "title": "Group into lists",
-  "chapter": "Dictionaries in depth",
-  "week": 11
- },
- {
-  "id": "comps-read",
-  "title": "Read a comprehension",
-  "chapter": "Comprehensions",
-  "week": 11
- },
- {
-  "id": "comps-filter",
-  "title": "Keep the odds again",
-  "chapter": "Comprehensions",
-  "week": 11
- },
- {
-  "id": "comps-map",
-  "title": "Transform every element",
-  "chapter": "Comprehensions",
-  "week": 11
- },
- {
-  "id": "comps-set",
-  "title": "A set comprehension",
-  "chapter": "Comprehensions",
-  "week": 11
- },
- {
-  "id": "comps-dict",
-  "title": "A dictionary comprehension",
-  "chapter": "Comprehensions",
-  "week": 11
- },
- {
-  "id": "comps-rewrite",
-  "title": "Rewrite a loop",
-  "chapter": "Comprehensions",
-  "week": 11
- },
- {
-  "id": "comps-when",
-  "title": "Loop or comprehension?",
-  "chapter": "Comprehensions",
-  "week": 11
- },
- {
-  "id": "nested-grid",
-  "title": "Lists of lists",
-  "chapter": "Nested data",
-  "week": 12
- },
- {
-  "id": "nested-loops",
-  "title": "Loops inside loops",
-  "chapter": "Nested data",
-  "week": 12
- },
- {
-  "id": "nested-rows",
-  "title": "Row totals",
-  "chapter": "Nested data",
-  "week": 12
- },
- {
-  "id": "nested-records",
-  "title": "Lists of dictionaries",
-  "chapter": "Nested data",
-  "week": 12
- },
- {
-  "id": "nested-paths",
-  "title": "Choose the path",
-  "chapter": "Nested data",
-  "week": 12
- },
- {
-  "id": "nested-filter",
-  "title": "Filter and collect",
-  "chapter": "Nested data",
-  "week": 12
- },
- {
-  "id": "nested-json",
-  "title": "Load JSON",
-  "chapter": "Nested data",
-  "week": 12
- },
- {
-  "id": "nested-csv",
-  "title": "Read a CSV file",
-  "chapter": "Nested data",
-  "week": 12
- },
- {
-  "id": "nested-cities",
-  "title": "Warm cities",
-  "chapter": "Nested data",
-  "week": 12
- },
- {
-  "id": "review-odds",
-  "title": "Keep the odd numbers",
-  "chapter": "Final review",
-  "week": 12
- },
- {
-  "id": "review-capitalize",
-  "title": "Capitalize each word",
-  "chapter": "Final review",
-  "week": 12
- },
- {
-  "id": "review-unique",
-  "title": "Unique, in order",
-  "chapter": "Final review",
-  "week": 12
- },
- {
-  "id": "review-goal",
-  "title": "Days to the goal",
-  "chapter": "Final review",
-  "week": 12
- },
- {
-  "id": "review-word-counts",
-  "title": "Count the words in a file",
-  "chapter": "Final review",
-  "week": 12
- },
- {
-  "id": "review-busiest",
-  "title": "The busiest day",
-  "chapter": "Final review",
-  "week": 12
- }
-]
+{
+ "version": "d043bbcf",
+ "levels": [
+  {
+   "id": "assign-variable",
+   "title": "Store a value",
+   "chapter": "Values and variables",
+   "week": 2
+  },
+  {
+   "id": "value-types",
+   "title": "Types of values",
+   "chapter": "Values and variables",
+   "week": 2
+  },
+  {
+   "id": "read-int",
+   "title": "Read a number",
+   "chapter": "Values and variables",
+   "week": 2
+  },
+  {
+   "id": "fstring-hello",
+   "title": "Print with an f-string",
+   "chapter": "Values and variables",
+   "week": 2
+  },
+  {
+   "id": "augmented-assignment",
+   "title": "Update a variable",
+   "chapter": "Values and variables",
+   "week": 2
+  },
+  {
+   "id": "print-sep-end",
+   "title": "Print several values",
+   "chapter": "Values and variables",
+   "week": 2
+  },
+  {
+   "id": "import-math",
+   "title": "Use a module",
+   "chapter": "Values and variables",
+   "week": 2
+  },
+  {
+   "id": "pep8-style",
+   "title": "Style rules",
+   "chapter": "Values and variables",
+   "week": 2
+  },
+  {
+   "id": "error-kinds",
+   "title": "Kinds of errors",
+   "chapter": "Values and variables",
+   "week": 2
+  },
+  {
+   "id": "arithmetic-operators",
+   "title": "Arithmetic operators",
+   "chapter": "Expressions",
+   "week": 3
+  },
+  {
+   "id": "operator-precedence",
+   "title": "Order of operations",
+   "chapter": "Expressions",
+   "week": 3
+  },
+  {
+   "id": "minutes-seconds",
+   "title": "Minutes and seconds",
+   "chapter": "Expressions",
+   "week": 3
+  },
+  {
+   "id": "string-operators",
+   "title": "Strings and indexes",
+   "chapter": "Expressions",
+   "week": 3
+  },
+  {
+   "id": "type-conversion",
+   "title": "Convert between types",
+   "chapter": "Expressions",
+   "week": 3
+  },
+  {
+   "id": "name-the-error",
+   "title": "Which error?",
+   "chapter": "Expressions",
+   "week": 3
+  },
+  {
+   "id": "format-price",
+   "title": "Format a price",
+   "chapter": "Expressions",
+   "week": 3
+  },
+  {
+   "id": "boolean-expressions",
+   "title": "Boolean expressions",
+   "chapter": "Decisions and logic",
+   "week": 4
+  },
+  {
+   "id": "if-even-odd",
+   "title": "Even or odd",
+   "chapter": "Decisions and logic",
+   "week": 4
+  },
+  {
+   "id": "elif-letter-grade",
+   "title": "Letter grades",
+   "chapter": "Decisions and logic",
+   "week": 4
+  },
+  {
+   "id": "chained-comparison",
+   "title": "In range",
+   "chapter": "Decisions and logic",
+   "week": 4
+  },
+  {
+   "id": "nested-if",
+   "title": "Nested ifs",
+   "chapter": "Decisions and logic",
+   "week": 4
+  },
+  {
+   "id": "truthy-falsy",
+   "title": "Truthy and falsy",
+   "chapter": "Decisions and logic",
+   "week": 4
+  },
+  {
+   "id": "condition-mistakes",
+   "title": "Common mistakes",
+   "chapter": "Decisions and logic",
+   "week": 4
+  },
+  {
+   "id": "help-docs",
+   "title": "Read the documentation",
+   "chapter": "Decisions and logic",
+   "week": 4
+  },
+  {
+   "id": "function-parts",
+   "title": "Parts of a function",
+   "chapter": "Functions and tuples",
+   "week": 5
+  },
+  {
+   "id": "def-double",
+   "title": "Define a function from examples",
+   "chapter": "Functions and tuples",
+   "week": 5
+  },
+  {
+   "id": "return-vs-print",
+   "title": "Return or print?",
+   "chapter": "Functions and tuples",
+   "week": 5
+  },
+  {
+   "id": "trace-calls",
+   "title": "Follow the calls",
+   "chapter": "Functions and tuples",
+   "week": 5
+  },
+  {
+   "id": "return-boolean",
+   "title": "Return a Boolean",
+   "chapter": "Functions and tuples",
+   "week": 5
+  },
+  {
+   "id": "tuple-basics",
+   "title": "Tuples",
+   "chapter": "Functions and tuples",
+   "week": 5
+  },
+  {
+   "id": "return-tuple",
+   "title": "Return two values",
+   "chapter": "Functions and tuples",
+   "week": 5
+  },
+  {
+   "id": "local-global",
+   "title": "Local and global",
+   "chapter": "Functions and tuples",
+   "week": 5
+  },
+  {
+   "id": "docstring-fill",
+   "title": "Write a docstring",
+   "chapter": "Functions and tuples",
+   "week": 5
+  },
+  {
+   "id": "main-block",
+   "title": "Test code in a main block",
+   "chapter": "Functions and tuples",
+   "week": 5
+  },
+  {
+   "id": "list-indexes",
+   "title": "List indexes",
+   "chapter": "Lists and for loops",
+   "week": 6
+  },
+  {
+   "id": "range-enumerate",
+   "title": "Ranges and enumerate",
+   "chapter": "Lists and for loops",
+   "week": 6
+  },
+  {
+   "id": "for-each",
+   "title": "Loop over a list",
+   "chapter": "Lists and for loops",
+   "week": 6
+  },
+  {
+   "id": "accumulate-sum",
+   "title": "Add them up",
+   "chapter": "Lists and for loops",
+   "week": 6
+  },
+  {
+   "id": "loop-indexes",
+   "title": "Loop over the indexes",
+   "chapter": "Lists and for loops",
+   "week": 6
+  },
+  {
+   "id": "double-in-place",
+   "title": "Change every element",
+   "chapter": "Lists and for loops",
+   "week": 6
+  },
+  {
+   "id": "filter-odds",
+   "title": "Keep only the odds",
+   "chapter": "Lists and for loops",
+   "week": 6
+  },
+  {
+   "id": "in-place-or-new",
+   "title": "In place or new list?",
+   "chapter": "Lists and for loops",
+   "week": 6
+  },
+  {
+   "id": "find-largest",
+   "title": "Find the largest",
+   "chapter": "Lists and for loops",
+   "week": 6
+  },
+  {
+   "id": "list-functions",
+   "title": "Handy list functions",
+   "chapter": "Lists and for loops",
+   "week": 6
+  },
+  {
+   "id": "hints-fill",
+   "title": "Add type hints",
+   "chapter": "Type hints",
+   "week": 7
+  },
+  {
+   "id": "hints-containers",
+   "title": "Hints for containers",
+   "chapter": "Type hints",
+   "week": 7
+  },
+  {
+   "id": "hints-is-teen",
+   "title": "Write a function with hints",
+   "chapter": "Type hints",
+   "week": 7
+  },
+  {
+   "id": "count-negatives",
+   "title": "Count the matches",
+   "chapter": "Type hints",
+   "week": 7
+  },
+  {
+   "id": "assert-basics",
+   "title": "What assert does",
+   "chapter": "Testing with assert",
+   "week": 7
+  },
+  {
+   "id": "write-assert",
+   "title": "Write an assert",
+   "chapter": "Testing with assert",
+   "week": 7
+  },
+  {
+   "id": "failing-asserts",
+   "title": "Which tests fail?",
+   "chapter": "Testing with assert",
+   "week": 7
+  },
+  {
+   "id": "edge-cases",
+   "title": "Test the edge cases",
+   "chapter": "Testing with assert",
+   "week": 7
+  },
+  {
+   "id": "loop-string",
+   "title": "Loop over a string",
+   "chapter": "Strings and characters",
+   "week": 8
+  },
+  {
+   "id": "char-tests",
+   "title": "Testing characters",
+   "chapter": "Strings and characters",
+   "week": 8
+  },
+  {
+   "id": "count-vowels",
+   "title": "Count the vowels",
+   "chapter": "Strings and characters",
+   "week": 8
+  },
+  {
+   "id": "helper-function",
+   "title": "Use a helper function",
+   "chapter": "Strings and characters",
+   "week": 8
+  },
+  {
+   "id": "search-digit",
+   "title": "Search a string",
+   "chapter": "Strings and characters",
+   "week": 8
+  },
+  {
+   "id": "reverse-string",
+   "title": "Build a string",
+   "chapter": "Strings and characters",
+   "week": 8
+  },
+  {
+   "id": "compare-neighbors",
+   "title": "Compare neighbors",
+   "chapter": "Strings and characters",
+   "week": 8
+  },
+  {
+   "id": "remove-vowels",
+   "title": "Remove the vowels",
+   "chapter": "Strings and characters",
+   "week": 8
+  },
+  {
+   "id": "dict-lookup",
+   "title": "Look up and change",
+   "chapter": "Counting with dictionaries",
+   "week": 8
+  },
+  {
+   "id": "keys-values",
+   "title": "Keys and values",
+   "chapter": "Counting with dictionaries",
+   "week": 8
+  },
+  {
+   "id": "tally-letters",
+   "title": "Tally the letters",
+   "chapter": "Counting with dictionaries",
+   "week": 8
+  },
+  {
+   "id": "missing-keys",
+   "title": "Missing keys",
+   "chapter": "Counting with dictionaries",
+   "week": 8
+  },
+  {
+   "id": "while-parts",
+   "title": "Three parts of a loop",
+   "chapter": "While loops and random",
+   "week": 9
+  },
+  {
+   "id": "trace-while",
+   "title": "Trace a while loop",
+   "chapter": "While loops and random",
+   "week": 9
+  },
+  {
+   "id": "while-goal",
+   "title": "Until the goal",
+   "chapter": "While loops and random",
+   "week": 9
+  },
+  {
+   "id": "validate-input",
+   "title": "Ask until valid",
+   "chapter": "While loops and random",
+   "week": 9
+  },
+  {
+   "id": "random-basics",
+   "title": "Random numbers",
+   "chapter": "While loops and random",
+   "week": 9
+  },
+  {
+   "id": "roll-until-six",
+   "title": "Roll until six",
+   "chapter": "While loops and random",
+   "week": 9
+  },
+  {
+   "id": "while-true-break",
+   "title": "Loop until done",
+   "chapter": "While loops and random",
+   "week": 9
+  },
+  {
+   "id": "break-for",
+   "title": "Break out of a for loop",
+   "chapter": "While loops and random",
+   "week": 9
+  },
+  {
+   "id": "continue-skip",
+   "title": "Skip the rest",
+   "chapter": "While loops and random",
+   "week": 9
+  },
+  {
+   "id": "for-or-while",
+   "title": "For or while?",
+   "chapter": "While loops and random",
+   "week": 9
+  },
+  {
+   "id": "set-basics",
+   "title": "Sets of values",
+   "chapter": "Sets and membership",
+   "week": 9
+  },
+  {
+   "id": "list-or-set",
+   "title": "List or set?",
+   "chapter": "Sets and membership",
+   "week": 9
+  },
+  {
+   "id": "count-distinct",
+   "title": "Count the distinct words",
+   "chapter": "Sets and membership",
+   "week": 9
+  },
+  {
+   "id": "first-repeat",
+   "title": "First repeated word",
+   "chapter": "Sets and membership",
+   "week": 9
+  },
+  {
+   "id": "input-until-repeat",
+   "title": "Stop at a repeat",
+   "chapter": "Sets and membership",
+   "week": 9
+  },
+  {
+   "id": "slice-basics",
+   "title": "Slices",
+   "chapter": "Slicing and string methods",
+   "week": 10
+  },
+  {
+   "id": "slice-fill",
+   "title": "Fill in the slices",
+   "chapter": "Slicing and string methods",
+   "week": 10
+  },
+  {
+   "id": "split-fields",
+   "title": "Split a line into fields",
+   "chapter": "Slicing and string methods",
+   "week": 10
+  },
+  {
+   "id": "string-methods",
+   "title": "More string methods",
+   "chapter": "Slicing and string methods",
+   "week": 10
+  },
+  {
+   "id": "function-vs-method",
+   "title": "Functions and methods",
+   "chapter": "Slicing and string methods",
+   "week": 10
+  },
+  {
+   "id": "join-strings",
+   "title": "Join a list into a string",
+   "chapter": "Slicing and string methods",
+   "week": 10
+  },
+  {
+   "id": "initials",
+   "title": "Initials",
+   "chapter": "Slicing and string methods",
+   "week": 10
+  },
+  {
+   "id": "strings-immutable",
+   "title": "Strings don't change",
+   "chapter": "Slicing and string methods",
+   "week": 10
+  },
+  {
+   "id": "list-aliasing",
+   "title": "Lists do change",
+   "chapter": "Slicing and string methods",
+   "week": 10
+  },
+  {
+   "id": "read-file",
+   "title": "Read a file",
+   "chapter": "File I/O",
+   "week": 10
+  },
+  {
+   "id": "parse-fields",
+   "title": "Read the fields",
+   "chapter": "File I/O",
+   "week": 10
+  },
+  {
+   "id": "with-fill",
+   "title": "Fill in a with statement",
+   "chapter": "File I/O",
+   "week": 10
+  },
+  {
+   "id": "write-file",
+   "title": "Write a file",
+   "chapter": "File I/O",
+   "week": 10
+  },
+  {
+   "id": "append-file",
+   "title": "Append to a file",
+   "chapter": "File I/O",
+   "week": 10
+  },
+  {
+   "id": "try-except",
+   "title": "Catch an error",
+   "chapter": "File I/O",
+   "week": 10
+  },
+  {
+   "id": "file-not-found",
+   "title": "A missing file",
+   "chapter": "File I/O",
+   "week": 10
+  },
+  {
+   "id": "skip-bad-data",
+   "title": "Skip the bad data",
+   "chapter": "File I/O",
+   "week": 10
+  },
+  {
+   "id": "count-long-words",
+   "title": "Count the long words",
+   "chapter": "File I/O",
+   "week": 10
+  },
+  {
+   "id": "set-or-dict",
+   "title": "Set or dictionary?",
+   "chapter": "Dictionaries in depth",
+   "week": 11
+  },
+  {
+   "id": "loop-dict",
+   "title": "Loop over a dictionary",
+   "chapter": "Dictionaries in depth",
+   "week": 11
+  },
+  {
+   "id": "dict-methods",
+   "title": "Dictionary methods",
+   "chapter": "Dictionaries in depth",
+   "week": 11
+  },
+  {
+   "id": "tally-get",
+   "title": "Tally with get",
+   "chapter": "Dictionaries in depth",
+   "week": 11
+  },
+  {
+   "id": "most-common",
+   "title": "The most common",
+   "chapter": "Dictionaries in depth",
+   "week": 11
+  },
+  {
+   "id": "group-lists",
+   "title": "Group into lists",
+   "chapter": "Dictionaries in depth",
+   "week": 11
+  },
+  {
+   "id": "read-comprehension",
+   "title": "Read a comprehension",
+   "chapter": "Comprehensions",
+   "week": 11
+  },
+  {
+   "id": "comprehension-filter",
+   "title": "Keep the odds again",
+   "chapter": "Comprehensions",
+   "week": 11
+  },
+  {
+   "id": "comprehension-map",
+   "title": "Transform every element",
+   "chapter": "Comprehensions",
+   "week": 11
+  },
+  {
+   "id": "set-comprehension",
+   "title": "A set comprehension",
+   "chapter": "Comprehensions",
+   "week": 11
+  },
+  {
+   "id": "dict-comprehension",
+   "title": "A dictionary comprehension",
+   "chapter": "Comprehensions",
+   "week": 11
+  },
+  {
+   "id": "comprehension-fill",
+   "title": "Rewrite a loop",
+   "chapter": "Comprehensions",
+   "week": 11
+  },
+  {
+   "id": "loop-or-comprehension",
+   "title": "Loop or comprehension?",
+   "chapter": "Comprehensions",
+   "week": 11
+  },
+  {
+   "id": "list-of-lists",
+   "title": "Lists of lists",
+   "chapter": "Nested data",
+   "week": 12
+  },
+  {
+   "id": "nested-loops",
+   "title": "Loops inside loops",
+   "chapter": "Nested data",
+   "week": 12
+  },
+  {
+   "id": "row-totals",
+   "title": "Row totals",
+   "chapter": "Nested data",
+   "week": 12
+  },
+  {
+   "id": "list-of-dicts",
+   "title": "Lists of dictionaries",
+   "chapter": "Nested data",
+   "week": 12
+  },
+  {
+   "id": "nested-paths",
+   "title": "Choose the path",
+   "chapter": "Nested data",
+   "week": 12
+  },
+  {
+   "id": "filter-records",
+   "title": "Filter and collect",
+   "chapter": "Nested data",
+   "week": 12
+  },
+  {
+   "id": "json-load",
+   "title": "Load JSON",
+   "chapter": "Nested data",
+   "week": 12
+  },
+  {
+   "id": "csv-records",
+   "title": "Read a CSV file",
+   "chapter": "Nested data",
+   "week": 12
+  },
+  {
+   "id": "warm-cities",
+   "title": "Warm cities",
+   "chapter": "Nested data",
+   "week": 12
+  },
+  {
+   "id": "review-keep-odds",
+   "title": "Keep the odd numbers",
+   "chapter": "Final review",
+   "week": 12
+  },
+  {
+   "id": "review-capitalize",
+   "title": "Capitalize each word",
+   "chapter": "Final review",
+   "week": 12
+  },
+  {
+   "id": "review-unique",
+   "title": "Unique, in order",
+   "chapter": "Final review",
+   "week": 12
+  },
+  {
+   "id": "review-days-to-goal",
+   "title": "Days to the goal",
+   "chapter": "Final review",
+   "week": 12
+  },
+  {
+   "id": "review-word-counts",
+   "title": "Count the words in a file",
+   "chapter": "Final review",
+   "week": 12
+  },
+  {
+   "id": "review-busiest-day",
+   "title": "The busiest day",
+   "chapter": "Final review",
+   "week": 12
+  }
+ ]
+}

@@ -7,7 +7,7 @@ week: 7
 An assert statement checks that a function gives the result you expect.
 
 ## What assert does
-id: tests-assert
+id: assert-basics
 type: choose
 
 An **assert statement** checks a condition: `assert double(5) == 10`.
@@ -68,7 +68,7 @@ Check results with assert.
 - **expected value**: the correct answer, worked out by hand, that a test compares against.
 
 ## Write an assert
-id: tests-write
+id: write-assert
 type: write
 lines: 1
 require: assert, double
@@ -111,7 +111,7 @@ assert double(5) == 10
 Assert that a call returns the expected value.
 
 ## Which tests fail?
-id: tests-failing
+id: failing-asserts
 type: click
 
 A failing test means the function has a bug, as long as the expected value is right.
@@ -152,7 +152,7 @@ return count      # after the loop
 Trace each test by hand.
 
 ## Test the edge cases
-id: tests-edge
+id: edge-cases
 type: write
 require: assert, count_evens
 

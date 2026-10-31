@@ -7,7 +7,7 @@ week: 9
 A set holds values without duplicates, and answers "have I seen this?" quickly.
 
 ## Sets of values
-id: sets-basics
+id: set-basics
 type: predict
 
 A **set** is a collection with no **duplicates** and no order.
@@ -51,7 +51,7 @@ Make a set, and add to it.
 - **duplicate**: a value that appears more than once.
 
 ## List or set?
-id: sets-list-or-set
+id: list-or-set
 type: choose
 
 Lists and sets both hold many values, but they suit different jobs:
@@ -94,7 +94,7 @@ Ask: do order and repeats matter? If not, and you mostly ask "is it there?", use
 Choose between a list and a set.
 
 ## Count the distinct words
-id: sets-distinct
+id: count-distinct
 type: write
 require: set
 
@@ -137,7 +137,7 @@ count = len(set(words))
 Count the different values.
 
 ## First repeated word
-id: sets-seen
+id: first-repeat
 type: write
 require: for, set, add
 
@@ -185,7 +185,7 @@ Keep track of what you've already seen.
 - **already seen**: the pattern of keeping a set of the values a loop has passed, to spot repeats.
 
 ## Stop at a repeat
-id: sets-repeat
+id: input-until-repeat
 type: write
 require: while, input, add
 

@@ -7,7 +7,7 @@ week: 8
 A for loop can step through a string one character at a time.
 
 ## Loop over a string
-id: chars-loop
+id: loop-string
 type: predict
 
 A string is a **sequence** of characters, so a for loop can go through it just like a list.
@@ -39,7 +39,7 @@ Loop over the characters of a string.
 - **character**: one letter, digit, space, or symbol in a string.
 
 ## Testing characters
-id: chars-tests
+id: char-tests
 type: predict
 
 Strings have methods that test what kind of characters they hold.
@@ -76,7 +76,7 @@ text.splitlines()  # a list of lines
 Test and split text.
 
 ## Count the vowels
-id: chars-count-vowels
+id: count-vowels
 type: write
 require: for
 
@@ -120,7 +120,7 @@ Count the characters that pass a test.
 - **membership**: whether a value is in a sequence, tested with `in`.
 
 ## Use a helper function
-id: chars-helper
+id: helper-function
 type: write
 require: is_vowel, for
 
@@ -176,7 +176,7 @@ Call a helper function instead of repeating its code.
 - **decomposition**: splitting a problem into smaller functions, each with one job.
 
 ## Search a string
-id: chars-has-digit
+id: search-digit
 type: write
 require: for, isdigit
 
@@ -229,7 +229,7 @@ Search, and stop when you find it.
 - **search**: look through a sequence for an element that passes a test, stopping when you find one.
 
 ## Build a string
-id: chars-reverse
+id: reverse-string
 type: write
 require: for
 forbid: ::, reversed
@@ -275,7 +275,7 @@ for ch in word:
 Build up a new string.
 
 ## Compare neighbors
-id: chars-doubles
+id: compare-neighbors
 type: write
 require: range, len
 
@@ -321,7 +321,7 @@ for i in range(len(word) - 1):
 Compare each element with the next one.
 
 ## Remove the vowels
-id: chars-remove-vowels
+id: remove-vowels
 type: write
 require: for
 

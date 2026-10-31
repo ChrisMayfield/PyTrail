@@ -7,7 +7,7 @@ week: 12
 Real data is containers inside containers: lists of dictionaries, dictionaries of lists, and so on.
 
 ## Lists of lists
-id: nested-grid
+id: list-of-lists
 type: predict
 
 A list can hold other lists, which is a natural way to store a grid or a table.
@@ -78,7 +78,7 @@ Nested loops: the inner loop runs fully each time.
 - **nested loop**: a loop inside the body of another loop.
 
 ## Row totals
-id: nested-rows
+id: row-totals
 type: write
 require: for
 forbid: sum
@@ -123,7 +123,7 @@ for row in grid:
 Compute a result for each row.
 
 ## Lists of dictionaries
-id: nested-records
+id: list-of-dicts
 type: predict
 
 A list of dictionaries is the most common shape for data: each dictionary is one **record**, and every record has the same keys.
@@ -218,7 +218,7 @@ Build a path one step at a time.
 - **path**: the sequence of keys and indexes that leads to a value inside nested data.
 
 ## Filter and collect
-id: nested-filter
+id: filter-records
 type: write
 require: for
 
@@ -264,7 +264,7 @@ Filter records and collect a field.
 - **project**: take one field from each record, such as just the titles.
 
 ## Load JSON
-id: nested-json
+id: json-load
 type: write
 require: import json, json.load
 
@@ -319,7 +319,7 @@ Load nested data from a JSON file.
 - **JSON**: a text format for nested data that maps to Python dictionaries, lists, strings, numbers, Booleans, and `None`.
 
 ## Read a CSV file
-id: nested-csv
+id: csv-records
 type: write
 require: open, split
 
@@ -374,7 +374,7 @@ Read a CSV file into records.
 - **header**: the first line of a CSV file, which names the columns.
 
 ## Warm cities
-id: nested-cities
+id: warm-cities
 type: write
 require: for
 

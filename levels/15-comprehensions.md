@@ -7,7 +7,7 @@ week: 11
 A comprehension builds a list, set, or dictionary in a single line.
 
 ## Read a comprehension
-id: comps-read
+id: read-comprehension
 type: predict
 
 A **list comprehension** is a short way to write the "build a new list in a loop" pattern:
@@ -56,7 +56,7 @@ List, set, and dictionary comprehensions.
 - **dictionary comprehension**: `{key: value for ...}`, building a dictionary.
 
 ## Keep the odds again
-id: comps-filter
+id: comprehension-filter
 type: write
 lines: 1
 require: for
@@ -100,7 +100,7 @@ odds = [n for n in nums if n % 2 == 1]
 Filter with a comprehension.
 
 ## Transform every element
-id: comps-map
+id: comprehension-map
 type: write
 lines: 1
 require: for
@@ -146,7 +146,7 @@ Transform every element.
 - **transform**: compute a new value from each element, keeping one result per element.
 
 ## A set comprehension
-id: comps-set
+id: set-comprehension
 type: write
 lines: 1
 require: for
@@ -181,7 +181,7 @@ firsts = {w[0] for w in words}
 Build a set in one line.
 
 ## A dictionary comprehension
-id: comps-dict
+id: dict-comprehension
 type: write
 lines: 1
 require: for
@@ -216,7 +216,7 @@ sizes = {w: len(w) for w in words}
 Build a dictionary in one line.
 
 ## Rewrite a loop
-id: comps-rewrite
+id: comprehension-fill
 type: fill
 
 Every comprehension can be written as a loop, and many short loops can be written as a comprehension.
@@ -269,7 +269,7 @@ The first blank is what the loop appends. The second blank is the loop's if cond
 Turn a filtering loop into a comprehension.
 
 ## Loop or comprehension?
-id: comps-when
+id: loop-or-comprehension
 type: choose
 
 A comprehension is clearer than a loop when it **builds a new collection** from another one, with at most a simple filter.

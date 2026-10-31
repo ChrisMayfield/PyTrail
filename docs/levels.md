@@ -12,7 +12,7 @@ week: 6
 ---
 
 ## Keep only the odds
-id: lists-filter
+id: filter-odds
 type: write
 require: for, append
 
@@ -50,9 +50,10 @@ One-line caption for the reference page.
 ````
 
 A chapter's `week` is the week of the course it reviews (an integer), and the text after the front matter
-is a one-sentence introduction shown in the toolbox. Level ids start with the chapter id and **must never
-change** once students have started, because saved progress and the autograder use them. Titles, wording,
-and order can change freely; to insert a level, add its section where it belongs.
+is a one-sentence introduction shown in the toolbox.
+
+A level's id describes the level itself (lowercase words and hyphens, such as `filter-odds`), not where it
+is, so levels and chapters can be moved and reordered freely. Ids must be unique across all chapters.
 
 Every level needs `### Task`, `### Hint`, and `### Toolbox`; `### Terms` is optional. The rest depends
 on `type`:
@@ -93,8 +94,8 @@ expect("odds when nums is [2, 4]", odds, [])
 ```
 
 After changing levels, run `python build.py` and `pytest`; for a new kind of level or a change to
-`app.js`, also run `node check_browser.mjs`. If any level is added, removed, or renamed, rebuild and
-republish the autograder too (see [grading.md](grading.md#gradescope)).
+`app.js`, also run `node check_browser.mjs`. Then rebuild the autograder (see
+[grading.md](grading.md#gradescope)); `pytest` fails until you do.
 
 ## Matching the course
 
@@ -111,3 +112,20 @@ Levels should use the idioms students saw in class, up to the week of their chap
 - Tests use `assert f(x) == expected`, `assert f(x)`, and `assert not f(x)`, never `== True`.
 
 Checks themselves may use anything, since students never see them.
+
+## Changing released levels
+
+Saved progress and progress files refer to levels by id, so once students have started:
+
+- **Rewording a level, fixing its checks, or moving it** (within or between chapters) is always safe. A
+  student who has finished a level keeps it, even if its checks become stricter.
+- **Renaming a level** needs `formerly: old-id` under its heading. The app moves a student's saved record to
+  the new id, and the autograder and Progress → Load accept the old id in older files. Keep the `formerly:`
+  line for good.
+- **Removing a level:** add `retired` after its id in `levels/released.txt`. It stops counting, and students'
+  records of it are ignored.
+- **Adding a level** needs nothing special, but it slightly lowers everyone's score until they finish it.
+
+`levels/released.txt` lists every level id that `build.py` has ever built, and only grows. The build (and
+`pytest`) fails if one of those ids disappears without a `formerly:` or `retired`. A level that was never
+published can simply be deleted, along with its line in `released.txt`.

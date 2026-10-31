@@ -7,7 +7,7 @@ week: 10
 Programs read data from files and write their results to files.
 
 ## Read a file
-id: files-count
+id: read-file
 type: write
 require: with, open, for
 forbid: readlines
@@ -61,7 +61,7 @@ Read a file line by line.
 - **with statement**: a block that closes the file automatically when it ends.
 
 ## Read the fields
-id: files-parse
+id: parse-fields
 type: write
 require: open, strip, split
 
@@ -109,7 +109,7 @@ for line in file:
 Split each line into fields.
 
 ## Fill in a with statement
-id: files-fill
+id: with-fill
 type: fill
 
 Every file program has the same shape: `open` the file with a mode, name the file object in a `with` statement, and call its methods inside the block.
@@ -154,7 +154,7 @@ with open("colors.txt", "w") as file:
 The parts of a with statement.
 
 ## Write a file
-id: files-write
+id: write-file
 type: write
 require: open, write
 
@@ -209,7 +209,7 @@ Write lines to a file.
 - **append mode**: opening a file with `"a"`, which writes after what is already there.
 
 ## Append to a file
-id: files-append
+id: append-file
 type: predict
 
 Opening a file in write mode `"w"` erases whatever was in it.
@@ -244,7 +244,7 @@ with open("log.txt", "a") as file:
 Add to the end of a file.
 
 ## Catch an error
-id: files-try
+id: try-except
 type: predict
 
 A **try statement** lets a program handle an error instead of crashing.
@@ -291,7 +291,7 @@ Handle an error instead of crashing.
 - **exception**: an error raised while the program runs, which a try statement can catch.
 
 ## A missing file
-id: files-missing
+id: file-not-found
 type: write
 require: try, except FileNotFoundError
 
@@ -342,7 +342,7 @@ except FileNotFoundError:
 Handle a file that doesn't exist.
 
 ## Skip the bad data
-id: files-bad-data
+id: skip-bad-data
 type: write
 require: try, except ValueError
 
@@ -397,7 +397,7 @@ Skip lines that aren't numbers.
 - **pass statement**: a statement that does nothing, used where Python needs a statement but there's nothing to do.
 
 ## Count the long words
-id: files-long-words
+id: count-long-words
 type: write
 require: open, split
 

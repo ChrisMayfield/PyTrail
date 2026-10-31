@@ -2,7 +2,6 @@
 "use strict";
 
 const APP = "python-refresher";
-const VERSION = "2026.10.30";
 const STORE = "python-refresher";
 const SALT = "cs149:python-refresher:v1";   // must match the autograder
 const SHOW_AFTER = 3;        // wrong attempts before "Show me" appears
@@ -20,6 +19,9 @@ CHAPTERS.forEach((chapter, ci) => chapter.levels.forEach((level, li) => {
   LEVELS.push(level);
 }));
 const BY_ID = Object.fromEntries(LEVELS.map(level => [level.id, level]));
+// Renamed levels list their old ids, so saved progress and progress files can follow them
+const RENAMED = Object.fromEntries(LEVELS.flatMap(level => (level.formerly || []).map(old => [old, level.id])));
+const FORMAT = 2;   // of the saved progress; migrate() brings older saves up to date
 
 const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true">
   <g fill="none" stroke-linecap="round">
@@ -58,13 +60,24 @@ function randomId() {
 }
 
 function freshState() {
-  return { app: APP, install: randomId(), created: iso(), student: { name: "", eid: "" }, current: null, levels: {}, days: [], active_ms: 0 };
+  return { app: APP, format: FORMAT, install: randomId(), created: iso(), student: { name: "", eid: "" }, current: null, levels: {}, days: [], active_ms: 0 };
+}
+
+/** Bring saved progress up to date: move the records of renamed levels to their new ids. */
+function migrate(saved) {
+  for (const [old, id] of Object.entries(RENAMED)) {
+    if (saved.levels[old] && !saved.levels[id]) saved.levels[id] = saved.levels[old];
+    delete saved.levels[old];
+  }
+  if (RENAMED[saved.current]) saved.current = RENAMED[saved.current];
+  saved.format = FORMAT;
+  return saved;
 }
 
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE));
-    if (saved && saved.app === APP) return saved;
+    if (saved && saved.app === APP) return migrate(saved);
   } catch (e) { /* no saved progress */ }
   return freshState();
 }
@@ -309,6 +322,10 @@ let busy = false;
 
 function renderLevel(level) {
   const r = rec(level.id);
+  if (r.draftType !== level.type) {   // a draft for another type of level is no use
+    r.draft = null;
+    r.draftType = level.type;
+  }
   state.current = level.id;
   save();
   current.level = level;
@@ -550,7 +567,7 @@ function writeSpace(level, r, el) {
 const SENTINEL = "BLANKXQZ";
 
 function fillSpace(level, r, el) {
-  const values = Array.isArray(r.draft) ? r.draft.slice() : level.blanks.map(() => "");
+  const values = level.blanks.map((_, i) => (Array.isArray(r.draft) && typeof r.draft[i] === "string" ? r.draft[i] : ""));
   let k = 0;
   const html = highlight(level.code.split("___").join(SENTINEL)).replace(new RegExp(SENTINEL, "g"), () => {
     const i = k++;
@@ -653,7 +670,7 @@ function predictSpace(level, r, el) {
   const items = level.items;
   const draft = r.draft && typeof r.draft === "object" ? r.draft : null;
   if (items) {
-    const values = draft && Array.isArray(draft) ? draft.slice() : items.map(() => "");
+    const values = items.map((_, i) => (Array.isArray(draft) && typeof draft[i] === "string" ? draft[i] : ""));
     el.innerHTML = `${level.code ? `<div><div class="label">Code</div>${codeBlock(level.code)}</div>` : ""}
       <div><div class="label">${level.code ? "After this code runs, what is the value of each expression?" : "Expression and value"}</div>
       <div class="items">${items.map((item, i) => `<div class="item">
@@ -793,7 +810,10 @@ function clickSpace(level, r, el) {
 }
 
 function chooseSpace(level, r, el) {
-  const chosen = Array.isArray(r.draft) ? r.draft.slice() : level.questions.map(() => null);
+  const chosen = level.questions.map((q, i) => {
+    const c = Array.isArray(r.draft) ? r.draft[i] : null;
+    return Number.isInteger(c) && c < q.options.length ? c : null;
+  });
   el.innerHTML = `<div class="questions">${level.questions.map((q, qi) => `<div class="question" data-q="${qi}">
       <div class="prompt prose">${q.prompt}</div>
       <div class="options" role="group">${q.options.map((o, oi) => `<button type="button" class="option" data-o="${oi}"
@@ -889,7 +909,7 @@ async function exportData() {
   }
   const data = {
     app: APP,
-    version: VERSION,
+    version: LEVELS_VERSION,
     student: { name: state.student.name, eid: state.student.eid },
     install: state.install,
     created: state.created,
@@ -909,7 +929,8 @@ async function exportData() {
 function importData(data) {
   if (!data || data.app !== APP || typeof data.levels !== "object") throw new Error("This isn't a Python Refresher progress file.");
   let taken = 0;
-  for (const [id, lv] of Object.entries(data.levels)) {
+  for (const [saved, lv] of Object.entries(data.levels)) {
+    const id = RENAMED[saved] || saved;
     if (!BY_ID[id]) continue;
     const mine = state.levels[id];
     const attempts = Array.isArray(lv.attempts) ? lv.attempts : [];

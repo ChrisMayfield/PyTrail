@@ -7,7 +7,7 @@ week: 3
 Expressions combine values with operators to compute new values.
 
 ## Arithmetic operators
-id: expr-operators
+id: arithmetic-operators
 type: predict
 
 An **expression** combines values and **operators** to compute a new value.
@@ -62,7 +62,7 @@ Division, floor division, remainder, and exponent.
 - **remainder**: what is left over after floor division, computed with `%` (also called modulo).
 
 ## Order of operations
-id: expr-precedence
+id: operator-precedence
 type: predict
 
 When an expression has several operators, Python follows the **order of operations** (also called **precedence**), as in math:
@@ -102,7 +102,7 @@ Use parentheses to control the order.
 - **precedence**: the order in which Python applies operators in an expression.
 
 ## Minutes and seconds
-id: expr-seconds
+id: minutes-seconds
 type: write
 require: //, %
 
@@ -162,7 +162,7 @@ seconds = total_seconds % 60
 Split a quantity into whole groups and the rest.
 
 ## Strings and indexes
-id: expr-strings
+id: string-operators
 type: predict
 
 Some operators work on strings too.
@@ -214,7 +214,7 @@ Index into a string.
 - **index**: the position of a character in a string, counting from 0.
 
 ## Convert between types
-id: expr-convert
+id: type-conversion
 type: predict
 
 You often need to convert a value from one type to another:
@@ -257,7 +257,7 @@ Convert between types.
 - **type conversion**: making a value of one type from a value of another, as `int("42")` does.
 
 ## Which error?
-id: expr-which-error
+id: name-the-error
 type: choose
 
 When Python can't evaluate an expression, the name of the error tells you why:
@@ -332,7 +332,7 @@ Read the error's name first.
 - **exception**: an error raised while a program runs, such as `TypeError` or `ValueError`.
 
 ## Format a price
-id: expr-format
+id: format-price
 type: write
 lines: 1
 require: f"|f', .2f

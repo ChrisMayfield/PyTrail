@@ -7,7 +7,7 @@ week: 6
 A list holds many values, and a for loop does something with each of them.
 
 ## List indexes
-id: lists-index
+id: list-indexes
 type: predict
 
 A **list** is a sequence of values in square brackets: `[8, 3, 5, 1]`.
@@ -49,7 +49,7 @@ Index into a list.
 - **element**: one of the values in a list.
 
 ## Ranges and enumerate
-id: lists-range
+id: range-enumerate
 type: predict
 
 `range(start, stop, step)` produces a sequence of integers from `start` up to, but **not including**, `stop`.
@@ -93,7 +93,7 @@ Count with a range, or number the elements with enumerate.
 - **enumerate**: a built-in function that pairs each element of a sequence with its index.
 
 ## Loop over a list
-id: lists-print-each
+id: for-each
 type: write
 require: for
 
@@ -152,7 +152,7 @@ Do something with each element.
 - **iteration**: one run of a loop's body.
 
 ## Add them up
-id: lists-sum
+id: accumulate-sum
 type: write
 require: for
 forbid: sum
@@ -216,7 +216,7 @@ Accumulate a sum (or use `sum(nums)`).
 - **initialize**: give a variable its first value, before a loop uses it.
 
 ## Loop over the indexes
-id: lists-indexes
+id: loop-indexes
 type: write
 require: range, len
 forbid: enumerate
@@ -271,7 +271,7 @@ for i in range(len(fruits)):
 Loop over the indexes of a list.
 
 ## Change every element
-id: lists-double
+id: double-in-place
 type: write
 require: range, len
 
@@ -322,7 +322,7 @@ for i in range(len(nums)):
 Change every element in place.
 
 ## Keep only the odds
-id: lists-filter
+id: filter-odds
 type: write
 require: for, append
 
@@ -390,7 +390,7 @@ Filter: build a new list of the elements that pass a test.
 - **method**: a function that belongs to a value and is called with dot notation, as in `nums.append(4)`.
 
 ## In place or new list?
-id: lists-in-place
+id: in-place-or-new
 type: choose
 
 Lists are **mutable**: some operations change a list **in place**, and others leave it alone and make a new value.
@@ -454,7 +454,7 @@ Change a list in place.
 - **in place**: changing the existing list rather than making a new one.
 
 ## Find the largest
-id: lists-largest
+id: find-largest
 type: write
 require: for
 forbid: max
@@ -516,7 +516,7 @@ Keep the best so far (or use `max(nums)`).
 - **best so far**: a variable that holds the best element seen so far in a loop.
 
 ## Handy list functions
-id: lists-functions
+id: list-functions
 type: predict
 
 Many list jobs already have a built-in function or method:

@@ -9,6 +9,7 @@ import copy
 import importlib.util
 import os
 import re
+import zipfile
 
 import pytest
 
@@ -19,7 +20,7 @@ SPEC.loader.exec_module(grader)
 
 SAMPLE = grader.load("python-refresher.json")
 # Levels added since the sample was made would count as unfinished, so score only the ones in it
-LEVELS = [level for level in grader.load("levels.json") if level["id"] in SAMPLE["levels"]]
+LEVELS = [level for level in grader.LEVELS if level["id"] in SAMPLE["levels"]]
 
 
 def signed(data):
@@ -120,10 +121,24 @@ def test_docs_table_is_current():
     # docs/grading.md lists the score for finishing every level taught before each quiz
     with open(os.path.join(HERE, "docs", "grading.md"), encoding="utf-8") as file:
         rows = re.findall(r"^\| Quiz \d \| [\d–]+ \| (\d+) \| ([\d.]+) \|$", file.read(), re.M)
-    levels = grader.load("levels.json")
+    levels = grader.LEVELS
     for weeks, (count, score) in zip((3, 5, 8, 10, 12), rows):
         expected = sum(level["week"] <= weeks for level in levels)
         assert int(count) == expected, "rerun the table in docs/grading.md; the level counts changed"
         assert float(score) == round(expected * grader.TOTAL / len(levels), 1)
     assert len(rows) == 5
 
+
+def test_renamed_levels_keep_their_credit(data):
+    # A file from before a level was renamed still counts, under the level's old id
+    level = dict(LEVELS[0], id="new-name", formerly=[LEVELS[0]["id"]])
+    assert grader.achievement(data, [level] + LEVELS[1:])[0] == len(LEVELS)
+
+
+def test_published_zip_is_current():
+    # Rebuild the zip (see docs/grading.md) whenever the grader or the levels change
+    path = os.path.join(HERE, "..", "..", "website", "docs", "graders", "autograder_refresher.zip")
+    with zipfile.ZipFile(path) as published:
+        for name in ("test_python_refresher.py", "levels.json"):
+            with open(os.path.join(HERE, "grader", name), "rb") as file:
+                assert published.read(name) == file.read(), f"the published zip has an old {name}"

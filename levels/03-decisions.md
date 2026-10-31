@@ -7,7 +7,7 @@ week: 4
 Boolean expressions and if statements let a program choose what to do.
 
 ## Boolean expressions
-id: logic-booleans
+id: boolean-expressions
 type: predict
 
 A **Boolean expression** evaluates to `True` or `False`.
@@ -57,7 +57,7 @@ Compare values and combine conditions.
 - **short-circuit**: stopping as soon as the result of `and` or `or` is known.
 
 ## Even or odd
-id: logic-even-odd
+id: if-even-odd
 type: write
 require: if, else
 
@@ -127,7 +127,7 @@ Choose between two branches.
 - **body**: the indented block of code under a line that ends with a colon.
 
 ## Letter grades
-id: logic-grade
+id: elif-letter-grade
 type: write
 require: elif
 
@@ -215,7 +215,7 @@ Choose one of several branches.
 - **mutually exclusive**: only one of the branches can run.
 
 ## In range
-id: logic-range
+id: chained-comparison
 type: write
 lines: 1
 forbid: if
@@ -287,7 +287,7 @@ Store the result of a condition.
 - **inclusive**: including the endpoints, so 1 and 10 count as between 1 and 10.
 
 ## Nested ifs
-id: logic-nested
+id: nested-if
 type: predict
 
 An if statement can go inside the body of another one.
@@ -328,7 +328,7 @@ Put a decision inside a decision.
 - **nested**: placed inside the body of another statement.
 
 ## Truthy and falsy
-id: logic-truthy
+id: truthy-falsy
 type: click
 
 A condition doesn't have to be a `bool`.
@@ -369,7 +369,7 @@ Falsy: `False`, `None`, `0`, `0.0`, `""`, `[]`.
 - **truthy**: treated as `True` in a condition.
 
 ## Common mistakes
-id: logic-mistakes
+id: condition-mistakes
 type: choose
 
 A few condition mistakes catch nearly everyone at first:
@@ -429,7 +429,7 @@ if x == 1 or x == 2:    # full condition on each side
 Write a complete condition on each side of `or`.
 
 ## Read the documentation
-id: logic-help
+id: help-docs
 type: choose
 
 Calling `help()` on a function shows its **documentation**: how to call it and what it returns.

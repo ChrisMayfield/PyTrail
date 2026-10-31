@@ -7,7 +7,7 @@ week: 5
 Functions package up a computation so you can use it again by name.
 
 ## Parts of a function
-id: func-anatomy
+id: function-parts
 type: click
 
 A **function definition** starts with `def`, the function's **name**, and its **parameters** in parentheses.
@@ -63,7 +63,7 @@ Parameters in the definition, arguments in the call.
 - **return value**: the value a function sends back with `return`.
 
 ## Define a function from examples
-id: func-double
+id: def-double
 type: write
 require: def, return
 
@@ -119,7 +119,7 @@ def double(n):
 Define a function that returns a value.
 
 ## Return or print?
-id: func-print-vs-return
+id: return-vs-print
 type: predict
 
 `print` and `return` are easy to confuse because both seem to "give back" a value when you try a function in the shell.
@@ -168,7 +168,7 @@ Return a value so the caller can use it.
 - **None**: the value a function returns when it has no return statement.
 
 ## Follow the calls
-id: func-trace
+id: trace-calls
 type: predict
 
 When a function is called, Python jumps to its body, runs it, and then returns to the exact spot of the call, continuing where it left off.
@@ -213,7 +213,7 @@ Calls jump into a function and back out.
 - **flow of control**: the order in which a program's statements run.
 
 ## Return a Boolean
-id: func-is-even
+id: return-boolean
 type: write
 forbid: if
 
@@ -253,7 +253,7 @@ def is_even(n):
 Return the result of a condition.
 
 ## Tuples
-id: func-tuples
+id: tuple-basics
 type: predict
 
 A tuple is like a list that can't be changed.
@@ -291,7 +291,7 @@ point[0]       # 3
 Make, index, and unpack a tuple.
 
 ## Return two values
-id: func-tuple
+id: return-tuple
 type: write
 require: return
 
@@ -344,7 +344,7 @@ Return a tuple and unpack it.
 - **unpack**: assign the values in a tuple to several variables at once, as in `x, y = point`.
 
 ## Local and global
-id: func-scope
+id: local-global
 type: predict
 
 A variable assigned inside a function is **local**: it exists only while the function runs, and it is a different variable from any variable with the same name outside.
@@ -389,7 +389,7 @@ Variables assigned in a function are local.
 - **scope**: the part of a program where a variable can be used.
 
 ## Write a docstring
-id: func-docstring
+id: docstring-fill
 type: fill
 
 A **docstring** is a string right under the `def` line that documents the function.
@@ -451,7 +451,7 @@ Document a function.
 - **docstring**: a string at the top of a function (or module) that documents it.
 
 ## Test code in a main block
-id: func-main
+id: main-block
 type: fill
 
 Test calls at the bottom of a module would run every time another file imports it.

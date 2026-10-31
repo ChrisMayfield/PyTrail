@@ -7,7 +7,8 @@ What the progress file holds, and how the Gradescope autograder scores it.
 **Progress → Download progress file** saves `python-refresher.json`. The name is fixed because the
 autograder requires it, and the eID is inside the file. It has:
 
-- `app`, `version`, `student` (`name`, `eid`), `install`, `created`, and `exported`.
+- `app`, `version` (of the levels, from `build.py`), `student` (`name`, `eid`), `install`, `created`, and
+  `exported`.
 - `total_levels` and a `summary`: `solved`, `hinted`, `shown`, `unfinished`, `attempts`,
   `active_minutes`, and `days_played`.
 - `days`: the dates the student was active.
@@ -70,6 +71,10 @@ After changing the levels or the grader, rebuild the zip from `apps/python-refre
 
     python build.py
     cd grader && jmu_pytest_utils build && mv autograder_grader.zip ../../../website/docs/graders/autograder_refresher.zip
+
+If a student's file has an older `version` than the autograder's levels, the feedback asks them to reload
+the app and download the file again. `test_grader.py` fails if the published zip is older than the files in
+`grader/`, so a forgotten rebuild is caught.
 
 `grader/python-refresher.json` is a sample made by the app itself (`node check_browser.mjs --sample`), so
 its checksum is real. `test_grader.py` scores only the levels in it, so it needn't be remade for every new

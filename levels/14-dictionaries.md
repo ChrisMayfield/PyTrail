@@ -7,7 +7,7 @@ week: 11
 Dictionary methods and loops turn a pile of data into a summary.
 
 ## Set or dictionary?
-id: dicts-set-or-dict
+id: set-or-dict
 type: choose
 
 A set and a dictionary both answer "is this key here?" quickly.
@@ -51,7 +51,7 @@ Ask: is there a value that goes with each key?
 Choose between a set and a dictionary.
 
 ## Loop over a dictionary
-id: dicts-loop
+id: loop-dict
 type: predict
 
 A for loop over a dictionary gives you its **keys**.
@@ -91,7 +91,7 @@ Loop over a dictionary's keys, values, or items.
 - **item**: a key-value pair from a dictionary, as a tuple.
 
 ## Dictionary methods
-id: dicts-methods
+id: dict-methods
 type: predict
 
 Some useful dictionary methods:
@@ -136,7 +136,7 @@ d.pop(key)
 Dictionary methods.
 
 ## Tally with get
-id: dicts-tally-get
+id: tally-get
 type: write
 require: get, for
 forbid: Counter
@@ -177,7 +177,7 @@ counts[word] = counts.get(word, 0) + 1
 Tally in one line.
 
 ## The most common
-id: dicts-most-common
+id: most-common
 type: write
 require: items
 
@@ -218,7 +218,7 @@ for key, count in counts.items():
 Find the key with the largest value.
 
 ## Group into lists
-id: dicts-group
+id: group-lists
 type: write
 require: for, append
 

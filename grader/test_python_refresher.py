@@ -5,8 +5,10 @@ is worth the rest of TOTAL, as the share of levels worked on. A third check list
 anything unusual about the file, for the instructor; it is worth no points. See
 ../docs/grading.md for how the course uses this.
 
-levels.json, written by ../build.py, lists the levels. Levels in the progress
-file that aren't in it are ignored, and levels missing from it count as unfinished.
+levels.json, written by ../build.py, lists the levels and their version. A level
+renamed since the file was made is found by its old id (formerly); other levels in
+the file that aren't listed are ignored, and listed levels missing from the file
+count as unfinished.
 """
 
 import hashlib
@@ -86,8 +88,12 @@ def records(data, levels):
     """
     pairs = []
     for level in levels:
-        record = data["levels"].get(level["id"])
-        pairs.append((level, record if isinstance(record, dict) else {}))
+        record = {}
+        for level_id in [level["id"], *level.get("formerly", [])]:
+            if isinstance(data["levels"].get(level_id), dict):
+                record = data["levels"][level_id]
+                break
+        pairs.append((level, record))
     return pairs
 
 
@@ -229,7 +235,8 @@ def out_of_order(data, levels):
     return count
 
 
-LEVELS = load("levels.json")  # the weights below depend on how many levels there are
+OUTLINE = load("levels.json")
+LEVELS = OUTLINE["levels"]  # the weights below depend on how many levels there are
 
 
 @required()
@@ -242,6 +249,9 @@ def test_file():
     student = data.get("student", {})
     test_file.output = (f"Progress for {student.get('name') or '(no name)'} ({student.get('eid') or 'no eID'}), "
                         f"downloaded {str(data.get('exported', '?'))[:10]}.")
+    if data.get("version") != OUTLINE["version"]:
+        test_file.output += ("\nThis file was made with an older version of the levels. Reload the app to get "
+                             "any new levels, and download your progress file again before you next submit.")
 
 
 @weight(len(LEVELS))

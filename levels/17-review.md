@@ -7,7 +7,7 @@ week: 12
 Mixed problems with no hints about which tool to use, like the computer half of the final exam.
 
 ## Keep the odd numbers
-id: review-odds
+id: review-keep-odds
 type: write
 
 These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.
@@ -119,7 +119,7 @@ if item not in seen:
 Remove duplicates but keep the order.
 
 ## Days to the goal
-id: review-goal
+id: review-days-to-goal
 type: write
 
 These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.
@@ -203,7 +203,7 @@ for word in line.lower().split():
 Tally the words in a file.
 
 ## The busiest day
-id: review-busiest
+id: review-busiest-day
 type: write
 
 These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.

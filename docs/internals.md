@@ -16,8 +16,16 @@ How the app's code is organized, and how it runs Python.
 - Each type of level has a "workspace" function (`writeSpace`, `fillSpace`, `predictSpace`, `clickSpace`,
   `chooseSpace`) that draws it and returns `check()`, `answer()` (the text recorded in an attempt), and
   `reveal()` (for Show me). `doCheck()` records attempts and results, and `showFeedback()` shows them.
-- Constants at the top of `app.js`: `VERSION` (written into progress files; update it when you release
-  changes), `SALT` (must match the autograder), `SHOW_AFTER`, `IDLE_MS`, `MAX_ATTEMPTS`, and `MAX_ANSWER`.
+- Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `IDLE_MS`,
+  `MAX_ATTEMPTS`, `MAX_ANSWER`, and `FORMAT`, the version of the saved progress. `migrate()` brings saved
+  progress up to date when it is loaded: it moves the records of renamed levels to their new ids (from each
+  level's `formerly`), and any future change to the saved format belongs there too. A saved draft is
+  discarded if its level has changed type, and ignored where it no longer fits (Ex: fewer blanks).
+- **Versions:** `build.py` gives the levels a version, a hash of their content, as `LEVELS_VERSION` in
+  `levels.js` and `version` in `grader/levels.json`, so it changes whenever a level does. It also adds a hash
+  of each file to its link in `index.html` (`app.js?v=...`), so that browsers load the new version after a
+  change instead of a cached one; run `python build.py` after changing `app.js`, `python.js`, or
+  `style.css` (`pytest` checks).
 - External libraries, pinned: CodeMirror 5.65.16 from cdnjs (in `index.html`), and Skulpt 1.2.0 from
   jsDelivr (loaded by `python.js` on first use).
 

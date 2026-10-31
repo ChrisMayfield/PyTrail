@@ -59,7 +59,7 @@ The three parts of a while loop.
 - **infinite loop**: a loop whose condition never becomes false, so it never stops.
 
 ## Trace a while loop
-id: while-trace
+id: trace-while
 type: predict
 
 A while loop is the right tool when you can't tell in advance how many times it will run.
@@ -151,7 +151,7 @@ while balance < goal:
 Accumulate until you reach a goal.
 
 ## Ask until valid
-id: while-validate
+id: validate-input
 type: write
 require: while, input
 
@@ -218,7 +218,7 @@ Ask until the input is valid.
 - **input validation**: checking that input is acceptable, and asking again until it is.
 
 ## Random numbers
-id: while-random
+id: random-basics
 type: write
 require: import random, randint, choice
 
@@ -277,7 +277,7 @@ Make a random choice.
 - **inclusive range**: a range that includes both endpoints, as `randint(1, 6)` can return 1 or 6.
 
 ## Roll until six
-id: while-six
+id: roll-until-six
 type: write
 require: while, randint
 
@@ -334,7 +334,7 @@ while die != 6:
 Repeat until a random event happens.
 
 ## Loop until done
-id: while-true
+id: while-true-break
 type: write
 require: while True, break, input
 
@@ -401,7 +401,7 @@ Loop until a stop value, with break.
 - **break statement**: a statement that ends the loop it is in immediately.
 
 ## Break out of a for loop
-id: while-break-for
+id: break-for
 type: predict
 
 `break` works in a for loop too: it stops the loop early, even though there are elements left.
@@ -432,7 +432,7 @@ for n in nums:
 Stop a loop early.
 
 ## Skip the rest
-id: while-continue
+id: continue-skip
 type: predict
 
 A **continue statement** skips the rest of the loop's body for this iteration, and goes straight on to the next one.
@@ -468,7 +468,7 @@ Skip to the next iteration.
 - **continue statement**: a statement that skips the rest of the loop body and goes on to the next iteration.
 
 ## For or while?
-id: while-or-for
+id: for-or-while
 type: choose
 
 Use a **for loop** when you know what to loop over: every element of a list, every character of a string, every number in a range.

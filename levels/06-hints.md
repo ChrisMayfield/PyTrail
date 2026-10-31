@@ -7,7 +7,7 @@ week: 7
 Type hints document what a function takes and returns, so an editor can catch mistakes.
 
 ## Add type hints
-id: hints-add
+id: hints-fill
 type: fill
 
 A **type hint** says what type a parameter should be, or what type a function returns.
@@ -90,7 +90,7 @@ Type hints for parameters and return values.
 - **type hint**: a note such as `: int` or `-> str` that says what type a parameter or return value should be.
 
 ## Hints for containers
-id: hints-signature
+id: hints-containers
 type: choose
 
 For a list, a set, or a dictionary, the hint also says what is inside it:
@@ -141,7 +141,7 @@ def word_lengths(words: list[str]) -> dict[str, int]:
 Type hints for containers.
 
 ## Write a function with hints
-id: hints-write
+id: hints-is-teen
 type: write
 require: : int, -> bool
 
@@ -175,7 +175,7 @@ def is_teen(age: int) -> bool:
 A function with type hints.
 
 ## Count the matches
-id: hints-count
+id: count-negatives
 type: write
 require: : list[int], -> int, for
 

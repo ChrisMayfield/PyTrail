@@ -1,13 +1,13 @@
 {
  "app": "python-refresher",
- "version": "2026.10.30",
+ "version": "d043bbcf",
  "student": {
   "name": "Ada Lovelace",
   "eid": "lovelaam"
  },
- "install": "56e9bca27c4e",
- "created": "2026-10-31T15:39:39Z",
- "exported": "2026-10-31T15:40:15Z",
+ "install": "9db6e9c01be6",
+ "created": "2026-10-31T16:02:00Z",
+ "exported": "2026-10-31T16:02:36Z",
  "total_levels": 125,
  "summary": {
   "solved": 125,
@@ -24,12 +24,12 @@
   "2026-11-09"
  ],
  "levels": {
-  "values-assign": {
+  "assign-variable": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:39Z",
-   "finished": "2026-10-31T15:39:39Z",
+   "first_seen": "2026-10-31T16:02:00Z",
+   "finished": "2026-10-31T16:02:01Z",
    "active_seconds": 40,
    "tries": 1,
    "attempts": [
@@ -40,12 +40,12 @@
     }
    ]
   },
-  "values-types": {
+  "value-types": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:39Z",
-   "finished": "2026-10-31T15:39:39Z",
+   "first_seen": "2026-10-31T16:02:01Z",
+   "finished": "2026-10-31T16:02:01Z",
    "active_seconds": 47,
    "tries": 1,
    "attempts": [
@@ -56,12 +56,12 @@
     }
    ]
   },
-  "values-input": {
+  "read-int": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:39Z",
-   "finished": "2026-10-31T15:39:40Z",
+   "first_seen": "2026-10-31T16:02:01Z",
+   "finished": "2026-10-31T16:02:01Z",
    "active_seconds": 54,
    "tries": 1,
    "attempts": [
@@ -72,12 +72,12 @@
     }
    ]
   },
-  "values-fstring": {
+  "fstring-hello": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:40Z",
-   "finished": "2026-10-31T15:39:40Z",
+   "first_seen": "2026-10-31T16:02:01Z",
+   "finished": "2026-10-31T16:02:01Z",
    "active_seconds": 61,
    "tries": 1,
    "attempts": [
@@ -88,12 +88,12 @@
     }
    ]
   },
-  "values-update": {
+  "augmented-assignment": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:40Z",
-   "finished": "2026-10-31T15:39:40Z",
+   "first_seen": "2026-10-31T16:02:01Z",
+   "finished": "2026-10-31T16:02:02Z",
    "active_seconds": 68,
    "tries": 1,
    "attempts": [
@@ -104,12 +104,12 @@
     }
    ]
   },
-  "values-print": {
+  "print-sep-end": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:40Z",
-   "finished": "2026-10-31T15:39:41Z",
+   "first_seen": "2026-10-31T16:02:02Z",
+   "finished": "2026-10-31T16:02:02Z",
    "active_seconds": 75,
    "tries": 1,
    "attempts": [
@@ -120,12 +120,12 @@
     }
    ]
   },
-  "values-math": {
+  "import-math": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:41Z",
-   "finished": "2026-10-31T15:39:41Z",
+   "first_seen": "2026-10-31T16:02:02Z",
+   "finished": "2026-10-31T16:02:02Z",
    "active_seconds": 82,
    "tries": 1,
    "attempts": [
@@ -136,12 +136,12 @@
     }
    ]
   },
-  "values-style": {
+  "pep8-style": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:41Z",
-   "finished": "2026-10-31T15:39:41Z",
+   "first_seen": "2026-10-31T16:02:02Z",
+   "finished": "2026-10-31T16:02:03Z",
    "active_seconds": 89,
    "tries": 1,
    "attempts": [
@@ -152,12 +152,12 @@
     }
    ]
   },
-  "values-errors": {
+  "error-kinds": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:41Z",
-   "finished": "2026-10-31T15:39:41Z",
+   "first_seen": "2026-10-31T16:02:03Z",
+   "finished": "2026-10-31T16:02:03Z",
    "active_seconds": 96,
    "tries": 1,
    "attempts": [
@@ -168,12 +168,12 @@
     }
    ]
   },
-  "expr-operators": {
+  "arithmetic-operators": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:41Z",
-   "finished": "2026-10-31T15:39:42Z",
+   "first_seen": "2026-10-31T16:02:03Z",
+   "finished": "2026-10-31T16:02:03Z",
    "active_seconds": 103,
    "tries": 1,
    "attempts": [
@@ -184,12 +184,12 @@
     }
    ]
   },
-  "expr-precedence": {
+  "operator-precedence": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:42Z",
-   "finished": "2026-10-31T15:39:42Z",
+   "first_seen": "2026-10-31T16:02:03Z",
+   "finished": "2026-10-31T16:02:03Z",
    "active_seconds": 110,
    "tries": 1,
    "attempts": [
@@ -200,12 +200,12 @@
     }
    ]
   },
-  "expr-seconds": {
+  "minutes-seconds": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:42Z",
-   "finished": "2026-10-31T15:39:42Z",
+   "first_seen": "2026-10-31T16:02:03Z",
+   "finished": "2026-10-31T16:02:04Z",
    "active_seconds": 117,
    "tries": 1,
    "attempts": [
@@ -216,12 +216,12 @@
     }
    ]
   },
-  "expr-strings": {
+  "string-operators": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:42Z",
-   "finished": "2026-10-31T15:39:42Z",
+   "first_seen": "2026-10-31T16:02:04Z",
+   "finished": "2026-10-31T16:02:04Z",
    "active_seconds": 124,
    "tries": 1,
    "attempts": [
@@ -232,12 +232,12 @@
     }
    ]
   },
-  "expr-convert": {
+  "type-conversion": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:42Z",
-   "finished": "2026-10-31T15:39:43Z",
+   "first_seen": "2026-10-31T16:02:04Z",
+   "finished": "2026-10-31T16:02:04Z",
    "active_seconds": 41,
    "tries": 1,
    "attempts": [
@@ -248,12 +248,12 @@
     }
    ]
   },
-  "expr-which-error": {
+  "name-the-error": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:43Z",
-   "finished": "2026-10-31T15:39:43Z",
+   "first_seen": "2026-10-31T16:02:04Z",
+   "finished": "2026-10-31T16:02:04Z",
    "active_seconds": 48,
    "tries": 1,
    "attempts": [
@@ -264,12 +264,12 @@
     }
    ]
   },
-  "expr-format": {
+  "format-price": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:43Z",
-   "finished": "2026-10-31T15:39:43Z",
+   "first_seen": "2026-10-31T16:02:04Z",
+   "finished": "2026-10-31T16:02:05Z",
    "active_seconds": 55,
    "tries": 1,
    "attempts": [
@@ -280,12 +280,12 @@
     }
    ]
   },
-  "logic-booleans": {
+  "boolean-expressions": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:43Z",
-   "finished": "2026-10-31T15:39:44Z",
+   "first_seen": "2026-10-31T16:02:05Z",
+   "finished": "2026-10-31T16:02:05Z",
    "active_seconds": 62,
    "tries": 1,
    "attempts": [
@@ -296,12 +296,12 @@
     }
    ]
   },
-  "logic-even-odd": {
+  "if-even-odd": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:44Z",
-   "finished": "2026-10-31T15:39:44Z",
+   "first_seen": "2026-10-31T16:02:05Z",
+   "finished": "2026-10-31T16:02:05Z",
    "active_seconds": 69,
    "tries": 1,
    "attempts": [
@@ -312,12 +312,12 @@
     }
    ]
   },
-  "logic-grade": {
+  "elif-letter-grade": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:44Z",
-   "finished": "2026-10-31T15:39:44Z",
+   "first_seen": "2026-10-31T16:02:05Z",
+   "finished": "2026-10-31T16:02:06Z",
    "active_seconds": 76,
    "tries": 1,
    "attempts": [
@@ -328,12 +328,12 @@
     }
    ]
   },
-  "logic-range": {
+  "chained-comparison": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:44Z",
-   "finished": "2026-10-31T15:39:44Z",
+   "first_seen": "2026-10-31T16:02:06Z",
+   "finished": "2026-10-31T16:02:06Z",
    "active_seconds": 83,
    "tries": 1,
    "attempts": [
@@ -344,12 +344,12 @@
     }
    ]
   },
-  "logic-nested": {
+  "nested-if": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:44Z",
-   "finished": "2026-10-31T15:39:45Z",
+   "first_seen": "2026-10-31T16:02:06Z",
+   "finished": "2026-10-31T16:02:06Z",
    "active_seconds": 90,
    "tries": 1,
    "attempts": [
@@ -360,12 +360,12 @@
     }
    ]
   },
-  "logic-truthy": {
+  "truthy-falsy": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:45Z",
-   "finished": "2026-10-31T15:39:45Z",
+   "first_seen": "2026-10-31T16:02:06Z",
+   "finished": "2026-10-31T16:02:06Z",
    "active_seconds": 97,
    "tries": 1,
    "attempts": [
@@ -376,12 +376,12 @@
     }
    ]
   },
-  "logic-mistakes": {
+  "condition-mistakes": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:45Z",
-   "finished": "2026-10-31T15:39:45Z",
+   "first_seen": "2026-10-31T16:02:06Z",
+   "finished": "2026-10-31T16:02:07Z",
    "active_seconds": 104,
    "tries": 1,
    "attempts": [
@@ -392,12 +392,12 @@
     }
    ]
   },
-  "logic-help": {
+  "help-docs": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:45Z",
-   "finished": "2026-10-31T15:39:46Z",
+   "first_seen": "2026-10-31T16:02:07Z",
+   "finished": "2026-10-31T16:02:07Z",
    "active_seconds": 111,
    "tries": 1,
    "attempts": [
@@ -408,12 +408,12 @@
     }
    ]
   },
-  "func-anatomy": {
+  "function-parts": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:46Z",
-   "finished": "2026-10-31T15:39:46Z",
+   "first_seen": "2026-10-31T16:02:07Z",
+   "finished": "2026-10-31T16:02:08Z",
    "active_seconds": 118,
    "tries": 4,
    "attempts": [
@@ -439,12 +439,12 @@
     }
    ]
   },
-  "func-double": {
+  "def-double": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:46Z",
-   "finished": "2026-10-31T15:39:47Z",
+   "first_seen": "2026-10-31T16:02:08Z",
+   "finished": "2026-10-31T16:02:08Z",
    "active_seconds": 125,
    "tries": 1,
    "attempts": [
@@ -455,12 +455,12 @@
     }
    ]
   },
-  "func-print-vs-return": {
+  "return-vs-print": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:47Z",
-   "finished": "2026-10-31T15:39:47Z",
+   "first_seen": "2026-10-31T16:02:08Z",
+   "finished": "2026-10-31T16:02:08Z",
    "active_seconds": 42,
    "tries": 1,
    "attempts": [
@@ -471,12 +471,12 @@
     }
    ]
   },
-  "func-trace": {
+  "trace-calls": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:47Z",
-   "finished": "2026-10-31T15:39:47Z",
+   "first_seen": "2026-10-31T16:02:08Z",
+   "finished": "2026-10-31T16:02:08Z",
    "active_seconds": 49,
    "tries": 1,
    "attempts": [
@@ -487,12 +487,12 @@
     }
    ]
   },
-  "func-is-even": {
+  "return-boolean": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:47Z",
-   "finished": "2026-10-31T15:39:47Z",
+   "first_seen": "2026-10-31T16:02:09Z",
+   "finished": "2026-10-31T16:02:09Z",
    "active_seconds": 56,
    "tries": 1,
    "attempts": [
@@ -503,12 +503,12 @@
     }
    ]
   },
-  "func-tuples": {
+  "tuple-basics": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:47Z",
-   "finished": "2026-10-31T15:39:48Z",
+   "first_seen": "2026-10-31T16:02:09Z",
+   "finished": "2026-10-31T16:02:09Z",
    "active_seconds": 63,
    "tries": 1,
    "attempts": [
@@ -519,12 +519,12 @@
     }
    ]
   },
-  "func-tuple": {
+  "return-tuple": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:48Z",
-   "finished": "2026-10-31T15:39:48Z",
+   "first_seen": "2026-10-31T16:02:09Z",
+   "finished": "2026-10-31T16:02:09Z",
    "active_seconds": 70,
    "tries": 1,
    "attempts": [
@@ -535,12 +535,12 @@
     }
    ]
   },
-  "func-scope": {
+  "local-global": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:48Z",
-   "finished": "2026-10-31T15:39:48Z",
+   "first_seen": "2026-10-31T16:02:09Z",
+   "finished": "2026-10-31T16:02:10Z",
    "active_seconds": 77,
    "tries": 1,
    "attempts": [
@@ -551,12 +551,12 @@
     }
    ]
   },
-  "func-docstring": {
+  "docstring-fill": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:48Z",
-   "finished": "2026-10-31T15:39:48Z",
+   "first_seen": "2026-10-31T16:02:10Z",
+   "finished": "2026-10-31T16:02:10Z",
    "active_seconds": 84,
    "tries": 1,
    "attempts": [
@@ -567,12 +567,12 @@
     }
    ]
   },
-  "func-main": {
+  "main-block": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:48Z",
-   "finished": "2026-10-31T15:39:49Z",
+   "first_seen": "2026-10-31T16:02:10Z",
+   "finished": "2026-10-31T16:02:10Z",
    "active_seconds": 91,
    "tries": 1,
    "attempts": [
@@ -583,12 +583,12 @@
     }
    ]
   },
-  "lists-index": {
+  "list-indexes": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:49Z",
-   "finished": "2026-10-31T15:39:49Z",
+   "first_seen": "2026-10-31T16:02:10Z",
+   "finished": "2026-10-31T16:02:10Z",
    "active_seconds": 98,
    "tries": 1,
    "attempts": [
@@ -599,12 +599,12 @@
     }
    ]
   },
-  "lists-range": {
+  "range-enumerate": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:49Z",
-   "finished": "2026-10-31T15:39:49Z",
+   "first_seen": "2026-10-31T16:02:10Z",
+   "finished": "2026-10-31T16:02:11Z",
    "active_seconds": 105,
    "tries": 1,
    "attempts": [
@@ -615,12 +615,12 @@
     }
    ]
   },
-  "lists-print-each": {
+  "for-each": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:49Z",
-   "finished": "2026-10-31T15:39:50Z",
+   "first_seen": "2026-10-31T16:02:11Z",
+   "finished": "2026-10-31T16:02:11Z",
    "active_seconds": 112,
    "tries": 1,
    "attempts": [
@@ -631,12 +631,12 @@
     }
    ]
   },
-  "lists-sum": {
+  "accumulate-sum": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:50Z",
-   "finished": "2026-10-31T15:39:50Z",
+   "first_seen": "2026-10-31T16:02:11Z",
+   "finished": "2026-10-31T16:02:11Z",
    "active_seconds": 119,
    "tries": 1,
    "attempts": [
@@ -647,12 +647,12 @@
     }
    ]
   },
-  "lists-indexes": {
+  "loop-indexes": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:50Z",
-   "finished": "2026-10-31T15:39:50Z",
+   "first_seen": "2026-10-31T16:02:11Z",
+   "finished": "2026-10-31T16:02:12Z",
    "active_seconds": 126,
    "tries": 1,
    "attempts": [
@@ -663,12 +663,12 @@
     }
    ]
   },
-  "lists-double": {
+  "double-in-place": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:50Z",
-   "finished": "2026-10-31T15:39:50Z",
+   "first_seen": "2026-10-31T16:02:12Z",
+   "finished": "2026-10-31T16:02:12Z",
    "active_seconds": 43,
    "tries": 1,
    "attempts": [
@@ -679,12 +679,12 @@
     }
    ]
   },
-  "lists-filter": {
+  "filter-odds": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:50Z",
-   "finished": "2026-10-31T15:39:51Z",
+   "first_seen": "2026-10-31T16:02:12Z",
+   "finished": "2026-10-31T16:02:12Z",
    "active_seconds": 50,
    "tries": 1,
    "attempts": [
@@ -695,12 +695,12 @@
     }
    ]
   },
-  "lists-in-place": {
+  "in-place-or-new": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:51Z",
-   "finished": "2026-10-31T15:39:51Z",
+   "first_seen": "2026-10-31T16:02:12Z",
+   "finished": "2026-10-31T16:02:12Z",
    "active_seconds": 57,
    "tries": 1,
    "attempts": [
@@ -711,12 +711,12 @@
     }
    ]
   },
-  "lists-largest": {
+  "find-largest": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:51Z",
-   "finished": "2026-10-31T15:39:51Z",
+   "first_seen": "2026-10-31T16:02:12Z",
+   "finished": "2026-10-31T16:02:13Z",
    "active_seconds": 64,
    "tries": 1,
    "attempts": [
@@ -727,12 +727,12 @@
     }
    ]
   },
-  "lists-functions": {
+  "list-functions": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:51Z",
-   "finished": "2026-10-31T15:39:51Z",
+   "first_seen": "2026-10-31T16:02:13Z",
+   "finished": "2026-10-31T16:02:13Z",
    "active_seconds": 71,
    "tries": 1,
    "attempts": [
@@ -743,12 +743,12 @@
     }
    ]
   },
-  "hints-add": {
+  "hints-fill": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:51Z",
-   "finished": "2026-10-31T15:39:52Z",
+   "first_seen": "2026-10-31T16:02:13Z",
+   "finished": "2026-10-31T16:02:13Z",
    "active_seconds": 78,
    "tries": 1,
    "attempts": [
@@ -759,12 +759,12 @@
     }
    ]
   },
-  "hints-signature": {
+  "hints-containers": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:52Z",
-   "finished": "2026-10-31T15:39:52Z",
+   "first_seen": "2026-10-31T16:02:13Z",
+   "finished": "2026-10-31T16:02:13Z",
    "active_seconds": 85,
    "tries": 1,
    "attempts": [
@@ -775,12 +775,12 @@
     }
    ]
   },
-  "hints-write": {
+  "hints-is-teen": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:52Z",
-   "finished": "2026-10-31T15:39:52Z",
+   "first_seen": "2026-10-31T16:02:13Z",
+   "finished": "2026-10-31T16:02:14Z",
    "active_seconds": 92,
    "tries": 1,
    "attempts": [
@@ -791,12 +791,12 @@
     }
    ]
   },
-  "hints-count": {
+  "count-negatives": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:52Z",
-   "finished": "2026-10-31T15:39:53Z",
+   "first_seen": "2026-10-31T16:02:14Z",
+   "finished": "2026-10-31T16:02:14Z",
    "active_seconds": 99,
    "tries": 1,
    "attempts": [
@@ -807,12 +807,12 @@
     }
    ]
   },
-  "tests-assert": {
+  "assert-basics": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:53Z",
-   "finished": "2026-10-31T15:39:53Z",
+   "first_seen": "2026-10-31T16:02:14Z",
+   "finished": "2026-10-31T16:02:14Z",
    "active_seconds": 106,
    "tries": 1,
    "attempts": [
@@ -823,12 +823,12 @@
     }
    ]
   },
-  "tests-write": {
+  "write-assert": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:53Z",
-   "finished": "2026-10-31T15:39:53Z",
+   "first_seen": "2026-10-31T16:02:14Z",
+   "finished": "2026-10-31T16:02:15Z",
    "active_seconds": 113,
    "tries": 1,
    "attempts": [
@@ -839,12 +839,12 @@
     }
    ]
   },
-  "tests-failing": {
+  "failing-asserts": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:53Z",
-   "finished": "2026-10-31T15:39:53Z",
+   "first_seen": "2026-10-31T16:02:15Z",
+   "finished": "2026-10-31T16:02:15Z",
    "active_seconds": 120,
    "tries": 1,
    "attempts": [
@@ -855,12 +855,12 @@
     }
    ]
   },
-  "tests-edge": {
+  "edge-cases": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:53Z",
-   "finished": "2026-10-31T15:39:54Z",
+   "first_seen": "2026-10-31T16:02:15Z",
+   "finished": "2026-10-31T16:02:15Z",
    "active_seconds": 127,
    "tries": 1,
    "attempts": [
@@ -871,12 +871,12 @@
     }
    ]
   },
-  "chars-loop": {
+  "loop-string": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:54Z",
-   "finished": "2026-10-31T15:39:54Z",
+   "first_seen": "2026-10-31T16:02:15Z",
+   "finished": "2026-10-31T16:02:15Z",
    "active_seconds": 44,
    "tries": 1,
    "attempts": [
@@ -887,12 +887,12 @@
     }
    ]
   },
-  "chars-tests": {
+  "char-tests": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:54Z",
-   "finished": "2026-10-31T15:39:54Z",
+   "first_seen": "2026-10-31T16:02:15Z",
+   "finished": "2026-10-31T16:02:16Z",
    "active_seconds": 51,
    "tries": 1,
    "attempts": [
@@ -903,12 +903,12 @@
     }
    ]
   },
-  "chars-count-vowels": {
+  "count-vowels": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:54Z",
-   "finished": "2026-10-31T15:39:55Z",
+   "first_seen": "2026-10-31T16:02:16Z",
+   "finished": "2026-10-31T16:02:16Z",
    "active_seconds": 58,
    "tries": 1,
    "attempts": [
@@ -919,12 +919,12 @@
     }
    ]
   },
-  "chars-helper": {
+  "helper-function": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:55Z",
-   "finished": "2026-10-31T15:39:55Z",
+   "first_seen": "2026-10-31T16:02:16Z",
+   "finished": "2026-10-31T16:02:16Z",
    "active_seconds": 65,
    "tries": 1,
    "attempts": [
@@ -935,12 +935,12 @@
     }
    ]
   },
-  "chars-has-digit": {
+  "search-digit": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:55Z",
-   "finished": "2026-10-31T15:39:55Z",
+   "first_seen": "2026-10-31T16:02:16Z",
+   "finished": "2026-10-31T16:02:16Z",
    "active_seconds": 72,
    "tries": 1,
    "attempts": [
@@ -951,12 +951,12 @@
     }
    ]
   },
-  "chars-reverse": {
+  "reverse-string": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:55Z",
-   "finished": "2026-10-31T15:39:55Z",
+   "first_seen": "2026-10-31T16:02:16Z",
+   "finished": "2026-10-31T16:02:17Z",
    "active_seconds": 79,
    "tries": 1,
    "attempts": [
@@ -967,12 +967,12 @@
     }
    ]
   },
-  "chars-doubles": {
+  "compare-neighbors": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:55Z",
-   "finished": "2026-10-31T15:39:56Z",
+   "first_seen": "2026-10-31T16:02:17Z",
+   "finished": "2026-10-31T16:02:17Z",
    "active_seconds": 86,
    "tries": 1,
    "attempts": [
@@ -983,12 +983,12 @@
     }
    ]
   },
-  "chars-remove-vowels": {
+  "remove-vowels": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:56Z",
-   "finished": "2026-10-31T15:39:56Z",
+   "first_seen": "2026-10-31T16:02:17Z",
+   "finished": "2026-10-31T16:02:17Z",
    "active_seconds": 93,
    "tries": 1,
    "attempts": [
@@ -999,12 +999,12 @@
     }
    ]
   },
-  "tally-basics": {
+  "dict-lookup": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:56Z",
-   "finished": "2026-10-31T15:39:56Z",
+   "first_seen": "2026-10-31T16:02:17Z",
+   "finished": "2026-10-31T16:02:18Z",
    "active_seconds": 100,
    "tries": 1,
    "attempts": [
@@ -1015,12 +1015,12 @@
     }
    ]
   },
-  "tally-anatomy": {
+  "keys-values": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:56Z",
-   "finished": "2026-10-31T15:39:57Z",
+   "first_seen": "2026-10-31T16:02:18Z",
+   "finished": "2026-10-31T16:02:18Z",
    "active_seconds": 107,
    "tries": 3,
    "attempts": [
@@ -1045,8 +1045,8 @@
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:57Z",
-   "finished": "2026-10-31T15:39:57Z",
+   "first_seen": "2026-10-31T16:02:18Z",
+   "finished": "2026-10-31T16:02:18Z",
    "active_seconds": 114,
    "tries": 1,
    "attempts": [
@@ -1057,12 +1057,12 @@
     }
    ]
   },
-  "tally-missing": {
+  "missing-keys": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:57Z",
-   "finished": "2026-10-31T15:39:57Z",
+   "first_seen": "2026-10-31T16:02:18Z",
+   "finished": "2026-10-31T16:02:19Z",
    "active_seconds": 121,
    "tries": 1,
    "attempts": [
@@ -1077,8 +1077,8 @@
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:57Z",
-   "finished": "2026-10-31T15:39:58Z",
+   "first_seen": "2026-10-31T16:02:19Z",
+   "finished": "2026-10-31T16:02:19Z",
    "active_seconds": 128,
    "tries": 3,
    "attempts": [
@@ -1099,12 +1099,12 @@
     }
    ]
   },
-  "while-trace": {
+  "trace-while": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:58Z",
-   "finished": "2026-10-31T15:39:58Z",
+   "first_seen": "2026-10-31T16:02:19Z",
+   "finished": "2026-10-31T16:02:20Z",
    "active_seconds": 45,
    "tries": 1,
    "attempts": [
@@ -1119,8 +1119,8 @@
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:58Z",
-   "finished": "2026-10-31T15:39:58Z",
+   "first_seen": "2026-10-31T16:02:20Z",
+   "finished": "2026-10-31T16:02:20Z",
    "active_seconds": 52,
    "tries": 1,
    "attempts": [
@@ -1131,12 +1131,12 @@
     }
    ]
   },
-  "while-validate": {
+  "validate-input": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:58Z",
-   "finished": "2026-10-31T15:39:59Z",
+   "first_seen": "2026-10-31T16:02:20Z",
+   "finished": "2026-10-31T16:02:20Z",
    "active_seconds": 59,
    "tries": 1,
    "attempts": [
@@ -1147,12 +1147,12 @@
     }
    ]
   },
-  "while-random": {
+  "random-basics": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:59Z",
-   "finished": "2026-10-31T15:39:59Z",
+   "first_seen": "2026-10-31T16:02:20Z",
+   "finished": "2026-10-31T16:02:20Z",
    "active_seconds": 66,
    "tries": 1,
    "attempts": [
@@ -1163,12 +1163,12 @@
     }
    ]
   },
-  "while-six": {
+  "roll-until-six": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:59Z",
-   "finished": "2026-10-31T15:39:59Z",
+   "first_seen": "2026-10-31T16:02:20Z",
+   "finished": "2026-10-31T16:02:21Z",
    "active_seconds": 73,
    "tries": 1,
    "attempts": [
@@ -1179,12 +1179,12 @@
     }
    ]
   },
-  "while-true": {
+  "while-true-break": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:39:59Z",
-   "finished": "2026-10-31T15:40:00Z",
+   "first_seen": "2026-10-31T16:02:21Z",
+   "finished": "2026-10-31T16:02:21Z",
    "active_seconds": 80,
    "tries": 1,
    "attempts": [
@@ -1195,12 +1195,12 @@
     }
    ]
   },
-  "while-break-for": {
+  "break-for": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:00Z",
-   "finished": "2026-10-31T15:40:00Z",
+   "first_seen": "2026-10-31T16:02:21Z",
+   "finished": "2026-10-31T16:02:21Z",
    "active_seconds": 87,
    "tries": 1,
    "attempts": [
@@ -1211,12 +1211,12 @@
     }
    ]
   },
-  "while-continue": {
+  "continue-skip": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:00Z",
-   "finished": "2026-10-31T15:40:00Z",
+   "first_seen": "2026-10-31T16:02:21Z",
+   "finished": "2026-10-31T16:02:21Z",
    "active_seconds": 94,
    "tries": 1,
    "attempts": [
@@ -1227,12 +1227,12 @@
     }
    ]
   },
-  "while-or-for": {
+  "for-or-while": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:00Z",
-   "finished": "2026-10-31T15:40:00Z",
+   "first_seen": "2026-10-31T16:02:22Z",
+   "finished": "2026-10-31T16:02:22Z",
    "active_seconds": 101,
    "tries": 1,
    "attempts": [
@@ -1243,12 +1243,12 @@
     }
    ]
   },
-  "sets-basics": {
+  "set-basics": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:00Z",
-   "finished": "2026-10-31T15:40:01Z",
+   "first_seen": "2026-10-31T16:02:22Z",
+   "finished": "2026-10-31T16:02:22Z",
    "active_seconds": 108,
    "tries": 1,
    "attempts": [
@@ -1259,12 +1259,12 @@
     }
    ]
   },
-  "sets-list-or-set": {
+  "list-or-set": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:01Z",
-   "finished": "2026-10-31T15:40:01Z",
+   "first_seen": "2026-10-31T16:02:22Z",
+   "finished": "2026-10-31T16:02:22Z",
    "active_seconds": 115,
    "tries": 1,
    "attempts": [
@@ -1275,12 +1275,12 @@
     }
    ]
   },
-  "sets-distinct": {
+  "count-distinct": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:01Z",
-   "finished": "2026-10-31T15:40:01Z",
+   "first_seen": "2026-10-31T16:02:22Z",
+   "finished": "2026-10-31T16:02:23Z",
    "active_seconds": 122,
    "tries": 1,
    "attempts": [
@@ -1291,12 +1291,12 @@
     }
    ]
   },
-  "sets-seen": {
+  "first-repeat": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:01Z",
-   "finished": "2026-10-31T15:40:01Z",
+   "first_seen": "2026-10-31T16:02:23Z",
+   "finished": "2026-10-31T16:02:23Z",
    "active_seconds": 129,
    "tries": 1,
    "attempts": [
@@ -1307,12 +1307,12 @@
     }
    ]
   },
-  "sets-repeat": {
+  "input-until-repeat": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:01Z",
-   "finished": "2026-10-31T15:40:02Z",
+   "first_seen": "2026-10-31T16:02:23Z",
+   "finished": "2026-10-31T16:02:23Z",
    "active_seconds": 46,
    "tries": 1,
    "attempts": [
@@ -1323,12 +1323,12 @@
     }
    ]
   },
-  "slices-predict": {
+  "slice-basics": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:02Z",
-   "finished": "2026-10-31T15:40:02Z",
+   "first_seen": "2026-10-31T16:02:23Z",
+   "finished": "2026-10-31T16:02:23Z",
    "active_seconds": 53,
    "tries": 1,
    "attempts": [
@@ -1339,12 +1339,12 @@
     }
    ]
   },
-  "slices-fill": {
+  "slice-fill": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:02Z",
-   "finished": "2026-10-31T15:40:02Z",
+   "first_seen": "2026-10-31T16:02:23Z",
+   "finished": "2026-10-31T16:02:24Z",
    "active_seconds": 60,
    "tries": 1,
    "attempts": [
@@ -1355,12 +1355,12 @@
     }
    ]
   },
-  "slices-split": {
+  "split-fields": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:02Z",
-   "finished": "2026-10-31T15:40:03Z",
+   "first_seen": "2026-10-31T16:02:24Z",
+   "finished": "2026-10-31T16:02:24Z",
    "active_seconds": 67,
    "tries": 1,
    "attempts": [
@@ -1371,12 +1371,12 @@
     }
    ]
   },
-  "slices-methods": {
+  "string-methods": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:03Z",
-   "finished": "2026-10-31T15:40:03Z",
+   "first_seen": "2026-10-31T16:02:24Z",
+   "finished": "2026-10-31T16:02:24Z",
    "active_seconds": 74,
    "tries": 1,
    "attempts": [
@@ -1387,12 +1387,12 @@
     }
    ]
   },
-  "slices-calls": {
+  "function-vs-method": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:03Z",
-   "finished": "2026-10-31T15:40:03Z",
+   "first_seen": "2026-10-31T16:02:24Z",
+   "finished": "2026-10-31T16:02:25Z",
    "active_seconds": 81,
    "tries": 2,
    "attempts": [
@@ -1408,12 +1408,12 @@
     }
    ]
   },
-  "slices-join": {
+  "join-strings": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:03Z",
-   "finished": "2026-10-31T15:40:04Z",
+   "first_seen": "2026-10-31T16:02:25Z",
+   "finished": "2026-10-31T16:02:25Z",
    "active_seconds": 88,
    "tries": 1,
    "attempts": [
@@ -1424,12 +1424,12 @@
     }
    ]
   },
-  "slices-initials": {
+  "initials": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:04Z",
-   "finished": "2026-10-31T15:40:04Z",
+   "first_seen": "2026-10-31T16:02:25Z",
+   "finished": "2026-10-31T16:02:25Z",
    "active_seconds": 95,
    "tries": 1,
    "attempts": [
@@ -1440,12 +1440,12 @@
     }
    ]
   },
-  "slices-immutable": {
+  "strings-immutable": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:04Z",
-   "finished": "2026-10-31T15:40:04Z",
+   "first_seen": "2026-10-31T16:02:25Z",
+   "finished": "2026-10-31T16:02:25Z",
    "active_seconds": 102,
    "tries": 1,
    "attempts": [
@@ -1456,12 +1456,12 @@
     }
    ]
   },
-  "slices-alias": {
+  "list-aliasing": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:04Z",
-   "finished": "2026-10-31T15:40:04Z",
+   "first_seen": "2026-10-31T16:02:26Z",
+   "finished": "2026-10-31T16:02:26Z",
    "active_seconds": 109,
    "tries": 1,
    "attempts": [
@@ -1472,12 +1472,12 @@
     }
    ]
   },
-  "files-count": {
+  "read-file": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:04Z",
-   "finished": "2026-10-31T15:40:05Z",
+   "first_seen": "2026-10-31T16:02:26Z",
+   "finished": "2026-10-31T16:02:26Z",
    "active_seconds": 116,
    "tries": 1,
    "attempts": [
@@ -1488,12 +1488,12 @@
     }
    ]
   },
-  "files-parse": {
+  "parse-fields": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:05Z",
-   "finished": "2026-10-31T15:40:05Z",
+   "first_seen": "2026-10-31T16:02:26Z",
+   "finished": "2026-10-31T16:02:26Z",
    "active_seconds": 123,
    "tries": 1,
    "attempts": [
@@ -1504,12 +1504,12 @@
     }
    ]
   },
-  "files-fill": {
+  "with-fill": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:05Z",
-   "finished": "2026-10-31T15:40:05Z",
+   "first_seen": "2026-10-31T16:02:26Z",
+   "finished": "2026-10-31T16:02:27Z",
    "active_seconds": 40,
    "tries": 1,
    "attempts": [
@@ -1520,12 +1520,12 @@
     }
    ]
   },
-  "files-write": {
+  "write-file": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:05Z",
-   "finished": "2026-10-31T15:40:06Z",
+   "first_seen": "2026-10-31T16:02:27Z",
+   "finished": "2026-10-31T16:02:27Z",
    "active_seconds": 47,
    "tries": 1,
    "attempts": [
@@ -1536,12 +1536,12 @@
     }
    ]
   },
-  "files-append": {
+  "append-file": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:06Z",
-   "finished": "2026-10-31T15:40:06Z",
+   "first_seen": "2026-10-31T16:02:27Z",
+   "finished": "2026-10-31T16:02:27Z",
    "active_seconds": 54,
    "tries": 1,
    "attempts": [
@@ -1552,12 +1552,12 @@
     }
    ]
   },
-  "files-try": {
+  "try-except": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:06Z",
-   "finished": "2026-10-31T15:40:06Z",
+   "first_seen": "2026-10-31T16:02:27Z",
+   "finished": "2026-10-31T16:02:27Z",
    "active_seconds": 61,
    "tries": 1,
    "attempts": [
@@ -1568,12 +1568,12 @@
     }
    ]
   },
-  "files-missing": {
+  "file-not-found": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:06Z",
-   "finished": "2026-10-31T15:40:06Z",
+   "first_seen": "2026-10-31T16:02:27Z",
+   "finished": "2026-10-31T16:02:28Z",
    "active_seconds": 68,
    "tries": 1,
    "attempts": [
@@ -1584,12 +1584,12 @@
     }
    ]
   },
-  "files-bad-data": {
+  "skip-bad-data": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:06Z",
-   "finished": "2026-10-31T15:40:07Z",
+   "first_seen": "2026-10-31T16:02:28Z",
+   "finished": "2026-10-31T16:02:28Z",
    "active_seconds": 75,
    "tries": 1,
    "attempts": [
@@ -1600,12 +1600,12 @@
     }
    ]
   },
-  "files-long-words": {
+  "count-long-words": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:07Z",
-   "finished": "2026-10-31T15:40:07Z",
+   "first_seen": "2026-10-31T16:02:28Z",
+   "finished": "2026-10-31T16:02:28Z",
    "active_seconds": 82,
    "tries": 1,
    "attempts": [
@@ -1616,12 +1616,12 @@
     }
    ]
   },
-  "dicts-set-or-dict": {
+  "set-or-dict": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:07Z",
-   "finished": "2026-10-31T15:40:07Z",
+   "first_seen": "2026-10-31T16:02:28Z",
+   "finished": "2026-10-31T16:02:29Z",
    "active_seconds": 89,
    "tries": 1,
    "attempts": [
@@ -1632,12 +1632,12 @@
     }
    ]
   },
-  "dicts-loop": {
+  "loop-dict": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:07Z",
-   "finished": "2026-10-31T15:40:07Z",
+   "first_seen": "2026-10-31T16:02:29Z",
+   "finished": "2026-10-31T16:02:29Z",
    "active_seconds": 96,
    "tries": 1,
    "attempts": [
@@ -1648,12 +1648,12 @@
     }
    ]
   },
-  "dicts-methods": {
+  "dict-methods": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:07Z",
-   "finished": "2026-10-31T15:40:08Z",
+   "first_seen": "2026-10-31T16:02:29Z",
+   "finished": "2026-10-31T16:02:29Z",
    "active_seconds": 103,
    "tries": 1,
    "attempts": [
@@ -1664,12 +1664,12 @@
     }
    ]
   },
-  "dicts-tally-get": {
+  "tally-get": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:08Z",
-   "finished": "2026-10-31T15:40:08Z",
+   "first_seen": "2026-10-31T16:02:29Z",
+   "finished": "2026-10-31T16:02:29Z",
    "active_seconds": 110,
    "tries": 1,
    "attempts": [
@@ -1680,12 +1680,12 @@
     }
    ]
   },
-  "dicts-most-common": {
+  "most-common": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:08Z",
-   "finished": "2026-10-31T15:40:08Z",
+   "first_seen": "2026-10-31T16:02:29Z",
+   "finished": "2026-10-31T16:02:30Z",
    "active_seconds": 117,
    "tries": 1,
    "attempts": [
@@ -1696,12 +1696,12 @@
     }
    ]
   },
-  "dicts-group": {
+  "group-lists": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:08Z",
-   "finished": "2026-10-31T15:40:09Z",
+   "first_seen": "2026-10-31T16:02:30Z",
+   "finished": "2026-10-31T16:02:30Z",
    "active_seconds": 124,
    "tries": 1,
    "attempts": [
@@ -1712,12 +1712,12 @@
     }
    ]
   },
-  "comps-read": {
+  "read-comprehension": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:09Z",
-   "finished": "2026-10-31T15:40:09Z",
+   "first_seen": "2026-10-31T16:02:30Z",
+   "finished": "2026-10-31T16:02:30Z",
    "active_seconds": 41,
    "tries": 1,
    "attempts": [
@@ -1728,12 +1728,12 @@
     }
    ]
   },
-  "comps-filter": {
+  "comprehension-filter": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:09Z",
-   "finished": "2026-10-31T15:40:09Z",
+   "first_seen": "2026-10-31T16:02:30Z",
+   "finished": "2026-10-31T16:02:30Z",
    "active_seconds": 48,
    "tries": 1,
    "attempts": [
@@ -1744,12 +1744,12 @@
     }
    ]
   },
-  "comps-map": {
+  "comprehension-map": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:09Z",
-   "finished": "2026-10-31T15:40:09Z",
+   "first_seen": "2026-10-31T16:02:30Z",
+   "finished": "2026-10-31T16:02:31Z",
    "active_seconds": 55,
    "tries": 1,
    "attempts": [
@@ -1760,12 +1760,12 @@
     }
    ]
   },
-  "comps-set": {
+  "set-comprehension": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:09Z",
-   "finished": "2026-10-31T15:40:10Z",
+   "first_seen": "2026-10-31T16:02:31Z",
+   "finished": "2026-10-31T16:02:31Z",
    "active_seconds": 62,
    "tries": 1,
    "attempts": [
@@ -1776,12 +1776,12 @@
     }
    ]
   },
-  "comps-dict": {
+  "dict-comprehension": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:10Z",
-   "finished": "2026-10-31T15:40:10Z",
+   "first_seen": "2026-10-31T16:02:31Z",
+   "finished": "2026-10-31T16:02:31Z",
    "active_seconds": 69,
    "tries": 1,
    "attempts": [
@@ -1792,12 +1792,12 @@
     }
    ]
   },
-  "comps-rewrite": {
+  "comprehension-fill": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:10Z",
-   "finished": "2026-10-31T15:40:10Z",
+   "first_seen": "2026-10-31T16:02:31Z",
+   "finished": "2026-10-31T16:02:32Z",
    "active_seconds": 76,
    "tries": 1,
    "attempts": [
@@ -1808,12 +1808,12 @@
     }
    ]
   },
-  "comps-when": {
+  "loop-or-comprehension": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:10Z",
-   "finished": "2026-10-31T15:40:10Z",
+   "first_seen": "2026-10-31T16:02:32Z",
+   "finished": "2026-10-31T16:02:32Z",
    "active_seconds": 83,
    "tries": 1,
    "attempts": [
@@ -1824,12 +1824,12 @@
     }
    ]
   },
-  "nested-grid": {
+  "list-of-lists": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:10Z",
-   "finished": "2026-10-31T15:40:11Z",
+   "first_seen": "2026-10-31T16:02:32Z",
+   "finished": "2026-10-31T16:02:32Z",
    "active_seconds": 90,
    "tries": 1,
    "attempts": [
@@ -1844,8 +1844,8 @@
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:11Z",
-   "finished": "2026-10-31T15:40:11Z",
+   "first_seen": "2026-10-31T16:02:32Z",
+   "finished": "2026-10-31T16:02:32Z",
    "active_seconds": 97,
    "tries": 1,
    "attempts": [
@@ -1856,12 +1856,12 @@
     }
    ]
   },
-  "nested-rows": {
+  "row-totals": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:11Z",
-   "finished": "2026-10-31T15:40:11Z",
+   "first_seen": "2026-10-31T16:02:32Z",
+   "finished": "2026-10-31T16:02:33Z",
    "active_seconds": 104,
    "tries": 1,
    "attempts": [
@@ -1872,12 +1872,12 @@
     }
    ]
   },
-  "nested-records": {
+  "list-of-dicts": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:11Z",
-   "finished": "2026-10-31T15:40:12Z",
+   "first_seen": "2026-10-31T16:02:33Z",
+   "finished": "2026-10-31T16:02:33Z",
    "active_seconds": 111,
    "tries": 1,
    "attempts": [
@@ -1892,8 +1892,8 @@
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:12Z",
-   "finished": "2026-10-31T15:40:12Z",
+   "first_seen": "2026-10-31T16:02:33Z",
+   "finished": "2026-10-31T16:02:33Z",
    "active_seconds": 118,
    "tries": 1,
    "attempts": [
@@ -1904,12 +1904,12 @@
     }
    ]
   },
-  "nested-filter": {
+  "filter-records": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:12Z",
-   "finished": "2026-10-31T15:40:12Z",
+   "first_seen": "2026-10-31T16:02:33Z",
+   "finished": "2026-10-31T16:02:33Z",
    "active_seconds": 125,
    "tries": 1,
    "attempts": [
@@ -1920,12 +1920,12 @@
     }
    ]
   },
-  "nested-json": {
+  "json-load": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:12Z",
-   "finished": "2026-10-31T15:40:12Z",
+   "first_seen": "2026-10-31T16:02:33Z",
+   "finished": "2026-10-31T16:02:34Z",
    "active_seconds": 42,
    "tries": 1,
    "attempts": [
@@ -1936,12 +1936,12 @@
     }
    ]
   },
-  "nested-csv": {
+  "csv-records": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:12Z",
-   "finished": "2026-10-31T15:40:13Z",
+   "first_seen": "2026-10-31T16:02:34Z",
+   "finished": "2026-10-31T16:02:34Z",
    "active_seconds": 49,
    "tries": 1,
    "attempts": [
@@ -1952,12 +1952,12 @@
     }
    ]
   },
-  "nested-cities": {
+  "warm-cities": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:13Z",
-   "finished": "2026-10-31T15:40:13Z",
+   "first_seen": "2026-10-31T16:02:34Z",
+   "finished": "2026-10-31T16:02:34Z",
    "active_seconds": 56,
    "tries": 1,
    "attempts": [
@@ -1968,12 +1968,12 @@
     }
    ]
   },
-  "review-odds": {
+  "review-keep-odds": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:13Z",
-   "finished": "2026-10-31T15:40:13Z",
+   "first_seen": "2026-10-31T16:02:34Z",
+   "finished": "2026-10-31T16:02:35Z",
    "active_seconds": 63,
    "tries": 1,
    "attempts": [
@@ -1988,8 +1988,8 @@
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:13Z",
-   "finished": "2026-10-31T15:40:14Z",
+   "first_seen": "2026-10-31T16:02:35Z",
+   "finished": "2026-10-31T16:02:35Z",
    "active_seconds": 70,
    "tries": 1,
    "attempts": [
@@ -2004,8 +2004,8 @@
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:14Z",
-   "finished": "2026-10-31T15:40:14Z",
+   "first_seen": "2026-10-31T16:02:35Z",
+   "finished": "2026-10-31T16:02:35Z",
    "active_seconds": 77,
    "tries": 1,
    "attempts": [
@@ -2016,12 +2016,12 @@
     }
    ]
   },
-  "review-goal": {
+  "review-days-to-goal": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:14Z",
-   "finished": "2026-10-31T15:40:14Z",
+   "first_seen": "2026-10-31T16:02:35Z",
+   "finished": "2026-10-31T16:02:35Z",
    "active_seconds": 84,
    "tries": 1,
    "attempts": [
@@ -2036,8 +2036,8 @@
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:14Z",
-   "finished": "2026-10-31T15:40:14Z",
+   "first_seen": "2026-10-31T16:02:35Z",
+   "finished": "2026-10-31T16:02:36Z",
    "active_seconds": 91,
    "tries": 1,
    "attempts": [
@@ -2048,12 +2048,12 @@
     }
    ]
   },
-  "review-busiest": {
+  "review-busiest-day": {
    "result": "solved",
    "hint": false,
    "shown": false,
-   "first_seen": "2026-10-31T15:40:14Z",
-   "finished": "2026-10-31T15:40:15Z",
+   "first_seen": "2026-10-31T16:02:36Z",
+   "finished": "2026-10-31T16:02:36Z",
    "active_seconds": 98,
    "tries": 1,
    "attempts": [
@@ -2065,5 +2065,5 @@
    ]
   }
  },
- "checksum": "44fa84255c6e3bf1"
+ "checksum": "5e24e453631ae851"
 }

@@ -9,6 +9,7 @@ model solution passes its own checks.
 """
 
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -22,6 +23,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LEVELS = os.path.join(HERE, "levels")
 OUTPUT = os.path.join(HERE, "levels.js")
 GRADER = os.path.join(HERE, "grader", "levels.json")   # the levels the autograder scores
+RELEASED = os.path.join(LEVELS, "released.txt")          # every level id ever built
+INDEX = os.path.join(HERE, "index.html")
+ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 TYPES = ("write", "predict", "click", "choose", "fill")
 SECTIONS = (
@@ -319,12 +323,11 @@ ADD = {"write": add_runnable, "fill": add_fill, "predict": add_predict, "click":
        "choose": add_choose}
 
 
-def parse_level(text, chapter, where):
+def parse_level(text, where):
     """Turn one "## Title" section into the dictionary the app uses.
 
     Args:
         text (str): Markdown of the level, starting with its heading.
-        chapter (str): Id of the chapter it belongs to.
         where (str): File name, for error messages.
 
     Returns:
@@ -337,8 +340,8 @@ def parse_level(text, chapter, where):
     kind = meta.get("type")
     if kind not in TYPES:
         sys.exit(f"{where}: type must be one of {', '.join(TYPES)}")
-    if not meta.get("id", "").startswith(chapter + "-"):
-        sys.exit(f"{where}: id must start with {chapter}-")
+    if not ID.fullmatch(meta.get("id", "")):
+        sys.exit(f"{where}: id must be lowercase words separated by hyphens")
 
     body, *sections = split_outside_fences("\n".join(lines), "### ")
     sec = Sections(sections, where)
@@ -348,6 +351,8 @@ def parse_level(text, chapter, where):
             level[key] = [item.strip().strip("`") for item in meta[key].split(",")]
     if "lines" in meta:
         level["lines"] = int(meta["lines"])
+    if "formerly" in meta:
+        level["formerly"] = [item.strip() for item in meta["formerly"].split(",")]
     for name in ("Task", "Hint", "Toolbox"):
         if sec.one(name) is None:
             sys.exit(f"{where}: missing ### {name}")
@@ -383,7 +388,7 @@ def parse_chapter(path):
         "title": meta["title"],
         "week": meta["week"],
         "intro": to_html(intro),
-        "levels": [parse_level(level, meta["id"], name) for level in levels],
+        "levels": [parse_level(level, name) for level in levels],
     }
 
 
@@ -400,27 +405,88 @@ def load_chapters():
     seen = set()
     for chapter in chapters:
         for level in chapter["levels"]:
-            if level["id"] in seen:
-                sys.exit(f"duplicate level id {level['id']}")
-            seen.add(level["id"])
+            for level_id in [level["id"], *level.get("formerly", [])]:
+                if level_id in seen:
+                    sys.exit(f"level id {level_id} is used twice")
+                seen.add(level_id)
     return chapters
 
 
+def read_released():
+    """Read levels/released.txt: one id per line, followed by "retired" if it was removed.
+
+    Returns:
+        dict: Each released id, mapped to whether it is retired.
+    """
+    released = {}
+    if os.path.exists(RELEASED):
+        with open(RELEASED, encoding="utf-8") as file:
+            for line in file:
+                words = line.split("#")[0].split()
+                if words:
+                    released[words[0]] = words[1:] == ["retired"]
+    return released
+
+
+def missing_released(chapters, released):
+    """Find released levels that have disappeared without being renamed or retired.
+
+    Args:
+        chapters (list): The chapters, from load_chapters().
+        released (dict): From read_released().
+
+    Returns:
+        list: The ids of the missing levels.
+    """
+    levels = [level for chapter in chapters for level in chapter["levels"]]
+    known = {i for level in levels for i in [level["id"], *level.get("formerly", [])]}
+    return [i for i, retired in released.items() if not retired and i not in known]
+
+
+def stamp_index():
+    """Add a hash of each file to its link in index.html, so browsers notice when it changes."""
+    with open(INDEX, encoding="utf-8") as file:
+        html = file.read()
+    for name in ("style.css", "levels.js", "python.js", "app.js"):
+        with open(os.path.join(HERE, name), "rb") as file:
+            digest = hashlib.sha256(file.read()).hexdigest()[:8]
+        html = re.sub(rf'"{re.escape(name)}(\?v=\w+)?"', f'"{name}?v={digest}"', html)
+    with open(INDEX, "w", encoding="utf-8") as file:
+        file.write(html)
+
+
 def main():
-    """Write levels.js from the chapter files, and the list of levels for the autograder."""
+    """Write levels.js and the autograder's list of levels, and record any new level ids."""
     chapters = load_chapters()
+    released = read_released()
+    missing = missing_released(chapters, released)
+    if missing:
+        sys.exit("These released levels are gone: " + ", ".join(missing) + ". If one was renamed, "
+                 "add formerly: <old id> to it; if it was removed, add 'retired' after its id in "
+                 "levels/released.txt; if it was never published, delete its line there.")
+    new = [level["id"] for c in chapters for level in c["levels"] if level["id"] not in released]
+    if new:
+        with open(RELEASED, "a", encoding="utf-8") as file:
+            file.write("".join(f"{level_id}\n" for level_id in new))
+
     data = json.dumps(chapters, indent=1, ensure_ascii=False)
+    version = hashlib.sha256(data.encode()).hexdigest()[:8]   # changes whenever any level does
     with open(OUTPUT, "w", encoding="utf-8") as file:
         file.write("// Generated by build.py from the files in levels/. Do not edit.\n")
+        file.write(f'const LEVELS_VERSION = "{version}";\n')
         file.write(f"const CHAPTERS = {data};\n")
-    outline = [
-        {"id": level["id"], "title": level["title"], "chapter": chapter["title"],
-         "week": int(chapter["week"])}
-        for chapter in chapters for level in chapter["levels"]
-    ]
+    outline = []
+    for chapter in chapters:
+        for level in chapter["levels"]:
+            entry = {"id": level["id"], "title": level["title"], "chapter": chapter["title"],
+                     "week": int(chapter["week"])}
+            if "formerly" in level:
+                entry["formerly"] = level["formerly"]
+            outline.append(entry)
     with open(GRADER, "w", encoding="utf-8") as file:
-        json.dump(outline, file, indent=1, ensure_ascii=False)
+        json.dump({"version": version, "levels": outline}, file, indent=1, ensure_ascii=False)
         file.write("\n")
+    stamp_index()
     count = sum(len(c["levels"]) for c in chapters)
     print(f"Wrote {count} levels in {len(chapters)} chapters to levels.js")
 

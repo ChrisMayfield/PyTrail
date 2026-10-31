@@ -7,7 +7,7 @@ week: 2
 Every program starts with values, the names that refer to them, and getting data in and out.
 
 ## Store a value
-id: values-assign
+id: assign-variable
 type: write
 lines: 1
 
@@ -49,7 +49,7 @@ Assign a value to a variable.
 - **assignment statement**: a statement like `x = 123` that makes a variable refer to a value.
 
 ## Types of values
-id: values-types
+id: value-types
 type: predict
 
 Every value has a **type**, which decides what you can do with it.
@@ -92,7 +92,7 @@ Find out the type of any value.
 - **string**: a sequence of characters in quotes, of type `str`.
 
 ## Read a number
-id: values-input
+id: read-int
 type: write
 lines: 1
 require: input, int
@@ -142,7 +142,7 @@ Read a whole number from the user.
 - **return value**: the value a function call gives back, which you can assign or use in an expression.
 
 ## Print with an f-string
-id: values-fstring
+id: fstring-hello
 type: write
 lines: 1
 require: f"|f'
@@ -195,7 +195,7 @@ Put the values of variables into a string.
 - **f-string**: a string with `f` before the quote, whose `{placeholders}` are replaced by values.
 
 ## Update a variable
-id: values-update
+id: augmented-assignment
 type: write
 require: +=, *=
 
@@ -249,7 +249,7 @@ Update a variable based on its old value.
 - **augmented assignment**: an operator like `+=` that updates a variable using its current value.
 
 ## Print several values
-id: values-print
+id: print-sep-end
 type: predict
 
 `print()` can take several arguments. It shows them separated by spaces, and then ends the line.
@@ -289,7 +289,7 @@ Control how print separates and ends.
 - **keyword argument**: an argument passed by name, such as `sep=", "` in a call to `print`.
 
 ## Use a module
-id: values-math
+id: import-math
 type: write
 require: import math, math.sqrt
 
@@ -347,7 +347,7 @@ Import a module and call one of its functions.
 - **dot notation**: `module.name`, which reaches a function or value inside a module.
 
 ## Style rules
-id: values-style
+id: pep8-style
 type: choose
 
 A **PEP** (Python Enhancement Proposal) is a document that describes a feature or a convention for Python.
@@ -400,7 +400,7 @@ Follow PEP 8.
 - **snake_case**: lowercase names with underscores between the words, used for variables and functions.
 
 ## Kinds of errors
-id: values-errors
+id: error-kinds
 type: choose
 
 Python reports three kinds of problems, at different times:
