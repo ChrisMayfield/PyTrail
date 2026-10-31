@@ -12,7 +12,9 @@ page grouped by chapter. Progress stays in the student's browser until they down
 submit it to Gradescope, where an autograder scores effort and achievement for participation credit.
 
 The app is static (HTML, CSS, and JavaScript, with no server or build step needed to run it). Python runs
-in the browser with Skulpt, the same interpreter as the Canvas computer quizzes.
+in the browser with Skulpt, the same interpreter as the Canvas computer quizzes. The course website
+publishes it from `website/docs/pytrail/`, a folder of symlinks to the five files it needs (`index.html`,
+`app.js`, `python.js`, `style.css`, and `levels.js`), and links to it from the Review section's navigation.
 
 ## Quick start
 
