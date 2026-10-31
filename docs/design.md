@@ -31,7 +31,7 @@ How the app works for students, and the decisions behind it.
   progress file on another computer (levels finished on either one are kept). **Reset progress** erases
   everything the app has saved in the browser, after a confirmation that suggests downloading the progress
   file first.
-- **Keyboard:** `Ctrl+Enter` checks; `[` and `]` go to the previous and next level. `Enter` checks in a
+- **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level, as on the course website. `Enter` checks in a
   one-line editor or a blank, and moves to the next empty box (or checks) in a list of Predict items.
 - **Indy**, a small green snake (named for indentation), appears in the success messages and the logo.
 
