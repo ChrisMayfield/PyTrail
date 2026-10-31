@@ -8,6 +8,7 @@ checksum as the app's JavaScript.
 import copy
 import importlib.util
 import os
+import re
 
 import pytest
 
@@ -42,8 +43,8 @@ def test_sample_is_large_enough():
 
 def test_full_credit(data):
     assert grader.problem(data) == ""
-    assert grader.achievement(data, LEVELS)[0] == grader.ACHIEVEMENT
-    assert grader.effort(data, LEVELS)[0] == grader.EFFORT
+    assert grader.achievement(data, LEVELS)[0] == len(LEVELS)
+    assert grader.effort(data, LEVELS)[0] == grader.TOTAL - len(LEVELS)
     assert grader.concerns(data, LEVELS, "lovelaam") == []
     assert grader.concerns(data, LEVELS, "") == []
 
@@ -51,9 +52,9 @@ def test_full_credit(data):
 def test_half_finished(data):
     for level in LEVELS[::2]:
         del data["levels"][level["id"]]
-    half = len(LEVELS[1::2]) / len(LEVELS)
-    assert grader.achievement(signed(data), LEVELS)[0] == round(grader.ACHIEVEMENT * half, 2)
-    assert grader.effort(data, LEVELS)[0] == round(grader.EFFORT * half, 2)
+    kept = len(LEVELS[1::2])
+    assert grader.achievement(signed(data), LEVELS)[0] == kept
+    assert grader.effort(data, LEVELS)[0] == round(grader.effort_points(LEVELS) * kept / len(LEVELS), 2)
     assert grader.concerns(data, LEVELS, "lovelaam") == []
 
 
@@ -61,7 +62,7 @@ def test_show_me_is_partial_credit(data):
     for record in data["levels"].values():
         record["result"] = "shown"
     signed(data)
-    assert grader.achievement(data, LEVELS)[0] == grader.ACHIEVEMENT * grader.SHOWN_CREDIT
+    assert grader.achievement(data, LEVELS)[0] == len(LEVELS) * grader.SHOWN_CREDIT
     assert any("Show me" in c for c in grader.concerns(data, LEVELS, "lovelaam"))
 
 
@@ -70,13 +71,13 @@ def test_unfinished_levels_still_earn_effort(data):
         record["result"] = "unfinished"
     signed(data)
     assert grader.achievement(data, LEVELS)[0] == 0
-    assert grader.effort(data, LEVELS)[0] == grader.EFFORT
+    assert grader.effort(data, LEVELS)[0] == grader.effort_points(LEVELS)
 
 
 def test_unknown_levels_are_ignored(data):
     data["levels"]["retired-level"] = {"result": "solved", "tries": 1, "active_seconds": 60}
     signed(data)
-    assert grader.achievement(data, LEVELS)[0] == grader.ACHIEVEMENT
+    assert grader.achievement(data, LEVELS)[0] == len(LEVELS)
 
 
 def test_edited_file(data):
@@ -112,14 +113,36 @@ def test_not_a_progress_file(bad):
     assert grader.problem(bad)
 
 
-def test_max_week(data):
-    early = grader.scored(LEVELS, 3)
-    assert early and all(level["week"] <= 3 for level in early)
-    assert len(early) < len(LEVELS)
-    assert grader.scored(LEVELS, 99) == LEVELS
-    # Finishing only the early levels is full credit for an early assignment
-    keep = {level["id"] for level in early}
-    data["levels"] = {k: v for k, v in data["levels"].items() if k in keep}
+def test_total():
+    assert len(grader.SCORED) + grader.effort_points(grader.SCORED) == grader.TOTAL == 200
+    assert grader.effort_points(grader.SCORED) > 0
+
+
+def test_total_doesnt_depend_on_the_number_of_levels(data):
+    # 1 point per level either way, and effort takes up the rest, as if levels had been removed
+    fewer = LEVELS[:50]
+    assert grader.achievement(data, fewer)[0] == 50
+    assert grader.achievement(data, fewer)[0] + grader.effort(data, fewer)[0] == grader.TOTAL
+
+
+def test_docs_table_is_current():
+    # docs/grading.md lists the score for finishing every level taught before each quiz
+    with open(os.path.join(HERE, "docs", "grading.md"), encoding="utf-8") as file:
+        rows = re.findall(r"^\| Quiz \d \| [\d–]+ \| (\d+) \| ([\d.]+) \|$", file.read(), re.M)
+    levels = grader.load("levels.json")
+    total = grader.TOTAL
+    for weeks, (count, score) in zip((3, 5, 8, 10, 12), rows):
+        expected = sum(level["week"] <= weeks for level in levels)
+        assert int(count) == expected, "rerun the table in docs/grading.md; the level counts changed"
+        assert float(score) == round(expected * total / len(levels), 1)
+    assert len(rows) == 5
+
+
+def test_partway_through_the_course(data):
+    # A student who has finished the levels through Week 3 earns 1.6 points for each of them
+    early = {level["id"] for level in LEVELS if level["week"] <= 3}
+    data["levels"] = {k: v for k, v in data["levels"].items() if k in early}
     signed(data)
-    assert grader.achievement(data, early)[0] == grader.ACHIEVEMENT
-    assert grader.achievement(data, LEVELS)[0] < grader.ACHIEVEMENT
+    score = grader.achievement(data, LEVELS)[0] + grader.effort(data, LEVELS)[0]
+    total = grader.TOTAL
+    assert abs(score - len(early) * total / len(LEVELS)) < 0.02

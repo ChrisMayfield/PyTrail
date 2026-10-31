@@ -49,8 +49,8 @@ One-line caption for the reference page.
 - **filter**: make a new list of only the elements that pass a test.
 ````
 
-A chapter's `week` is an integer: it decides which week of the course the chapter counts toward when
-grading (`MAX_WEEK`). Level ids start with the chapter id and **must never change** once students have
+A chapter's `week` is an integer: the week of the course it reviews, which the toolbox shows and the
+autograder uses in its feedback. Level ids start with the chapter id and **must never change** once students have
 started, because saved progress and the autograder use them. Titles, wording, and order can change freely.
 To insert a level, just add its section where it belongs.
 

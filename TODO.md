@@ -15,7 +15,8 @@ in `website/docs/graders/` on that branch. What remains:
 3. **Create the Gradescope assignment** (see [`docs/grading.md`](docs/grading.md)): a title
    starting with `Refresher `, the generic autograder, and instructions telling students how to download
    the progress file and to rename it back to `python-refresher.json` if their browser added ` (1)`.
-4. **Raise `MAX_WEEK`** in `grader/test_python_refresher.py` before each quiz, then rebuild and republish. It is 10 now
-   (97 levels). For Quiz 5 (Wed/Thu, Nov 18–19, 2026, covering Weeks 11–12), set it to 12 (all 125).
+4. **Set the minimum scores** students must reach by each deadline (for example, before each quiz), and
+   tell them to resubmit their progress file each time. [`docs/grading.md`](docs/grading.md) has the score
+   for finishing every level taught before each quiz.
 5. **Pilot it:** have a TA or a few students play it from start to finish, time them, and fix any levels
    where they stall. The goal is for an experienced student to finish in an hour or two.

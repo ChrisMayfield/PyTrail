@@ -6,10 +6,17 @@ levels they finished, and effort, for the levels they really worked on. A third
 check reports anything unusual about the file; it is worth no points, and the
 instructor decides what, if anything, to do about it.
 
+The assignment is worth TOTAL points. Achievement is 1 point for each level
+solved (SHOWN_CREDIT for Show me), which is easy for students to follow, and
+effort is worth the rest, scored as the share of the levels worked on. With 125
+levels, that is 125 points for achievement and 75 for effort; if levels are
+added or removed, effort's share changes and the total stays the same.
+Students resubmit as they go, and the course sets the minimum score they need
+by each quiz, so the autograder never needs rebuilding for a new week.
+
 levels.json lists every level, with its week, and is written by ../build.py.
-Only the levels up to MAX_WEEK are scored, so the same autograder can be rebuilt
-with a later week as the course goes on. Levels in the file that aren't scored
-are ignored, and scored levels missing from the file count as unfinished.
+Levels in the progress file that aren't in it are ignored, and levels missing
+from the progress file count as unfinished.
 """
 
 import hashlib
@@ -26,10 +33,8 @@ ADDITIONAL_FILES = ["levels.json"]
 HERE = os.path.dirname(os.path.abspath(__file__))
 SALT = "cs149:python-refresher:v1"  # must match app.js
 
-MAX_WEEK = 10       # score only the levels from chapters up to this week (Ex: 3 before Quiz 1)
-ACHIEVEMENT = 6     # points for finishing levels
-EFFORT = 4          # points for working on levels
-SHOWN_CREDIT = 0.5  # achievement credit for a level finished with Show me
+TOTAL = 200         # points for the assignment: 1 per level solved, and the rest for effort
+SHOWN_CREDIT = 0.5  # points for a level finished with Show me (instead of 1)
 MIN_SECONDS = 10    # active time for a level to count as worked on
 FAST_SECONDS = 5    # finishing a level faster than this is unusual...
 FAST_SHARE = 0.25   # ...for more than this share of the finished levels
@@ -47,19 +52,6 @@ def load(name):
     """
     with open(os.path.join(HERE, name), encoding="utf-8") as file:
         return json.load(file)
-
-
-def scored(levels, max_week=MAX_WEEK):
-    """Choose the levels to score.
-
-    Args:
-        levels (list): Every level, from levels.json.
-        max_week (int): The last week of the course to include.
-
-    Returns:
-        list: The levels from chapters up to max_week.
-    """
-    return [level for level in levels if level["week"] <= max_week]
 
 
 def checksum(data):
@@ -108,14 +100,14 @@ def records(data, levels):
 
 
 def achievement(data, levels):
-    """Score the levels finished, with partial credit for Show me.
+    """Score the levels finished: 1 point each, or SHOWN_CREDIT for a level finished with Show me.
 
     Args:
         data (dict): The progress file.
         levels (list): The levels to score.
 
     Returns:
-        tuple: The score out of ACHIEVEMENT, and feedback to show.
+        tuple: The score out of len(levels), and feedback to show.
     """
     credit = 0
     solved = shown = 0
@@ -132,11 +124,11 @@ def achievement(data, levels):
             shown += 1
             credit += SHOWN_CREDIT
             done[0] += 1
-    score = round(ACHIEVEMENT * credit / len(levels), 2)
+    score = round(credit, 2)
     weeks = sorted({level["week"] for level in levels})
     lines = [f"This assignment counts the {len(levels)} levels from Weeks {weeks[0]}–{weeks[-1]}.",
              f"Solved {solved} of {len(levels)} levels, and finished {shown} more with Show me "
-             f"(worth {SHOWN_CREDIT:g} each).", ""]
+             f"(worth {SHOWN_CREDIT:g} point each).", ""]
     lines += [f"{n}. {title}: {done} of {total}"
               for n, (title, (done, total)) in enumerate(chapters.items(), 1)]
     return score, "\n".join(lines)
@@ -150,7 +142,7 @@ def effort(data, levels):
         levels (list): The levels to score.
 
     Returns:
-        tuple: The score out of EFFORT, and feedback to show.
+        tuple: The score out of effort_points(levels), and feedback to show.
     """
     worked = 0
     seconds = attempts = 0
@@ -162,13 +154,25 @@ def effort(data, levels):
         if tries >= 1 and active >= MIN_SECONDS:
             worked += 1
     days = len(data.get("days", []))
-    score = round(EFFORT * worked / len(levels), 2)
+    score = round(effort_points(levels) * worked / len(levels), 2)
     lines = [
         f"Worked on {worked} of {len(levels)} levels (at least one attempt and {MIN_SECONDS} seconds of active time).",
         f"In all: {attempts} attempts, {round(seconds / 60)} minutes of active time, on {days} "
         f"{'day' if days == 1 else 'days'}.",
     ]
     return score, "\n".join(lines)
+
+
+def effort_points(levels):
+    """Compute the points for effort: whatever achievement leaves of the total.
+
+    Args:
+        levels (list): The levels to score.
+
+    Returns:
+        int: TOTAL minus one point per level.
+    """
+    return TOTAL - len(levels)
 
 
 def concerns(data, levels, username):
@@ -233,6 +237,9 @@ def out_of_order(data, levels):
     return count
 
 
+SCORED = load("levels.json")  # the weights below depend on how many levels there are
+
+
 @required()
 @weight(0)
 def test_file():
@@ -245,18 +252,18 @@ def test_file():
                         f"downloaded {str(data.get('exported', '?'))[:10]}.")
 
 
-@weight(ACHIEVEMENT)
+@weight(len(SCORED))
 def test_achievement():
     """Achievement: levels finished"""
-    score, text = achievement(load("python-refresher.json"), scored(load("levels.json")))
+    score, text = achievement(load("python-refresher.json"), SCORED)
     test_achievement.score = score
     test_achievement.output = text
 
 
-@weight(EFFORT)
+@weight(effort_points(SCORED))
 def test_effort():
     """Effort: levels worked on"""
-    score, text = effort(load("python-refresher.json"), scored(load("levels.json")))
+    score, text = effort(load("python-refresher.json"), SCORED)
     test_effort.score = score
     test_effort.output = text
 
@@ -265,5 +272,5 @@ def test_effort():
 def test_concerns():
     """File checks"""
     username = get_username(default="")
-    found = concerns(load("python-refresher.json"), scored(load("levels.json")), username)
+    found = concerns(load("python-refresher.json"), SCORED, username)
     test_concerns.output = "\n".join(found) if found else "No problems found."
