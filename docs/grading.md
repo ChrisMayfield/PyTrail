@@ -5,19 +5,19 @@ What the progress file holds, and how the Gradescope autograder scores it.
 ## The progress file
 
 **Progress → Download progress file** saves `pytrail.json`. The name is fixed because the
-autograder requires it, and the eID is inside the file. It has:
+autograder requires it, and the student's email is inside the file. It has:
 
-- `app`, `version` (of the levels, from `build.py`), `student` (`name`, `eid`), `install`, `created`, and
+- `app`, `version` (of the levels, from `build.py`), `student` (`name`, `email`), `install`, `created`, and
   `exported`.
 - `total_levels` and a `summary`: `solved`, `hinted`, `shown`, `unfinished`, `attempts`,
   `active_minutes`, and `days_played`.
 - `days`: the dates the student was active.
-- `loads`: the sources of any progress files loaded into this browser, each with `eid`, `install` (browser
+- `loads`: the sources of any progress files loaded into this browser, each with `email`, `install` (browser
   id), and `at` (when). Levels taken from a loaded file have `load`, an index into this list, pointing to
   where the level was really done (if A's file was loaded into B's, and B's into C's, A's levels still point
   to A).
-- `eids`: each eID the student has entered, with when (`at`), so a level done in this browser (without a
-  `load`) can be credited to the eID that was set when it was finished.
+- `emails`: each email the student has entered, with when (`at`), so a level done in this browser (without
+  a `load`) can be credited to the email that was set when it was finished.
 - `levels`: one entry per level opened, with `result` (`solved`, `shown`, or `unfinished`), `hint`,
   `shown`, `first_seen`, `finished`, `active_seconds`, `tries`, and the last 20 `attempts`. Each attempt
   has `t` (the level's active seconds at the time), `answer` (up to 2,000 characters), `ok`, and `error`
@@ -42,10 +42,11 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 - **Effort:** the rest of the 200 (75 points with 125 levels), times the share of levels with at least
   one attempt and 10 seconds of active time.
 - **File checks (0 points):** anything unusual, for the instructor to look at: an edited file (the
-  checksum doesn't match), an eID that isn't the submitter's, more than a quarter of the finished levels
+  checksum doesn't match), an email that isn't the submitter's Gradescope email, more than a quarter of the finished levels
   done in under 5 seconds, more than half finished with Show me, times out of order, levels loaded from
-  a file belonging to someone else (or with no eID), or levels finished while the eID was someone else's
-  (for example, two students sharing a browser; a fixed typo in an eID shows up here too). Students see
+  a file belonging to someone else (or with no email), or levels finished while the email was someone
+  else's (for example, two students sharing a browser; a fixed typo in an email shows up here too).
+  Emails are compared ignoring case, with @jmu.edu treated as @dukes.jmu.edu. Students see
   these too, along with how many levels of each chapter they've finished.
 
 The points and thresholds are constants at the top of the file. Adding levels keeps achievement at 1 point
@@ -90,5 +91,5 @@ level.
 
 To try the zip offline, unzip it into an empty folder with a `pytrail.json`, and run
 `bash run_autograder`, which writes `results.json`. If the computer has an
-`/autograder/submission_metadata.json` (left over from testing other autograders), the eID check uses the
+`/autograder/submission_metadata.json` (left over from testing other autograders), the email check uses the
 user in it.

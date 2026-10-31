@@ -4,8 +4,15 @@ How the app works for students, and the decisions behind it.
 
 ## How it works for students
 
-- **Start page:** students enter their name and JMU eID (optional here, but required to download the
-  progress file), then continue where they left off.
+- **Start page:** an explanation and one button, "Get started" (or "Continue: *level*" once there is
+  progress). It asks for nothing, so no one skips past a form.
+- **Name and email:** after a student finishes three levels, the next level they open brings up the Progress
+  dialog once, asking for their name and email "so your progress can count toward your course" (and saying
+  that anyone not taking a course can just close it). Closing it counts as an answer; after that, the
+  message shows only when the student opens Progress with the fields blank, and the Progress button has a
+  small dot until both are filled in. Email (not a JMU eID) works for anyone; JMU students are told to use
+  their @dukes.jmu.edu address, which the autograder compares with their Gradescope account (treating
+  @jmu.edu as the same). Downloading the progress file requires both.
 - **Levels:** the lesson and its vocabulary are on the left; the task is on the right. There are five
   types of levels:
 
@@ -31,11 +38,11 @@ How the app works for students, and the decisions behind it.
   in gold with a ✓. Printing opens every chapter.
 - **Progress** shows the student's totals and active time, downloads the progress file, and loads a
   progress file on another computer, merging it with what is there (for each level, whichever is
-  further along is kept). It only loads the student's own file (the same eID), unedited (the checksum matches),
+  further along is kept). It only loads the student's own file (the same email), unedited (the checksum matches),
   so progress can't be passed from one student to another. Levels taken from a loaded file stay marked
   with their source, so the autograder can point out progress that came from someone else's file, even if
-  the eID was changed afterward. The app also keeps a history of the eID, so levels finished under one
-  eID still show that if the eID is later changed to another. **Reset progress** erases
+  the email was changed afterward. The app also keeps a history of the email, so levels finished under
+  one email still show that if the email is later changed to another. **Reset progress** erases
   everything the app has saved in the browser, after a confirmation that suggests downloading the progress
   file first.
 - **Search:** the Levels panel has a search box (also opened with `/`, `s`, or `f`, as on the course

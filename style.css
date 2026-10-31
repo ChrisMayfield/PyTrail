@@ -109,6 +109,11 @@ header.top {
 .bar .shown { background: var(--gold-strong); }
 .actions { display: flex; gap: 8px; }
 .btn.icon { padding: 7px 9px; }
+#progress-button { position: relative; }
+#progress-button.needs-info::after { content: ""; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--gold-strong); border: 2px solid var(--bg); }
+.ask { padding: 10px 14px; border-radius: 10px; background: var(--gold-soft); border: 1px solid var(--gold); }
+.ask p { margin: 0; }
 .btn.icon svg { width: 18px; height: 18px; display: block; }
 
 .btn {

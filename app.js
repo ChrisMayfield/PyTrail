@@ -8,7 +8,8 @@ const SHOW_AFTER = 3;        // wrong attempts before "Show me" appears
 const IDLE_MS = 60000;       // the clock stops after this long without typing or clicking
 const MAX_ATTEMPTS = 20;     // attempts kept per level
 const MAX_ANSWER = 2000;     // characters kept per answer
-const EID = /^[a-z][a-z0-9]{1,15}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ASK_AFTER = 3;         // finished levels before the Progress dialog asks once for a name and email
 
 const LEVELS = [];
 CHAPTERS.forEach((chapter, ci) => chapter.levels.forEach((level, li) => {
@@ -21,7 +22,7 @@ CHAPTERS.forEach((chapter, ci) => chapter.levels.forEach((level, li) => {
 const BY_ID = Object.fromEntries(LEVELS.map(level => [level.id, level]));
 // Renamed levels list their old ids, so saved progress and progress files can follow them
 const RENAMED = Object.fromEntries(LEVELS.flatMap(level => (level.formerly || []).map(old => [old, level.id])));
-const FORMAT = 4;   // of the saved progress; migrate() brings older saves up to date
+const FORMAT = 5;   // of the saved progress; migrate() brings older saves up to date
 
 const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true">
   <g fill="none" stroke-linecap="round">
@@ -62,14 +63,21 @@ function randomId() {
 }
 
 function freshState() {
-  return { app: APP, format: FORMAT, install: randomId(), created: iso(), student: { name: "", eid: "" }, current: null, levels: {}, days: [], active_ms: 0, loads: [], eids: [] };
+  return { app: APP, format: FORMAT, install: randomId(), created: iso(), student: { name: "", email: "" }, current: null, levels: {}, days: [], active_ms: 0, loads: [], emails: [], asked: false };
 }
 
 /** Bring saved progress up to date: move the records of renamed levels to their new ids. */
 function migrate(saved) {
   if (!Array.isArray(saved.loads)) saved.loads = [];   // format 3 added the sources of loaded files
-  if (!Array.isArray(saved.eids)) {                     // format 4 added the history of the eID
+  if (!Array.isArray(saved.eids) && !Array.isArray(saved.emails)) {   // format 4 added the history of the eID
     saved.eids = saved.student.eid ? [{ eid: saved.student.eid, at: saved.created }] : [];
+  }
+  if (!("email" in saved.student)) {   // format 5 replaced the JMU eID with an email address
+    const email = eid => (eid ? `${eid}@dukes.jmu.edu` : "");
+    saved.student = { name: saved.student.name || "", email: email(saved.student.eid) };
+    saved.emails = (saved.eids || []).map(e => ({ email: email(e.eid), at: e.at }));
+    saved.loads = saved.loads.map(l => ({ email: email(l.eid), install: l.install, at: l.at }));
+    delete saved.eids;
   }
   for (const [old, id] of Object.entries(RENAMED)) {
     if (saved.levels[old] && !saved.levels[id]) saved.levels[id] = saved.levels[old];
@@ -80,10 +88,15 @@ function migrate(saved) {
   return saved;
 }
 
+let stored = false;   // whether this page has read or written its progress in localStorage
+
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE));
-    if (saved && saved.app === APP) return migrate(saved);
+    if (saved && saved.app === APP) {
+      stored = true;
+      return migrate(saved);
+    }
   } catch (e) { /* no saved progress */ }
   return freshState();
 }
@@ -91,7 +104,17 @@ function loadState() {
 let state = loadState();
 
 function save() {
-  try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* private window or storage full */ }
+  try {
+    // Progress that vanished since this page last read or wrote it was cleared outside the app
+    // (Ex: the browser's site data was cleared), so start over instead of writing it back
+    if (stored && localStorage.getItem(STORE) === null) {
+      state = freshState();
+      stored = false;
+      return;
+    }
+    localStorage.setItem(STORE, JSON.stringify(state));
+    stored = true;
+  } catch (e) { /* private window or storage full */ }
 }
 
 /** The saved record for a level, made the first time the level is opened. */
@@ -224,6 +247,7 @@ function renderMeter() {
   const done = c.solved + c.shown;
   $("#meter-text").textContent = `${done} of ${LEVELS.length} levels`;
   $(".meter").title = `${Math.round(100 * done / LEVELS.length)}% finished`;
+  $("#progress-button").classList.toggle("needs-info", studentMissing());   // a dot until the name and email are in
 }
 
 function dots(chapter, active) {
@@ -382,30 +406,37 @@ addEventListener("keydown", e => {
 function studentFields() {
   return `<div class="fields">
     <div class="field"><label for="f-name">Your name</label>
-      <input id="f-name" autocomplete="name" value="${esc(state.student.name)}"></div>
-    <div class="field"><label for="f-eid">JMU eID</label>
-      <input id="f-eid" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(state.student.eid)}">
-      <span class="help">The part of your email before @dukes.jmu.edu.</span></div>
+      <input id="f-name" autocomplete="name" value="${esc(state.student.name)}">
+      <span class="help">Saved only in this browser, and never shared unless you submit it.</span></div>
+    <div class="field"><label for="f-email">Email</label>
+      <input id="f-email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(state.student.email)}">
+      <span class="help">JMU students: use your @dukes.jmu.edu address, the one Gradescope uses.</span></div>
   </div>`;
 }
 
-/** Save the name and eID fields; returns false (and marks the field) if the eID isn't valid. */
+/** An email address in the form used for comparing: lowercase, with @jmu.edu treated as @dukes.jmu.edu. */
+const sameEmail = email => String(email || "").trim().toLowerCase().replace(/@jmu\.edu$/, "@dukes.jmu.edu");
+
+const studentMissing = () => !state.student.name || !state.student.email;
+
+/** Save the name and email fields; returns false (and marks the field) if the email isn't valid. */
 function readStudent(required, root = document) {
   const name = $("#f-name", root).value.trim();
-  const eid = $("#f-eid", root).value.trim().toLowerCase();
-  const bad = (eid || required) && !EID.test(eid);
-  $("#f-eid", root).setAttribute("aria-invalid", bad ? "true" : "false");
+  const email = $("#f-email", root).value.trim().toLowerCase();
+  const bad = (email || required) && !EMAIL.test(email);
+  $("#f-email", root).setAttribute("aria-invalid", bad ? "true" : "false");
   $("#f-name", root).setAttribute("aria-invalid", required && !name ? "true" : "false");
   if (bad || (required && !name)) return false;
-  setStudent(name, eid);
+  setStudent(name, email);
   save();
   return true;
 }
 
-/** Set the student's name and eID, recording each change of eID and when it happened. */
-function setStudent(name, eid) {
-  if (eid !== state.student.eid) state.eids.push({ eid, at: iso() });
-  state.student = { name, eid };
+/** Set the student's name and email, recording each change of email and when it happened. */
+function setStudent(name, email) {
+  if (email !== state.student.email) state.emails.push({ email, at: iso() });
+  state.student = { name, email };
+  $("#progress-button").classList.toggle("needs-info", studentMissing());
 }
 
 function renderStart() {
@@ -417,27 +448,28 @@ function renderStart() {
         <p class="tagline">Build your Python skills, one level at a time.</p></div></div>
     </section>
     <section class="card prose">
-      <p>Each level reviews one idea from the course: a short explanation, then a small task.
+      <p><strong>PyTrail</strong> is a self-paced tutorial and practice site for the building blocks of Python, from your first variable to nested data structures.
+      Follow it week by week alongside a course or on your own, and come back to it whenever you need a refresher.</p>
+      <p>A level covers one idea: a short explanation, then a small task.
       Some tasks ask you to <strong>write</strong> a line or two of code, and others ask you to <strong>read</strong> code and predict what it does.
       Pay attention to the <strong>vocabulary</strong>, too: it's the language that quiz and exam questions use.</p>
-      <p>Every level you finish adds a tool to your <a href="#/toolbox">toolbox</a>, a reference page of everything you've practiced.
+      <p>Each time you finish one, it adds a tool to your <strong>Toolbox</strong>, a reference page of everything you've practiced.
       Go in order or jump around, and come back as often as you like.</p>
-      <p>If you get stuck, ask for a <strong>hint</strong>. After a few tries, <strong>Show me</strong> reveals an answer for you to enter yourself.</p>
-      <p class="note-small">Keyboard: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks your answer, and <kbd>,</kbd> and <kbd>.</kbd> go to the previous and next level
-      (<kbd>Alt</kbd>+<kbd>,</kbd> and <kbd>Alt</kbd>+<kbd>.</kbd> while you're typing), as on the course website.</p>
-      <p class="note-small">Your progress is saved in this browser only. To get credit, use <strong>Progress</strong> to download your progress file and submit it.
+      <p>If you get stuck, ask for a <strong>Hint</strong>. After a few tries, <strong>Show me</strong> reveals an answer for you to enter yourself.</p>
+      <p class="note-small">Your progress is saved in this browser only. If you're taking a course, use <strong>Progress</strong> to enter your name and email,
+      then download your progress file and submit it.
       To move to another computer, load that file there.</p>
+      <p class="note-small">Keyboard shortcuts: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks your answer. Use <kbd>,</kbd> and <kbd>.</kbd> to go to the previous and next level
+      (or <kbd>Alt</kbd>+<kbd>,</kbd> and <kbd>Alt</kbd>+<kbd>.</kbd> while you're typing).</p>
     </section>
     <section class="card">
-      ${studentFields()}
-      <div class="row" style="margin-top:14px">
-        <button class="btn primary" id="start-button">${started ? "Continue" : "Start"}: ${esc(next.title)}</button>
-        ${started ? `<a class="btn" href="#/toolbox">Open your toolbox</a>` : ""}
+      <div class="row">
+        <button class="btn primary" id="start-button">${started ? `Continue: ${esc(next.title)}` : "Get started"}</button>
       </div>
     </section>
   </div>`;
   $("#start-button").addEventListener("click", () => {
-    if (readStudent(false)) go(started && BY_ID[state.current] && !resultOf(state.current) ? BY_ID[state.current] : next);
+    go(started && BY_ID[state.current] && !resultOf(state.current) ? BY_ID[state.current] : next);
   });
 }
 
@@ -508,6 +540,12 @@ function renderLevel(level) {
   });
   renderRecord(level);
   if (space.focus) space.focus();
+  // Once a student has finished a few levels, ask once for a name and email; closing the dialog is an answer
+  if (!state.asked && studentMissing() && counts().solved + counts().shown >= ASK_AFTER) {
+    state.asked = true;
+    save();
+    openProgress();
+  }
 }
 
 function renderRecord(level) {
@@ -1060,7 +1098,7 @@ async function exportData() {
   const data = {
     app: APP,
     version: LEVELS_VERSION,
-    student: { name: state.student.name, eid: state.student.eid },
+    student: { name: state.student.name, email: state.student.email },
     install: state.install,
     created: state.created,
     exported: iso(),
@@ -1071,7 +1109,7 @@ async function exportData() {
     },
     days: state.days.slice(),
     loads: state.loads.slice(),
-    eids: state.eids.slice(),
+    emails: state.emails.slice(),
     levels,
   };
   data.checksum = await checksum(data);
@@ -1081,8 +1119,8 @@ async function exportData() {
 /** Refuse a progress file that isn't this student's, or that was edited after it was downloaded. */
 async function checkFile(data) {
   if (!data || data.app !== APP || typeof data.levels !== "object") throw new Error("This isn't a PyTrail progress file.");
-  const theirs = String((data.student && data.student.eid) || "").toLowerCase();
-  if (state.student.eid && theirs !== state.student.eid) {
+  const theirs = sameEmail(data.student && data.student.email);
+  if (state.student.email && theirs !== sameEmail(state.student.email)) {
     throw new Error(`This progress file belongs to ${theirs || "someone else"}. You can only load your own.`);
   }
   if (window.crypto && crypto.subtle) {   // without it (a page served over plain http), the check is skipped
@@ -1093,10 +1131,10 @@ async function checkFile(data) {
 
 /** The index of a file's source in state.loads, adding it the first time. */
 function loadIndex(source) {
-  const eid = String(source.eid || "").toLowerCase(), install = String(source.install || "");
-  let i = state.loads.findIndex(l => l.eid === eid && l.install === install);
+  const email = sameEmail(source.email), install = String(source.install || "");
+  let i = state.loads.findIndex(l => l.email === email && l.install === install);
   if (i < 0) {
-    state.loads.push({ eid, install, at: source.at || iso() });
+    state.loads.push({ email, install, at: source.at || iso() });
     i = state.loads.length - 1;
   }
   return i;
@@ -1108,7 +1146,7 @@ function loadIndex(source) {
  * itself, or, if the file had loaded it from somewhere else, that original source.
  */
 function importData(data) {
-  const self = { eid: data.student && data.student.eid, install: data.install };
+  const self = { email: data.student && data.student.email, install: data.install };
   const sources = Array.isArray(data.loads) ? data.loads : [];
   let taken = 0;
   for (const [saved, lv] of Object.entries(data.levels)) {
@@ -1130,7 +1168,7 @@ function importData(data) {
   for (const day of data.days || []) if (!state.days.includes(day)) state.days.push(day);
   state.days.sort();
   if (data.summary) state.active_ms = Math.max(state.active_ms, (data.summary.active_minutes || 0) * 60000);
-  if (data.student && !state.student.eid) setStudent(data.student.name || "", String(data.student.eid || "").toLowerCase());
+  if (data.student && !state.student.email) setStudent(data.student.name || "", String(data.student.email || "").toLowerCase());
   save();
   return taken;
 }
@@ -1153,6 +1191,11 @@ function openProgress() {
   dialog.innerHTML = `<form method="dialog" class="dialog-body">
     <div class="panel-title"><h2>Your progress</h2>
       <button class="close-x" value="close" aria-label="Close" title="Close">${CLOSE_X}</button></div>
+    <div class="ask" id="student-ask" ${studentMissing() ? "" : "hidden"}>
+      <p><strong>Enter your name and email</strong> so your progress can count toward your course.
+      Not taking a course? No problem; everything works without it.</p>
+    </div>
+    ${studentFields()}
     <div class="stats">
       <div class="stat"><b>${c.solved}</b><span>solved${c.hinted ? ` (${c.hinted} with a hint)` : ""}</span></div>
       <div class="stat"><b>${c.shown}</b><span>finished with Show me</span></div>
@@ -1163,7 +1206,6 @@ function openProgress() {
     </div>
     <p class="note-small">Active time counts only while you are typing or clicking here. The progress file records each level's result,
     your attempts, and the time you spent, which your instructor uses for participation credit.</p>
-    ${studentFields()}
     <div>
       <div class="row">
         <button class="btn primary" id="download-button" type="button">Download progress file</button>
@@ -1182,7 +1224,7 @@ function openProgress() {
       </div>
       <div class="confirm" id="reset-confirm" hidden>
         <p><strong>Erase all your progress in this browser?</strong> This removes every level you've finished,
-        your attempts and active time, your toolbox, and your name and eID. It can't be undone.
+        your attempts and active time, your toolbox, and your name and email. It can't be undone.
         If you might need your progress for credit, download your progress file first.</p>
         <div class="row">
           <button class="btn danger" id="reset-yes" type="button">Erase my progress</button>
@@ -1204,13 +1246,15 @@ function openProgress() {
     delete document.documentElement.dataset.theme;
     paintThemeButton();
     state = freshState();
+    stored = false;          // this clearing was on purpose, so the next save writes the fresh state
+    dialog.innerHTML = "";   // so closing doesn't save the old name and email again
     dialog.close();
     location.hash = "#/start";
     route();
   });
   $("#download-button", dialog).addEventListener("click", async () => {
     if (!readStudent(true, dialog)) {
-      $("#download-note", dialog).textContent = "Enter your name and JMU eID first.";
+      $("#download-note", dialog).textContent = "Enter your name and email first.";
       return;
     }
     const data = await exportData();
@@ -1230,10 +1274,19 @@ function openProgress() {
       $("#load-note", dialog).textContent = err.message || "That file couldn't be read.";
     }
   });
+  // The name and email are saved when a field is left and when the dialog closes
+  for (const field of dialog.querySelectorAll("#f-name, #f-email")) {
+    field.addEventListener("change", () => {
+      readStudent(false, dialog);
+      $("#student-ask", dialog).hidden = !studentMissing();
+    });
+  }
   dialog.showModal();
+  if (studentMissing()) $(state.student.name ? "#f-email" : "#f-name", dialog).focus();
 }
 
 $("#progress-button").addEventListener("click", openProgress);
+dialog.addEventListener("close", () => { if ($("#f-name", dialog)) readStudent(false, dialog); });
 // A click on the backdrop lands on the dialog itself; its content fills it everywhere else
 let pressedOutside = false;
 dialog.addEventListener("pointerdown", e => { pressedOutside = e.target === dialog; });

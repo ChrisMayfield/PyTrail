@@ -17,7 +17,6 @@ import os
 from datetime import datetime
 
 from jmu_pytest_utils.decorators import required, weight
-from jmu_pytest_utils.meta import get_username
 
 SUBMISSION_FILES = ["pytrail.json"]
 ADDITIONAL_FILES = ["levels.json"]
@@ -31,6 +30,32 @@ MIN_SECONDS = 10    # active time for a level to count as worked on
 FAST_SECONDS = 5    # finishing a level faster than this is unusual...
 FAST_SHARE = 0.25   # ...for more than this share of the finished levels
 SHOWN_SHARE = 0.5   # using Show me for more than this share is unusual
+
+
+def same_email(email):
+    """Put an email address in the form used for comparing, as the app does.
+
+    Args:
+        email (object): An email address, or something missing.
+
+    Returns:
+        str: The address in lowercase, with @jmu.edu treated as @dukes.jmu.edu.
+    """
+    email = str(email or "").strip().lower()
+    return email[:-len("@jmu.edu")] + "@dukes.jmu.edu" if email.endswith("@jmu.edu") else email
+
+
+def submitter_email():
+    """Read the submitter's email address from Gradescope's metadata.
+
+    Returns:
+        str: The address, or "" when running offline.
+    """
+    try:
+        with open("/autograder/submission_metadata.json", encoding="utf-8") as file:
+            return json.load(file)["users"][0]["email"]
+    except (OSError, KeyError, IndexError, ValueError):
+        return ""
 
 
 def load(name):
@@ -173,13 +198,13 @@ def effort_points(levels):
     return TOTAL - len(levels)
 
 
-def concerns(data, levels, username):
+def concerns(data, levels, submitter):
     """List anything unusual about a progress file.
 
     Args:
         data (dict): The progress file.
         levels (list): The levels to score.
-        username (str): The submitter's eID, or "" when running offline.
+        submitter (str): The submitter's email address, or "" when running offline.
 
     Returns:
         list: One sentence per concern; empty if there are none.
@@ -187,11 +212,11 @@ def concerns(data, levels, username):
     found = []
     if data.get("checksum") != checksum(data):
         found.append("The file was changed after the app wrote it (its checksum doesn't match).")
-    eid = str(data.get("student", {}).get("eid", "")).lower()
-    if not eid:
-        found.append("The file has no eID in it.")
-    elif username and eid != username.lower():
-        found.append(f"The file belongs to {eid}, but it was submitted by {username}.")
+    email = same_email(data.get("student", {}).get("email"))
+    if not email:
+        found.append("The file has no email in it.")
+    elif submitter and email != same_email(submitter):
+        found.append(f"The file belongs to {email}, but it was submitted by {submitter}.")
 
     finished = [record for _, record in records(data, levels) if record.get("result") in ("solved", "shown")]
     if finished:
@@ -202,24 +227,24 @@ def concerns(data, levels, username):
         if shown > SHOWN_SHARE * len(finished):
             found.append(f"{shown} of the {len(finished)} finished levels were finished with Show me.")
 
-    found += loaded_from_others(data, levels, eid)
-    found += finished_under_other_eids(data, levels, eid)
+    found += loaded_from_others(data, levels, email)
+    found += finished_under_other_emails(data, levels, email)
     count = out_of_order(data, levels)
     if count:
         found.append(f"{count} levels have times that are out of order.")
     return found
 
 
-def loaded_from_others(data, levels, eid):
+def loaded_from_others(data, levels, email):
     """Describe the levels that were loaded from a file belonging to someone else.
 
     When a progress file is loaded, the app marks each level it takes from the file with
-    "load", an index into the file's "loads" list of sources (eID and browser).
+    "load", an index into the file's "loads" list of sources (email and browser).
 
     Args:
         data (dict): The progress file.
         levels (list): The levels to score.
-        eid (str): The eID of the progress file, in lowercase.
+        email (str): The email of the progress file, from same_email().
 
     Returns:
         list: One sentence per other source; empty if there are none.
@@ -229,30 +254,30 @@ def loaded_from_others(data, levels, eid):
     for _, record in records(data, levels):
         index = record.get("load")
         if isinstance(index, int) and 0 <= index < len(loads):
-            source = str(loads[index].get("eid") or "").lower()
-            if source != eid:
+            source = same_email(loads[index].get("email"))
+            if source != email:
                 counts[source] = counts.get(source, 0) + 1
     return [f"{n} {'level was' if n == 1 else 'levels were'} loaded from a file "
-            + (f"belonging to {source}." if source else "with no eID.")
+            + (f"belonging to {source}." if source else "with no email.")
             for source, n in counts.items()]
 
 
-def finished_under_other_eids(data, levels, eid):
-    """Describe the levels that were finished while the app had a different eID.
+def finished_under_other_emails(data, levels, email):
+    """Describe the levels that were finished while the app had a different email.
 
-    The app records each change of eID, with its time, in "eids". A level done in this
-    browser (one without a "load" mark) belongs to whichever eID was set when it was
-    finished; levels finished before any eID was entered aren't counted.
+    The app records each change of email, with its time, in "emails". A level done in
+    this browser (one without a "load" mark) belongs to whichever email was set when it
+    was finished; levels finished before any email was entered aren't counted.
 
     Args:
         data (dict): The progress file.
         levels (list): The levels to score.
-        eid (str): The eID of the progress file, in lowercase.
+        email (str): The email of the progress file, from same_email().
 
     Returns:
-        list: One sentence per other eID; empty if there are none.
+        list: One sentence per other email; empty if there are none.
     """
-    history = [e for e in data.get("eids", []) if isinstance(e, dict) and e.get("at")]
+    history = [e for e in data.get("emails", []) if isinstance(e, dict) and e.get("at")]
     history.sort(key=lambda e: e["at"])
     counts = {}
     for _, record in records(data, levels):
@@ -262,10 +287,10 @@ def finished_under_other_eids(data, levels, eid):
         then = ""
         for change in history:   # the last change at or before the level was finished
             if change["at"] <= finished:
-                then = str(change.get("eid") or "").lower()
-        if then and then != eid:
+                then = same_email(change.get("email"))
+        if then and then != email:
             counts[then] = counts.get(then, 0) + 1
-    return [f"{n} {'level was' if n == 1 else 'levels were'} finished while the eID was {other}."
+    return [f"{n} {'level was' if n == 1 else 'levels were'} finished while the email was {other}."
             for other, n in counts.items()]
 
 
@@ -308,7 +333,7 @@ def test_file():
     message = problem(data)
     assert not message, message
     student = data.get("student", {})
-    test_file.output = (f"Progress for {student.get('name') or '(no name)'} ({student.get('eid') or 'no eID'}), "
+    test_file.output = (f"Progress for {student.get('name') or '(no name)'} ({student.get('email') or 'no email'}), "
                         f"downloaded {str(data.get('exported', '?'))[:10]}.")
     if data.get("version") != OUTLINE["version"]:
         test_file.output += ("\nThis file was made with an older version of the levels. Reload the app to get "
@@ -334,6 +359,5 @@ def test_effort():
 @weight(0)
 def test_concerns():
     """File checks"""
-    username = get_username(default="")
-    found = concerns(load("pytrail.json"), LEVELS, username)
+    found = concerns(load("pytrail.json"), LEVELS, submitter_email())
     test_concerns.output = "\n".join(found) if found else "No problems found."

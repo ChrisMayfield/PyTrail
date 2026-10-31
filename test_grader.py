@@ -18,6 +18,8 @@ SPEC = importlib.util.spec_from_file_location("grader", os.path.join(HERE, "grad
 grader = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(grader)
 
+ADA = "lovelaam@dukes.jmu.edu"     # the student in the sample
+ALAN = "turinga@dukes.jmu.edu"
 SAMPLE = grader.load("pytrail.json")
 # Levels added since the sample was made would count as unfinished, so score only the ones in it
 LEVELS = [level for level in grader.LEVELS if level["id"] in SAMPLE["levels"]]
@@ -42,7 +44,7 @@ def test_full_credit(data):
     assert grader.problem(data) == ""
     assert grader.achievement(data, LEVELS)[0] == len(LEVELS)
     assert grader.effort(data, LEVELS)[0] == grader.TOTAL - len(LEVELS)
-    assert grader.concerns(data, LEVELS, "lovelaam") == []
+    assert grader.concerns(data, LEVELS, ADA) == []
     assert grader.concerns(data, LEVELS, "") == []
 
 
@@ -52,7 +54,7 @@ def test_half_finished(data):
     kept = len(LEVELS[1::2])
     assert grader.achievement(signed(data), LEVELS)[0] == kept
     assert grader.effort(data, LEVELS)[0] == round(grader.effort_points(LEVELS) * kept / len(LEVELS), 2)
-    assert grader.concerns(data, LEVELS, "lovelaam") == []
+    assert grader.concerns(data, LEVELS, ADA) == []
 
 
 def test_show_me_is_partial_credit(data):
@@ -60,7 +62,7 @@ def test_show_me_is_partial_credit(data):
         record["result"] = "shown"
     signed(data)
     assert grader.achievement(data, LEVELS)[0] == len(LEVELS) * grader.SHOWN_CREDIT
-    assert any("Show me" in c for c in grader.concerns(data, LEVELS, "lovelaam"))
+    assert any("Show me" in c for c in grader.concerns(data, LEVELS, ADA))
 
 
 def test_unfinished_levels_still_earn_effort(data):
@@ -80,13 +82,13 @@ def test_unknown_levels_are_ignored(data):
 def test_edited_file(data):
     first = next(iter(data["levels"].values()))
     first["active_seconds"] += 600
-    assert any("checksum" in c for c in grader.concerns(data, LEVELS, "lovelaam"))
+    assert any("checksum" in c for c in grader.concerns(data, LEVELS, ADA))
 
 
 def test_someone_elses_file(data):
-    assert any("submitted by" in c for c in grader.concerns(data, LEVELS, "turinga"))
-    data["student"]["eid"] = ""
-    assert any("no eID" in c for c in grader.concerns(signed(data), LEVELS, "turinga"))
+    assert any("submitted by" in c for c in grader.concerns(data, LEVELS, ALAN))
+    data["student"]["email"] = ""
+    assert any("no email" in c for c in grader.concerns(signed(data), LEVELS, ALAN))
 
 
 def test_too_fast(data):
@@ -96,38 +98,44 @@ def test_too_fast(data):
             attempt["t"] = 1
     signed(data)
     assert grader.effort(data, LEVELS)[0] == 0
-    assert any("less than" in c for c in grader.concerns(data, LEVELS, "lovelaam"))
+    assert any("less than" in c for c in grader.concerns(data, LEVELS, ADA))
 
 
 def test_loaded_from_someone_else(data):
-    data["loads"] = [{"eid": "lovelaam", "install": "a1", "at": "2026-11-01T00:00:00Z"},
-                     {"eid": "turinga", "install": "b2", "at": "2026-11-02T00:00:00Z"}]
+    data["loads"] = [{"email": ADA, "install": "a1", "at": "2026-11-01T00:00:00Z"},
+                     {"email": ALAN, "install": "b2", "at": "2026-11-02T00:00:00Z"}]
     for i, level in enumerate(LEVELS[:3]):
         data["levels"][level["id"]]["load"] = i % 2   # two from the student's own file, one from turinga's
-    found = grader.concerns(signed(data), LEVELS, "lovelaam")
-    assert found == ["1 level was loaded from a file belonging to turinga."]
+    found = grader.concerns(signed(data), LEVELS, ADA)
+    assert found == [f"1 level was loaded from a file belonging to {ALAN}."]
 
 
-def test_finished_under_another_eid(data):
-    # The eID was turinga until noon, then lovelaam; three levels were finished in the morning
-    data["eids"] = [{"eid": "turinga", "at": "2026-11-02T08:00:00Z"}, {"eid": "lovelaam", "at": "2026-11-02T12:00:00Z"}]
+def test_finished_under_another_email(data):
+    # The email was Alan's until noon, then Ada's; three levels were finished in the morning
+    data["emails"] = [{"email": ALAN, "at": "2026-11-02T08:00:00Z"}, {"email": ADA, "at": "2026-11-02T12:00:00Z"}]
     for record in data["levels"].values():
         record["finished"] = "2026-11-02T13:00:00Z"
     for level in LEVELS[:3]:
         data["levels"][level["id"]]["finished"] = "2026-11-02T09:00:00Z"
-    found = grader.concerns(signed(data), LEVELS, "lovelaam")
-    assert "3 levels were finished while the eID was turinga." in found
+    found = grader.concerns(signed(data), LEVELS, ADA)
+    assert f"3 levels were finished while the email was {ALAN}." in found
 
 
-def test_levels_before_any_eid_are_fine(data):
-    data["eids"] = [{"eid": "lovelaam", "at": "2099-01-01T00:00:00Z"}]   # set after every level was finished
-    assert grader.finished_under_other_eids(signed(data), LEVELS, "lovelaam") == []
+def test_levels_before_any_email_are_fine(data):
+    data["emails"] = [{"email": ADA, "at": "2099-01-01T00:00:00Z"}]   # set after every level was finished
+    assert grader.finished_under_other_emails(signed(data), LEVELS, ADA) == []
+
+
+def test_jmu_addresses_are_the_same():
+    # @jmu.edu and @dukes.jmu.edu are the same mailbox, and case doesn't matter
+    assert grader.same_email("LoveLaAm@JMU.edu") == ADA
+    assert grader.concerns(SAMPLE, LEVELS, "lovelaam@jmu.edu") == []
 
 
 def test_times_out_of_order(data):
     first = next(iter(data["levels"].values()))
     first["finished"] = "2020-01-01T00:00:00Z"
-    assert any("out of order" in c for c in grader.concerns(signed(data), LEVELS, "lovelaam"))
+    assert any("out of order" in c for c in grader.concerns(signed(data), LEVELS, ADA))
 
 
 @pytest.mark.parametrize("bad", [[], {"app": "css-diner", "levels": {}}, {"app": "pytrail"}])

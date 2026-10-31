@@ -101,7 +101,7 @@ try {
 
   if (SAMPLE) {
     const data = await js(`(async () => {
-      state.student = { name: "Ada Lovelace", eid: "lovelaam" };
+      state.student = { name: "Ada Lovelace", email: "lovelaam@dukes.jmu.edu" };
       let k = 0;
       for (const r of Object.values(state.levels)) {
         r.active_ms = (40 + (k++ * 7) % 90) * 1000;
