@@ -57,21 +57,26 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 The points and thresholds are constants at the top of the file. Adding levels keeps achievement at 1 point
 per level and takes the extra points from effort, so the total is always 200.
 
-### Minimum scores
+### Suggested pace
 
-Students resubmit their progress file to the same Gradescope assignment as they go, and the course sets a
-minimum score to reach by each deadline, such as each quiz; Gradescope keeps the earlier submissions, so
-faculty can follow a student's progress. A level that is solved and worked on is worth 200 ÷ (number of
-levels) in all, so these are the scores for finishing every level taught before each quiz
-(`test_grader.py` fails if this table no longer matches the levels):
+Students keep their progress file in their course git repository, and submit it to Gradescope when their
+instructor asks (for example, before Quiz 5 and before the final); Gradescope keeps the earlier
+submissions, so faculty can follow a student's progress. A level that is solved and worked on is
+worth 200 ÷ (number of levels) in all, so these are the scores for finishing every level taught before
+each quiz:
 
-| Before | Weeks | Levels through then | Score if all are solved |
-| --- | --- | --- | --- |
-| Quiz 1 | 2–3 | 16 | 25.6 |
-| Quiz 2 | 4–5 | 34 | 54.4 |
-| Quiz 3 | 6–8 | 64 | 102.4 |
-| Quiz 4 | 9–10 | 97 | 155.2 |
-| Quiz 5 | 11–12 | 125 | 200 |
+| Before | Weeks | Levels | Total | Score |
+| --- | --- | --- | --- | --- |
+| Quiz 1 | 2–3 | 16 | 16 | 26 |
+| Quiz 2 | 4–5 | 18 | 34 | 54 |
+| Quiz 3 | 6–8 | 30 | 64 | 102 |
+| Quiz 4 | 9–10 | 33 | 97 | 155 |
+| Quiz 5 | 11–12 | 28 | 125 | 200 |
+
+The assignment page (`website/docs/review/pytrail.md`) shows students a table like this as guidance, not
+as required minimums. In Fall 2026, PyTrail was released in Week 10, so that page instead spreads the
+chapters over the last five Fridays, starting with the chapters for Quiz 4 (10–12, without File I/O) and
+then Quiz 5 (14–16). `test_grader.py` fails if either table no longer matches the levels.
 
 ### Gradescope
 

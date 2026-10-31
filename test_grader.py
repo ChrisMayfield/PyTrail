@@ -150,16 +150,32 @@ def test_total_doesnt_depend_on_the_number_of_levels(data):
     assert grader.achievement(data, fewer)[0] + grader.effort(data, fewer)[0] == grader.TOTAL
 
 
-def test_docs_table_is_current():
-    # docs/grading.md lists the score for finishing every level taught before each quiz
-    with open(os.path.join(HERE, "docs", "grading.md"), encoding="utf-8") as file:
-        rows = re.findall(r"^\| Quiz \d \| [\d–]+ \| (\d+) \| ([\d.]+) \|$", file.read(), re.M)
+@pytest.mark.parametrize(("path", "column"), [
+    (os.path.join("docs", "grading.md"), "week"),
+    (os.path.join("..", "..", "website", "docs", "review", "pytrail.md"), "chapter"),
+])
+def test_pace_table_is_current(path, column):
+    # grading.md (by week) and the assignment page (by chapter number) list some levels, and the score
+    # once they're done; together the rows cover every level once
+    with open(os.path.join(HERE, path), encoding="utf-8") as file:
+        rows = re.findall(r"^\| [^|]+ \| ([\d–, ]+) \| (\d+) \| (\d+) \| (\d+) \|$", file.read(), re.M)
     levels = grader.LEVELS
-    for weeks, (count, score) in zip((3, 5, 8, 10, 12), rows):
-        expected = sum(level["week"] <= weeks for level in levels)
-        assert int(count) == expected, "rerun the table in docs/grading.md; the level counts changed"
-        assert float(score) == round(expected * grader.TOTAL / len(levels), 1)
-    assert len(rows) == 5
+    chapters = list(dict.fromkeys(level["chapter"] for level in levels))
+    numbered = [level["week"] if column == "week" else chapters.index(level["chapter"]) + 1
+                for level in levels]
+    seen, done = [], 0
+    for listed, count, total, score in rows:
+        numbers = set()
+        for part in listed.split(","):
+            first, _, last = part.strip().partition("–")
+            numbers |= set(range(int(first), int(last or first) + 1))
+        seen += numbers
+        new = sum(n in numbers for n in numbered)
+        done += new
+        assert int(count) == new, f"redo the table in {path}; the level counts changed"
+        assert int(total) == done
+        assert int(score) == round(done * grader.TOTAL / len(levels))
+    assert sorted(seen) == sorted(set(numbered)) and done == len(levels)
 
 
 def test_renamed_levels_keep_their_credit(data):
