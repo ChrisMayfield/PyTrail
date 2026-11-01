@@ -386,11 +386,11 @@ function search(query) {
   return found.sort((a, b) => b.score - a.score || a.level.n - b.level.n).slice(0, 25);
 }
 
-// /, s, or f opens the search, as on the course website
+// / opens the search, or Alt+/ while typing (by key position, since Alt changes the character on a Mac)
 addEventListener("keydown", e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || dialog.open) return;
-  if (e.target.closest && e.target.closest("input, textarea, .CodeMirror")) return;
-  if (["/", "s", "f"].includes(e.key)) {
+  if (e.ctrlKey || e.metaKey || dialog.open) return;
+  const typing = e.target.closest && e.target.closest("input, textarea, .CodeMirror");
+  if (e.altKey ? e.code === "Slash" : e.key === "/" && !typing) {
     e.preventDefault();
     if (list.hidden) openList(true); else $("#level-search", list).focus();
   }
@@ -472,7 +472,7 @@ function renderStart() {
       then download your progress file and submit it.
       To move to another computer, load that file there.</p>
       <p class="note-small">Keyboard shortcuts: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks your answer. Use <kbd>,</kbd> and <kbd>.</kbd> to go to the previous and next level
-      (or <kbd>Alt</kbd>+<kbd>,</kbd> and <kbd>Alt</kbd>+<kbd>.</kbd> while you're typing).</p>
+      (or <kbd>Alt</kbd>+<kbd>,</kbd> and <kbd>Alt</kbd>+<kbd>.</kbd> while you're typing). Press <kbd>/</kbd> to search for a level (<kbd>Alt</kbd>+<kbd>/</kbd> while typing).</p>
     </section>
     <section class="card">
       <div class="row start-actions">

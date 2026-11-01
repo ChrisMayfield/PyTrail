@@ -51,12 +51,12 @@ How the app works for students, and the decisions behind it.
   of the email, so the autograder can point out work that came from someone else even if the email was
   changed (see [grading.md](grading.md)). **Reset progress** erases everything the app has saved in the
   browser, after a confirmation that suggests downloading the progress file first.
-- **Search:** the Levels panel has a search box (also opened with `/`, `s`, or `f`, as on the course
-  website). It looks through each level's title, vocabulary, chapter, toolbox example, task, and lesson, and
+- **Search:** the Levels panel has a search box (also opened with `/`, or `Alt+/` while
+  typing). It looks through each level's title, vocabulary, chapter, toolbox example, task, and lesson, and
   ranks a match in a title or vocabulary term above one in a lesson, so `enumerate` or `KeyError` finds the
   level that teaches it. Results show the chapter and an excerpt with the matching words marked.
 - **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level, as on the course
-  website. `Enter` checks in a one-line editor or a blank, and moves to the next empty box (or checks) in a
+  website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing). `Enter` checks in a one-line editor or a blank, and moves to the next empty box (or checks) in a
   list of Predict items.
 - **Indy**, a small green snake (named for indentation), appears in the success messages and the logo.
 

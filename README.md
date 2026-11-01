@@ -38,7 +38,7 @@ node check_browser.mjs --sample         # the same, and remake grader/pytrail.js
 ```
 
 To review the levels quickly, open the app, go to any level, and press `.` and `,` to move forward and
-back (`Alt+.` and `Alt+,` while typing), as on the course website; press `/` to search for a level. The app
+back (`Alt+.` and `Alt+,` while typing), as on the course website; press `/` to search for a level (`Alt+/` while typing). The app
 saves progress in the browser's `localStorage`, so use a private window for a fresh start.
 
 ## Files
