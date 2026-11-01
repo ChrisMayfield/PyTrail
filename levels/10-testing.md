@@ -296,16 +296,16 @@ That's why code that should run only when the file itself is run goes in a main 
 In each question, `shapes.py` defines a function named `area`.
 
 ### Question
+After `from shapes import area`, which call works?
+- [ ] `shapes.area(2, 3)`
+- [x] `area(2, 3)`
+- [ ] `import.area(2, 3)`
+
+### Question
 `shapes.py` has `print("Loading shapes")` at the top level, and `print(area(2, 3))` in its main block. What does `import shapes` print in another file?
 - [ ] Nothing, because imported code doesn't run
 - [x] `Loading shapes`, and nothing else
 - [ ] `Loading shapes`, and then `6`
-
-### Question
-After `import shapes`, which call works?
-- [ ] `area(2, 3)`
-- [ ] `shapes(area, 2, 3)`
-- [x] `shapes.area(2, 3)`
 
 ### Question
 `test_shapes.py` tests the `area` function. Which line lets its tests call `area(2, 3)`?
@@ -314,10 +314,10 @@ After `import shapes`, which call works?
 - [ ] `from area import shapes`
 
 ### Question
-After `from shapes import area`, which call works?
-- [ ] `shapes.area(2, 3)`
-- [x] `area(2, 3)`
-- [ ] `import.area(2, 3)`
+After `import shapes`, which call works?
+- [ ] `area(2, 3)`
+- [ ] `shapes(area, 2, 3)`
+- [x] `shapes.area(2, 3)`
 
 ### Hint
 `import shapes` keeps the module's name in front of everything in it. `from shapes import area` brings in just `area`. A main block runs only when its own file is run.

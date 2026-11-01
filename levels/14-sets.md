@@ -250,7 +250,7 @@ A test often compares a result with an expected list, set, or dictionary.
 - A set keeps no order and no repeats.
 - A dictionary keeps key-value pairs.
 
-Values of two different types, such as a list and a tuple, aren't equal.
+Two different kinds of containers, such as a set and a list, are never equal, even with the same elements.
 
 ### Task
 What does each expression evaluate to?

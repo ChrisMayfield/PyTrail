@@ -448,9 +448,9 @@ if age >= 13:
 elif age >= 65:
     price = 8
 ```
-- [ ] `8`, because 70 is 65 or older
-- [x] `12`, because only the first true branch runs
-- [ ] `8`, because the last true branch wins
+- [ ] `8`
+- [x] `12`
+- [ ] A `SyntaxError`
 
 ### Question
 How should you test whether `x` is 1 or 2?

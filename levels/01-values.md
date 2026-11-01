@@ -161,27 +161,27 @@ Look at this program.
 
 ### Code
 ```python
-{{# Convert a temperature to Fahrenheit|2}}
-{{celsius|1}} = {{20|0}}
-{{fahrenheit|1}} = {{celsius * 9 / 5 + 32|3}}
-{{unit|1}} = {{"degrees F"|4}}
-{{print(fahrenheit, unit)|5}}
+{{# Convert a temperature to Fahrenheit|5}}
+{{celsius|4}} = {{20|0}}
+{{fahrenheit|4}} = {{celsius * 9 / 5 + 32|3}}
+{{unit|4}} = {{"degrees F"|1}}
+{{print(fahrenheit, unit)|2}}
 ```
-
-### Step
-Click every **variable** that is assigned a value.
-
-### Step
-Click the **comment**.
-
-### Step
-Click the **expression** that uses operators.
 
 ### Step
 Click the **string literal**.
 
 ### Step
 Click the **statement** that isn't an assignment.
+
+### Step
+Click the **expression** that uses operators.
+
+### Step
+Click every **variable** that is assigned a value.
+
+### Step
+Click the **comment**.
 
 ### Hint
 Python ignores the comment. A string literal is in quotes. An assignment statement has `=`; the other statement does something else.
@@ -233,7 +233,7 @@ A function works correctly, but a linter reports a problem with it. What kind of
 A program starts with `TAX_RATE = 0.053`. What does the uppercase name tell you?
 - [ ] `TAX_RATE` is a function
 - [ ] Python won't let the program change `TAX_RATE`
-- [x] `TAX_RATE` is a constant, which the program never reassigns
+- [x] The program isn't meant to change `TAX_RATE`
 
 ### Question
 Which is the best name for a function that finds the average of some numbers?

@@ -291,8 +291,10 @@ type: fill
 
 The `random` module makes random choices:
 
-- `random.randint(a, b)` returns a random integer from `a` to `b`, **including** both `a` and `b` (unlike `range`).
+- `random.random()` returns a random float from 0 up to (but not including) 1.
 - `random.choice(items)` returns a random element of a list.
+- `random.shuffle(items)` puts a list's elements in a random order.
+- `random.randint(a, b)` returns a random integer from `a` to `b`, **including** both `a` and `b` (unlike `range`).
 - `random.seed(42)` makes the "random" numbers come out the same every run, which helps when testing.
 
 ### Task
