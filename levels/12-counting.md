@@ -201,3 +201,64 @@ Check for a key before looking it up.
 
 ### Terms
 - **KeyError**: the error raised when you look up a key that isn't in a dictionary.
+
+## Use up the counts
+id: use-up-counts
+type: write
+require: -=
+forbid: get
+
+A tally can also be used up: subtract 1 from a count each time you use one.
+Before subtracting, make sure there is one left.
+A count of 0 means they're all used up, and a missing key means there never were any.
+
+### Task
+Write a function named `can_spell` that takes a word and a string of letter tiles, and returns `True` if the word can be spelled with the tiles (each tile used at most once), or `False` if it can't. Use the given `count_letters` function to tally the tiles.
+
+### Given
+```python
+def count_letters(word: str) -> dict[str, int]:
+    counts = {}
+    for ch in word:
+        if ch in counts:
+            counts[ch] += 1
+        else:
+            counts[ch] = 1
+    return counts
+```
+
+### Starter
+```python
+def can_spell(word: str, tiles: str) -> bool:
+```
+
+### Solution
+```python
+def can_spell(word: str, tiles: str) -> bool:
+    counts = count_letters(tiles)
+    for ch in word:
+        if ch not in counts or counts[ch] == 0:
+            return False
+        counts[ch] -= 1
+    return True
+```
+
+### Check
+```python
+expect('can_spell("cat", "tac")', can_spell("cat", "tac"), True)
+expect('can_spell("book", "bok")', can_spell("book", "bok"), False)
+expect('can_spell("dog", "cat")', can_spell("dog", "cat"), False)
+expect('can_spell("aa", "aab")', can_spell("aa", "aab"), True)
+expect('can_spell("", "abc")', can_spell("", "abc"), True)
+```
+
+### Hint
+Tally the tiles first. For each letter of the word, return `False` if none of that letter is left; otherwise, use one up.
+
+### Toolbox
+```python
+if ch not in counts or counts[ch] == 0:
+    return False
+counts[ch] -= 1
+```
+Use up a tally.

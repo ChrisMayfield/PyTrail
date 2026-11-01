@@ -73,6 +73,11 @@ type: write
 lines: 1
 require: assert, double
 
+To write a test, read the problem, choose an input, and work out by hand what the function should return.
+Then write that as an assert, with the call on the left of `==` and the expected value on the right.
+
+Don't run the function to find the expected value: a test that copies the function's answer can't catch its bugs.
+
 ### Task
 Write an assert statement that checks that `double(5)` returns `10`.
 
@@ -151,6 +156,58 @@ return count      # after the loop
 ```
 Trace each test by hand.
 
+## Reach every line
+id: reach-this-line
+type: click
+
+Good tests make every line of a function run.
+When every line runs in at least one test, the tests have **statement coverage**.
+
+To find the lines a call reaches, trace it: a condition decides whether the lines under it run, and `return` ends the call right away, so the lines after it don't run for that call.
+
+### Task
+Look at this function and the calls below it.
+
+### Code
+```python
+def describe(n: int) -> str:
+    if n < 0:
+        return "negative"
+    elif n % 2 == 0:
+        return "even"
+    return "odd"
+
+
+print({{describe(-4)|3}})
+print({{describe(0)|1,2,3}})
+print({{describe(7)|2}})
+print({{describe(12)|1,2,3}})
+print({{describe(-1)|3}})
+```
+
+### Step
+Click every call that runs the line `return "even"`.
+
+### Step
+Click every call that runs the line `elif n % 2 == 0:`.
+
+### Step
+Click every call that could be removed on its own, and every line of `describe` would still run in one of the other calls.
+
+### Hint
+Trace each call. For `describe(-4)`, the first `return` ends the call, so the `elif` line never runs. For the last step, find the lines that only one call reaches.
+
+### Toolbox
+```python
+assert describe(-4) == "negative"
+assert describe(6) == "even"
+assert describe(7) == "odd"
+```
+Test every branch, so every line runs.
+
+### Terms
+- **statement coverage**: tests that run every line of a function at least once.
+
 ## Test the edge cases
 id: edge-cases
 type: write
@@ -222,3 +279,162 @@ Test the edge cases.
 
 ### Terms
 - **edge case**: an unusual input, such as an empty list, where a function is most likely to go wrong.
+
+## Import what you test
+id: import-module
+type: choose
+
+Tests usually live in a separate file, a module that imports the functions it tests. There are two ways to import:
+
+- `import shapes` loads the module `shapes.py`, and you reach what's inside it with dot notation.
+- `from shapes import area` loads it too, and lets you use `area` without the module's name.
+
+Importing a module runs all of its top-level code.
+That's why code that should run only when the file itself is run goes in a main block.
+
+### Task
+In each question, `shapes.py` defines a function named `area`.
+
+### Question
+`shapes.py` has `print("Loading shapes")` at the top level, and `print(area(2, 3))` in its main block. What does `import shapes` print in another file?
+- [ ] Nothing, because imported code doesn't run
+- [x] `Loading shapes`, and nothing else
+- [ ] `Loading shapes`, and then `6`
+
+### Question
+After `import shapes`, which call works?
+- [ ] `area(2, 3)`
+- [ ] `shapes(area, 2, 3)`
+- [x] `shapes.area(2, 3)`
+
+### Question
+`test_shapes.py` tests the `area` function. Which line lets its tests call `area(2, 3)`?
+- [x] `from shapes import area`
+- [ ] `import area`
+- [ ] `from area import shapes`
+
+### Question
+After `from shapes import area`, which call works?
+- [ ] `shapes.area(2, 3)`
+- [x] `area(2, 3)`
+- [ ] `import.area(2, 3)`
+
+### Hint
+`import shapes` keeps the module's name in front of everything in it. `from shapes import area` brings in just `area`. A main block runs only when its own file is run.
+
+### Toolbox
+```python
+import shapes               # then shapes.area(2, 3)
+from shapes import area     # then area(2, 3)
+```
+Two ways to import.
+
+## Write a test function
+id: test-function
+type: write
+require: def test_count_long, assert
+
+Testing tools such as pytest look for functions whose names start with `test_`, run each one, and report any assert that fails.
+A **test function** has no parameters and returns nothing; its body is a list of asserts:
+
+```python
+def test_double() -> None:
+    assert double(0) == 0
+    assert double(4) == 8
+```
+
+### Task
+`count_long(words, size)` returns how many of the words have more than `size` letters. Write a test function named `test_count_long` with at least three asserts: one for an empty list, one for a list with no long words, and one for a list that mixes long words with words of exactly `size` letters.
+
+### Given
+```python
+def count_long(words: list[str], size: int) -> int:
+    count = 0
+    for word in words:
+        if len(word) > size:
+            count += 1
+    return count
+```
+
+### Solution
+```python
+def test_count_long() -> None:
+    assert count_long([], 3) == 0
+    assert count_long(["hi", "cat"], 3) == 0
+    assert count_long(["tree", "dog", "apple", "sun"], 3) == 2
+```
+
+### Check
+```python
+try:
+    test_count_long()
+except AssertionError:
+    raise AssertionError("Your test fails on a correct count_long. Check each expected value by hand.")
+```
+
+### Check
+```python
+def count_long(words: list[str], size: int) -> int:
+    count = 0
+    for word in words:
+        if len(word) >= size:
+            count += 1
+    return count
+
+
+...
+try:
+    test_count_long()
+except AssertionError:
+    pass
+else:
+    raise AssertionError("Your test should catch a count_long that counts words of exactly size letters. Did you test one?")
+```
+
+### Check
+```python
+def count_long(words: list[str], size: int) -> int:
+    count = 0
+    for word in words:
+        if len(word) > size:
+            count += 1
+        return count
+
+
+...
+try:
+    test_count_long()
+except AssertionError:
+    pass
+else:
+    raise AssertionError("Your test should catch a count_long whose return is inside the loop. Did you test an empty list, and a list with several long words?")
+```
+
+### Check
+```python
+def count_long(words: list[str], size: int) -> int:
+    return len(words)
+
+
+...
+try:
+    test_count_long()
+except AssertionError:
+    pass
+else:
+    raise AssertionError("Your test should catch a count_long that counts every word. Did you test a list with no long words?")
+```
+
+### Hint
+The function's name starts with `test_`, it has no parameters, and its body is one assert for each case. Work out each expected value by hand.
+
+### Toolbox
+```python
+def test_double() -> None:
+    assert double(0) == 0
+    assert double(4) == 8
+```
+A test function for pytest.
+
+### Terms
+- **test function**: a function whose name starts with `test_`, holding asserts that a tool such as pytest runs.

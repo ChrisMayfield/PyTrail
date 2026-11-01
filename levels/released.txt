@@ -141,3 +141,8 @@ parallel-lists
 first-time
 trace-list-changes
 copy-list
+reach-this-line
+import-module
+test-function
+flag-variable
+use-up-counts

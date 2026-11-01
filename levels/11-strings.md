@@ -238,6 +238,72 @@ Search, and stop when you find a match.
 ### Terms
 - **search**: look through a sequence for an element that passes a test, stopping when you find one.
 
+## A flag variable
+id: flag-variable
+type: fill
+
+A **flag** is a Boolean variable that remembers whether something happened in a loop.
+Give it a value before the loop, change it inside the loop when the thing happens, and test it after the loop.
+Unlike returning early, a flag lets the loop, and the code after it, keep going.
+
+### Task
+Fill in the blanks so that `all_digits` is `True` when every character of `text` is a digit, and `False` otherwise.
+
+### Given
+```python
+text = "2026"
+```
+
+### Code
+```python
+all_digits = ___
+for ch in text:
+    if ___:
+        all_digits = ___
+```
+
+### Solution
+```python
+all_digits = True
+for ch in text:
+    if not ch.isdigit():
+        all_digits = False
+```
+
+### Check
+```python
+expect("all_digits when text is \"2026\"", all_digits, True)
+```
+
+### Check
+```python
+text = "20x6"
+...
+expect("all_digits when text is \"20x6\"", all_digits, False)
+```
+
+### Check
+```python
+text = "x026"
+...
+expect("all_digits when text is \"x026\"", all_digits, False)
+```
+
+### Hint
+Before the loop, assume every character is a digit. Which test finds a character that isn't one?
+
+### Toolbox
+```python
+found = False
+for ch in text:
+    if ch == "?":
+        found = True
+```
+Remember whether something happened in a loop.
+
+### Terms
+- **flag**: a Boolean variable that records whether something has happened.
+
 ## Build a string
 id: reverse-string
 type: fill

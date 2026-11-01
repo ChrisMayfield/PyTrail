@@ -1,5 +1,5 @@
 {
- "version": "36065260",
+ "version": "cc8787eb",
  "levels": [
   {
    "id": "assign-variable",
@@ -392,8 +392,26 @@
    "week": 7
   },
   {
+   "id": "reach-this-line",
+   "title": "Reach every line",
+   "chapter": "Testing with assert",
+   "week": 7
+  },
+  {
    "id": "edge-cases",
    "title": "Test the edge cases",
+   "chapter": "Testing with assert",
+   "week": 7
+  },
+  {
+   "id": "import-module",
+   "title": "Import what you test",
+   "chapter": "Testing with assert",
+   "week": 7
+  },
+  {
+   "id": "test-function",
+   "title": "Write a test function",
    "chapter": "Testing with assert",
    "week": 7
   },
@@ -424,6 +442,12 @@
   {
    "id": "search-digit",
    "title": "Search a string",
+   "chapter": "Strings and characters",
+   "week": 8
+  },
+  {
+   "id": "flag-variable",
+   "title": "A flag variable",
    "chapter": "Strings and characters",
    "week": 8
   },
@@ -466,6 +490,12 @@
   {
    "id": "missing-keys",
    "title": "Missing keys",
+   "chapter": "Counting with dictionaries",
+   "week": 8
+  },
+  {
+   "id": "use-up-counts",
+   "title": "Use up the counts",
    "chapter": "Counting with dictionaries",
    "week": 8
   },
