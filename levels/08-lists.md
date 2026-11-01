@@ -189,6 +189,46 @@ Change a list in place.
 - **mutable**: able to be changed after it is made, as lists can.
 - **in place**: changing the existing list rather than making a new one.
 
+## Trace list changes
+id: trace-list-changes
+type: predict
+
+Three more methods change a list in place:
+
+- `insert(i, x)` puts `x` at index `i`, and moves the elements after it over by one.
+- `remove(x)` removes the first element equal to `x`, and only the first.
+- `pop(i)` removes the element at index `i` and returns it; `pop()` with no argument does the same for the last element.
+
+To trace code that changes a list, write down the whole list after each statement.
+
+### Task
+What does this program print?
+
+### Code
+```python
+items = [5, 3, 8]
+items.append(items[0] - 3)
+items[1] = 8
+print(items)
+items.insert(0, 4)
+items.remove(8)
+print(items)
+popped = items.pop(1)
+items.sort()
+print(popped, items)
+```
+
+### Hint
+Write the list after every statement. `remove(8)` takes out only the first `8`, and `pop(1)` removes the element at index 1.
+
+### Toolbox
+```python
+items.insert(0, x)    # put x first
+items.remove(x)       # the first x only
+last = items.pop()    # remove and return the last
+```
+More ways to change a list in place.
+
 ## Handy list functions
 id: list-functions
 type: predict
@@ -233,3 +273,50 @@ if x in nums:
     where = nums.index(x)
 ```
 Built-in functions and methods for lists.
+
+## Copy before you change
+id: copy-list
+type: write
+require: for, append
+forbid: copy(, list(, [:]
+
+When a function's parameter refers to a list, it's the caller's list, not a copy.
+So a function that changes the list in place, as `nums[i] = ...` does, changes the caller's list too.
+
+When a function must leave its argument alone, it first makes a **copy**: a new list with the same elements.
+Then it changes the copy and returns it.
+
+### Task
+Without using `list()`, `copy()`, or slicing, write a function named `clear_spot` that takes a list and an index, and returns a new list that is the same except that the element at that index is `0`. The list it was given must not change.
+
+### Solution
+```python
+def clear_spot(nums, i):
+    result = []
+    for n in nums:
+        result.append(n)
+    result[i] = 0
+    return result
+```
+
+### Check
+```python
+nums = [4, 7, 9]
+expect("clear_spot([4, 7, 9], 1)", clear_spot(nums, 1), [4, 0, 9])
+expect("the list after clear_spot(nums, 1)", nums, [4, 7, 9])
+expect("clear_spot([5], 0)", clear_spot([5], 0), [0])
+```
+
+### Hint
+Build a new list with the same elements, using a loop and `append`. Then change the new list, and return it.
+
+### Toolbox
+```python
+copy = []
+for x in items:
+    copy.append(x)
+```
+Copy a list before changing it.
+
+### Terms
+- **copy**: a new list with the same elements, so that changing one doesn't change the other.

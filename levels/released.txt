@@ -134,3 +134,10 @@ float-roundoff
 mixed-types
 whole-program
 rule-to-condition
+tuple-unpack
+tuple-immutable
+fill-range
+parallel-lists
+first-time
+trace-list-changes
+copy-list

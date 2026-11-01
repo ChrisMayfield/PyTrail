@@ -1,5 +1,5 @@
 {
- "version": "00966007",
+ "version": "36065260",
  "levels": [
   {
    "id": "assign-variable",
@@ -242,6 +242,18 @@
    "week": 5
   },
   {
+   "id": "tuple-immutable",
+   "title": "Tuples can't change",
+   "chapter": "Tuples",
+   "week": 5
+  },
+  {
+   "id": "tuple-unpack",
+   "title": "Unpack a tuple",
+   "chapter": "Tuples",
+   "week": 5
+  },
+  {
    "id": "return-tuple",
    "title": "Return two values",
    "chapter": "Tuples",
@@ -278,8 +290,26 @@
    "week": 6
   },
   {
+   "id": "fill-range",
+   "title": "Choose a range",
+   "chapter": "Lists and for loops",
+   "week": 6
+  },
+  {
+   "id": "parallel-lists",
+   "title": "Parallel lists",
+   "chapter": "Lists and for loops",
+   "week": 6
+  },
+  {
    "id": "find-largest",
    "title": "Find the largest",
+   "chapter": "Lists and for loops",
+   "week": 6
+  },
+  {
+   "id": "first-time",
+   "title": "The first time",
    "chapter": "Lists and for loops",
    "week": 6
   },
@@ -302,8 +332,20 @@
    "week": 6
   },
   {
+   "id": "trace-list-changes",
+   "title": "Trace list changes",
+   "chapter": "Changing lists",
+   "week": 6
+  },
+  {
    "id": "list-functions",
    "title": "Handy list functions",
+   "chapter": "Changing lists",
+   "week": 6
+  },
+  {
+   "id": "copy-list",
+   "title": "Copy before you change",
    "chapter": "Changing lists",
    "week": 6
   },

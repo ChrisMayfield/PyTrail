@@ -377,9 +377,6 @@ line = line.strip()    # keep the new string
 ```
 String methods return a new string.
 
-### Terms
-- **immutable**: unable to be changed; strings, numbers, and tuples are immutable.
-
 ## Lists do change
 id: list-aliasing
 type: predict

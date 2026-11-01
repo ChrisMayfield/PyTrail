@@ -67,11 +67,11 @@ each quiz:
 
 | Before | Weeks | Levels | Total | Score |
 | --- | --- | --- | --- | --- |
-| Quiz 1 | 2–3 | 22 | 22 | 34 |
-| Quiz 2 | 4–5 | 19 | 41 | 63 |
-| Quiz 3 | 6–8 | 30 | 71 | 108 |
-| Quiz 4 | 9–10 | 32 | 103 | 157 |
-| Quiz 5 | 11–12 | 28 | 131 | 200 |
+| Quiz 1 | 2–3 | 22 | 22 | 32 |
+| Quiz 2 | 4–5 | 21 | 43 | 62 |
+| Quiz 3 | 6–8 | 35 | 78 | 113 |
+| Quiz 4 | 9–10 | 32 | 110 | 159 |
+| Quiz 5 | 11–12 | 28 | 138 | 200 |
 
 The assignment page (`website/docs/review/pytrail.md`) shows students a table like this as guidance, not
 as required minimums. In Fall 2026, PyTrail was released in Week 10, so that page instead spreads the

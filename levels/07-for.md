@@ -270,6 +270,113 @@ for i in range(len(fruits)):
 ```
 Loop over the indexes of a list.
 
+## Choose a range
+id: fill-range
+type: fill
+
+To choose the arguments of `range`, work backward from the values you need:
+
+- **start** is the first value.
+- **step** is the difference between one value and the next (negative to count down).
+- **stop** is one step past the last value, because the stop is never included.
+
+### Task
+Fill in the blanks so that the program prints the expected output.
+
+### Code
+```python
+for i in range(___, ___, ___):
+    print(i)
+for n in range(___, ___, ___):
+    print(n * 2)
+```
+
+### Output
+```text
+1
+4
+7
+10
+40
+30
+20
+10
+```
+
+### Solution
+```python
+for i in range(1, 11, 3):
+    print(i)
+for n in range(20, 0, -5):
+    print(n * 2)
+```
+
+### Hint
+The first loop counts up by 3. In the second loop, the values of `n` are half of what is printed, and they count down.
+
+### Toolbox
+```python
+range(20, 0, -5)    # 20, 15, 10, 5
+```
+Work backward from the values to the range.
+
+## Parallel lists
+id: parallel-lists
+type: write
+require: range, len
+
+**Parallel lists** keep related data at the same indexes: `cities[2]` and `temps[2]` describe the same city.
+To use both lists in one loop, loop over the indexes, and use each index in both lists:
+
+```python
+for i in range(len(cities)):
+    print(cities[i], temps[i])
+```
+
+### Task
+`scores[i]` is the score of the student `names[i]`. Print the name of each student whose score is at least 70, one per line, in order.
+
+### Given
+```python
+names = ["Ada", "Alan", "Grace", "Linus"]
+scores = [95, 62, 88, 70]
+```
+
+### Output
+```text
+Ada
+Grace
+Linus
+```
+
+### Solution
+```python
+for i in range(len(names)):
+    if scores[i] >= 70:
+        print(names[i])
+```
+
+### Check
+```python
+names = ["Bo", "Cy"]
+scores = [50, 100]
+...
+expect("the output for scores [50, 100]", printed(), "Cy\n")
+```
+
+### Hint
+Loop over the indexes, so that `i` can index both lists. Test the score at index `i`, and print the name at the same index.
+
+### Toolbox
+```python
+for i in range(len(names)):
+    print(names[i], scores[i])
+```
+Loop over parallel lists by index.
+
+### Terms
+- **parallel lists**: lists whose elements at the same index belong together.
+
 ## Find the largest
 id: find-largest
 type: write
@@ -331,3 +438,72 @@ Keep the best so far (or use `max(nums)`).
 
 ### Terms
 - **best so far**: a variable that holds the best element seen so far in a loop.
+
+## The first time
+id: first-time
+type: fill
+
+Sometimes a loop has to go through every element, but also remember *when* something first happened.
+Start a variable at a value that can't be a real answer, such as `-1`, and change it only the first time.
+After the loop, `-1` means it never happened.
+
+### Task
+In a game, each turn adds `points[turn]` to the total. Fill in the blanks so that `first` is the first turn (an index) when the total reaches `goal`, or `-1` if it never does. The loop still adds up every turn.
+
+### Given
+```python
+points = [3, 5, 2, 6, 4]
+goal = 10
+```
+
+### Code
+```python
+total = 0
+first = -1
+for turn in range(len(points)):
+    total += points[turn]
+    if total >= goal and ___:
+        first = ___
+```
+
+### Solution
+```python
+total = 0
+first = -1
+for turn in range(len(points)):
+    total += points[turn]
+    if total >= goal and first == -1:
+        first = turn
+```
+
+### Check
+```python
+expect("total", total, 20)
+expect("first", first, 2)
+```
+
+### Check
+```python
+points = [1, 2]
+goal = 10
+...
+expect("first when the goal is never reached", first, -1)
+```
+
+### Check
+```python
+points = [12, 1, 1]
+goal = 10
+...
+expect("first when the goal is reached on turn 0", first, 0)
+```
+
+### Hint
+Change `first` only if it hasn't changed yet. What is its value until then?
+
+### Toolbox
+```python
+if total >= goal and first == -1:
+    first = turn
+```
+Remember the first time, and keep looping.

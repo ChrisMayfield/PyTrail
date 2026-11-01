@@ -10,9 +10,9 @@ A tuple groups a few values together, and lets a function return more than one.
 id: tuple-basics
 type: predict
 
-A tuple is like a list that can't be changed.
-You can index it, take its length, and loop over it, but assigning to an element, as in `point[0] = 5`, raises a `TypeError`.
-Because tuples can't change, they are good for small fixed groups of values, like coordinates.
+A **tuple** groups a fixed number of values, written with commas and usually parentheses: `(3, 4)`.
+Like a string, a tuple is a sequence: you can index it, take its length, and loop over it.
+Tuples are good for small groups of values that belong together, such as the x and y of a point.
 
 ### Task
 After this code runs, what is the value of each expression?
@@ -20,7 +20,6 @@ After this code runs, what is the value of each expression?
 ### Code
 ```python
 point = (3, 4)
-x, y = point
 ```
 
 ### Items
@@ -28,7 +27,7 @@ x, y = point
 point[0]
 point[-1]
 len(point)
-x + y
+point[0] + point[1]
 point + (5,)
 type(point)
 ```
@@ -44,13 +43,123 @@ point[0]       # 3
 ```
 Make, index, and unpack a tuple.
 
+### Terms
+- **tuple**: a fixed group of values, such as `(3, 4)`.
+
+## Tuples can't change
+id: tuple-immutable
+type: choose
+
+Tuples are **immutable**: once a tuple is made, it can't change.
+Assigning to one of its elements is an error, and tuples have no methods that add or remove elements.
+Operators such as `+` don't change a tuple either; they make a new one.
+
+Use a tuple for a fixed group of values that belong together.
+For a collection that grows or changes, Python has lists, in the next chapters.
+
+### Task
+Choose the answer to each question. In each one, `point = (3, 4)`.
+
+### Question
+What happens when `bigger = point + (5,)` runs?
+- [ ] `point` becomes `(3, 4, 5)`
+- [x] `bigger` is `(3, 4, 5)`, and `point` is still `(3, 4)`
+- [ ] A `TypeError`, because tuples can't change
+
+### Question
+Which of these is the best fit for a tuple?
+- [ ] The names of the students who sign up, one at a time
+- [ ] The scores on a quiz, which will be sorted
+- [x] The latitude and longitude of a city
+
+### Question
+What happens when `point[0] = 5` runs?
+- [x] A `TypeError`
+- [ ] `point` becomes `(5, 4)`
+- [ ] An `IndexError`
+
+### Question
+What happens when `point.append(5)` runs?
+- [ ] `point` becomes `(3, 4, 5)`
+- [ ] It makes a new tuple, `(3, 4, 5)`
+- [x] An error, because tuples have no `append` method
+
+### Hint
+A tuple never changes. Anything that would change it is an error, and `+` makes a new tuple instead.
+
+### Toolbox
+```python
+point = (3, 4)
+point[0] = 5    # TypeError: tuples can't change
+```
+Tuples are immutable.
+
+### Terms
+- **immutable**: unable to be changed after it is made; tuples, strings, and numbers are immutable.
+
+## Unpack a tuple
+id: tuple-unpack
+type: fill
+
+**Unpacking** assigns each value of a tuple to its own variable, in order: `name, age = ("Ada", 36)`.
+There must be one variable on the left for each value on the right.
+
+Python evaluates the whole right side of `=` before it assigns anything.
+That's why unpacking can swap the values of two variables in one statement, with no extra variable.
+
+### Task
+Fill in the blanks so that `x` and `y` get the two values in `point`, and then the values of `x` and `y` are swapped.
+
+### Given
+```python
+point = (3, 4)
+```
+
+### Code
+```python
+___ = point
+x, y = ___
+```
+
+### Solution
+```python
+x, y = point
+x, y = y, x
+```
+
+### Check
+```python
+expect("x", x, 4)
+expect("y", y, 3)
+```
+
+### Check
+```python
+point = (7, 1)
+...
+expect("x when point is (7, 1)", x, 1)
+expect("y when point is (7, 1)", y, 7)
+```
+
+### Hint
+Put one variable for each value on the left of `=`. To swap, which tuple should be on the right?
+
+### Toolbox
+```python
+x, y = point    # unpack
+a, b = b, a     # swap
+```
+Unpack a tuple, and swap two variables.
+
+### Terms
+- **unpack**: assign the values in a tuple to several variables at once, as in `x, y = point`.
+
 ## Return two values
 id: return-tuple
 type: write
 require: return
 
-A **tuple** groups a fixed number of values, written with commas and usually parentheses: `(3, 4)`.
-A function can return several values at once as a tuple, and the caller can **unpack** the tuple into separate variables:
+A function can return several values at once as a tuple, and the caller can unpack the tuple into separate variables:
 
 ```python
 def first_last(word):
@@ -92,7 +201,3 @@ def split_time(seconds):
 m, s = split_time(200)
 ```
 Return a tuple and unpack it.
-
-### Terms
-- **tuple**: a fixed group of values, such as `(3, 4)`.
-- **unpack**: assign the values in a tuple to several variables at once, as in `x, y = point`.
