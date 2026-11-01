@@ -106,7 +106,11 @@ lines: 1
 require: for
 forbid: append
 
-Without an `if`, a comprehension **transforms** every element: it computes a new value from each element.
+Without an `if`, a comprehension **transforms** every element: it computes a new value from each element, so the new list is as long as the old one:
+
+```python
+[w.upper() for w in ["hi", "yo"]]    # ['HI', 'YO']
+```
 
 ### Task
 Using a list comprehension, make a list named `lengths` of the length of each word in `words`, in order.
@@ -151,7 +155,14 @@ type: write
 lines: 1
 require: for
 
-A set comprehension uses curly braces, and like any set, it drops duplicates.
+A set comprehension looks like a list comprehension, but in curly braces.
+Like any set, it keeps one copy of each value, in no particular order:
+
+```python
+{len(w) for w in ["to", "be", "or", "not"]}    # {2, 3}
+```
+
+Use one when you want the different values that an expression gives, such as all the word lengths that appear.
 
 ### Task
 Using a set comprehension, make a set named `firsts` of the first letters of the words in `words`.
@@ -184,7 +195,13 @@ Build a set in one line.
 id: dict-comprehension
 type: fill
 
-A dictionary comprehension has a key and a value, separated by a colon, in front of the `for`.
+A dictionary comprehension is in curly braces, like a set comprehension, but in front of the `for` it has a key and a value, separated by a colon:
+
+```python
+{n: n * n for n in [1, 2, 3]}    # {1: 1, 2: 4, 3: 9}
+```
+
+Each element makes one key-value pair. If two elements make the same key, the last one wins.
 
 ### Task
 Fill in the blanks so that the dictionary comprehension makes `sizes` map each word in `words` to its length.

@@ -98,7 +98,9 @@ id: count-distinct
 type: write
 require: set
 
-Turning a list into a set is the quickest way to remove its duplicates.
+Turning a list into a set is the quickest way to remove its duplicates: `set(items)` keeps one copy of each value.
+The set forgets the list's order, so use it when you only care about *which* values there are, not where they were.
+The number of elements in the set is the number of different values.
 
 ### Task
 Assign to `unique` a set of the words in `words`, and assign to `count` the number of different words.

@@ -360,6 +360,10 @@ require: while, randint
 
 A random event is a classic reason for a while loop: you can't know how many tries it will take.
 
+The loop's condition needs a value to test before the loop starts.
+So, as when you asked until the input was valid, make the first try before the loop, and each later try in the body.
+When you count the tries, remember the one before the loop.
+
 ### Task
 Import `random` and roll a die with `random.randint(1, 6)`, storing the result in `die`. Keep rolling until the die shows a 6, and count every roll (including the first and the last) in a variable named `rolls`.
 

@@ -257,6 +257,10 @@ type: write
 require: items
 
 To find the key with the largest value, loop over the items and keep the best so far, as you did with lists.
+Keep two variables: the best key so far, and its value.
+
+When two keys tie, the comparison decides which one wins.
+With `>`, a later key must be strictly larger to replace the best, so the earlier key stays; with `>=`, the later key wins.
 
 ### Task
 Write a function named `most_common` that takes a dictionary of counts (with at least one key) and returns the key with the largest count. If there is a tie, return the key that comes first.

@@ -147,6 +147,15 @@ require: : int, -> bool
 
 From now on, the functions you write in this app should have type hints.
 
+To write a header from a description, read it one piece at a time: the function's name, each parameter's name and type, and then the type of the value that comes back.
+A function that answers a yes-or-no question returns a `bool`, and its name often starts with `is_` or `has_`:
+
+```python
+def has_vowel(word: str) -> bool:
+```
+
+The body can return a condition directly, since a condition is already `True` or `False`.
+
 ### Task
 Write a function named `is_teen` with type hints. It takes an `int` parameter named `age`, and returns `True` if `age` is from 13 through 19, and `False` otherwise.
 

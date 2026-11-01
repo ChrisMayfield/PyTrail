@@ -311,7 +311,10 @@ id: initials
 type: write
 require: split, upper
 
-`split()` with no argument breaks text into words, and `upper()` returns an uppercase copy.
+`split()` with no argument breaks text into words at every run of spaces, so extra spaces don't make empty words: `"  to   be ".split()` is `["to", "be"]`.
+Each word is a string, so you can index it like any other string.
+
+`upper()` returns an uppercase copy of a string. It works on a single letter, or on a whole string built up in a loop.
 
 ### Task
 Write a function named `initials` that takes a full name and returns its initials in uppercase. For example, `initials("ada king lovelace")` returns `"AKL"`.
