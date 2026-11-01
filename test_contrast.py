@@ -15,9 +15,9 @@ with open(os.path.join(HERE, "style.css"), encoding="utf-8") as file:
 
 # Text color, and the backgrounds it is shown on
 TEXT = {
-    "ink": ["bg", "surface", "surface-2", "code-bg", "accent-soft", "gold-soft", "ok-soft", "bad-soft"],
-    "muted": ["bg", "surface", "surface-2", "code-bg", "accent-soft", "gold-soft"],
-    "accent": ["bg", "surface", "surface-2", "accent-soft"],
+    "ink": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft", "ok-soft", "bad-soft"],
+    "muted": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft"],
+    "accent": ["bg", "surface", "surface-2", "code-inline", "accent-soft"],
     "accent-ink": ["accent"],
     "shown": ["surface", "gold-soft"],
     "ok": ["surface", "ok-soft"],
