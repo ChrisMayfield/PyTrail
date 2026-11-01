@@ -126,6 +126,7 @@ header.top {
 .btn:hover:not(:disabled) { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 20%, transparent); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.quiet { background: transparent; }
+.btn.small { padding: 3px 10px; font-size: 0.82rem; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn.show { background: var(--gold-soft); border: 1px dashed var(--gold-strong); color: var(--shown); --ring: var(--gold-strong); }
 .btn.danger { background: var(--danger); border-color: var(--danger); color: var(--danger-ink); --ring: var(--danger); }
@@ -256,6 +257,8 @@ main { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
   border-radius: 4px; padding: 0 2px; margin: 0 -1px; cursor: pointer;
 }
 .tok:hover { background: var(--accent-soft); }
+.answer-label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
+.answer-label .label { margin: 0 auto 0 0; }
 .tok.found { background: var(--ok-soft); border: 1px solid var(--ok); }
 .tok.picked { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .tok.picked span { color: inherit !important; }

@@ -286,6 +286,56 @@ Store the result of a condition.
 ### Terms
 - **inclusive**: including the endpoints, so 1 and 10 count as between 1 and 10.
 
+## From words to conditions
+id: rule-to-condition
+type: choose
+
+Problems often describe a condition in words. Translate it one phrase at a time:
+
+- "or less" and "at most" mean `<=`; "under" and "less than" mean `<`.
+- "and" means both parts must be true; "or" means at least one must be.
+- `not` flips a whole condition. To flip a condition with `and` or `or`, flip each part and swap `and` with `or`: `not (a and b)` means the same as `not a or not b`. These are called **De Morgan's laws**.
+
+### Task
+Choose the condition that matches each description.
+
+### Question
+Tickets are half price for anyone under 13 or 65 and older.
+- [ ] `age < 13 and age >= 65`
+- [ ] `age <= 13 or age > 65`
+- [x] `age < 13 or age >= 65`
+
+### Question
+Which condition means the same as `not (x > 0 and y > 0)`?
+- [x] `x <= 0 or y <= 0`
+- [ ] `x <= 0 and y <= 0`
+- [ ] `x < 0 or y < 0`
+
+### Question
+A package ships for free if it weighs 50 pounds or less and travels 1000 miles or less.
+- [ ] `weight <= 50 or miles <= 1000`
+- [x] `weight <= 50 and miles <= 1000`
+- [ ] `weight < 50 and miles < 1000`
+
+### Question
+A password is rejected if it is shorter than 8 characters or has no digits. When is it accepted? (`has_digit` is `True` when it has a digit.)
+- [ ] `len(password) >= 8 or has_digit`
+- [ ] `len(password) > 8 and has_digit`
+- [x] `len(password) >= 8 and has_digit`
+
+### Hint
+Translate each phrase on its own. To flip a condition with `or`, flip each part and change `or` to `and`.
+
+### Toolbox
+```python
+age < 13 or age >= 65    # "under 13, or 65 and older"
+not (a and b)            # same as: not a or not b
+```
+Turn words into a condition.
+
+### Terms
+- **De Morgan's laws**: `not (a and b)` is `not a or not b`, and `not (a or b)` is `not a and not b`.
+
 ## Nested ifs
 id: nested-if
 type: predict

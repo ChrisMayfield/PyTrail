@@ -982,9 +982,27 @@ function predictSpace(level, r, el) {
   }
   let text = typeof r.draft === "string" ? r.draft : "";
   el.innerHTML = `<div><div class="label">Code</div>${codeBlock(level.code)}</div>
-    <div><label class="label" for="answer">What it prints, exactly</label>
+    <div><div class="answer-label"><label class="label" for="answer">What it prints, exactly</label>
+      ${level.output.includes("\t") ? `<button class="btn small" id="copy-tab" type="button">Copy a tab</button><span class="note-small" id="tab-note" aria-live="polite"></span>` : ""}</div>
     <textarea id="answer" class="answer-box" rows="${level.output.split("\n").length + 1}" spellcheck="false" autocapitalize="none"></textarea></div>`;
   const box = $("#answer", el);
+  // The Tab key moves to the next control, so a tab in the output is pasted instead
+  $("#copy-tab", el)?.addEventListener("click", async () => {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText("\t");
+      copied = true;
+    } catch (e) {   // the older way, for browsers that don't allow the clipboard API here
+      const temp = document.createElement("textarea");
+      temp.value = "\t";
+      document.body.append(temp);
+      temp.select();
+      copied = document.execCommand("copy");
+      temp.remove();
+    }
+    $("#tab-note", el).textContent = copied ? "Copied. Paste it where the tab goes." : "Your browser didn't allow copying.";
+    box.focus();
+  });
   box.value = text;
   box.addEventListener("input", () => { text = box.value; r.draft = text; save(); });
   return {
@@ -1034,6 +1052,8 @@ function clickSpace(level, r, el) {
     });
   };
   tokens.forEach((t, k) => t.addEventListener("click", () => {
+    // The last step's answer stays green until the student starts on the next step
+    if (step < level.steps.length) tokens.forEach(tok => tok.classList.remove("found"));
     if (picked.has(k)) picked.delete(k); else picked.add(k);
     t.classList.remove("target");
     paint();

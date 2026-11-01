@@ -145,6 +145,61 @@ Update a variable based on its old value.
 ### Terms
 - **augmented assignment**: an operator like `+=` that updates a variable using its current value.
 
+## Name the parts
+id: name-the-parts
+type: click
+
+Programmers have names for the parts of a program:
+
+- A **comment** starts with `#` and runs to the end of the line. Python ignores it; it's a note for people who read the code.
+- A **literal** is a value written directly in the code: an integer literal such as `42`, a float literal such as `3.5`, or a string literal such as `"hi"`.
+- An **expression** is any code that has a value: a literal, a variable, or a combination of them with operators.
+- A **statement** is a complete instruction, usually one line, such as an assignment or a call to `print`.
+
+### Task
+Look at this program.
+
+### Code
+```python
+{{# Convert a temperature to Fahrenheit|2}}
+{{celsius|1}} = {{20|0}}
+{{fahrenheit|1}} = {{celsius * 9 / 5 + 32|3}}
+{{unit|1}} = {{"degrees F"|4}}
+{{print(fahrenheit, unit)|5}}
+```
+
+### Step
+Click every **variable** that is assigned a value.
+
+### Step
+Click the **comment**.
+
+### Step
+Click the **expression** that uses operators.
+
+### Step
+Click the **string literal**.
+
+### Step
+Click the **statement** that isn't an assignment.
+
+### Hint
+Python ignores the comment. A string literal is in quotes. An assignment statement has `=`; the other statement does something else.
+
+### Toolbox
+```python
+# a comment
+count = 0            # a statement that assigns the literal 0
+total = count + 1    # count + 1 is an expression
+```
+The parts of a program.
+
+### Terms
+- **comment**: a note for people, from `#` to the end of the line, which Python ignores.
+- **literal**: a value written directly in the code, such as `42` or `"hi"`.
+- **expression**: code that has a value, such as `count + 1`.
+- **statement**: a complete instruction, such as an assignment or a call to `print`.
+
 ## Style rules
 id: pep8-style
 type: choose

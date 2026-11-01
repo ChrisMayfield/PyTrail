@@ -149,6 +149,48 @@ Control how print separates and ends.
 ### Terms
 - **keyword argument**: an argument passed by name, such as `sep=", "` in a call to `print`.
 
+## Escape sequences
+id: escape-sequences
+type: predict
+
+Some characters can't be typed directly inside a string, so they're written with a backslash.
+A backslash and the character after it make an **escape sequence**:
+
+- `\n` is a **newline**, which starts a new line.
+- `\t` is a tab.
+- `\"` and `\'` are quotes that don't end the string.
+- `\\` is a single backslash.
+
+Each escape sequence is one character, even though it takes two to type.
+Another way to put quotes in a string is to use the other kind of quote around it: `'Say "cheese"'`.
+
+### Task
+What does this program print? To type a tab, use the **Copy a tab** button, and paste it.
+
+### Code
+```python
+print("Line 1\nLine 2")
+print("She said \"yes\"")
+print('It\'s here')
+print("C:\\new")
+print("Ada\t95")
+print(len("\n"))
+```
+
+### Hint
+A backslash and the character after it are one character. `\\` is how you write one backslash, so the `n` after it is just an `n`.
+
+### Toolbox
+```python
+print("Line 1\nLine 2")    # \n starts a new line
+print("Say \"cheese\"")    # \" is a quote inside the string
+```
+Write special characters in a string.
+
+### Terms
+- **escape sequence**: a backslash and a character, such as `\n`, that stand for one special character.
+- **newline**: the character `\n`, which ends a line.
+
 ## Format a price
 id: format-price
 type: write
@@ -199,6 +241,54 @@ Show a number with two decimal places.
 
 ### Terms
 - **format specifier**: the part of a placeholder after a colon, such as `:.2f`, that controls how a value is shown.
+
+## More format specifiers
+id: format-specifiers
+type: choose
+
+`.2f` is only one format specifier. Here are a few more:
+
+- `.1f` or `.0f`: one or zero digits after the decimal point, rounding if needed.
+- `,`: a comma between each group of thousands, as in `{population:,}`.
+- `d`: an integer. A width before it pads the number to that many characters, with zeros if the width starts with `0`: `{hour:02d}`.
+
+### Task
+Choose the answer to each question.
+
+### Question
+`day = 7`. Which placeholder shows `007`?
+- [ ] `{day:3d}`
+- [x] `{day:03d}`
+- [ ] `{day:.3f}`
+
+### Question
+`x = 3.7`. What does `f"{x:.0f}"` show?
+- [ ] `3`
+- [ ] `3.7`
+- [x] `4`
+
+### Question
+`n = 1234567`. Which placeholder shows `1,234,567`?
+- [x] `{n:,}`
+- [ ] `{n:.2f}`
+- [ ] `{n:07d}`
+
+### Question
+`x = 3.14159`. What does `f"{x:.1f}"` show?
+- [ ] `3.14`
+- [x] `3.1`
+- [ ] `3.2`
+
+### Hint
+The number after the dot is how many digits come after the decimal point. A `0` at the start of a width pads with zeros instead of spaces.
+
+### Toolbox
+```python
+f"{x:.1f}"      # 3.1
+f"{n:,}"        # 1,234,567
+f"{day:03d}"    # 007
+```
+Format numbers in an f-string.
 
 ## Use a module
 id: import-math

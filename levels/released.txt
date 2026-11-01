@@ -127,3 +127,10 @@ review-days-to-goal
 review-word-counts
 review-busiest-day
 break-continue
+name-the-parts
+escape-sequences
+format-specifiers
+float-roundoff
+mixed-types
+whole-program
+rule-to-condition

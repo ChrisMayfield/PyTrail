@@ -10,7 +10,7 @@ Expressions combine values with operators to compute new values.
 id: arithmetic-operators
 type: predict
 
-An **expression** combines values and **operators** to compute a new value.
+An expression combines values and **operators** to compute a new value.
 The values an operator works on are its **operands**.
 Besides `+`, `-`, and `*`, Python has four more arithmetic operators:
 
@@ -50,7 +50,6 @@ Only `/` and operands of type `float` produce a `float`; otherwise the result is
 Division, floor division, remainder, and exponent.
 
 ### Terms
-- **expression**: a combination of values and operators that Python evaluates to a single value.
 - **operator**: a symbol such as `+` or `//` that computes a value from its operands.
 - **operand**: a value that an operator works on.
 - **floor division**: division with `//`, which rounds the result down to a whole number.
@@ -326,3 +325,143 @@ Convert between types.
 
 ### Terms
 - **type conversion**: making a value of one type from a value of another, as `int("42")` does.
+
+## Round-off error
+id: float-roundoff
+type: predict
+
+A `float` is stored in binary, so most decimal fractions, such as 0.1, can only be stored approximately.
+Usually the difference is too small to see, but sometimes it shows up in a result: `0.1 * 3` is `0.30000000000000004`.
+This is called **round-off error**.
+
+So don't compare floats with `==`.
+Round them first, or check that they are close: `abs(a - b) < 0.000001`.
+
+### Task
+What does each expression evaluate to?
+
+### Items
+```python
+0.1 + 0.2 == 0.3
+round(0.1 + 0.2, 2)
+round(0.1 + 0.2, 2) == 0.3
+abs(0.1 + 0.2 - 0.3) < 0.000001
+```
+
+### Hint
+Is `0.1 + 0.2` exactly `0.3`? What happens to a tiny difference when you round, or when you only ask whether the difference is small?
+
+### Toolbox
+```python
+round(total, 2) == 0.3          # round first
+abs(total - 0.3) < 0.000001     # or check that they're close
+```
+Compare floats without `==`.
+
+### Terms
+- **round-off error**: a tiny difference between a float and the exact decimal value, because floats are stored in binary.
+
+## Mixed types
+id: mixed-types
+type: predict
+
+Each operator works only on certain types, so before you evaluate an expression, find the type of each operand:
+
+- `int` and `float` mix freely, and if either one is a `float`, so is the result.
+- A `str` works with `+` (another `str`) and `*` (an `int`), but not with other arithmetic.
+- To mix a `str` with a number, convert one of them first with `int()`, `float()`, or `str()`.
+
+### Task
+What does each expression evaluate to? If it causes an error, type the name of the error.
+
+### Code
+```python
+m = 6
+n = "3"
+p = 2.0
+```
+
+### Items
+```python
+m + p
+n * 2
+m - n
+int(n) * m
+n + str(m)
+p * n
+str(p) + n
+m / 3
+```
+
+### Hint
+Write down each variable's type first: `m` is an `int`, `n` is a `str`, and `p` is a `float`. Then ask whether the operator works on those two types.
+
+### Toolbox
+```python
+int("3") * 6     # 18: convert first
+"3" * 2          # '33': a str times an int repeats it
+```
+Find each operand's type before you evaluate.
+
+## A whole program
+id: whole-program
+type: write
+require: //, %
+
+A complete program usually has three steps: read the input, compute the results, and print them.
+Plan each step before you type:
+
+1. What does the user type, and what type should it be?
+2. Which values do you need, and how do you compute them?
+3. What exactly should each line of output look like?
+
+The output must match exactly: the same words, spaces, and punctuation.
+
+### Task
+A box holds 15 books. Write a program that reads a number of books with `input()` (without a prompt), and prints the number of full boxes, the books left over, and the percent of the books that are in full boxes, with two digits after the decimal point.
+
+### Input
+```text
+100
+```
+
+### Output
+```text
+Full boxes: 6
+Left over: 10
+Boxed: 90.00%
+```
+
+### Solution
+```python
+books = int(input())
+boxes = books // 15
+left = books % 15
+print(f"Full boxes: {boxes}")
+print(f"Left over: {left}")
+print(f"Boxed: {boxes * 15 / books * 100:.2f}%")
+```
+
+### Check
+```python
+# input: 45
+...
+expect("the output for 45 books", printed(), "Full boxes: 3\nLeft over: 0\nBoxed: 100.00%\n")
+```
+
+### Check
+```python
+# input: 7
+...
+expect("the output for 7 books", printed(), "Full boxes: 0\nLeft over: 7\nBoxed: 0.00%\n")
+```
+
+### Hint
+Convert the input to an `int` first. `//` gives the full boxes and `%` the rest. The percent is the books in full boxes, divided by all the books, times 100.
+
+### Toolbox
+```python
+books = int(input())
+print(f"Full boxes: {books // 15}")
+```
+Read, compute, and print.

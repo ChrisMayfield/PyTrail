@@ -1,5 +1,5 @@
 {
- "version": "c0439144",
+ "version": "00966007",
  "levels": [
   {
    "id": "assign-variable",
@@ -16,6 +16,12 @@
   {
    "id": "augmented-assignment",
    "title": "Update a variable",
+   "chapter": "Values and variables",
+   "week": 2
+  },
+  {
+   "id": "name-the-parts",
+   "title": "Name the parts",
    "chapter": "Values and variables",
    "week": 2
   },
@@ -50,8 +56,20 @@
    "week": 2
   },
   {
+   "id": "escape-sequences",
+   "title": "Escape sequences",
+   "chapter": "Input, output, and modules",
+   "week": 2
+  },
+  {
    "id": "format-price",
    "title": "Format a price",
+   "chapter": "Input, output, and modules",
+   "week": 2
+  },
+  {
+   "id": "format-specifiers",
+   "title": "More format specifiers",
    "chapter": "Input, output, and modules",
    "week": 2
   },
@@ -98,6 +116,24 @@
    "week": 3
   },
   {
+   "id": "float-roundoff",
+   "title": "Round-off error",
+   "chapter": "Expressions",
+   "week": 3
+  },
+  {
+   "id": "mixed-types",
+   "title": "Mixed types",
+   "chapter": "Expressions",
+   "week": 3
+  },
+  {
+   "id": "whole-program",
+   "title": "A whole program",
+   "chapter": "Expressions",
+   "week": 3
+  },
+  {
    "id": "boolean-expressions",
    "title": "Boolean expressions",
    "chapter": "Decisions and logic",
@@ -118,6 +154,12 @@
   {
    "id": "chained-comparison",
    "title": "In range",
+   "chapter": "Decisions and logic",
+   "week": 4
+  },
+  {
+   "id": "rule-to-condition",
+   "title": "From words to conditions",
    "chapter": "Decisions and logic",
    "week": 4
   },
