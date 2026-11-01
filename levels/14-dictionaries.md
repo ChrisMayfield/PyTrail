@@ -13,8 +13,8 @@ type: choose
 A set and a dictionary both answer "is this key here?" quickly.
 The difference is what you get back:
 
-- A **set** only tests for presence: is `"Ada"` in the set of students who came to class?
-- A **dictionary** looks up associated data: what is Ada's score?
+- A **set** only tests for presence: is `"Ada"` a member of the chess club?
+- A **dictionary** looks up associated data: what is Ada's phone number?
 
 If all you need is yes or no, use a set. If each key has something that goes with it, use a dictionary.
 
@@ -22,7 +22,12 @@ If all you need is yes or no, use a set. If each key has something that goes wit
 Which collection fits each job best?
 
 ### Question
-Keep track of which students attended class today.
+Count how many times each word appears in a book.
+- [ ] set
+- [x] dictionary
+
+### Question
+Remove the duplicates from a list of email addresses.
 - [x] set
 - [ ] dictionary
 
@@ -32,12 +37,7 @@ Store each student's score on the quiz.
 - [x] dictionary
 
 ### Question
-Count how many times each word appears in a book.
-- [ ] set
-- [x] dictionary
-
-### Question
-Remove the duplicates from a list of email addresses.
+Keep track of which students attended class today.
 - [x] set
 - [ ] dictionary
 
@@ -142,10 +142,10 @@ require: get, for
 forbid: Counter
 
 `get` with a default shortens the tally pattern to a single line.
-If the word isn't a key yet, `counts.get(word, 0)` is 0, so the count starts at 1:
+If the color isn't a key yet, `tally.get(color, 0)` is 0, so the count starts at 1:
 
 ```python
-counts[word] = counts.get(word, 0) + 1
+tally[color] = tally.get(color, 0) + 1
 ```
 
 ### Task
@@ -168,7 +168,7 @@ expect("count_words([])", count_words([]), {})
 ```
 
 ### Hint
-Start with `counts = {}`. In the loop: `counts[word] = counts.get(word, 0) + 1`.
+Start with an empty dictionary. `get` with a default of 0 gives the count so far, even for a new word.
 
 ### Toolbox
 ```python
@@ -227,9 +227,9 @@ To **group** things, use the group's name as the key, and append each thing to i
 Make the empty list the first time you see the key:
 
 ```python
-if key not in groups:
-    groups[key] = []
-groups[key].append(thing)
+if team not in rosters:
+    rosters[team] = []
+rosters[team].append(player)
 ```
 
 ### Task

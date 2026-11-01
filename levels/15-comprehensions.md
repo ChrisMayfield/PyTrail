@@ -91,7 +91,7 @@ expect("odds when nums is [2, 4]", odds, [])
 ```
 
 ### Hint
-`[n for n in nums if ...]`, with the same test as before: `n % 2 == 1`.
+Read the comprehension like a loop: for each number, if it's odd, keep the number itself.
 
 ### Toolbox
 ```python
@@ -134,7 +134,7 @@ expect("lengths when words is empty", lengths, [])
 ```
 
 ### Hint
-The expression at the front is `len(w)`.
+There's no test this time. The expression at the front is what you want for each word.
 
 ### Toolbox
 ```python
@@ -172,7 +172,7 @@ expect("firsts", firsts, {"a", "b", "c"})
 ```
 
 ### Hint
-`{w[0] for w in words}`.
+It's like a list comprehension, but in curly braces. The expression at the front is each word's first letter.
 
 ### Toolbox
 ```python
@@ -207,7 +207,7 @@ expect("sizes", sizes, {"hi": 2, "hello": 5, "hey": 3})
 ```
 
 ### Hint
-`{w: len(w) for w in words}`.
+It's in curly braces, and the expression at the front is a key and a value with a colon between them.
 
 ### Toolbox
 ```python
@@ -280,17 +280,17 @@ If a comprehension doesn't fit comfortably on one line, it's probably better as 
 Which fits each job better?
 
 ### Question
-Make a list of the squares of the numbers in `nums`.
-- [x] A comprehension
-- [ ] A loop
-
-### Question
 Print each name in a list, numbered from 1.
 - [ ] A comprehension
 - [x] A loop
 
 ### Question
 Make a list of the names that start with `"A"`.
+- [x] A comprehension
+- [ ] A loop
+
+### Question
+Make a list of the squares of the numbers in `nums`.
 - [x] A comprehension
 - [ ] A loop
 

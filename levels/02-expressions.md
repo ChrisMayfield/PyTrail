@@ -12,7 +12,7 @@ type: predict
 
 An **expression** combines values and **operators** to compute a new value.
 The values an operator works on are its **operands**.
-Python has two kinds of division:
+Besides `+`, `-`, and `*`, Python has four more arithmetic operators:
 
 | Operator | Meaning | Example | Result |
 | --- | --- | --- | --- |
@@ -24,26 +24,21 @@ Python has two kinds of division:
 `/` always gives a `float`, even when the answer is a whole number.
 When an `int` and a `float` meet in one operation, the result is a `float`.
 
-A `float` is stored in binary, so most decimal fractions are only approximations: `0.1 + 0.2` is `0.30000000000000004`.
-That is why you shouldn't compare floats with `==`; round them first, or check that they are close.
-
 ### Task
 What does each expression evaluate to? Be careful to write a `float` with a decimal point, such as `2.0`.
 
 ### Items
 ```python
-9 / 2
 9 // 2
-9 % 2
 2 ** 3
+9 / 2
 6 / 3
+9 % 2
 5 + 2.0
-0.1 + 0.2 == 0.3
-round(0.1 + 0.2, 2) == 0.3
 ```
 
 ### Hint
-Only `/` and operands of type `float` produce a `float`; otherwise the result is an `int`. For the last two, remember that `0.1 + 0.2` isn't exactly `0.3`.
+Only `/` and operands of type `float` produce a `float`; otherwise the result is an `int`.
 
 ### Toolbox
 ```python
@@ -213,6 +208,81 @@ Index into a string.
 - **concatenate**: join two strings end to end with `+`.
 - **index**: the position of a character in a string, counting from 0.
 
+## Which error?
+id: name-the-error
+type: choose
+
+When Python can't evaluate an expression, the name of the error tells you why:
+
+- **`TypeError`**: the operation doesn't work on values of these types, like adding a `str` and an `int`.
+- **`ValueError`**: the type is right, but the value isn't, like `int("ten")`.
+- **`ZeroDivisionError`**: dividing by zero, with `/`, `//`, or `%`.
+- **`IndexError`**: an index past the end of a string or list.
+- **`NameError`**: a variable that was never assigned, often because of a typo.
+
+### Task
+Which error does each line raise?
+
+### Question
+```python
+letter = "abc"[3]
+```
+- [ ] `ValueError`
+- [ ] `NameError`
+- [x] `IndexError`
+- [ ] `TypeError`
+
+### Question
+```python
+count = 5 + "6"
+```
+- [ ] `ValueError`
+- [x] `TypeError`
+- [ ] `NameError`
+- [ ] `IndexError`
+
+### Question
+```python
+score = 90
+print(Score)
+```
+- [x] `NameError`
+- [ ] `ValueError`
+- [ ] `TypeError`
+- [ ] `IndexError`
+
+### Question
+```python
+number = int("hi")
+```
+- [ ] `TypeError`
+- [ ] `ZeroDivisionError`
+- [ ] `NameError`
+- [x] `ValueError`
+
+### Question
+```python
+average = 10 // 0
+```
+- [ ] `ValueError`
+- [x] `ZeroDivisionError`
+- [ ] `IndexError`
+- [ ] `TypeError`
+
+### Hint
+For `"abc"[3]`, list the indexes of `"abc"`. For the last one, look closely at the capital letters.
+
+### Toolbox
+- `TypeError`: wrong type for the operation
+- `ValueError`: right type, wrong value
+- `IndexError`: index past the end
+- `NameError`: name never assigned
+
+Read the error's name first.
+
+### Terms
+- **exception**: an error raised while a program runs, such as `TypeError` or `ValueError`.
+
 ## Convert between types
 id: type-conversion
 type: predict
@@ -256,81 +326,6 @@ Convert between types.
 ### Terms
 - **type conversion**: making a value of one type from a value of another, as `int("42")` does.
 
-## Which error?
-id: name-the-error
-type: choose
-
-When Python can't evaluate an expression, the name of the error tells you why:
-
-- **`TypeError`**: the operation doesn't work on values of these types, like adding a `str` and an `int`.
-- **`ValueError`**: the type is right, but the value isn't, like `int("ten")`.
-- **`ZeroDivisionError`**: dividing by zero, with `/`, `//`, or `%`.
-- **`IndexError`**: an index past the end of a string or list.
-- **`NameError`**: a variable that was never assigned, often because of a typo.
-
-### Task
-Which error does each line raise?
-
-### Question
-```python
-total = "3" + 4
-```
-- [x] `TypeError`
-- [ ] `ValueError`
-- [ ] `NameError`
-- [ ] `IndexError`
-
-### Question
-```python
-number = int("hi")
-```
-- [ ] `TypeError`
-- [x] `ValueError`
-- [ ] `NameError`
-- [ ] `ZeroDivisionError`
-
-### Question
-```python
-average = 10 // 0
-```
-- [ ] `ValueError`
-- [ ] `IndexError`
-- [x] `ZeroDivisionError`
-- [ ] `TypeError`
-
-### Question
-```python
-letter = "abc"[3]
-```
-- [ ] `ValueError`
-- [x] `IndexError`
-- [ ] `NameError`
-- [ ] `TypeError`
-
-### Question
-```python
-score = 90
-print(Score)
-```
-- [ ] `ValueError`
-- [ ] `TypeError`
-- [x] `NameError`
-- [ ] `IndexError`
-
-### Hint
-For `"abc"[3]`, list the indexes of `"abc"`. For the last one, look closely at the capital letters.
-
-### Toolbox
-- `TypeError`: wrong type for the operation
-- `ValueError`: right type, wrong value
-- `IndexError`: index past the end
-- `NameError`: name never assigned
-
-Read the error's name first.
-
-### Terms
-- **exception**: an error raised while a program runs, such as `TypeError` or `ValueError`.
-
 ## Format a price
 id: format-price
 type: write
@@ -371,7 +366,7 @@ expect("the output", printed(), "Total: $20.00\n")
 ```
 
 ### Hint
-The `$` is ordinary text, outside the curly braces. Inside them, write the variable, a colon, and `.2f`.
+The `$` is ordinary text, outside the curly braces. The format specifier goes inside the braces, after the variable and a colon.
 
 ### Toolbox
 ```python

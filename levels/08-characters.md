@@ -105,7 +105,7 @@ expect('count_vowels("")', count_vowels(""), 0)
 ```
 
 ### Hint
-Start a counter at 0. For each character, `if ch in "aeiouAEIOU":` add 1.
+Count with a variable that starts at 0. Use `in` to test whether each character is a vowel, and remember the uppercase vowels.
 
 ### Toolbox
 ```python
@@ -214,7 +214,7 @@ expect('has_digit("")', has_digit(""), False)
 ```
 
 ### Hint
-Return `True` inside the loop as soon as `ch.isdigit()`. Return `False` after the loop.
+You can return as soon as you find a digit. Only after checking every character do you know there are none.
 
 ### Toolbox
 ```python
@@ -240,7 +240,7 @@ Adding to the end keeps the order; adding to the front reverses it:
 ```python
 result = ""
 for ch in "abc":
-    result = ch + result   # "a", then "ba", then "cba"
+    result = result + ch + ch   # "aa", then "aabb", then "aabbcc"
 ```
 
 ### Task
@@ -279,13 +279,15 @@ id: compare-neighbors
 type: write
 require: range, len
 
-To compare each character with the next one, loop over the indexes, but stop one early, so that `i + 1` is still a valid index:
+To compare each element with the next one, loop over the indexes, but stop one early, so that `i + 1` is still a valid index:
 
 ```python
-for i in range(len(word) - 1):
-    if word[i] == word[i + 1]:
+for i in range(len(nums) - 1):
+    if nums[i] < nums[i + 1]:
         ...
 ```
+
+The same idea works for the characters of a string.
 
 ### Task
 Write a function named `count_doubles` that takes a string and returns how many times a character is followed by the same character. For example, `"bookkeeper"` has `oo`, `kk`, and `ee`, so the function returns `3`.
@@ -310,7 +312,7 @@ expect('count_doubles("")', count_doubles(""), 0)
 ```
 
 ### Hint
-Use `range(len(word) - 1)`, and compare `word[i]` with `word[i + 1]`.
+Stop the loop one index early, so that the next index is still valid. Count each time a character equals the one after it.
 
 ### Toolbox
 ```python
@@ -349,7 +351,7 @@ expect('remove_vowels("")', remove_vowels(""), "")
 ```
 
 ### Hint
-Keep a character when `ch not in "aeiouAEIOU"`.
+Build a new string, adding only the characters that aren't vowels, in either case.
 
 ### Toolbox
 ```python

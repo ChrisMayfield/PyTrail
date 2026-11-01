@@ -12,7 +12,8 @@ How the app works for students, and the decisions behind it.
   answer. After that, the message shows only when Progress is opened with a field blank, and the Progress
   button has a small dot until both are filled in. An email address works for anyone; JMU students are
   asked for their @dukes.jmu.edu address, which the autograder compares with their Gradescope account.
-  Downloading the progress file requires both.
+  Both are saved as they are typed (the email once it looks valid), and a green "✓ Saved" next to each
+  field shows that the dialog can simply be closed. Downloading the progress file requires both.
 - **Levels:** the lesson and its vocabulary are on the left; the task is on the right. There are five
   types of levels:
 
@@ -24,6 +25,13 @@ How the app works for students, and the decisions behind it.
   | Click | clicks the parts of some code that match a term (Ex: every *argument*) |
   | Fill | fills in the blanks in some code |
 
+- **Focus:** a new level puts the cursor in its answer box, so the student can start typing, unless the
+  box is below the screen (on a phone, where the lesson comes first); focusing it there would scroll past
+  the lesson and open the keyboard.
+- **Chapters:** the first level of each chapter has a "New chapter" banner above the lesson, with the
+  chapter's introduction. Coming from the chapter before it, the banner also says either that every level
+  of that chapter is finished or how many are left. Finishing the last unfinished level of a chapter
+  sets off a burst of confetti (skipped when the system asks for reduced motion).
 - **Feedback:** wrong answers get specific messages, such as the name and line of a Python error followed
   by a plain-language hint, the result of a failed check ("`double(4)` should be 8, but it is 6"), which
   Predict items are wrong, or which blanks are wrong.

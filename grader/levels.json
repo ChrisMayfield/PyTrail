@@ -1,5 +1,5 @@
 {
- "version": "03ac3c8e",
+ "version": "7e7354ab",
  "levels": [
   {
    "id": "assign-variable",
@@ -80,14 +80,14 @@
    "week": 3
   },
   {
-   "id": "type-conversion",
-   "title": "Convert between types",
+   "id": "name-the-error",
+   "title": "Which error?",
    "chapter": "Expressions",
    "week": 3
   },
   {
-   "id": "name-the-error",
-   "title": "Which error?",
+   "id": "type-conversion",
+   "title": "Convert between types",
    "chapter": "Expressions",
    "week": 3
   },

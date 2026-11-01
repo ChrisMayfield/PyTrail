@@ -194,6 +194,13 @@ main { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
 .pop { animation: pop 0.35s ease-out; }
 @keyframes pop { from { transform: scale(0.96); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+.new-chapter { margin: -4px 0 16px; padding: 12px 14px; border-radius: 10px; background: var(--gold-soft); border-left: 5px solid var(--gold); }
+.new-chapter .eyebrow { color: var(--shown); }
+.new-chapter p { margin: 4px 0 0; }
+.new-chapter .new-chapter-title { font-weight: 700; font-size: 1.1rem; }
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 100; }
+.confetti span { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; animation: confetti-fall linear forwards; }
+@keyframes confetti-fall { to { transform: translate(var(--drift), 105vh) rotate(var(--spin)); } }
 
 .hint-box, .reveal { border-radius: 10px; padding: 12px 14px; background: var(--gold-soft); border: 1px solid var(--gold); }
 .hint-box .eyebrow, .reveal .eyebrow { color: var(--shown); }
@@ -313,6 +320,8 @@ mark { background: var(--gold-soft); color: var(--ink); border-radius: 2px; padd
 .field input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px var(--accent-soft); }
 .field .help { font-size: 0.82rem; color: var(--muted); }
 .field input[aria-invalid="true"] { border-color: var(--bad); }
+.field.saved input { border-color: var(--ok); }
+.field .saved-mark { margin-left: 6px; font-weight: 700; font-size: 0.82rem; color: var(--ok); }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .start-actions { justify-content: center; }
 

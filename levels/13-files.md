@@ -97,7 +97,7 @@ expect("total", total, 283)
 ```
 
 ### Hint
-For each line, `fields = line.strip().split(",")`. The name is `fields[0]`, and the score is `int(fields[1])`.
+Strip each line and split it at the comma. The first field is the name, and the second is the score, which still needs converting to a number.
 
 ### Toolbox
 ```python
@@ -144,7 +144,7 @@ expect("the text of colors.txt", text, "red\ngreen\nblue\n")
 ```
 
 ### Hint
-The function is `open`, the mode for writing is `"w"`, and the body already calls the file object `file`.
+Which function opens a file, and which mode writes to it? The loop's body shows what the file object must be called.
 
 ### Toolbox
 ```python
@@ -331,7 +331,7 @@ expect('count_lines("missing.txt")', count_lines("missing.txt"), -1)
 ```
 
 ### Hint
-Put the `with open(...)` block and the counting loop inside `try:`. Under `except FileNotFoundError:`, return `-1`.
+Put the code that opens and reads the file inside `try`. The `except` names the error for a missing file.
 
 ### Toolbox
 ```python
@@ -383,7 +383,7 @@ expect('total("numbers.txt")', total("numbers.txt"), 35)
 ```
 
 ### Hint
-Inside the loop over the lines, put `result += int(line)` in a `try` block. In `except ValueError:`, do nothing with `pass`.
+Only the conversion can fail, so put just that line in a `try` block. In the `except`, there's nothing to do.
 
 ### Toolbox
 ```python

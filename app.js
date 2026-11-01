@@ -216,10 +216,11 @@ function firstUnfinished() {
 function route() {
   const hash = location.hash.replace(/^#\/?/, "");
   const [page, id] = hash.split("/");
+  const from = current.level;
   current.level = null;
   current.space = null;
   closeList();
-  if (page === "level" && BY_ID[id]) renderLevel(BY_ID[id]);
+  if (page === "level" && BY_ID[id]) renderLevel(BY_ID[id], from);
   else if (page === "toolbox") renderToolbox();
   else if (page === "start" || (!state.current && !Object.keys(state.levels).length)) renderStart();
   else location.replace("#/level/" + (BY_ID[state.current] ? state.current : firstUnfinished().id));
@@ -399,10 +400,10 @@ addEventListener("keydown", e => {
 
 function studentFields() {
   return `<div class="fields">
-    <div class="field"><label for="f-name">Your name</label>
+    <div class="field"><label for="f-name">Your name <span class="saved-mark" hidden>✓ Saved</span></label>
       <input id="f-name" autocomplete="name" value="${esc(state.student.name)}">
       <span class="help">Saved only in this browser, and never shared unless you submit it.</span></div>
-    <div class="field"><label for="f-email">Email</label>
+    <div class="field"><label for="f-email">Email <span class="saved-mark" hidden>✓ Saved</span></label>
       <input id="f-email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(state.student.email)}">
       <span class="help">JMU students: use your @dukes.jmu.edu address, the one Gradescope uses.</span></div>
   </div>`;
@@ -426,9 +427,26 @@ function readStudent(required, root = document) {
   return true;
 }
 
+/** Mark each name and email field that holds what is saved, so the student knows they can close the dialog. */
+function markSaved(root) {
+  const fields = [["#f-name", state.student.name], ["#f-email", state.student.email]];
+  for (const [id, value] of fields) {
+    const input = $(id, root);
+    const saved = !!value && input.value.trim().toLowerCase() === value.toLowerCase();
+    input.closest(".field").classList.toggle("saved", saved);
+    $(".saved-mark", input.closest(".field")).hidden = !saved;
+  }
+}
+
 /** Set the student's name and email, recording each change of email and when it happened. */
 function setStudent(name, email) {
-  if (email !== state.student.email) state.emails.push({ email, at: iso() });
+  const last = state.emails[state.emails.length - 1];
+  // An email saved while it was being typed, before any level was finished with it, is replaced, not kept
+  const unused = last && !Object.values(state.levels).some(r => r.finished && r.finished >= last.at);
+  if (email !== state.student.email) {
+    if (unused && email) last.email = email;
+    else state.emails.push({ email, at: iso() });
+  }
   state.student = { name, email };
   $("#progress-button").classList.toggle("needs-info", studentMissing());
 }
@@ -471,7 +489,25 @@ function renderStart() {
 
 let busy = false;
 
-function renderLevel(level) {
+/** A banner on the first level of each chapter; coming from the chapter before, it says how that one went. */
+function chapterBanner(level, from) {
+  if (level.li !== 0) return "";
+  let note = "";
+  if (from && from.ci === level.ci - 1) {
+    const left = from.chapter.levels.filter(l => !resultOf(l.id)).length;
+    note = left
+      ? `You have ${left} ${left === 1 ? "level" : "levels"} left in “${esc(from.chapter.title)}”. You can come back to ${left === 1 ? "it" : "them"} anytime from Levels.`
+      : `You finished every level of “${esc(from.chapter.title)}”.`;
+  }
+  return `<div class="new-chapter pop" role="status">
+    <div class="eyebrow">New chapter</div>
+    <p class="new-chapter-title">Chapter ${level.ci + 1}: ${esc(level.chapter.title)}</p>
+    ${level.chapter.intro}
+    ${note ? `<p class="note-small">${note}</p>` : ""}
+  </div>`;
+}
+
+function renderLevel(level, from = null) {
   const r = rec(level.id);
   if (r.draftType !== level.type) {   // a draft for another type of level is no use
     r.draft = null;
@@ -488,6 +524,7 @@ function renderLevel(level) {
     : "";
   view.innerHTML = `<div class="play">
     <section class="card lesson">
+      ${chapterBanner(level, from)}
       <div class="eyebrow">Chapter ${level.ci + 1} · ${esc(chapter.title)} · Week ${esc(chapter.week)}</div>
       <div class="chapter-dots">${dots(chapter, level)}</div>
       <h1>${esc(level.title)}</h1>
@@ -636,8 +673,30 @@ function showFeedback(level, result, wasFinished, finishedNow, repeat) {
     : `<a class="btn primary" href="#/toolbox">Open your toolbox →</a>`}</p>
   </div>`;
   colorCode(box);
+  if (chapterDone) confetti();
   const link = $("a.btn.primary", box);
   if (link) link.focus({ preventScroll: true });
+}
+
+/** A short burst of confetti in JMU purple and gold and Indy's green, for finishing a chapter. */
+function confetti() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const layer = document.createElement("div");
+  layer.className = "confetti";
+  layer.setAttribute("aria-hidden", "true");
+  const colors = ["var(--accent)", "var(--gold)", "var(--snake)", "var(--gold-strong)"];
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement("span");
+    piece.style.left = `${Math.random() * 100}%`;
+    piece.style.background = colors[i % colors.length];
+    piece.style.setProperty("--drift", `${(Math.random() - 0.5) * 30}vw`);
+    piece.style.setProperty("--spin", `${(Math.random() - 0.5) * 1440}deg`);
+    piece.style.animationDelay = `${Math.random() * 0.6}s`;
+    piece.style.animationDuration = `${1.8 + Math.random() * 1.4}s`;
+    layer.append(piece);
+  }
+  document.body.append(layer);
+  setTimeout(() => layer.remove(), 4000);
 }
 
 addEventListener("keydown", e => {
@@ -661,6 +720,16 @@ addEventListener("keydown", e => {
 });
 
 /* ---------- the five kinds of workspace ---------- */
+
+/**
+ * Put the cursor in a new level's answer, unless the answer starts below the screen (on a phone, where the
+ * lesson comes first): focusing it there would scroll past the lesson and open the keyboard.
+ */
+function autoFocus(el, focus = () => el.focus({ preventScroll: true })) {
+  if (!el) return;
+  const top = el.getBoundingClientRect().top + window.scrollY;   // where it is once the page is at the top
+  if (top + Math.min(el.offsetHeight, 40) <= window.innerHeight) focus();
+}
 
 function makeEditor(host, value, oneLine, onChange) {
   const cm = CodeMirror(host, {
@@ -707,7 +776,7 @@ function writeSpace(level, r, el) {
     writeSpace.timer = setTimeout(save, 500);
   });
   return {
-    focus: () => cm.focus(),
+    focus: () => autoFocus(cm.getWrapperElement(), () => cm.focus()),
     answer: () => cm.getValue(),
     async check() {
       const code = cm.getValue();
@@ -747,7 +816,7 @@ function fillSpace(level, r, el) {
   const norm = s => s.trim().replace(/\s+/g, " ").replace(/'/g, '"');
   const runs = level.checks.length > 0 || level.output !== undefined;
   return {
-    focus: () => { const first = inputs.find(i => !i.value) || inputs[0]; if (first) first.focus(); },
+    focus: () => autoFocus(inputs.find(i => !i.value) || inputs[0]),
     answer: () => JSON.stringify(values),
     async check() {
       if (values.some(v => !v.trim())) return { ok: false, skip: true, message: "Fill in every blank first." };
@@ -855,7 +924,7 @@ function predictSpace(level, r, el) {
       });
     });
     return {
-      focus: () => { const first = rows.map(row => $("input", row)).find(i => !i.value); if (first) first.focus(); },
+      focus: () => autoFocus(rows.map(row => $("input", row)).find(i => !i.value)),
       answer: () => JSON.stringify(values),
       async check() {
         if (values.some(v => !v.trim())) return { ok: false, skip: true, message: "Answer every item first." };
@@ -884,7 +953,7 @@ function predictSpace(level, r, el) {
   box.value = text;
   box.addEventListener("input", () => { text = box.value; r.draft = text; save(); });
   return {
-    focus: () => box.focus(),
+    focus: () => autoFocus(box),
     answer: () => text,
     async check() {
       if (!text.trim()) return { ok: false, skip: true, message: "Type the output first." };
@@ -1268,13 +1337,27 @@ function openProgress() {
       $("#load-note", dialog).textContent = err.message || "That file couldn't be read.";
     }
   });
-  // The name and email are saved when a field is left and when the dialog closes
+  // The name and email are saved as they are typed (an email once it looks valid), when a field is left,
+  // and when the dialog closes
+  let typing = null;
   for (const field of dialog.querySelectorAll("#f-name, #f-email")) {
+    field.addEventListener("input", () => {
+      clearTimeout(typing);
+      typing = setTimeout(() => {
+        const email = $("#f-email", dialog).value.trim().toLowerCase();
+        setStudent($("#f-name", dialog).value.trim(), !email || EMAIL.test(email) ? email : state.student.email);
+        save();
+        markSaved(dialog);
+      }, 600);
+    });
     field.addEventListener("change", () => {
+      clearTimeout(typing);
       readStudent(false, dialog);
+      markSaved(dialog);
       $("#student-ask", dialog).hidden = !studentMissing();
     });
   }
+  markSaved(dialog);
   dialog.showModal();
   if (studentMissing()) $(state.student.name ? "#f-email" : "#f-name", dialog).focus();
 }

@@ -152,7 +152,7 @@ expect('fields when line is "a,b"', fields, ["a", "b"])
 ```
 
 ### Hint
-Loop over `line.split(",")`, and append `piece.strip()` for each piece.
+Start with an empty list. `split` gives the pieces; strip each one before you append it.
 
 ### Toolbox
 ```python
@@ -219,10 +219,10 @@ type: click
 
 There are two ways to call something in Python:
 
-- A **function call** puts every input in the parentheses: `len(words)`, `print(x)`.
-- A **method call** names a value, then a dot, then the method: `line.split()`. The method works on the value before the dot, and any other inputs go in the parentheses: `", ".join(words)`.
+- A **function call** puts every input in the parentheses: `abs(x)`, `round(price, 2)`.
+- A **method call** names a value, then a dot, then the method: `text.strip()`. The method works on the value before the dot, and any other inputs go in the parentheses: `text.replace("a", "b")`.
 
-Methods belong to a type: `split` and `upper` are string methods, and `append` is a list method.
+Methods belong to a type: `strip` and `lower` are string methods, and `sort` is a list method.
 Exam questions often say "call the method" or "use the function," so it helps to know which is which.
 
 ### Task
@@ -256,7 +256,7 @@ line.split()       # method call
 Function calls and method calls.
 
 ### Terms
-- **method call**: calling a method on a value with dot notation, such as `line.split()`.
+- **method call**: calling a method on a value with dot notation, such as `text.strip()`.
 
 ## Join a list into a string
 id: join-strings
@@ -298,7 +298,7 @@ expect('line when words is ["solo"]', line, "solo")
 ```
 
 ### Hint
-Call `join` on the separator `", "`, with the list as the argument.
+`join` is a method of the separator string, and the list is its argument.
 
 ### Toolbox
 ```python
@@ -333,7 +333,7 @@ expect('initials("  alan   turing ")', initials("  alan   turing "), "AT")
 ```
 
 ### Hint
-Loop over `full_name.split()`, and add the first character `name[0]` of each word to a result string. Make the result uppercase at the end.
+`split` gives the words. Build a result string from the first character of each word, and make it uppercase.
 
 ### Toolbox
 ```python

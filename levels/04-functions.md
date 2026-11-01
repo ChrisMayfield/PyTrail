@@ -243,7 +243,7 @@ expect("is_even(-3)", is_even(-3), False)
 ```
 
 ### Hint
-Return the comparison itself: `return n % 2 == ...`
+A comparison is already `True` or `False`, so the function can return it directly, without an if statement.
 
 ### Toolbox
 ```python
@@ -327,7 +327,7 @@ expect("s", s, 20)
 ```
 
 ### Hint
-Return `seconds // 60, seconds % 60`. When unpacking, put two variable names, separated by a comma, on the left of `=`.
+Compute the minutes and seconds with `//` and `%`, and put a comma between the two values after `return`. To unpack, put two variable names on the left of `=`.
 
 ### Toolbox
 ```python
@@ -394,10 +394,10 @@ type: fill
 
 A **docstring** is a string right under the `def` line that documents the function.
 The docstring is what `help()` shows.
-The style used in this course describes each parameter under `Args:` and the result under `Returns:`, along with their types.
+Google style, a common style for docstrings, describes each parameter under `Args:` and the result under `Returns:`, along with their types.
 
 ### Task
-Fill in the two blanks so the docstring follows the course style.
+Fill in the two blanks so the docstring follows Google style.
 
 ### Code
 ```python
@@ -455,14 +455,8 @@ id: main-block
 type: fill
 
 Test calls at the bottom of a module would run every time another file imports the module.
-To run the test calls only when the file itself is run, put them in a **main block**:
-
-```python
-if __name__ == "__main__":
-    print(double(4))
-```
-
-Python sets `__name__` to `"__main__"` in the file you run, and to the module's name in a file that is imported.
+To run the test calls only when the file itself is run, put them in a **main block**: an if statement that checks how the file is being used.
+Python sets the special variable `__name__` to the string `"__main__"` in the file you run, and to the module's name in a file that is imported.
 
 ### Task
 Fill in the blanks to finish the main block.
@@ -498,4 +492,4 @@ if __name__ == "__main__":
 Run test code only when the file itself is run.
 
 ### Terms
-- **main block**: the `if __name__ == "__main__":` block at the bottom of a module.
+- **main block**: an if statement at the bottom of a module whose body runs only when the file itself is run.

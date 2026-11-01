@@ -10,22 +10,22 @@ An assert statement checks that a function gives the result you expect.
 id: assert-basics
 type: choose
 
-An **assert statement** checks a condition: `assert double(5) == 10`.
+An **assert statement** checks a condition: `assert square(3) == 9`.
 If the condition is `True`, nothing happens and the program goes on.
 If the condition is `False`, Python raises an `AssertionError`.
 A **test** is a function full of asserts, which `pytest` runs and reports on.
 
-The **expected value** (the `10`) must come from working out the answer yourself, by hand, from the problem.
+The **expected value** (the `9`) must come from working out the answer yourself, by hand, from the problem.
 If you copy it from what your function returns, the test only checks that the function does what it already does, bugs and all.
 
 ### Task
 Choose the correct answer to each question.
 
 ### Question
-What happens when `assert total == 10` runs and `total` is `10`?
-- [x] Nothing; the program continues with the next line
-- [ ] It prints `True`
-- [ ] It raises an `AssertionError`
+Where should the expected value in a test come from?
+- [ ] Use any value; the test only checks that the function runs
+- [ ] Run the function, and copy what it returns
+- [x] Work it out by hand from the description of the problem
 
 ### Question
 What happens when `assert total == 10` runs and `total` is `9`?
@@ -34,22 +34,22 @@ What happens when `assert total == 10` runs and `total` is `9`?
 - [ ] It changes `total` to `10`
 
 ### Question
-Which is the best way to test that `is_even(4)` returns `True`?
-- [x] `assert is_even(4)`
-- [ ] `assert is_even(4) == True`
-- [ ] `assert True`
-
-### Question
 Which is the best way to test that `is_even(7)` returns `False`?
-- [ ] `assert is_even(7) == False`
 - [x] `assert not is_even(7)`
+- [ ] `assert is_even(7) == False`
 - [ ] `assert is_even(7) != True`
 
 ### Question
-Where should the expected value in a test come from?
-- [ ] Run the function, and copy what it returns
-- [x] Work it out by hand from the description of the problem
-- [ ] Use any value; the test only checks that the function runs
+What happens when `assert total == 10` runs and `total` is `10`?
+- [ ] It prints `True`
+- [x] Nothing; the program continues with the next line
+- [ ] It raises an `AssertionError`
+
+### Question
+Which is the best way to test that `is_even(4)` returns `True`?
+- [ ] `assert True`
+- [ ] `assert is_even(4) == True`
+- [x] `assert is_even(4)`
 
 ### Hint
 An assert is silent when it passes. For Booleans, `assert x` and `assert not x` read better than comparing with `True` or `False`.

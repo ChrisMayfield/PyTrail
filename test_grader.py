@@ -158,7 +158,7 @@ def test_pace_table_is_current(path, column):
     # grading.md (by week) and the assignment page (by chapter number) list some levels, and the score
     # once they're done; together the rows cover every level once
     with open(os.path.join(HERE, path), encoding="utf-8") as file:
-        rows = re.findall(r"^\| [^|]+ \| ([\d–, ]+) \| (\d+) \| (\d+) \| (\d+) \|$", file.read(), re.M)
+        rows = re.findall(r"^\| [^|]+ \| ([\d–, ]+?) +\| (\d+) +\| (\d+) +\| (\d+) +\|$", file.read(), re.M)
     levels = grader.LEVELS
     chapters = list(dict.fromkeys(level["chapter"] for level in levels))
     numbered = [level["week"] if column == "week" else chapters.index(level["chapter"]) + 1

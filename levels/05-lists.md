@@ -137,7 +137,7 @@ expect("the output", printed(), "pear\n")
 ```
 
 ### Hint
-`for fruit in fruits:`, then print the loop variable in the body.
+A for loop assigns each element of the list to the loop variable in turn. What should the body do with it?
 
 ### Toolbox
 ```python
@@ -201,7 +201,7 @@ expect("total when nums is empty", total, 0)
 ```
 
 ### Hint
-Set `total = 0` before the loop. Inside the loop, add the loop variable to `total`.
+Start the total at 0 before the loop. Inside the loop, add each element to it.
 
 ### Toolbox
 ```python
@@ -225,8 +225,8 @@ Sometimes you need each element's **index** as well as the element, for example 
 Then loop over the indexes, with `range(len(...))`, and use the index to get the element:
 
 ```python
-for i in range(len(nums)):
-    print(i, nums[i])
+for i in range(len(scores)):
+    print(f"Score {i + 1} is {scores[i]}")
 ```
 
 `for i, n in enumerate(nums):` also gives you both, and reads well when you only need to look at the elements.
@@ -261,7 +261,7 @@ expect("the output", printed(), "0: a\n1: b\n")
 ```
 
 ### Hint
-`for i in range(len(fruits)):` makes `i` go 0, 1, 2. The element is `fruits[i]`.
+Loop over the indexes with `range` and `len`, and use each index to get its element.
 
 ### Toolbox
 ```python
@@ -312,7 +312,7 @@ expect("nums is still the same list (changed in place)", nums is original, True)
 ```
 
 ### Hint
-Loop with `for i in range(len(nums)):`, and assign `nums[i] = nums[i] * 2`.
+Assigning to the loop variable doesn't change the list. Loop over the indexes instead, and assign to the element at each index.
 
 ### Toolbox
 ```python
@@ -373,7 +373,7 @@ expect("odds when nums is [1, -3, 0]", odds, [1, -3])
 ```
 
 ### Hint
-Start with `odds = []`. In the loop, `if n % 2 == 1:` then `odds.append(n)`.
+Start with an empty list. Inside the loop, append only the numbers that leave a remainder of 1 when divided by 2.
 
 ### Toolbox
 ```python
@@ -405,17 +405,22 @@ Methods that change a list in place, such as `sort()`, return `None`.
 Choose the correct answer to each question.
 
 ### Question
-Which statement changes the list `nums` in place?
-- [x] `nums.sort()`
-- [ ] `sorted(nums)`
-- [ ] `nums + [4]`
-- [ ] `len(nums)`
+What does `last = nums.pop()` do?
+- [ ] Assigns the last element to `last` and leaves `nums` unchanged
+- [x] Removes the last element of `nums` and assigns it to `last`
+- [ ] Removes the last element of `nums` and assigns `None` to `last`
+
+### Question
+What does `nums[0] = 9` do?
+- [x] Replaces the first element with 9
+- [ ] Inserts 9 at the front, so the list gets longer
+- [ ] Causes an error, because lists can't be changed
 
 ### Question
 Which expression makes a new sorted list and leaves `nums` unchanged?
-- [ ] `nums.sort()`
-- [x] `sorted(nums)`
 - [ ] `nums.append(4)`
+- [x] `sorted(nums)`
+- [ ] `nums.sort()`
 - [ ] `nums.remove(4)`
 
 ### Question
@@ -425,16 +430,11 @@ What is the value of `result` after `result = nums.sort()`?
 - [x] `None`
 
 ### Question
-What does `last = nums.pop()` do?
-- [x] Removes the last element of `nums` and assigns it to `last`
-- [ ] Assigns the last element to `last` and leaves `nums` unchanged
-- [ ] Removes the last element of `nums` and assigns `None` to `last`
-
-### Question
-What does `nums[0] = 9` do?
-- [ ] Inserts 9 at the front, so the list gets longer
-- [x] Replaces the first element with 9
-- [ ] Causes an error, because lists can't be changed
+Which statement changes the list `nums` in place?
+- [ ] `len(nums)`
+- [ ] `sorted(nums)`
+- [ ] `nums + [4]`
+- [x] `nums.sort()`
 
 ### Hint
 Methods called on the list itself, like `nums.sort()`, change the list. Functions that take the list as an argument, like `sorted(nums)`, give back something new.
@@ -501,7 +501,7 @@ expect("largest when nums is [3]", largest, 3)
 ```
 
 ### Hint
-`largest = nums[0]` before the loop. In the loop, if an element is bigger than `largest`, assign that element to `largest`.
+Start with the first element as the largest so far. In the loop, replace it whenever an element is bigger.
 
 ### Toolbox
 ```python

@@ -4,7 +4,7 @@ title: Final review
 week: 12
 ---
 
-Mixed problems with no hints about which tool to use, like the computer half of the final exam.
+Mixed problems with no hints about which tool to use, like the coding part of a final exam.
 
 ## Keep the odd numbers
 id: review-keep-odds
@@ -71,7 +71,7 @@ expect('capitalize_words("")', capitalize_words(""), "")
 ```
 
 ### Hint
-Split into words, change each with `word[0].upper() + word[1:]`, and join them back with spaces.
+Split into words, and build each new word from its first letter in uppercase plus the rest of the word. Then join the words with spaces.
 
 ### Toolbox
 ```python

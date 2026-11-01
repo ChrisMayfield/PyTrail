@@ -15,10 +15,10 @@ A **dictionary** stores **key**-**value** pairs, written `{key: value, ...}`.
 You use the key to look up its value, the way you use an index for a list:
 
 ```python
-ages = {"Ada": 36, "Alan": 41}
-print(ages["Ada"])     # 36
-ages["Ada"] = 37       # change a value
-ages["Grace"] = 85     # add a new key
+prices = {"tea": 2, "cake": 4}
+print(prices["tea"])   # 2
+prices["tea"] = 3      # change a value
+prices["pie"] = 5      # add a new key
 ```
 
 Assigning to a key that isn't in the dictionary yet adds the key.
@@ -45,7 +45,7 @@ expect("ages", ages, {"Ada": 37, "Alan": 41, "Grace": 85})
 ```
 
 ### Hint
-Use square brackets with the key: `ages["Alan"]`. Assigning `ages[key] = value` both changes and adds.
+A lookup puts the key in square brackets after the dictionary's name. Assigning to a key changes it if it's there, and adds it if it isn't.
 
 ### Toolbox
 ```python
@@ -64,7 +64,7 @@ id: keys-values
 type: click
 
 Each entry in a dictionary is a **key-value pair**.
-In `ages["Ada"] = 36`, the string inside the square brackets is the key, and the value is on the right of `=`.
+In `prices["tea"] = 2`, the string inside the square brackets is the key, and the value is on the right of `=`.
 Square brackets after a dictionary's name, used in an expression, **look up** the value stored for a key.
 
 ### Task
@@ -113,13 +113,13 @@ The first time you see a key, it isn't in the dictionary yet, so add it with a c
 After that, add 1 to its count:
 
 ```python
-if word in counts:
-    counts[word] += 1
+if name in totals:
+    totals[name] += 1
 else:
-    counts[word] = 1
+    totals[name] = 1
 ```
 
-`key in counts` checks the keys of a dictionary, not its values.
+`key in totals` checks the keys of a dictionary, not its values.
 
 ### Task
 Write a function named `count_letters` that takes a string and returns a dictionary that maps each character in the string to the number of times that character appears.
@@ -144,7 +144,7 @@ expect('count_letters("")', count_letters(""), {})
 ```
 
 ### Hint
-Start with `counts = {}`. In the loop, use the if/else above with `ch` as the key.
+Start with an empty dictionary. In the loop, use the if/else pattern from the lesson, with each character as the key.
 
 ### Toolbox
 ```python

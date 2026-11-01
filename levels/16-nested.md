@@ -11,7 +11,7 @@ id: list-of-lists
 type: predict
 
 A list can hold other lists, which is a natural way to store a grid or a table.
-Index a list of lists one level at a time, from the left: `grid[1]` is a row (a list), and `grid[1][2]` is the element at column 2 of that row.
+Index a list of lists one level at a time, from the left: `grid[r]` is row `r` (a list), and `grid[r][c]` is the element at column `c` of that row.
 
 ### Task
 After this code runs, what is the value of each expression?
@@ -50,7 +50,7 @@ type: predict
 
 A loop can go inside another loop.
 The **inner loop** runs all the way through, from start to finish, for each iteration of the **outer loop**.
-So if the outer loop runs 3 times and the inner loop runs 2 times, the inner body runs 3 × 2 = 6 times.
+So if the outer loop runs 4 times and the inner loop runs 5 times, the inner body runs 4 × 5 = 20 times.
 
 ### Task
 What does this program print?
@@ -168,7 +168,7 @@ id: nested-paths
 type: choose
 
 Exam questions often describe the shape of the data and ask for an expression that reaches part of it.
-Say each step out loud: "the list, then the first record, then its `"temps"` list, then the last temperature."
+Say each step out loud: "the state's list, then the second record, then its `"name"`."
 
 ```python
 cities = {
@@ -250,7 +250,7 @@ expect("old_titles([], 2000)", old_titles([], 2000), [])
 ```
 
 ### Hint
-Loop over the books. If `book["year"] < year`, append `book["title"]`.
+Loop over the books. Compare each book's year with the parameter, and append its title.
 
 ### Toolbox
 ```python

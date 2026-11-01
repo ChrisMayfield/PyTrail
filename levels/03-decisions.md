@@ -110,7 +110,7 @@ expect("kind", kind, "even")
 ```
 
 ### Hint
-The condition is `n % 2 == 0`. Remember the colons and the indentation.
+A number is even when the remainder after dividing it by 2 is 0. Remember the colons and the indentation.
 
 ### Toolbox
 ```python
@@ -332,7 +332,7 @@ id: truthy-falsy
 type: click
 
 A condition doesn't have to be a `bool`.
-Python treats some values as false, called **falsy**: `False`, `None`, zero (`0`, `0.0`), and empty things (`""`, `[]`).
+Python treats some values as false, called **falsy**: `False`, `None`, any number equal to zero, and any empty string or list.
 Every other value is **truthy**.
 That allows short tests such as:
 
@@ -382,21 +382,15 @@ Almost everyone makes these mistakes with conditions at first:
 Choose the correct answer to each question.
 
 ### Question
-What happens when this code runs?
-
-```python
-x = 5
-if x == 1 or 2:
-    print("yes")
-```
-- [x] It prints `yes`, because `2` on its own is truthy
-- [ ] It prints nothing, because `x` is neither 1 nor 2
-- [ ] It raises a `SyntaxError`
+When is the problem in `if x = 5:` reported?
+- [ ] While the program runs, as a `TypeError`
+- [ ] Never; it assigns 5 to `x` and continues
+- [x] Before the program runs, as a `SyntaxError`
 
 ### Question
 How should you test whether `x` is 1 or 2?
-- [ ] `if x == 1 or 2:`
 - [x] `if x == 1 or x == 2:`
+- [ ] `if x == 1 or 2:`
 - [ ] `if x == (1 or 2):`
 
 ### Question
@@ -414,13 +408,19 @@ if score >= 80:
 - [ ] Only `B`
 
 ### Question
-When is the problem in `if x = 5:` reported?
-- [x] Before the program runs, as a `SyntaxError`
-- [ ] While the program runs, as a `TypeError`
-- [ ] Never; it assigns 5 to `x` and continues
+What happens when this code runs?
+
+```python
+x = 5
+if x == 1 or 2:
+    print("yes")
+```
+- [ ] It prints nothing, because `x` is neither 1 nor 2
+- [x] It prints `yes`, because `2` on its own is truthy
+- [ ] It raises a `SyntaxError`
 
 ### Hint
-Evaluate `x == 1 or 2` one piece at a time. For the grades, each if statement is checked on its own.
+For the grades, each if statement is checked on its own. Evaluate `x == 1 or 2` one piece at a time.
 
 ### Toolbox
 ```python
@@ -433,7 +433,7 @@ id: help-docs
 type: choose
 
 Calling `help()` on a function shows its **documentation**: how to call it and what it returns.
-Try it in the Thonny shell; `help()` works on built-in functions and on functions you write with a docstring.
+Try it in the Python shell; `help()` works on built-in functions and on functions you write with a docstring.
 Here is part of what `help(round)` shows:
 
 ```text
@@ -448,21 +448,21 @@ round(number, ndigits=None)
 Answer from the documentation above.
 
 ### Question
-What does `help(round)` do?
-- [x] Shows the documentation of `round`
-- [ ] Rounds a number and shows the steps
-- [ ] Lists all the arguments `round` was called with
-
-### Question
-What type does `round(7.6)` return?
-- [x] `int`
-- [ ] `float`
+What type does `round(7.654, 2)` return?
+- [x] `float`
+- [ ] `int`
 - [ ] `str`
 
 ### Question
-What type does `round(7.654, 2)` return?
-- [ ] `int`
-- [x] `float`
+What does `help(round)` do?
+- [ ] Rounds a number and shows the steps
+- [ ] Lists all the arguments `round` was called with
+- [x] Shows the documentation of `round`
+
+### Question
+What type does `round(7.6)` return?
+- [ ] `float`
+- [x] `int`
 - [ ] `str`
 
 ### Hint

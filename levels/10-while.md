@@ -139,7 +139,7 @@ expect("years when the balance already meets the goal", years, 0)
 ```
 
 ### Hint
-Start `years` at 0. While `balance < goal`, multiply the balance by 1.05 and add 1 to `years`.
+Start counting at 0 years. The loop continues while the balance is still below the goal, and each pass is one year.
 
 ### Toolbox
 ```python
@@ -204,7 +204,7 @@ expect("n when the user types -1, -1, -1, 12", n, 12)
 ```
 
 ### Hint
-Call `int(input())` once before the loop and once inside it. The condition is `n <= 0`.
+You need a number before the loop can test it, so read one before the loop. Inside the loop, read again.
 
 ### Toolbox
 ```python
@@ -226,7 +226,7 @@ The `random` module makes random choices:
 
 - `random.randint(a, b)` returns a random integer from `a` to `b`, **including** both `a` and `b` (unlike `range`).
 - `random.choice(items)` returns a random element of a list.
-- `random.seed(149)` makes the "random" numbers come out the same every run, which helps when testing.
+- `random.seed(42)` makes the "random" numbers come out the same every run, which helps when testing.
 
 ### Task
 Import the `random` module. Assign to `roll` a random integer from 1 to 6, and assign to `color` a random element of the list `colors`.
@@ -274,7 +274,7 @@ color = random.choice(colors)
 Make a random choice.
 
 ### Terms
-- **inclusive range**: a range that includes both endpoints, as `randint(1, 6)` can return 1 or 6.
+- **inclusive range**: a range that includes both endpoints, as `randint(1, 10)` can return 1 or 10.
 
 ## Roll until six
 id: roll-until-six
@@ -323,7 +323,7 @@ expect("rolls", rolls, count)
 ```
 
 ### Hint
-Roll once before the loop and set `rolls = 1`. In the loop, roll again and add 1 to `rolls`.
+Roll once before the loop, and count that roll. The loop continues while the die isn't a 6, and each pass is another roll.
 
 ### Toolbox
 ```python
@@ -385,7 +385,7 @@ expect("words when the user types done right away", words, [])
 ```
 
 ### Hint
-Start with `words = []`. Inside `while True:`, read a word; if the word is `"done"`, `break`; otherwise append the word to the list.
+Read a word at the top of the loop. Check for `"done"` before you add the word to the list.
 
 ### Toolbox
 ```python
@@ -479,9 +479,9 @@ A while loop that just counts through a range is a for loop written the hard way
 Which kind of loop fits each job best?
 
 ### Question
-Print every name in a list of names.
-- [x] for loop
-- [ ] while loop
+Flip a coin until it comes up heads three times in a row.
+- [ ] for loop
+- [x] while loop
 
 ### Question
 Keep asking for a password until the user types the right one.
@@ -489,14 +489,9 @@ Keep asking for a password until the user types the right one.
 - [x] while loop
 
 ### Question
-Add up the numbers from 1 to 100.
+Print every name in a list of names.
 - [x] for loop
 - [ ] while loop
-
-### Question
-Flip a coin until it comes up heads three times in a row.
-- [ ] for loop
-- [x] while loop
 
 ### Question
 What happens when this code runs?
@@ -507,8 +502,13 @@ while count > 0:
     print(count)
 ```
 - [ ] It prints 3, 2, 1
-- [ ] It prints 3 once
 - [x] It prints 3 forever, because nothing changes `count`
+- [ ] It prints 3 once
+
+### Question
+Add up the numbers from 1 to 100.
+- [x] for loop
+- [ ] while loop
 
 ### Hint
 Ask: do you know, before the loop starts, how many times the loop will run?

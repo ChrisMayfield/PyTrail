@@ -46,7 +46,7 @@ Assign a value to a variable.
 
 ### Terms
 - **variable**: a name that refers to a value.
-- **assignment statement**: a statement like `x = 123` that makes a variable refer to a value.
+- **assignment statement**: a statement like `year = 2026` that makes a variable refer to a value.
 
 ## Types of values
 id: value-types
@@ -75,7 +75,7 @@ type(3.0)
 type("3")
 type(True)
 type("True")
-type(-7)
+type(-12)
 ```
 
 ### Hint
@@ -101,13 +101,13 @@ The built-in function `input()` waits for the user to type a line, and then **re
 To do arithmetic with the input, convert the string with `int()` or `float()`:
 
 ```python
-text = input("How old are you? ")   # "19" (a str)
-age = int(text)                     # 19 (an int)
+text = input("How tall are you? ")   # "1.8" (a str)
+height = float(text)                 # 1.8 (a float)
 ```
 
 `input` and `int` are **function calls**.
 The value inside the parentheses is the **argument**, and the value the function gives back is its **return value**.
-You can pass the return value of one call directly as the argument of another: `int(input())`.
+You can pass the return value of one call directly as the argument of another, without a variable in between: `print(input())` prints whatever the user typed.
 
 ### Task
 Write one statement that reads a line of input, converts it to an integer, and assigns the result to a variable named `age`.
@@ -183,7 +183,7 @@ expect("the output", printed(), "Hello, Grace!\n")
 ```
 
 ### Hint
-Start with `print(f"Hello, ` and put `name` in curly braces.
+Put `f` just before the opening quote. Where the name should appear, put the variable in curly braces.
 
 ### Toolbox
 ```python
@@ -200,13 +200,13 @@ type: write
 require: +=, *=
 
 A variable can be assigned again, and the new value can depend on the old one.
-`score = score + 5` means: take the current value of `score`, add 5, and make `score` refer to the result.
+`points = points + 10` means: take the current value of `points`, add 10, and make `points` refer to the result.
 This pattern is so common that Python has a shortcut, called **augmented assignment**:
 
 ```python
-score += 5     # same as score = score + 5
+points += 10   # same as points = points + 10
 lives -= 1     # same as lives = lives - 1
-price *= 2     # same as price = price * 2
+price *= 3     # same as price = price * 3
 ```
 
 ### Task
@@ -236,7 +236,7 @@ expect("score when it starts at 0", score, 10)
 ```
 
 ### Hint
-Two lines: `score += 5`, then `score *= 2`.
+Use two statements, in order: one with `+=`, and then one with `*=`.
 
 ### Toolbox
 ```python
@@ -331,7 +331,7 @@ expect("root", root, 1.5)
 ```
 
 ### Hint
-After `import math`, the function is called `math.sqrt`, and `n` is its argument.
+After the import, reach the function with dot notation: the module's name, a dot, and the function's name. `n` is its argument.
 
 ### Toolbox
 ```python
@@ -352,42 +352,42 @@ type: choose
 
 A **PEP** (Python Enhancement Proposal) is a document that describes a feature or a convention for Python.
 **PEP 8** is the style guide: rules that make code easier for people to read.
-The course uses `ruff` to check these rules, along with rules for docstrings. Here are some of the most common rules:
+A **linter**, such as `ruff`, is a tool that checks code for these rules. Here are some of the most common ones:
 
 - Names of variables and functions are lowercase, with underscores between words: `total_price`, not `totalPrice`.
 - Put a space on each side of `=` and of most operators: `x = y + 1`.
 - Every module and function has a docstring that says what it does.
-- Lines are no longer than the limit (100 characters in this course's `ruff` settings; PEP 8 itself says 79).
+- Lines are not too long. PEP 8 says 79 characters, and many projects allow up to 100.
 
 ### Task
-Choose the answer that follows the course's style rules.
-
-### Question
-Which is the best name for a variable that holds a total price?
-- [x] `total_price`
-- [ ] `TotalPrice`
-- [ ] `totalprice`
+Answer each question about PEP 8.
 
 ### Question
 Which line follows PEP 8?
 - [ ] `count=count+1`
-- [x] `count = count + 1`
 - [ ] `count =count+ 1`
+- [x] `count = count + 1`
+
+### Question
+A function works correctly, but a linter reports a problem with it. What kind of problem is it?
+- [ ] An error caught before the program runs
+- [x] A style violation
+- [ ] An error that happens while the program runs
+
+### Question
+Which is the best name for a function that finds the average of some numbers?
+- [ ] `FindAverage`
+- [ ] `findaverage`
+- [x] `find_average`
 
 ### Question
 What does PEP stand for?
-- [ ] Python Error Prevention
 - [x] Python Enhancement Proposal
+- [ ] Python Error Prevention
 - [ ] Program Execution Policy
 
-### Question
-A function works correctly, but `ruff` reports a problem with it. What kind of problem is it?
-- [ ] An error caught before the program runs
-- [ ] An error that happens while the program runs
-- [x] A style violation
-
 ### Hint
-Variable names use lowercase and underscores. Operators get a space on each side.
+Variable and function names use lowercase and underscores. Operators get a space on each side.
 
 ### Toolbox
 ```python
@@ -398,6 +398,7 @@ Follow PEP 8.
 ### Terms
 - **PEP 8**: the style guide for Python code.
 - **snake_case**: lowercase names with underscores between the words, used for variables and functions.
+- **linter**: a tool, such as `ruff`, that checks code for style violations and likely mistakes.
 
 ## Kinds of errors
 id: error-kinds
@@ -409,32 +410,10 @@ Python reports three kinds of problems, at different times:
   Python reads the whole file first, and if a line isn't valid Python (a missing parenthesis, a missing colon), nothing runs at all.
 - A **runtime error**, also called an **exception**, happens **while the program runs**, when Python reaches a line it can't carry out.
   The lines before the error have already run. Examples are `NameError`, `TypeError`, and `ValueError`.
-- A **style violation** is reported by `ruff`. The program runs correctly, but it breaks a rule that keeps code readable, such as a missing docstring.
+- A **style violation** is reported by a linter. The program runs correctly, but it breaks a rule that keeps code readable, such as a missing docstring.
 
 ### Task
 For each problem, decide when it is reported.
-
-### Question
-```python
-print("Hello"
-```
-- [x] Before the program runs
-- [ ] While the program runs
-- [ ] By ruff, as a style violation
-
-### Question
-```python
-number = int("ten")
-```
-- [ ] Before the program runs
-- [x] While the program runs
-- [ ] By ruff, as a style violation
-
-### Question
-A function that works correctly but has no docstring.
-- [ ] Before the program runs
-- [ ] While the program runs
-- [x] By ruff, as a style violation
 
 ### Question
 ```python
@@ -443,7 +422,29 @@ print(totl)
 ```
 - [ ] Before the program runs
 - [x] While the program runs
-- [ ] By ruff, as a style violation
+- [ ] By a linter, as a style violation
+
+### Question
+A program that works correctly, but has a variable named `totalPrice`.
+- [ ] Before the program runs
+- [ ] While the program runs
+- [x] By a linter, as a style violation
+
+### Question
+```python
+number = int("ten")
+```
+- [ ] Before the program runs
+- [x] While the program runs
+- [ ] By a linter, as a style violation
+
+### Question
+```python
+print("Hello)
+```
+- [x] Before the program runs
+- [ ] While the program runs
+- [ ] By a linter, as a style violation
 
 ### Hint
 Ask: is every line valid Python? If so, could something go wrong when one of the lines runs?
@@ -451,11 +452,11 @@ Ask: is every line valid Python? If so, could something go wrong when one of the
 ### Toolbox
 - **Before it runs:** `SyntaxError`
 - **While it runs:** `NameError`, `TypeError`, `ValueError`, …
-- **ruff:** style violations
+- **Linter:** style violations
 
 Three kinds of errors.
 
 ### Terms
 - **syntax error**: code that isn't valid Python, reported before anything runs.
 - **runtime error**: an error that happens while the program runs; also called an exception.
-- **style violation**: a problem reported by `ruff` in code that runs but breaks a style rule.
+- **style violation**: a problem reported by a linter in code that runs but breaks a style rule.

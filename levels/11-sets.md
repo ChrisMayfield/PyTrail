@@ -14,7 +14,7 @@ A **set** is a collection with no **duplicates** and no order.
 `set(...)` makes a set from a list or a string, dropping the repeats, and `len` tells how many different values there are.
 Test **membership** with `in`, and add a value with `add`.
 
-Careful: `{}` is an empty **dictionary**. An empty set is written `set()`.
+Careful: `{}` does not make an empty set. An empty set is written `set()`.
 
 ### Task
 After this code runs, what is the value of each expression?
@@ -65,17 +65,17 @@ So choose a list when order or repeats matter, and a set when you only care whet
 Which collection fits each job best?
 
 ### Question
-The scores on a quiz, in the order the students turned it in.
-- [x] list
-- [ ] set
-
-### Question
 The usernames that have already been taken, to check whether a new one is free.
 - [ ] list
 - [x] set
 
 ### Question
 Every roll of a die in a game, to show the history of the game.
+- [x] list
+- [ ] set
+
+### Question
+The scores on a quiz, in the order the students turned it in.
 - [x] list
 - [ ] set
 
@@ -169,7 +169,7 @@ expect("first_repeat([])", first_repeat([]), "")
 ```
 
 ### Hint
-Start with `seen = set()`. In the loop, if the word is in `seen`, return the word; otherwise add it to `seen`. After the loop, return `""`.
+Keep a set of the words you've seen so far. A word that's already in the set is the first repeat.
 
 ### Toolbox
 ```python
@@ -229,7 +229,7 @@ expect("repeat when the user types hi twice", repeat, "hi")
 ```
 
 ### Hint
-Start with `seen = set()` and read the first word. While the word isn't in `seen`, add the word to `seen` and read the next word.
+Read the first word before the loop. The loop continues while the word is new, so remember it and read the next one.
 
 ### Toolbox
 ```python

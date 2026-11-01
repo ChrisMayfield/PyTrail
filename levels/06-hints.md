@@ -145,7 +145,7 @@ id: hints-is-teen
 type: write
 require: : int, -> bool
 
-From now on, the functions you write in this app should have type hints, as in your programming assignments.
+From now on, the functions you write in this app should have type hints.
 
 ### Task
 Write a function named `is_teen` with type hints. It takes an `int` parameter named `age`, and returns `True` if `age` is from 13 through 19, and `False` otherwise.
@@ -165,7 +165,7 @@ expect("is_teen(20)", is_teen(20), False)
 ```
 
 ### Hint
-The header is `def is_teen(age: int) -> bool:`. The body can return a chained comparison.
+Teens are 13 through 19. A parameter's type goes after its name and a colon, and the return type goes after `->`.
 
 ### Toolbox
 ```python
@@ -205,7 +205,7 @@ expect("count_negatives([])", count_negatives([]), 0)
 ```
 
 ### Hint
-The header is `def count_negatives(temps: list[int]) -> int:`. Start `count` at 0, and add 1 inside an if statement in the loop.
+The parameter is a list of integers, and the function returns an integer. Count with a variable that starts at 0.
 
 ### Toolbox
 ```python
