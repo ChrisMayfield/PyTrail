@@ -1,5 +1,5 @@
 {
- "version": "7e7354ab",
+ "version": "ec976eb8",
  "levels": [
   {
    "id": "assign-variable",
@@ -14,32 +14,8 @@
    "week": 2
   },
   {
-   "id": "read-int",
-   "title": "Read a number",
-   "chapter": "Values and variables",
-   "week": 2
-  },
-  {
-   "id": "fstring-hello",
-   "title": "Print with an f-string",
-   "chapter": "Values and variables",
-   "week": 2
-  },
-  {
    "id": "augmented-assignment",
    "title": "Update a variable",
-   "chapter": "Values and variables",
-   "week": 2
-  },
-  {
-   "id": "print-sep-end",
-   "title": "Print several values",
-   "chapter": "Values and variables",
-   "week": 2
-  },
-  {
-   "id": "import-math",
-   "title": "Use a module",
    "chapter": "Values and variables",
    "week": 2
   },
@@ -53,6 +29,36 @@
    "id": "error-kinds",
    "title": "Kinds of errors",
    "chapter": "Values and variables",
+   "week": 2
+  },
+  {
+   "id": "read-int",
+   "title": "Read a number",
+   "chapter": "Input, output, and modules",
+   "week": 2
+  },
+  {
+   "id": "fstring-hello",
+   "title": "Print with an f-string",
+   "chapter": "Input, output, and modules",
+   "week": 2
+  },
+  {
+   "id": "print-sep-end",
+   "title": "Print several values",
+   "chapter": "Input, output, and modules",
+   "week": 2
+  },
+  {
+   "id": "format-price",
+   "title": "Format a price",
+   "chapter": "Input, output, and modules",
+   "week": 2
+  },
+  {
+   "id": "import-math",
+   "title": "Use a module",
+   "chapter": "Input, output, and modules",
    "week": 2
   },
   {
@@ -88,12 +94,6 @@
   {
    "id": "type-conversion",
    "title": "Convert between types",
-   "chapter": "Expressions",
-   "week": 3
-  },
-  {
-   "id": "format-price",
-   "title": "Format a price",
    "chapter": "Expressions",
    "week": 3
   },
@@ -148,61 +148,61 @@
   {
    "id": "function-parts",
    "title": "Parts of a function",
-   "chapter": "Functions and tuples",
+   "chapter": "Functions",
    "week": 5
   },
   {
    "id": "def-double",
    "title": "Define a function from examples",
-   "chapter": "Functions and tuples",
+   "chapter": "Functions",
    "week": 5
   },
   {
    "id": "return-vs-print",
    "title": "Return or print?",
-   "chapter": "Functions and tuples",
+   "chapter": "Functions",
    "week": 5
   },
   {
    "id": "trace-calls",
    "title": "Follow the calls",
-   "chapter": "Functions and tuples",
+   "chapter": "Functions",
    "week": 5
   },
   {
    "id": "return-boolean",
    "title": "Return a Boolean",
-   "chapter": "Functions and tuples",
-   "week": 5
-  },
-  {
-   "id": "tuple-basics",
-   "title": "Tuples",
-   "chapter": "Functions and tuples",
-   "week": 5
-  },
-  {
-   "id": "return-tuple",
-   "title": "Return two values",
-   "chapter": "Functions and tuples",
+   "chapter": "Functions",
    "week": 5
   },
   {
    "id": "local-global",
    "title": "Local and global",
-   "chapter": "Functions and tuples",
+   "chapter": "Functions",
    "week": 5
   },
   {
    "id": "docstring-fill",
    "title": "Write a docstring",
-   "chapter": "Functions and tuples",
+   "chapter": "Functions",
    "week": 5
   },
   {
    "id": "main-block",
    "title": "Test code in a main block",
-   "chapter": "Functions and tuples",
+   "chapter": "Functions",
+   "week": 5
+  },
+  {
+   "id": "tuple-basics",
+   "title": "Tuples",
+   "chapter": "Tuples",
+   "week": 5
+  },
+  {
+   "id": "return-tuple",
+   "title": "Return two values",
+   "chapter": "Tuples",
    "week": 5
   },
   {
@@ -236,33 +236,33 @@
    "week": 6
   },
   {
-   "id": "double-in-place",
-   "title": "Change every element",
-   "chapter": "Lists and for loops",
-   "week": 6
-  },
-  {
-   "id": "filter-odds",
-   "title": "Keep only the odds",
-   "chapter": "Lists and for loops",
-   "week": 6
-  },
-  {
-   "id": "in-place-or-new",
-   "title": "In place or new list?",
-   "chapter": "Lists and for loops",
-   "week": 6
-  },
-  {
    "id": "find-largest",
    "title": "Find the largest",
    "chapter": "Lists and for loops",
    "week": 6
   },
   {
+   "id": "double-in-place",
+   "title": "Change every element",
+   "chapter": "Changing lists",
+   "week": 6
+  },
+  {
+   "id": "filter-odds",
+   "title": "Keep only the odds",
+   "chapter": "Changing lists",
+   "week": 6
+  },
+  {
+   "id": "in-place-or-new",
+   "title": "In place or new list?",
+   "chapter": "Changing lists",
+   "week": 6
+  },
+  {
    "id": "list-functions",
    "title": "Handy list functions",
-   "chapter": "Lists and for loops",
+   "chapter": "Changing lists",
    "week": 6
   },
   {

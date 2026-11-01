@@ -4,7 +4,7 @@ title: While loops and random
 week: 9
 ---
 
-A while loop repeats as long as a condition is true. Use one when you don't know in advance how many times to repeat.
+A while loop repeats as long as a condition is true.
 
 ## Three parts of a loop
 id: while-parts

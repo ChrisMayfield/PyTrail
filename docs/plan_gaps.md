@@ -8,7 +8,7 @@ change to a level that exists, and converts a few Write levels to Fill to balanc
 Limits: at most 150 levels, at most 10 in a chapter, and at most 20 chapters. The result is **150
 levels in 20 chapters**: 26 new levels, and 1 retired by merging two levels. Three chapters are split:
 
-- Values becomes "Values and variables" and "Input and output".
+- Values becomes "Values and variables" and "Input, output, and modules".
 - Functions becomes "Functions" and "Tuples", like the chapters for sets, files, and dictionaries.
 - Lists becomes "Lists and loops" and "Changing lists".
 
@@ -21,8 +21,8 @@ assignment page in the same push (see [Commits](#commits)).
 
 | # | Chapter | Week | Now | Plan | New levels |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Values and variables | 2 | 9 | 7 | name the parts |
-| 2 | Input and output *(from 1)* | 2 | — | 6 | escape sequences, format specifiers |
+| 1 | Values and variables | 2 | 9 | 6 | name the parts |
+| 2 | Input, output, and modules *(from 1)* | 2 | — | 7 | escape sequences, format specifiers |
 | 3 | Expressions | 3 | 7 | 9 | round-off, mixed types, a whole program |
 | 4 | Decisions | 4 | 8 | 9 | from a rule to a condition |
 | 5 | Functions | 5 | 10 | 8 | — |
@@ -121,8 +121,7 @@ Sources: HW = homework, PA = programming assignment, Q = quiz, PQ = practice qui
 
 ### 1. Values and variables
 
-Keeps `assign-variable`, `value-types`, `augmented-assignment`, `import-math`, `pep8-style`, and
-`error-kinds`.
+Keeps `assign-variable`, `value-types`, `augmented-assignment`, `pep8-style`, and `error-kinds`.
 
 - New `name-the-parts` (click): in a short program, click each variable, expression, statement, comment,
   string literal, and keyword. (PQ1, PQ2, F24 terminology)
@@ -131,10 +130,11 @@ Keeps `assign-variable`, `value-types`, `augmented-assignment`, `import-math`, `
 - `error-kinds`: add the fourth kind, a **logic error** (runs, but gives a wrong answer, Ex:
   `a + b + c / 3`), to the lesson and two questions. (HW2.5, HW3.5, the planted bugs in PA2 and PA4)
 
-### 2. Input and output
+### 2. Input, output, and modules
 
-Moves `read-int`, `fstring-hello`, and `print-sep-end` from 1, and `format-price` from 3 (HW2 already
-uses f-strings and `.2f`).
+Moves `read-int`, `fstring-hello`, `print-sep-end`, and `import-math` from 1, and `format-price` from 3
+(HW2 already uses f-strings and `.2f`). `import-math` comes last, after `read-int` defines function
+calls and arguments.
 
 - New `escape-sequences` (predict): the output and `len` of strings with `\n`, `\t`, `\"`, and `\\`.
   (HW1.5–1.6, HW3.4, PA3; Q1 Q6)
@@ -284,8 +284,8 @@ checks both against the levels) and rebuilds the autograder. For each commit:
 
 The commits, in order:
 
-1. **Split chapters, no new levels.** Make the new chapter files for Input and output, Tuples, and
-   Changing lists, move the existing levels into them (and `format-price` into Input and output), and
+1. **Split chapters, no new levels.** Make the new chapter files for Input, output, and modules, Tuples, and
+   Changing lists, move the existing levels into them (and `format-price` into chapter 2), and
    renumber the files. Moving levels is safe for saved progress. This is the commit that changes every
    chapter number on the assignment page, so the later ones only change counts.
 2. **Convert Write levels to Fill.** The six levels in [Converting Write levels](#converting-write-levels),

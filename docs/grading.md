@@ -75,8 +75,8 @@ each quiz:
 
 The assignment page (`website/docs/review/pytrail.md`) shows students a table like this as guidance, not
 as required minimums. In Fall 2026, PyTrail was released in Week 10, so that page instead spreads the
-chapters over the last five Fridays, starting with the chapters for Quiz 4 (10–12, without File I/O) and
-then Quiz 5 (14–16). `test_grader.py` fails if either table no longer matches the levels.
+chapters over the last five Fridays, starting with the chapters for Quiz 4 (13–15, without File I/O) and
+then Quiz 5 (17–19). `test_grader.py` fails if either table no longer matches the levels.
 
 ### Gradescope
 

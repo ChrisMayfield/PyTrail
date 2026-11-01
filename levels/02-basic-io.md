@@ -1,0 +1,259 @@
+---
+id: io
+title: Input, output, and modules
+week: 2
+---
+
+Programs read input from the user, print output, and use code from modules.
+
+## Read a number
+id: read-int
+type: write
+lines: 1
+require: input, int
+
+The built-in function `input()` waits for the user to type a line, and then **returns** what they typed as a string.
+To do arithmetic with the input, convert the string with `int()` or `float()`:
+
+```python
+text = input("How tall are you? ")   # "1.8" (a str)
+height = float(text)                 # 1.8 (a float)
+```
+
+`input` and `int` are **function calls**.
+The value inside the parentheses is the **argument**, and the value the function gives back is its **return value**.
+You can pass the return value of one call directly as the argument of another, without a variable in between: `print(input())` prints whatever the user typed.
+
+### Task
+Write one statement that reads a line of input, converts it to an integer, and assigns the result to a variable named `age`.
+
+### Input
+```text
+42
+```
+
+### Solution
+```python
+age = int(input())
+```
+
+### Check
+```python
+expect("age", age, 42)
+```
+
+### Hint
+Put the call to `input()` inside the parentheses of `int()`.
+
+### Toolbox
+```python
+age = int(input("Age? "))
+```
+Read a whole number from the user.
+
+### Terms
+- **function call**: running a function by writing its name followed by parentheses, such as `input()`.
+- **argument**: a value passed to a function inside the parentheses of a call.
+- **return value**: the value a function call gives back, which you can assign or use in an expression.
+
+## Print with an f-string
+id: fstring-hello
+type: write
+lines: 1
+require: f"|f'
+
+An **f-string** is a string with the letter `f` in front of the quote.
+Inside it, any expression in curly braces, called a **placeholder**, is replaced by its value:
+
+```python
+city = "Harrisonburg"
+print(f"Welcome to {city}!")   # Welcome to Harrisonburg!
+```
+
+An f-string is usually easier to read than gluing strings together with `+`, and it works for numbers too, without converting them to strings first.
+
+### Task
+Print the greeting `Hello, Ada!`, using an f-string with the variable `name` so that it works for any name.
+
+### Given
+```python
+name = "Ada"
+```
+
+### Output
+```text
+Hello, Ada!
+```
+
+### Solution
+```python
+print(f"Hello, {name}!")
+```
+
+### Check
+```python
+name = "Grace"
+...
+expect("the output", printed(), "Hello, Grace!\n")
+```
+
+### Hint
+Put `f` just before the opening quote. Where the name should appear, put the variable in curly braces.
+
+### Toolbox
+```python
+print(f"Hello, {name}!")
+```
+Put the values of variables into a string.
+
+### Terms
+- **f-string**: a string with `f` before the quote, whose `{placeholders}` are replaced by values.
+
+## Print several values
+id: print-sep-end
+type: predict
+
+`print()` can take several arguments. It shows them separated by spaces, and then ends the line.
+Two **keyword arguments** change this behavior: `sep` sets what goes between the values, and `end` sets what goes at the end instead of a newline.
+
+```python
+print("a", "b", sep="-")   # a-b
+print("no newline", end="")
+```
+
+### Task
+What does this program print?
+
+### Code
+```python
+name = "Ada"
+age = 36
+print(name, age)
+print(name, age, sep=", ")
+print("Hello", end="")
+print("!")
+print("a" + "b", "c")
+```
+
+### Hint
+`end=""` means the next print continues on the same line. `+` joins strings with no space, but the comma between arguments adds one.
+
+### Toolbox
+```python
+print(a, b)              # a b
+print(a, b, sep=", ")    # a, b
+print(a, end="")         # no newline
+```
+Control how print separates and ends.
+
+### Terms
+- **keyword argument**: an argument passed by name, such as `sep=", "` in a call to `print`.
+
+## Format a price
+id: format-price
+type: write
+lines: 1
+require: f"|f', .2f
+
+In a placeholder, a colon starts a **format specifier**, which controls how the value is shown.
+`.2f` means "as a `float` with exactly 2 digits after the decimal point," rounding if needed:
+
+```python
+pi = 3.14159
+print(f"Pi is about {pi:.2f}")   # Pi is about 3.14
+```
+
+### Task
+Print `Total: $` followed by the value of `price` with exactly two digits after the decimal point. Use an f-string.
+
+### Given
+```python
+price = 3.5
+```
+
+### Output
+```text
+Total: $3.50
+```
+
+### Solution
+```python
+print(f"Total: ${price:.2f}")
+```
+
+### Check
+```python
+price = 19.999
+...
+expect("the output", printed(), "Total: $20.00\n")
+```
+
+### Hint
+The `$` is ordinary text, outside the curly braces. The format specifier goes inside the braces, after the variable and a colon.
+
+### Toolbox
+```python
+print(f"Total: ${price:.2f}")
+```
+Show a number with two decimal places.
+
+### Terms
+- **format specifier**: the part of a placeholder after a colon, such as `:.2f`, that controls how a value is shown.
+
+## Use a module
+id: import-math
+type: write
+require: import math, math.sqrt
+
+A **module** is a file of Python code that other programs can use.
+The **standard library** comes with Python and includes many modules, such as `math` and `random`.
+To use a module, **import** it at the top of your program, and then use **dot notation** to reach what is inside it:
+
+```python
+import math
+
+area = math.pi * 3 ** 2
+```
+
+### Task
+Import the `math` module. Then use its `sqrt` function to assign the square root of `n` to a variable named `root`.
+
+### Given
+```python
+n = 49
+```
+
+### Solution
+```python
+import math
+
+root = math.sqrt(n)
+```
+
+### Check
+```python
+expect("root", root, 7.0)
+```
+
+### Check
+```python
+n = 2.25
+...
+expect("root", root, 1.5)
+```
+
+### Hint
+After the import, reach the function with dot notation: the module's name, a dot, and the function's name. `n` is its argument.
+
+### Toolbox
+```python
+import math
+
+root = math.sqrt(n)
+```
+Import a module and call one of its functions.
+
+### Terms
+- **module**: a file of Python code, such as `math`, that other programs can import.
+- **import**: a statement that loads a module so your program can use it.
+- **dot notation**: `module.name`, which reaches a function or value inside a module.
