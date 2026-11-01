@@ -377,6 +377,7 @@ Almost everyone makes these mistakes with conditions at first:
 - `if x == 1 or 2:` reads like English, but Python sees `(x == 1) or 2`, and `2` by itself is truthy. Each side of `or` must be a complete condition: `x == 1 or x == 2`.
 - Two separate `if` statements are checked independently, so both can run. Use `elif` when only one branch should run.
 - `=` assigns and `==` compares. `if x = 5:` is a syntax error.
+- In an `if`/`elif` chain, only the first true branch runs, so a broad condition placed first can hide a narrower one after it.
 
 ### Task
 Choose the correct answer to each question.
@@ -386,6 +387,20 @@ When is the problem in `if x = 5:` reported?
 - [ ] While the program runs, as a `TypeError`
 - [ ] Never; it assigns 5 to `x` and continues
 - [x] Before the program runs, as a `SyntaxError`
+
+### Question
+Movie tickets cost $8 for seniors (65 and older) and $12 for everyone else 13 and older. What is `price` after this code runs?
+
+```python
+age = 70
+if age >= 13:
+    price = 12
+elif age >= 65:
+    price = 8
+```
+- [ ] `8`, because 70 is 65 or older
+- [x] `12`, because only the first true branch runs
+- [ ] `8`, because the last true branch wins
 
 ### Question
 How should you test whether `x` is 1 or 2?
@@ -420,7 +435,7 @@ if x == 1 or 2:
 - [ ] It raises a `SyntaxError`
 
 ### Hint
-For the grades, each if statement is checked on its own. Evaluate `x == 1 or 2` one piece at a time.
+For the grades, each if statement is checked on its own. For the tickets, which condition is checked first? Evaluate `x == 1 or 2` one piece at a time.
 
 ### Toolbox
 ```python

@@ -68,10 +68,10 @@ What does each expression evaluate to?
 ### Items
 ```python
 list(range(5))
-list(range(2, 6))
 list(range(2, 10, 3))
-list(range(5, 0, -1))
 len(range(10, 20))
+len(range(1, 10, 3))
+len(range(20, 0, -5))
 list(enumerate(["a", "b"]))
 list(enumerate("hi", 1))
 ```

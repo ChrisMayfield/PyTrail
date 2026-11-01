@@ -392,6 +392,11 @@ This level combines everything in this chapter: two levels of nesting, a filter,
 ### Task
 Write a function named `warm_cities` that takes a dictionary like `cities` in the earlier level (mapping each state to a list of city records with `"name"` and `"temps"`) and a state, and returns a list of the names of the cities in that state whose average temperature is above 50. If the state isn't in the dictionary, return an empty list.
 
+### Starter
+```python
+def warm_cities(cities: dict[str, list[dict]], state: str) -> list[str]:
+```
+
 ### Solution
 ```python
 def warm_cities(cities: dict[str, list[dict]], state: str) -> list[str]:

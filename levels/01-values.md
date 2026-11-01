@@ -154,6 +154,7 @@ A **PEP** (Python Enhancement Proposal) is a document that describes a feature o
 A **linter**, such as `ruff`, is a tool that checks code for these rules. Here are some of the most common ones:
 
 - Names of variables and functions are lowercase, with underscores between words: `total_price`, not `totalPrice`.
+- Names of **constants**, values that never change while the program runs, are all uppercase: `MAX_SCORE = 100`.
 - Put a space on each side of `=` and of most operators: `x = y + 1`.
 - Every module and function has a docstring that says what it does.
 - Lines are not too long. PEP 8 says 79 characters, and many projects allow up to 100.
@@ -172,6 +173,12 @@ A function works correctly, but a linter reports a problem with it. What kind of
 - [ ] An error caught before the program runs
 - [x] A style violation
 - [ ] An error that happens while the program runs
+
+### Question
+A program starts with `TAX_RATE = 0.053`. What does the uppercase name tell you?
+- [ ] `TAX_RATE` is a function
+- [ ] Python won't let the program change `TAX_RATE`
+- [x] `TAX_RATE` is a constant, which the program never reassigns
 
 ### Question
 Which is the best name for a function that finds the average of some numbers?
@@ -198,21 +205,24 @@ Follow PEP 8.
 - **PEP 8**: the style guide for Python code.
 - **snake_case**: lowercase names with underscores between the words, used for variables and functions.
 - **linter**: a tool, such as `ruff`, that checks code for style violations and likely mistakes.
+- **constant**: a variable whose value never changes while the program runs, named in all uppercase.
 
 ## Kinds of errors
 id: error-kinds
 type: choose
 
-Python reports three kinds of problems, at different times:
+Programs have four kinds of problems, which show up at different times:
 
 - A **syntax error** is caught **before the program runs**.
   Python reads the whole file first, and if a line isn't valid Python (a missing parenthesis, a missing colon), nothing runs at all.
 - A **runtime error**, also called an **exception**, happens **while the program runs**, when Python reaches a line it can't carry out.
   The lines before the error have already run. Examples are `NameError`, `TypeError`, and `ValueError`.
 - A **style violation** is reported by a linter. The program runs correctly, but it breaks a rule that keeps code readable, such as a missing docstring.
+- A **logic error** isn't reported at all. The program runs without a message, but its answer is wrong, as in `area = width + height`.
+  You find logic errors by testing: checking the output against answers you worked out yourself.
 
 ### Task
-For each problem, decide when it is reported.
+For each problem, decide how you would find out about it.
 
 ### Question
 ```python
@@ -222,20 +232,24 @@ print(totl)
 - [ ] Before the program runs
 - [x] While the program runs
 - [ ] By a linter, as a style violation
+- [ ] Only by noticing the output is wrong
+
+### Question
+This line should compute the average of three scores.
+```python
+average = a + b + c / 3
+```
+- [ ] Before the program runs
+- [ ] While the program runs
+- [ ] By a linter, as a style violation
+- [x] Only by noticing the output is wrong
 
 ### Question
 A program that works correctly, but has a variable named `totalPrice`.
 - [ ] Before the program runs
 - [ ] While the program runs
 - [x] By a linter, as a style violation
-
-### Question
-```python
-number = int("ten")
-```
-- [ ] Before the program runs
-- [x] While the program runs
-- [ ] By a linter, as a style violation
+- [ ] Only by noticing the output is wrong
 
 ### Question
 ```python
@@ -244,18 +258,31 @@ print("Hello)
 - [x] Before the program runs
 - [ ] While the program runs
 - [ ] By a linter, as a style violation
+- [ ] Only by noticing the output is wrong
+
+### Question
+This line should compute the whole number of minutes in `seconds`.
+```python
+minutes = seconds % 60
+```
+- [ ] Before the program runs
+- [ ] While the program runs
+- [ ] By a linter, as a style violation
+- [x] Only by noticing the output is wrong
 
 ### Hint
-Ask: is every line valid Python? If so, could something go wrong when one of the lines runs?
+Ask: is every line valid Python? If so, could something go wrong when one of the lines runs? If not, is the answer right?
 
 ### Toolbox
 - **Before it runs:** `SyntaxError`
 - **While it runs:** `NameError`, `TypeError`, `ValueError`, …
 - **Linter:** style violations
+- **Wrong answer, no message:** logic error
 
-Three kinds of errors.
+Four kinds of errors.
 
 ### Terms
 - **syntax error**: code that isn't valid Python, reported before anything runs.
 - **runtime error**: an error that happens while the program runs; also called an exception.
 - **style violation**: a problem reported by a linter in code that runs but breaks a style rule.
+- **logic error**: a mistake that makes a program give a wrong answer, without any error message.

@@ -1,5 +1,5 @@
 {
- "version": "01e88bdc",
+ "version": "c0439144",
  "levels": [
   {
    "id": "assign-variable",
@@ -428,16 +428,13 @@
    "week": 9
   },
   {
-   "id": "break-for",
-   "title": "Break out of a for loop",
+   "id": "break-continue",
+   "title": "Break and continue",
    "chapter": "While loops and random",
-   "week": 9
-  },
-  {
-   "id": "continue-skip",
-   "title": "Skip the rest",
-   "chapter": "While loops and random",
-   "week": 9
+   "week": 9,
+   "formerly": [
+    "break-for"
+   ]
   },
   {
    "id": "for-or-while",

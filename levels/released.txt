@@ -73,7 +73,7 @@ random-basics
 roll-until-six
 while-true-break
 break-for
-continue-skip
+continue-skip retired
 for-or-while
 set-basics
 list-or-set
@@ -126,3 +126,4 @@ review-unique
 review-days-to-goal
 review-word-counts
 review-busiest-day
+break-continue

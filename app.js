@@ -10,6 +10,7 @@ const MAX_ATTEMPTS = 20;     // attempts kept per level
 const MAX_ANSWER = 2000;     // characters kept per answer
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ASK_AFTER = 3;         // finished levels before the Progress dialog asks once for a name and email
+const WIDE_CHARS = 10;       // characters of code past the editor's edge before the task goes under the lesson
 
 const LEVELS = [];
 CHAPTERS.forEach((chapter, ci) => chapter.levels.forEach((level, li) => {
@@ -300,7 +301,11 @@ function openList(focusSearch = false) {
     }
   });
   const here = list.querySelector('[aria-current="page"]') || list.querySelector(".dot");
-  if (focusSearch) box.focus(); else if (here) here.focus();
+  if (here) here.scrollIntoView({ block: "nearest" });   // show where the student is in the list
+  // The search box gets the focus, except when a tap opens the list on a touch screen, where the keyboard
+  // would cover the list
+  if (focusSearch || !window.matchMedia("(pointer: coarse)").matches) box.focus({ preventScroll: true });
+  else if (here) here.focus();
 }
 
 function closeList() {
@@ -765,6 +770,17 @@ function makeEditor(host, value, oneLine, onChange) {
 const filesHtml = level => Object.entries(level.files || {}).map(([name, text]) => `<div><div class="label">The file <code>${esc(name)}</code>${text ? "" : " (empty)"}</div>
   <pre><code class="language-text">${esc(text.replace(/\n$/, ""))}</code></pre></div>`).join("");
 
+/**
+ * Starter code with a new line after it, so the student can start typing: indented like the last line,
+ * or one level deeper after a colon (Ex: under a def line).
+ */
+function startCode(starter) {
+  if (!starter) return "";
+  const last = starter.split("\n").pop();
+  const indent = last.match(/^ */)[0] + (last.trimEnd().endsWith(":") ? "    " : "");
+  return starter + "\n" + indent;
+}
+
 function writeSpace(level, r, el) {
   const oneLine = level.lines === 1;
   el.innerHTML = `
@@ -773,11 +789,26 @@ function writeSpace(level, r, el) {
     ${level.input.length ? `<div><div class="label">Input: what the user types when your code calls input()</div><pre><code class="language-text">${esc(level.input.join("\n"))}</code></pre></div>` : ""}
     ${level.output !== undefined ? `<div class="expected"><div class="label">Expected output</div><pre><code class="language-text">${esc(level.output)}</code></pre></div>` : ""}
     <div><div class="label">Your code${oneLine ? " (one line; press Enter to check)" : ""}</div><div class="editor${oneLine ? " one-line" : ""}" id="editor"></div></div>`;
-  const cm = makeEditor($("#editor", el), r.draft !== null && typeof r.draft === "string" ? r.draft : level.starter, oneLine, value => {
+  // A blank draft (Ex: the starter code was deleted) brings the starter code back
+  const draft = typeof r.draft === "string" && r.draft.trim() ? r.draft : null;
+  const cm = makeEditor($("#editor", el), draft ?? startCode(level.starter), oneLine, value => {
     r.draft = value;
     clearTimeout(writeSpace.timer);
     writeSpace.timer = setTimeout(save, 500);
   });
+  cm.setCursor(cm.lastLine(), cm.getLine(cm.lastLine()).length);   // after any starter code or draft
+  // A few characters past the editor's edge just scroll, but code much wider than the editor puts the task
+  // under the lesson for the rest of this level, like the layout on a phone (staying there, so the layout
+  // doesn't flip back and forth). "update" comes after the editor measures the new text.
+  const widen = () => {
+    const play = $(".play"), info = cm.getScrollInfo();
+    if (play && !play.classList.contains("wide") && info.width - info.clientWidth > WIDE_CHARS * cm.defaultCharWidth()) {
+      play.classList.add("wide");
+      cm.refresh();
+    }
+  };
+  cm.on("update", widen);
+  requestAnimationFrame(widen);   // a saved draft or starter code may be wide already
   return {
     focus: () => autoFocus(cm.getWrapperElement(), () => cm.focus()),
     answer: () => cm.getValue(),

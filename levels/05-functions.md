@@ -260,8 +260,10 @@ A variable assigned inside a function is **local**: it exists only while the fun
 Variables assigned outside any function are **global**.
 The **scope** of a variable is the part of the program where it can be used.
 
+A function's return value is the only thing that comes back from a call, and it's lost unless the caller stores it or uses it.
+
 ### Task
-After this code runs, what is the value of each expression?
+After this code runs, what is the value of each expression? If it causes an error, type the name of the error.
 
 ### Code
 ```python
@@ -274,16 +276,26 @@ def reset():
 
 
 result = reset()
+
+
+def to_days(weeks):
+    days = weeks * 7
+    return days
+
+
+to_days(3)
 ```
 
 ### Items
 ```python
 result
 count
+days
+to_days(2)
 ```
 
 ### Hint
-The `count` inside `reset` is local. Assigning to it doesn't touch the global `count`.
+The `count` inside `reset` is local. Assigning to it doesn't touch the global `count`. And `to_days(3)` returned a value, but nothing stored it.
 
 ### Toolbox
 ```python

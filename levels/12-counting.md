@@ -173,6 +173,9 @@ After this code runs, what is the value of each expression? If it causes an erro
 ### Code
 ```python
 ages = {"Ada": 36, "Alan": 41}
+votes = {"yes": 2, "no": 1}
+votes["yes"] = 1
+votes["no"] += 1
 ```
 
 ### Items
@@ -182,10 +185,12 @@ ages["Ada"]
 36 in ages
 len(ages)
 ages["Grace"]
+votes["yes"]
+votes["no"]
 ```
 
 ### Hint
-`36` is a value, not a key. `"Grace"` was never added.
+`36` is a value, not a key. `"Grace"` was never added. `= 1` replaces a value, but `+= 1` adds to it.
 
 ### Toolbox
 ```python

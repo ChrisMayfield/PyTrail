@@ -407,44 +407,17 @@ Loop until a stop value, with break.
 ### Terms
 - **break statement**: a statement that ends the loop it is in immediately.
 
-## Break out of a for loop
-id: break-for
+## Break and continue
+id: break-continue
 type: predict
+formerly: break-for
 
 `break` works in a for loop too: it stops the loop early, even though there are elements left.
 The loop variable keeps the value it had when the loop stopped.
 In nested loops, `break` leaves only the innermost loop it is in.
 
-### Task
-What does this program print?
-
-### Code
-```python
-for n in [4, 7, -2, 9]:
-    if n < 0:
-        break
-    print(n)
-print("stopped at", n)
-```
-
-### Hint
-The loop prints each number until it reaches a negative number, and then stops without printing that number.
-
-### Toolbox
-```python
-for n in nums:
-    if n < 0:
-        break
-```
-Stop a loop early.
-
-## Skip the rest
-id: continue-skip
-type: predict
-
 A **continue statement** skips the rest of the loop's body for this iteration, and goes straight on to the next one.
 It's useful for skipping values you don't want, such as blank lines.
-
 In a while loop, make sure the update happens before any `continue`; otherwise the loop variable never changes, and the loop never ends.
 
 ### Task
@@ -452,28 +425,30 @@ What does this program print?
 
 ### Code
 ```python
-for word in ["red", "", "green", "#blue", "gold"]:
+for word in ["red", "", "#green", "blue", "stop", "gold"]:
     if word == "" or word.startswith("#"):
         continue
+    if word == "stop":
+        break
     print(word.upper())
-print("done")
+print("last word:", word)
 ```
 
 ### Hint
-The empty string and the word that starts with `#` are skipped; the rest are printed in uppercase.
+`continue` goes straight on to the next word, and `break` ends the loop. Which words get as far as the `print`?
 
 ### Toolbox
 ```python
 for line in lines:
     if line == "":
-        continue
-    ...
+        continue    # skip to the next one
+    if line == "end":
+        break       # stop the loop
 ```
-Skip to the next iteration.
+Skip an iteration, or stop the loop early.
 
 ### Terms
 - **continue statement**: a statement that skips the rest of the loop body and goes on to the next iteration.
-
 ## For or while?
 id: for-or-while
 type: choose

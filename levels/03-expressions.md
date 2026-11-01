@@ -82,10 +82,11 @@ What does each expression evaluate to?
 8 / 2 * 4
 7 + 6 // 4
 -2 ** 2
+1234 // 10 % 10
 ```
 
 ### Hint
-In `-2 ** 2`, the exponent comes before the negation.
+In `-2 ** 2`, the exponent comes before the negation. `//` and `%` are on the same level, so they go from left to right.
 
 ### Toolbox
 ```python

@@ -235,6 +235,11 @@ rosters[team].append(player)
 ### Task
 Write a function named `group_by_letter` that takes a list of words and returns a dictionary that maps each first letter to the list of words that start with it, in their original order.
 
+### Starter
+```python
+def group_by_letter(words: list[str]) -> dict[str, list[str]]:
+```
+
 ### Solution
 ```python
 def group_by_letter(words: list[str]) -> dict[str, list[str]]:
