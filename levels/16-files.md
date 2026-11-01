@@ -112,46 +112,53 @@ Split each line into fields.
 id: with-fill
 type: fill
 
-Every file program has the same shape: `open` the file with a mode, name the file object in a `with` statement, and call its methods inside the block.
+Every file program has the same shape: `open` the file with a **mode**, name the file object in a `with` statement, and call its methods inside the block.
+The mode `"r"` reads the file; it's what `open` uses when you leave the mode out.
 
 ### Task
-Fill in the blanks so that the program writes each color in `colors` to `colors.txt`, one per line.
+Fill in the blanks so that the program makes a list named `colors` of the lines in `colors.txt`, without their newlines.
 
-### Given
-```python
-colors = ["red", "green", "blue"]
+### Files
+`colors.txt`:
+```text
+red
+green
+blue
 ```
 
 ### Code
 ```python
-with ___("colors.txt", ___) as ___:
-    for color in colors:
-        file.___(color + "\n")
+colors = []
+with ___("colors.txt", "r") as ___:
+    for line in file:
+        colors.append(line.___())
 ```
 
 ### Solution
 ```python
-with open("colors.txt", "w") as file:
-    for color in colors:
-        file.write(color + "\n")
+colors = []
+with open("colors.txt", "r") as file:
+    for line in file:
+        colors.append(line.strip())
 ```
 
 ### Check
 ```python
-with open("colors.txt") as file:
-    text = file.read()
-expect("the text of colors.txt", text, "red\ngreen\nblue\n")
+expect("colors", colors, ["red", "green", "blue"])
 ```
 
 ### Hint
-Which function opens a file, and which mode writes to it? The loop's body shows what the file object must be called.
+Which function opens a file? The loop shows what the file object must be called. Which string method removes the newline at the end of a line?
 
 ### Toolbox
 ```python
-with open("colors.txt", "w") as file:
-    file.write("red\n")
+with open("colors.txt", "r") as file:
+    for line in file:
 ```
 The parts of a with statement.
+
+### Terms
+- **mode**: how `open` opens a file, given as its second argument, such as `"r"` to read.
 
 ## Write a file
 id: write-file
@@ -294,14 +301,14 @@ Handle an error instead of crashing.
 
 ## A missing file
 id: file-not-found
-type: write
-require: try, except FileNotFoundError
+type: fill
+require: except FileNotFoundError
 
 Opening a file that doesn't exist raises a `FileNotFoundError`.
 Programs that read a file named by the user should catch this error and respond in a helpful way, instead of crashing.
 
 ### Task
-Write a function named `count_lines` that takes the name of a file and returns how many lines it has. If the file doesn't exist, return `-1` instead. Use try and except.
+Fill in the blanks so that `count_lines` returns how many lines a file has, or `-1` if the file doesn't exist.
 
 ### Files
 `scores.txt`:
@@ -309,6 +316,19 @@ Write a function named `count_lines` that takes the name of a file and returns h
 Ada,95
 Alan,88
 Grace,100
+```
+
+### Code
+```python
+def count_lines(path: str) -> int:
+    ___:
+        count = 0
+        with open(path) as file:
+            for line in file:
+                count += 1
+        return count
+    ___ ___:
+        return ___
 ```
 
 ### Solution
@@ -331,7 +351,7 @@ expect('count_lines("missing.txt")', count_lines("missing.txt"), -1)
 ```
 
 ### Hint
-Put the code that opens and reads the file inside `try`. The `except` names the error for a missing file.
+The lines that might fail go in the first block, and what to do when they fail goes in the second. Which error does `open` raise for a missing file?
 
 ### Toolbox
 ```python

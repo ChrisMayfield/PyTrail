@@ -121,8 +121,8 @@ Count the characters that pass a test.
 
 ## Use a helper function
 id: helper-function
-type: write
-require: is_vowel, for
+type: fill
+require: is_vowel
 
 Functions can call other functions.
 Splitting a problem into small **helper functions**, each with one job, makes each piece easy to write and test, and lets you reuse a piece instead of repeating code.
@@ -136,12 +136,22 @@ def is_vowel(ch: str) -> bool:
 ```
 
 ### Task
-Write a function named `count_vowel_words` that takes a list of words (none of them empty) and returns how many of the words start with a vowel. Call the given `is_vowel` function to test each first letter.
+Fill in the blanks so that `count_vowel_words` returns how many of the words in a list (none of them empty) start with a vowel. Call the given `is_vowel` function to test each first letter.
 
 ### Given
 ```python
 def is_vowel(ch: str) -> bool:
     return ch.lower() in "aeiou"
+```
+
+### Code
+```python
+def count_vowel_words(words: list[str]) -> int:
+    count = 0
+    for word in words:
+        if ___(___):
+            count += 1
+    return count
 ```
 
 ### Solution
@@ -162,7 +172,7 @@ expect("count_vowel_words([])", count_vowel_words([]), 0)
 ```
 
 ### Hint
-Loop over the words, and add 1 to a counter when `is_vowel(word[0])` is true.
+Which function tests one character? Which character of `word` should it test?
 
 ### Toolbox
 ```python
@@ -230,9 +240,7 @@ Search, and stop when you find a match.
 
 ## Build a string
 id: reverse-string
-type: write
-require: for
-forbid: ::, reversed
+type: fill
 
 Strings can't be changed, but you can **build** a new one: start with the empty string `""` and add characters to it in a loop.
 Adding to the end keeps the order; adding to the front reverses it:
@@ -244,7 +252,16 @@ for ch in "abc":
 ```
 
 ### Task
-Without using slicing or `reversed`, write a function named `reverse` that takes a string and returns the string backward.
+Fill in the blanks so that `reverse` returns its string backward.
+
+### Code
+```python
+def reverse(word: str) -> str:
+    result = ___
+    for ch in word:
+        result = ___ + ___
+    return result
+```
 
 ### Solution
 ```python
@@ -264,7 +281,7 @@ expect('reverse("")', reverse(""), "")
 ```
 
 ### Hint
-Start with `result = ""`, and put each character in front of what you have so far.
+The result starts as an empty string. To reverse, which goes first: the new character, or what you have so far?
 
 ### Toolbox
 ```python

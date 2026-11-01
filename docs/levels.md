@@ -61,7 +61,7 @@ on `type`:
 | `type` | Sections | How it is checked |
 | --- | --- | --- |
 | `write` | `Solution`, and `Check` and/or `Output`; optional `Given`, `Starter`, `Input`, `Files` | The student's code runs after `Given` (with `Input` fed to `input()`); its output must match `Output`, and each `Check` must pass. |
-| `fill` | `Code` with `___` blanks, `Solution` (the completed code); optional `Given`, `Check`/`Output` | With checks, the completed code is run like a Write level. Without them, each blank must match the solution (ignoring spaces and quote style). |
+| `fill` | `Code` with `___` blanks, `Solution` (the completed code); optional `Given`, `Files`, `Check`/`Output` | With checks, the completed code is run like a Write level. Without them, each blank must match the solution (ignoring spaces and quote style). |
 | `predict` | `Code`, and optionally `Items` (one expression per line) | With `Items`, the student types each expression's value (its `repr`, or the name of the error it raises). Without, they type what `Code` prints. |
 | `click` | `Code` with `{{text|n}}` marks, and one `Step` per question | Step *n*'s answer is every mark whose list includes *n* (`{{x|1,3}}`). Mark distractors with `0`; only marked text is clickable. |
 | `choose` | One `Question` each, ending in `- [x]` / `- [ ]` options | Exactly one `[x]` per question. |

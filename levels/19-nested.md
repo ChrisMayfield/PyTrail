@@ -265,8 +265,7 @@ Filter records and collect a field.
 
 ## Load JSON
 id: json-load
-type: write
-require: import json, json.load
+type: fill
 
 **JSON** is a text format for nested data, used by many files and web APIs.
 It looks almost like Python: objects in curly braces become dictionaries, arrays in square brackets become lists, and `true`, `false`, and `null` become `True`, `False`, and `None`.
@@ -275,7 +274,7 @@ It looks almost like Python: objects in curly braces become dictionaries, arrays
 After loading, the data is ordinary nested data.
 
 ### Task
-Load `movies.json` with the `json` module. Assign the title of the first movie in its `"results"` list to `first`, and the number of movies to `count`.
+Fill in the blanks so that the program loads `movies.json`, assigns the title of the first movie in its `"results"` list to `first`, and assigns the number of movies to `count`.
 
 ### Files
 `movies.json`:
@@ -285,6 +284,16 @@ Load `movies.json` with the `json` module. Assign the title of the first movie i
   {"title": "Hidden Figures", "year": 2016},
   {"title": "Apollo 13", "year": 1995}
 ]}
+```
+
+### Code
+```python
+import json
+
+with open("movies.json") as file:
+    data = json.___(file)
+first = data[___][___][___]
+count = len(data[___])
 ```
 
 ### Solution
@@ -304,7 +313,7 @@ expect("count", count, 3)
 ```
 
 ### Hint
-After `data = json.load(file)`, `data["results"]` is a list of dictionaries.
+`load` reads a file, and `loads` reads a string. Then follow the data from the outside in: a key, an index, and a key.
 
 ### Toolbox
 ```python

@@ -182,18 +182,21 @@ Build a set in one line.
 
 ## A dictionary comprehension
 id: dict-comprehension
-type: write
-lines: 1
-require: for
+type: fill
 
 A dictionary comprehension has a key and a value, separated by a colon, in front of the `for`.
 
 ### Task
-Using a dictionary comprehension, make a dictionary named `sizes` that maps each word in `words` to its length.
+Fill in the blanks so that the dictionary comprehension makes `sizes` map each word in `words` to its length.
 
 ### Given
 ```python
 words = ["hi", "hello", "hey"]
+```
+
+### Code
+```python
+sizes = {___: ___ for w in words}
 ```
 
 ### Solution
@@ -207,7 +210,7 @@ expect("sizes", sizes, {"hi": 2, "hello": 5, "hey": 3})
 ```
 
 ### Hint
-It's in curly braces, and the expression at the front is a key and a value with a colon between them.
+The key goes before the colon, and the value after it. What is the key, and what is the value?
 
 ### Toolbox
 ```python

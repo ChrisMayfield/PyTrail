@@ -219,8 +219,7 @@ Ask until the input is valid.
 
 ## Random numbers
 id: random-basics
-type: write
-require: import random, randint, choice
+type: fill
 
 The `random` module makes random choices:
 
@@ -229,11 +228,19 @@ The `random` module makes random choices:
 - `random.seed(42)` makes the "random" numbers come out the same every run, which helps when testing.
 
 ### Task
-Import the `random` module. Assign to `roll` a random integer from 1 to 6, and assign to `color` a random element of the list `colors`.
+Fill in the blanks so that `roll` gets a random integer from 1 to 6, and `color` gets a random element of the list `colors`.
 
 ### Given
 ```python
 colors = ["red", "green", "blue"]
+```
+
+### Code
+```python
+import ___
+
+roll = random.___(1, 6)
+color = random.___(colors)
 ```
 
 ### Solution
@@ -262,7 +269,7 @@ expect("color", color, "just one")
 ```
 
 ### Hint
-`random.randint(1, 6)` includes both 1 and 6. `random.choice` takes the list as its argument.
+First, which module? Then one of its functions picks a number from a range, and another picks an element of a list.
 
 ### Toolbox
 ```python
