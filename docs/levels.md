@@ -97,6 +97,33 @@ After changing levels, run `python build.py` and `pytest`; for a new kind of lev
 `app.js`, also run `node check_browser.mjs`. Then rebuild the autograder (see
 [grading.md](grading.md#gradescope)); `pytest` fails until you do.
 
+## Writing good levels
+
+Check every new or changed level against these rules before you build it:
+
+- **Don't show the answer.** The lesson and the Terms are on the screen while the student works, so
+  neither may contain the solution or a line of it (Ex: a level that asks for `x = 123` must not define
+  an assignment as "a statement like `x = 123`"). Change the names, the values, or the operation in an
+  example, so that the student has to transfer the idea. For Predict levels, the lesson shouldn't give
+  the value of an item; for Fill levels, it shouldn't show the completed code. The Toolbox appears only
+  after the level is finished, so it may show the answer.
+- **Hints nudge.** A hint names the idea or the next step, not the code to type; Show me is there for
+  that.
+- **Choices make the student think.** A correct choice shouldn't repeat the lesson's wording, and the
+  questions of a Choose level (and the steps of a Click level) shouldn't follow the order of the lesson.
+  Vary the position of the correct choice.
+- **Any course can use it.** Don't mention "the course" or "this course", one course's tools or settings
+  (an editor, a linter's line length), or one school. General words such as "exam questions" are fine.
+- **Say something.** Every level has at least a sentence or two of lesson, even when it only practices
+  the ideas of the level before it.
+- **Define a term once,** in the first level that uses it, in bold in the lesson and under Terms. Later
+  levels can use the term without defining it again.
+- **Keep the typing short,** especially for students on phones. Keep a Write level to about 150
+  characters and 8 lines of solution, a Predict level to about 50 characters of answers, and a Choose
+  level to 3–5 questions. When a long `def` line isn't the point of a level, give it as `### Starter`.
+- **Mind the order.** A level may use only what the levels before it teach, as well as the idioms of its
+  week (see the next section).
+
 ## Matching the course
 
 Levels should use the idioms students saw in class, up to the week of their chapter. As of Fall 2026:
