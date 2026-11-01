@@ -2,7 +2,7 @@
 
 *Build your Python skills, one level at a time.*
 
-A client-side review app for CS 149 (Python CS1 at JMU). It has about 125 short **levels**, in chapters that
+A client-side review app for CS 149 (Python CS1 at JMU). It has 150 short **levels**, in chapters that
 cover the building blocks of Weeks 2–12, from `x = 123` to nested data. Each level has a short lesson,
 a task, and the vocabulary that quiz and exam questions use.
 

@@ -1,5 +1,5 @@
 {
- "version": "cc8787eb",
+ "version": "9db531be",
  "levels": [
   {
    "id": "assign-variable",
@@ -512,6 +512,12 @@
    "week": 9
   },
   {
+   "id": "while-indexes",
+   "title": "A while loop over indexes",
+   "chapter": "While loops and random",
+   "week": 9
+  },
+  {
    "id": "while-goal",
    "title": "Until the goal",
    "chapter": "While loops and random",
@@ -583,6 +589,12 @@
   {
    "id": "input-until-repeat",
    "title": "Stop at a repeat",
+   "chapter": "Sets and membership",
+   "week": 9
+  },
+  {
+   "id": "compare-containers",
+   "title": "Compare containers",
    "chapter": "Sets and membership",
    "week": 9
   },
@@ -707,6 +719,12 @@
    "week": 11
   },
   {
+   "id": "loop-pairs",
+   "title": "Loop over pairs",
+   "chapter": "Dictionaries in depth",
+   "week": 11
+  },
+  {
    "id": "dict-methods",
    "title": "Dictionary methods",
    "chapter": "Dictionaries in depth",
@@ -715,6 +733,12 @@
   {
    "id": "tally-get",
    "title": "Tally with get",
+   "chapter": "Dictionaries in depth",
+   "week": 11
+  },
+  {
+   "id": "totals-by-group",
+   "title": "Totals by group",
    "chapter": "Dictionaries in depth",
    "week": 11
   },
@@ -785,6 +809,12 @@
    "week": 12
   },
   {
+   "id": "every-pair",
+   "title": "Every pair once",
+   "chapter": "Nested data",
+   "week": 12
+  },
+  {
    "id": "row-totals",
    "title": "Row totals",
    "chapter": "Nested data",
@@ -824,6 +854,18 @@
    "id": "warm-cities",
    "title": "Warm cities",
    "chapter": "Nested data",
+   "week": 12
+  },
+  {
+   "id": "review-parts",
+   "title": "Parts of a module",
+   "chapter": "Final review",
+   "week": 12
+  },
+  {
+   "id": "review-values",
+   "title": "Values and errors",
+   "chapter": "Final review",
    "week": 12
   },
   {

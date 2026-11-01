@@ -90,6 +90,44 @@ Loop over a dictionary's keys, values, or items.
 ### Terms
 - **item**: a key-value pair from a dictionary, as a tuple.
 
+## Loop over pairs
+id: loop-pairs
+type: predict
+
+A list of tuples is a common way to store pairs, such as the row and column of each point on a grid.
+A for loop can unpack each tuple into two variables, as with `d.items()`.
+
+`in` compares whole tuples, so it checks for one pair, in order.
+`sorted` sorts tuples by their first elements (and by their second when the first are equal), so sorting `d.items()` sorts the pairs by key.
+
+### Task
+What does this program print?
+
+### Code
+```python
+points = [(0, 1), (2, 3), (2, 0)]
+for row, col in points:
+    print(row + col)
+print((2, 3) in points)
+print((3, 2) in points)
+
+ages = {"Cy": 20, "Ada": 36, "Bo": 9}
+for name, age in sorted(ages.items()):
+    print(name, age)
+```
+
+### Hint
+Each tuple is unpacked into `row` and `col`. `(3, 2)` is a different pair from `(2, 3)`. The sorted pairs come out in order of their names.
+
+### Toolbox
+```python
+for row, col in points:
+    ...
+for key, value in sorted(d.items()):
+    ...
+```
+Unpack pairs in a loop.
+
 ## Dictionary methods
 id: dict-methods
 type: predict
@@ -175,6 +213,43 @@ Start with an empty dictionary. `get` with a default of 0 gives the count so far
 counts[word] = counts.get(word, 0) + 1
 ```
 Tally in one line.
+
+## Totals by group
+id: totals-by-group
+type: write
+require: get
+
+A tally adds 1 for each item.
+To total amounts by group instead, add each item's amount: the key is the group, and the value is the total so far.
+
+### Task
+Write a function named `totals_by_category` that takes a list of purchases, each a tuple of a category and an amount, such as `("food", 12)`, and returns a dictionary that maps each category to the total amount spent on it. Use `get`.
+
+### Solution
+```python
+def totals_by_category(purchases: list[tuple]) -> dict[str, int]:
+    totals = {}
+    for category, amount in purchases:
+        totals[category] = totals.get(category, 0) + amount
+    return totals
+```
+
+### Check
+```python
+purchases = [("food", 12), ("books", 30), ("food", 8)]
+expect("totals_by_category(purchases)", totals_by_category(purchases), {"food": 20, "books": 30})
+expect("totals_by_category([])", totals_by_category([]), {})
+expect('totals_by_category([("gas", 40)])', totals_by_category([("gas", 40)]), {"gas": 40})
+```
+
+### Hint
+Unpack each purchase into its category and amount. `get` with a default of 0 gives the total so far, even for a new category.
+
+### Toolbox
+```python
+totals[key] = totals.get(key, 0) + amount
+```
+Add up amounts by group.
 
 ## The most common
 id: most-common

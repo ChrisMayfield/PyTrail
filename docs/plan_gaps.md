@@ -1,5 +1,19 @@
 # PyTrail: plan for the gaps
 
+**Status:** done in November 2026, in seven commits on the `pytrail-gaps` branch. The plan below is as
+written, except for these changes made along the way:
+
+- `import-math` moved to chapter 2 (named "Input, output, and modules"), after `read-int` defines
+  function calls and arguments; chapter 1 has 6 levels and chapter 2 has 7.
+- The chapter files were renamed: `02-basic-io.md`, `07-for.md`, `08-lists.md`, `09-type-hints.md`,
+  and `11-strings.md`.
+- `compare-containers` went to Sets (chapter 14) instead of Testing, since it needs dictionaries and
+  sets: Testing has 7 levels and Sets 6.
+- `tuple-basics` now defines a tuple, `tuple-immutable` comes before `tuple-unpack`, and "expression"
+  and "immutable" are each defined once, in their first chapter.
+- `use-up-counts` also has its `def` line as starter code, and the two new Review levels come first
+  in their chapter.
+
 In November 2026, the levels were compared with the homework (HW1–5, PA1–4), this semester's quizzes
 (1–4, with retakes), the practice quizzes in `claude/practice-quizzes.md`, and the F24 final (without
 recursion, which the course no longer covers). This plan covers every gap found, as a new level or as a

@@ -238,3 +238,39 @@ while word not in seen:
     word = input()
 ```
 Repeat until a value comes up again.
+
+## Compare containers
+id: compare-containers
+type: predict
+
+A test often compares a result with an expected list, set, or dictionary.
+`==` compares two containers by their elements, and what counts depends on what each type keeps track of:
+
+- A list or a tuple keeps its elements in order, repeats and all.
+- A set keeps no order and no repeats.
+- A dictionary keeps key-value pairs.
+
+Values of two different types, such as a list and a tuple, aren't equal.
+
+### Task
+What does each expression evaluate to?
+
+### Items
+```python
+[1, 2] == [2, 1]
+{1, 2} == {2, 1}
+[1, 2, 2] == [1, 2]
+{1, 2, 2} == {1, 2}
+{"a": 1, "b": 2} == {"b": 2, "a": 1}
+(1, 2) == [1, 2]
+sorted([3, 1, 2]) == [1, 2, 3]
+```
+
+### Hint
+For each pair, ask what the type keeps track of: the order, the repeats, or the pairs.
+
+### Toolbox
+```python
+assert set(result) == {"a", "b"}    # when the order doesn't matter
+```
+Compare containers in tests.

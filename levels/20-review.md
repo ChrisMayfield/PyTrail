@@ -6,6 +6,99 @@ week: 12
 
 Mixed problems with no hints about which tool to use, like the coding part of a final exam.
 
+## Parts of a module
+id: review-parts
+type: click
+
+These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.
+
+### Task
+Look at this module.
+
+### Code
+```python
+{{"""Compute shipping costs."""|1}}
+
+
+{{def|5}} {{ship_cost|0}}({{weight|2}}: float) -> float:
+    {{"""Return the cost to ship a package."""|1}}
+    {{if|5}} {{weight|0}} <= {{1|0}}:
+        {{return|5}} 5.0
+    {{return|5}} 5.0 + {{weight|0}} * 0.5
+
+
+{{cost|0}} = {{ship_cost|0}}({{3|3}})
+{{label|0}} = {{"total".upper()|4}}
+{{print|0}}({{label|3}}, {{cost|3}})
+```
+
+### Step
+Click every **docstring**.
+
+### Step
+Click the **parameter**.
+
+### Step
+Click every **argument**.
+
+### Step
+Click the **method call**.
+
+### Step
+Click every **keyword**.
+
+### Hint
+A parameter is in a definition, and an argument is in a call (including a call to `print`). A method call has a dot before its name. Keywords are the words that Python reserves, such as `if`.
+
+### Toolbox
+```python
+def area(width: int) -> int:    # def is a keyword; width is a parameter
+    """Docstring."""
+    return width * 2            # return is a keyword
+```
+Name the parts of a module.
+
+### Terms
+- **keyword**: a word that Python reserves for its own use, such as `def`, `if`, or `return`.
+
+## Values and errors
+id: review-values
+type: predict
+
+These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.
+
+### Task
+What does each expression evaluate to? If it causes an error, type the name of the error.
+
+### Code
+```python
+ratings = [4, 5, 3]
+teams = {"red": 3, "blue": 5}
+seen = {"Ada", "Bo"}
+```
+
+### Items
+```python
+ratings[-1] * 2
+teams["green"]
+[0] * 3
+5 in teams
+ratings[len(ratings)]
+"Ada" in seen
+teams["blue"] + 1
+seen[0]
+```
+
+### Hint
+Find each value's type first. Indexes go up to `len - 1`, `in` checks a dictionary's keys, and a set has no indexes.
+
+### Toolbox
+```python
+ratings[len(ratings) - 1]    # the last index
+"blue" in teams              # checks the keys
+```
+Know what each type allows.
+
 ## Keep the odd numbers
 id: review-keep-odds
 type: write

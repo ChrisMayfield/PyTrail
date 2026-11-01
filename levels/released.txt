@@ -146,3 +146,10 @@ import-module
 test-function
 flag-variable
 use-up-counts
+while-indexes
+compare-containers
+loop-pairs
+totals-by-group
+every-pair
+review-parts
+review-values

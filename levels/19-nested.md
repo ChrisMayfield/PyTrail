@@ -77,6 +77,35 @@ Nested loops: the inner loop runs fully each time.
 ### Terms
 - **nested loop**: a loop inside the body of another loop.
 
+## Every pair once
+id: every-pair
+type: predict
+
+To compare each element with every other one, use nested loops over the indexes.
+Starting the inner loop at `i + 1` visits each pair only once, and never pairs an element with itself.
+
+### Task
+What does this program print?
+
+### Code
+```python
+names = ["Ada", "Bo", "Cy", "Di"]
+for i in range(len(names)):
+    for j in range(i + 1, len(names)):
+        print(names[i], names[j])
+```
+
+### Hint
+When `i` is 0, `j` goes from 1 to the end. When `i` is 1, `j` starts at 2. When `i` is the last index, the inner loop doesn't run.
+
+### Toolbox
+```python
+for i in range(len(items)):
+    for j in range(i + 1, len(items)):
+        ...    # items[i] and items[j]
+```
+Visit every pair once.
+
 ## Row totals
 id: row-totals
 type: write

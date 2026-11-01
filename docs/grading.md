@@ -38,8 +38,8 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 `grader/test_pytrail.py` scores a progress file out of 200 points:
 
 - **Achievement:** 1 point for each level solved (with or without a hint), and 0.5 for a level finished
-  with Show me. With 125 levels, that is 125 points.
-- **Effort:** the rest of the 200 (75 points with 125 levels), times the share of levels with at least
+  with Show me. With 150 levels, that is 150 points.
+- **Effort:** the rest of the 200 (50 points with 150 levels), times the share of levels with at least
   one attempt and 10 seconds of active time.
 - **File checks (0 points):** anything unusual, for the instructor to look at. Students see these too,
   along with how many levels of each chapter they've finished. The checks are:
@@ -67,16 +67,17 @@ each quiz:
 
 | Before | Weeks | Levels | Total | Score |
 | --- | --- | --- | --- | --- |
-| Quiz 1 | 2–3 | 22 | 22 | 31 |
-| Quiz 2 | 4–5 | 21 | 43 | 60 |
-| Quiz 3 | 6–8 | 40 | 83 | 116 |
-| Quiz 4 | 9–10 | 32 | 115 | 161 |
-| Quiz 5 | 11–12 | 28 | 143 | 200 |
+| Quiz 1 | 2–3 | 22 | 22 | 29 |
+| Quiz 2 | 4–5 | 21 | 43 | 57 |
+| Quiz 3 | 6–8 | 40 | 83 | 111 |
+| Quiz 4 | 9–10 | 34 | 117 | 156 |
+| Quiz 5 | 11–12 | 33 | 150 | 200 |
 
 The assignment page (`website/docs/review/pytrail.md`) shows students a table like this as guidance, not
 as required minimums. In Fall 2026, PyTrail was released in Week 10, so that page instead spreads the
 chapters over the last five Fridays, starting with the chapters for Quiz 4 (13–15, without File I/O) and
-then Quiz 5 (17–19). `test_grader.py` fails if either table no longer matches the levels.
+then Files and Quiz 5 (16–19), and leaving Review (20) for last. `test_grader.py` fails if either table
+no longer matches the levels.
 
 ### Gradescope
 
