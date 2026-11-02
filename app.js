@@ -115,7 +115,7 @@ function save() {
 /** The saved record for a level, made the first time the level is opened. */
 function rec(id) {
   if (!state.levels[id]) {
-    state.levels[id] = { first_seen: iso(), finished: null, result: null, hint: false, shown: false, active_ms: 0, tries: 0, misses: 0, attempts: [], draft: null };
+    state.levels[id] = { first_seen: iso(), finished: null, result: null, hint: false, shown: false, active_ms: 0, tries: 0, misses: 0, attempts: [], draft: null, pasted: 0 };
   }
   return state.levels[id];
 }
@@ -149,6 +149,19 @@ setInterval(() => {
   if (++ticks % 10 === 0) save();
 }, 1000);
 addEventListener("pagehide", save);
+
+// Characters (not counting spaces, tabs, and newlines) pasted or dropped into a level's answer before it was
+// finished, for the autograder's file checks. Spaces don't count, so the Copy a tab button doesn't either.
+for (const type of ["paste", "drop"]) {
+  addEventListener(type, e => {
+    const level = current.level, data = e.clipboardData || e.dataTransfer;
+    if (!level || !data || !e.target.closest || !e.target.closest("#workspace")) return;
+    const r = rec(level.id);
+    if (r.finished) return;
+    r.pasted = (r.pasted || 0) + data.getData("text/plain").replace(/\s/g, "").length;
+    save();
+  }, { capture: true });
+}
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
 
 /* ---------- small helpers ---------- */
@@ -1209,6 +1222,7 @@ async function exportData() {
       finished: r.finished,
       active_seconds: Math.round(r.active_ms / 1000),
       tries: r.tries,
+      pasted: r.pasted || 0,
       attempts: r.attempts,
     };
     if (Number.isInteger(r.load)) levels[level.id].load = r.load;
@@ -1275,7 +1289,7 @@ function importData(data) {
     const theirs = {
       first_seen: lv.first_seen, finished: lv.finished || null, result: lv.result === "unfinished" ? null : lv.result,
       hint: !!lv.hint, shown: !!lv.shown, active_ms: (lv.active_seconds || 0) * 1000, tries: lv.tries || attempts.length,
-      misses: distinctMisses(attempts), attempts, draft: null,
+      misses: distinctMisses(attempts), attempts, draft: null, pasted: lv.pasted || 0,
     };
     if (!mine || (!mine.finished && (theirs.finished || theirs.tries > mine.tries))) {
       theirs.load = loadIndex(Number.isInteger(lv.load) && sources[lv.load] ? sources[lv.load] : self);

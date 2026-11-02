@@ -5,559 +5,653 @@
    "id": "assign-variable",
    "title": "Store a value",
    "chapter": "Values and variables",
-   "week": 2
+   "week": 2,
+   "type": "write"
   },
   {
    "id": "value-types",
    "title": "Types of values",
    "chapter": "Values and variables",
-   "week": 2
+   "week": 2,
+   "type": "predict"
   },
   {
    "id": "augmented-assignment",
    "title": "Update a variable",
    "chapter": "Values and variables",
-   "week": 2
+   "week": 2,
+   "type": "write"
   },
   {
    "id": "name-the-parts",
    "title": "Name the parts",
    "chapter": "Values and variables",
-   "week": 2
+   "week": 2,
+   "type": "click"
   },
   {
    "id": "pep8-style",
    "title": "Style rules",
    "chapter": "Values and variables",
-   "week": 2
+   "week": 2,
+   "type": "choose"
   },
   {
    "id": "error-kinds",
    "title": "Kinds of errors",
    "chapter": "Values and variables",
-   "week": 2
+   "week": 2,
+   "type": "choose"
   },
   {
    "id": "read-int",
    "title": "Read a number",
    "chapter": "Input, output, and modules",
-   "week": 2
+   "week": 2,
+   "type": "write"
   },
   {
    "id": "fstring-hello",
    "title": "Print with an f-string",
    "chapter": "Input, output, and modules",
-   "week": 2
+   "week": 2,
+   "type": "write"
   },
   {
    "id": "print-sep-end",
    "title": "Print several values",
    "chapter": "Input, output, and modules",
-   "week": 2
+   "week": 2,
+   "type": "predict"
   },
   {
    "id": "escape-sequences",
    "title": "Escape sequences",
    "chapter": "Input, output, and modules",
-   "week": 2
+   "week": 2,
+   "type": "predict"
   },
   {
    "id": "format-price",
    "title": "Format a price",
    "chapter": "Input, output, and modules",
-   "week": 2
+   "week": 2,
+   "type": "write"
   },
   {
    "id": "format-specifiers",
    "title": "More format specifiers",
    "chapter": "Input, output, and modules",
-   "week": 2
+   "week": 2,
+   "type": "choose"
   },
   {
    "id": "import-math",
    "title": "Use a module",
    "chapter": "Input, output, and modules",
-   "week": 2
+   "week": 2,
+   "type": "write"
   },
   {
    "id": "arithmetic-operators",
    "title": "Arithmetic operators",
    "chapter": "Expressions",
-   "week": 3
+   "week": 3,
+   "type": "predict"
   },
   {
    "id": "operator-precedence",
    "title": "Order of operations",
    "chapter": "Expressions",
-   "week": 3
+   "week": 3,
+   "type": "predict"
   },
   {
    "id": "minutes-seconds",
    "title": "Minutes and seconds",
    "chapter": "Expressions",
-   "week": 3
+   "week": 3,
+   "type": "write"
   },
   {
    "id": "string-operators",
    "title": "Strings and indexes",
    "chapter": "Expressions",
-   "week": 3
+   "week": 3,
+   "type": "predict"
   },
   {
    "id": "name-the-error",
    "title": "Which error?",
    "chapter": "Expressions",
-   "week": 3
+   "week": 3,
+   "type": "choose"
   },
   {
    "id": "type-conversion",
    "title": "Convert between types",
    "chapter": "Expressions",
-   "week": 3
+   "week": 3,
+   "type": "predict"
   },
   {
    "id": "help-docs",
    "title": "Read the documentation",
    "chapter": "Expressions",
-   "week": 3
+   "week": 3,
+   "type": "choose"
   },
   {
    "id": "float-roundoff",
    "title": "Round-off error",
    "chapter": "Expressions",
-   "week": 3
+   "week": 3,
+   "type": "predict"
   },
   {
    "id": "mixed-types",
    "title": "Mixed types",
    "chapter": "Expressions",
-   "week": 3
+   "week": 3,
+   "type": "predict"
   },
   {
    "id": "whole-program",
    "title": "A whole program",
    "chapter": "Expressions",
-   "week": 3
+   "week": 3,
+   "type": "write"
   },
   {
    "id": "boolean-expressions",
    "title": "Comparison operators",
    "chapter": "Decisions and logic",
-   "week": 4
+   "week": 4,
+   "type": "predict"
   },
   {
    "id": "logical-operators",
    "title": "Logical operators",
    "chapter": "Decisions and logic",
-   "week": 4
+   "week": 4,
+   "type": "predict"
   },
   {
    "id": "if-even-odd",
    "title": "Even or odd",
    "chapter": "Decisions and logic",
-   "week": 4
+   "week": 4,
+   "type": "write"
   },
   {
    "id": "elif-letter-grade",
    "title": "Letter grades",
    "chapter": "Decisions and logic",
-   "week": 4
+   "week": 4,
+   "type": "write"
   },
   {
    "id": "chained-comparison",
    "title": "In range",
    "chapter": "Decisions and logic",
-   "week": 4
+   "week": 4,
+   "type": "write"
   },
   {
    "id": "rule-to-condition",
    "title": "From words to conditions",
    "chapter": "Decisions and logic",
-   "week": 4
+   "week": 4,
+   "type": "choose"
   },
   {
    "id": "nested-if",
    "title": "Nested ifs",
    "chapter": "Decisions and logic",
-   "week": 4
+   "week": 4,
+   "type": "predict"
   },
   {
    "id": "truthy-falsy",
    "title": "Truthy and falsy",
    "chapter": "Decisions and logic",
-   "week": 4
+   "week": 4,
+   "type": "click"
   },
   {
    "id": "condition-mistakes",
    "title": "Common mistakes",
    "chapter": "Decisions and logic",
-   "week": 4
+   "week": 4,
+   "type": "choose"
   },
   {
    "id": "function-parts",
    "title": "Parts of a function",
    "chapter": "Functions",
-   "week": 5
+   "week": 5,
+   "type": "click"
   },
   {
    "id": "def-double",
    "title": "Define a function from examples",
    "chapter": "Functions",
-   "week": 5
+   "week": 5,
+   "type": "write"
   },
   {
    "id": "return-vs-print",
    "title": "Return or print?",
    "chapter": "Functions",
-   "week": 5
+   "week": 5,
+   "type": "predict"
   },
   {
    "id": "trace-calls",
    "title": "Follow the calls",
    "chapter": "Functions",
-   "week": 5
+   "week": 5,
+   "type": "predict"
   },
   {
    "id": "return-boolean",
    "title": "Return a Boolean",
    "chapter": "Functions",
-   "week": 5
+   "week": 5,
+   "type": "write"
   },
   {
    "id": "local-global",
    "title": "Local and global",
    "chapter": "Functions",
-   "week": 5
+   "week": 5,
+   "type": "predict"
   },
   {
    "id": "docstring-fill",
    "title": "Write a docstring",
    "chapter": "Functions",
-   "week": 5
+   "week": 5,
+   "type": "fill"
   },
   {
    "id": "main-block",
    "title": "Test code in a main block",
    "chapter": "Functions",
-   "week": 5
+   "week": 5,
+   "type": "fill"
   },
   {
    "id": "tuple-basics",
    "title": "Tuples",
    "chapter": "Tuples",
-   "week": 5
+   "week": 5,
+   "type": "predict"
   },
   {
    "id": "tuple-immutable",
    "title": "Tuples can't change",
    "chapter": "Tuples",
-   "week": 5
+   "week": 5,
+   "type": "choose"
   },
   {
    "id": "tuple-unpack",
    "title": "Unpack a tuple",
    "chapter": "Tuples",
-   "week": 5
+   "week": 5,
+   "type": "fill"
   },
   {
    "id": "return-tuple",
    "title": "Return two values",
    "chapter": "Tuples",
-   "week": 5
+   "week": 5,
+   "type": "write"
   },
   {
    "id": "list-indexes",
    "title": "List indexes",
    "chapter": "Lists and for loops",
-   "week": 6
+   "week": 6,
+   "type": "predict"
   },
   {
    "id": "range-enumerate",
    "title": "Ranges and enumerate",
    "chapter": "Lists and for loops",
-   "week": 6
+   "week": 6,
+   "type": "predict"
   },
   {
    "id": "for-each",
    "title": "Loop over a list",
    "chapter": "Lists and for loops",
-   "week": 6
+   "week": 6,
+   "type": "write"
   },
   {
    "id": "accumulate-sum",
    "title": "Add them up",
    "chapter": "Lists and for loops",
-   "week": 6
+   "week": 6,
+   "type": "write"
   },
   {
    "id": "loop-indexes",
    "title": "Loop over the indexes",
    "chapter": "Lists and for loops",
-   "week": 6
+   "week": 6,
+   "type": "write"
   },
   {
    "id": "fill-range",
    "title": "Choose a range",
    "chapter": "Lists and for loops",
-   "week": 6
+   "week": 6,
+   "type": "fill"
   },
   {
    "id": "parallel-lists",
    "title": "Parallel lists",
    "chapter": "Lists and for loops",
-   "week": 6
+   "week": 6,
+   "type": "write"
   },
   {
    "id": "find-largest",
    "title": "Find the largest",
    "chapter": "Lists and for loops",
-   "week": 6
+   "week": 6,
+   "type": "write"
   },
   {
    "id": "first-time",
    "title": "The first time",
    "chapter": "Lists and for loops",
-   "week": 6
+   "week": 6,
+   "type": "fill"
   },
   {
    "id": "double-in-place",
    "title": "Change every element",
    "chapter": "Changing lists",
-   "week": 6
+   "week": 6,
+   "type": "write"
   },
   {
    "id": "filter-odds",
    "title": "Keep only the odds",
    "chapter": "Changing lists",
-   "week": 6
+   "week": 6,
+   "type": "write"
   },
   {
    "id": "in-place-or-new",
    "title": "In place or new list?",
    "chapter": "Changing lists",
-   "week": 6
+   "week": 6,
+   "type": "choose"
   },
   {
    "id": "trace-list-changes",
    "title": "Trace list changes",
    "chapter": "Changing lists",
-   "week": 6
+   "week": 6,
+   "type": "predict"
   },
   {
    "id": "list-functions",
    "title": "Handy list functions",
    "chapter": "Changing lists",
-   "week": 6
+   "week": 6,
+   "type": "predict"
   },
   {
    "id": "copy-list",
    "title": "Copy before you change",
    "chapter": "Changing lists",
-   "week": 6
+   "week": 6,
+   "type": "write"
   },
   {
    "id": "hints-fill",
    "title": "Add type hints",
    "chapter": "Type hints",
-   "week": 7
+   "week": 7,
+   "type": "fill"
   },
   {
    "id": "hints-containers",
    "title": "Hints for containers",
    "chapter": "Type hints",
-   "week": 7
+   "week": 7,
+   "type": "choose"
   },
   {
    "id": "hints-is-teen",
    "title": "Write a function with hints",
    "chapter": "Type hints",
-   "week": 7
+   "week": 7,
+   "type": "write"
   },
   {
    "id": "count-negatives",
    "title": "Count the matches",
    "chapter": "Type hints",
-   "week": 7
+   "week": 7,
+   "type": "write"
   },
   {
    "id": "assert-basics",
    "title": "What assert does",
    "chapter": "Testing with assert",
-   "week": 7
+   "week": 7,
+   "type": "choose"
   },
   {
    "id": "write-assert",
    "title": "Write an assert",
    "chapter": "Testing with assert",
-   "week": 7
+   "week": 7,
+   "type": "write"
   },
   {
    "id": "failing-asserts",
    "title": "Which tests fail?",
    "chapter": "Testing with assert",
-   "week": 7
+   "week": 7,
+   "type": "click"
   },
   {
    "id": "reach-this-line",
    "title": "Reach every line",
    "chapter": "Testing with assert",
-   "week": 7
+   "week": 7,
+   "type": "click"
   },
   {
    "id": "edge-cases",
    "title": "Test the edge cases",
    "chapter": "Testing with assert",
-   "week": 7
+   "week": 7,
+   "type": "write"
   },
   {
    "id": "import-module",
    "title": "Import what you test",
    "chapter": "Testing with assert",
-   "week": 7
+   "week": 7,
+   "type": "choose"
   },
   {
    "id": "test-function",
    "title": "Write a test function",
    "chapter": "Testing with assert",
-   "week": 7
+   "week": 7,
+   "type": "write"
   },
   {
    "id": "loop-string",
    "title": "Loop over a string",
    "chapter": "Strings and characters",
-   "week": 8
+   "week": 8,
+   "type": "predict"
   },
   {
    "id": "char-tests",
    "title": "Testing characters",
    "chapter": "Strings and characters",
-   "week": 8
+   "week": 8,
+   "type": "predict"
   },
   {
    "id": "count-vowels",
    "title": "Count the vowels",
    "chapter": "Strings and characters",
-   "week": 8
+   "week": 8,
+   "type": "write"
   },
   {
    "id": "helper-function",
    "title": "Use a helper function",
    "chapter": "Strings and characters",
-   "week": 8
+   "week": 8,
+   "type": "fill"
   },
   {
    "id": "search-digit",
    "title": "Search a string",
    "chapter": "Strings and characters",
-   "week": 8
+   "week": 8,
+   "type": "write"
   },
   {
    "id": "flag-variable",
    "title": "A flag variable",
    "chapter": "Strings and characters",
-   "week": 8
+   "week": 8,
+   "type": "fill"
   },
   {
    "id": "reverse-string",
    "title": "Build a string",
    "chapter": "Strings and characters",
-   "week": 8
+   "week": 8,
+   "type": "fill"
   },
   {
    "id": "compare-neighbors",
    "title": "Compare neighbors",
    "chapter": "Strings and characters",
-   "week": 8
+   "week": 8,
+   "type": "write"
   },
   {
    "id": "remove-vowels",
    "title": "Remove the vowels",
    "chapter": "Strings and characters",
-   "week": 8
+   "week": 8,
+   "type": "write"
   },
   {
    "id": "dict-lookup",
    "title": "Look up and change",
    "chapter": "Counting with dictionaries",
-   "week": 8
+   "week": 8,
+   "type": "write"
   },
   {
    "id": "keys-values",
    "title": "Keys and values",
    "chapter": "Counting with dictionaries",
-   "week": 8
+   "week": 8,
+   "type": "click"
   },
   {
    "id": "tally-letters",
    "title": "Tally the letters",
    "chapter": "Counting with dictionaries",
-   "week": 8
+   "week": 8,
+   "type": "write"
   },
   {
    "id": "missing-keys",
    "title": "Missing keys",
    "chapter": "Counting with dictionaries",
-   "week": 8
+   "week": 8,
+   "type": "predict"
   },
   {
    "id": "use-up-counts",
    "title": "Use up the counts",
    "chapter": "Counting with dictionaries",
-   "week": 8
+   "week": 8,
+   "type": "write",
+   "starter": "def can_spell(word: str, tiles: str) -> bool:"
   },
   {
    "id": "while-parts",
    "title": "Three parts of a loop",
    "chapter": "While loops and random",
-   "week": 9
+   "week": 9,
+   "type": "click"
   },
   {
    "id": "trace-while",
    "title": "Trace a while loop",
    "chapter": "While loops and random",
-   "week": 9
+   "week": 9,
+   "type": "predict"
   },
   {
    "id": "while-indexes",
    "title": "A while loop over indexes",
    "chapter": "While loops and random",
-   "week": 9
+   "week": 9,
+   "type": "fill"
   },
   {
    "id": "while-goal",
    "title": "Until the goal",
    "chapter": "While loops and random",
-   "week": 9
+   "week": 9,
+   "type": "write"
   },
   {
    "id": "validate-input",
    "title": "Ask until valid",
    "chapter": "While loops and random",
-   "week": 9
+   "week": 9,
+   "type": "write"
   },
   {
    "id": "random-basics",
    "title": "Random numbers",
    "chapter": "While loops and random",
-   "week": 9
+   "week": 9,
+   "type": "fill"
   },
   {
    "id": "roll-until-six",
    "title": "Roll until six",
    "chapter": "While loops and random",
-   "week": 9
+   "week": 9,
+   "type": "write"
   },
   {
    "id": "while-true-break",
    "title": "Loop until done",
    "chapter": "While loops and random",
-   "week": 9
+   "week": 9,
+   "type": "write"
   },
   {
    "id": "break-continue",
    "title": "Break and continue",
    "chapter": "While loops and random",
    "week": 9,
+   "type": "predict",
    "formerly": [
     "break-for"
    ]
@@ -566,343 +660,402 @@
    "id": "for-or-while",
    "title": "For or while?",
    "chapter": "While loops and random",
-   "week": 9
+   "week": 9,
+   "type": "choose"
   },
   {
    "id": "set-basics",
    "title": "Sets of values",
    "chapter": "Sets and membership",
-   "week": 9
+   "week": 9,
+   "type": "predict"
   },
   {
    "id": "list-or-set",
    "title": "List or set?",
    "chapter": "Sets and membership",
-   "week": 9
+   "week": 9,
+   "type": "choose"
   },
   {
    "id": "count-distinct",
    "title": "Count the distinct words",
    "chapter": "Sets and membership",
-   "week": 9
+   "week": 9,
+   "type": "write"
   },
   {
    "id": "first-repeat",
    "title": "First repeated word",
    "chapter": "Sets and membership",
-   "week": 9
+   "week": 9,
+   "type": "write"
   },
   {
    "id": "input-until-repeat",
    "title": "Stop at a repeat",
    "chapter": "Sets and membership",
-   "week": 9
+   "week": 9,
+   "type": "write"
   },
   {
    "id": "compare-containers",
    "title": "Compare containers",
    "chapter": "Sets and membership",
-   "week": 9
+   "week": 9,
+   "type": "predict"
   },
   {
    "id": "slice-basics",
    "title": "Slices",
    "chapter": "Slicing and string methods",
-   "week": 10
+   "week": 10,
+   "type": "predict"
   },
   {
    "id": "slice-fill",
    "title": "Fill in the slices",
    "chapter": "Slicing and string methods",
-   "week": 10
+   "week": 10,
+   "type": "fill"
   },
   {
    "id": "split-fields",
    "title": "Split a line into fields",
    "chapter": "Slicing and string methods",
-   "week": 10
+   "week": 10,
+   "type": "write"
   },
   {
    "id": "string-methods",
    "title": "More string methods",
    "chapter": "Slicing and string methods",
-   "week": 10
+   "week": 10,
+   "type": "predict"
   },
   {
    "id": "function-vs-method",
    "title": "Functions and methods",
    "chapter": "Slicing and string methods",
-   "week": 10
+   "week": 10,
+   "type": "click"
   },
   {
    "id": "join-strings",
    "title": "Join a list into a string",
    "chapter": "Slicing and string methods",
-   "week": 10
+   "week": 10,
+   "type": "write"
   },
   {
    "id": "initials",
    "title": "Initials",
    "chapter": "Slicing and string methods",
-   "week": 10
+   "week": 10,
+   "type": "write"
   },
   {
    "id": "strings-immutable",
    "title": "Strings don't change",
    "chapter": "Slicing and string methods",
-   "week": 10
+   "week": 10,
+   "type": "predict"
   },
   {
    "id": "list-aliasing",
    "title": "Lists do change",
    "chapter": "Slicing and string methods",
-   "week": 10
+   "week": 10,
+   "type": "predict"
   },
   {
    "id": "read-file",
    "title": "Read a file",
    "chapter": "File I/O",
-   "week": 10
+   "week": 10,
+   "type": "write"
   },
   {
    "id": "parse-fields",
    "title": "Read the fields",
    "chapter": "File I/O",
-   "week": 10
+   "week": 10,
+   "type": "write"
   },
   {
    "id": "with-fill",
    "title": "Fill in a with statement",
    "chapter": "File I/O",
-   "week": 10
+   "week": 10,
+   "type": "fill"
   },
   {
    "id": "write-file",
    "title": "Write a file",
    "chapter": "File I/O",
-   "week": 10
+   "week": 10,
+   "type": "write"
   },
   {
    "id": "append-file",
    "title": "Append to a file",
    "chapter": "File I/O",
-   "week": 10
+   "week": 10,
+   "type": "predict"
   },
   {
    "id": "try-except",
    "title": "Catch an error",
    "chapter": "File I/O",
-   "week": 10
+   "week": 10,
+   "type": "predict"
   },
   {
    "id": "file-not-found",
    "title": "A missing file",
    "chapter": "File I/O",
-   "week": 10
+   "week": 10,
+   "type": "fill"
   },
   {
    "id": "skip-bad-data",
    "title": "Skip the bad data",
    "chapter": "File I/O",
-   "week": 10
+   "week": 10,
+   "type": "write"
   },
   {
    "id": "count-long-words",
    "title": "Count the long words",
    "chapter": "File I/O",
-   "week": 10
+   "week": 10,
+   "type": "write"
   },
   {
    "id": "set-or-dict",
    "title": "Set or dictionary?",
    "chapter": "Dictionaries in depth",
-   "week": 11
+   "week": 11,
+   "type": "choose"
   },
   {
    "id": "loop-dict",
    "title": "Loop over a dictionary",
    "chapter": "Dictionaries in depth",
-   "week": 11
+   "week": 11,
+   "type": "predict"
   },
   {
    "id": "loop-pairs",
    "title": "Loop over pairs",
    "chapter": "Dictionaries in depth",
-   "week": 11
+   "week": 11,
+   "type": "predict"
   },
   {
    "id": "dict-methods",
    "title": "Dictionary methods",
    "chapter": "Dictionaries in depth",
-   "week": 11
+   "week": 11,
+   "type": "predict"
   },
   {
    "id": "tally-get",
    "title": "Tally with get",
    "chapter": "Dictionaries in depth",
-   "week": 11
+   "week": 11,
+   "type": "write"
   },
   {
    "id": "totals-by-group",
    "title": "Totals by group",
    "chapter": "Dictionaries in depth",
-   "week": 11
+   "week": 11,
+   "type": "write"
   },
   {
    "id": "most-common",
    "title": "The most common",
    "chapter": "Dictionaries in depth",
-   "week": 11
+   "week": 11,
+   "type": "write"
   },
   {
    "id": "group-lists",
    "title": "Group into lists",
    "chapter": "Dictionaries in depth",
-   "week": 11
+   "week": 11,
+   "type": "write",
+   "starter": "def group_by_letter(words: list[str]) -> dict[str, list[str]]:"
   },
   {
    "id": "read-comprehension",
    "title": "Read a comprehension",
    "chapter": "Comprehensions",
-   "week": 11
+   "week": 11,
+   "type": "predict"
   },
   {
    "id": "comprehension-filter",
    "title": "Keep the odds again",
    "chapter": "Comprehensions",
-   "week": 11
+   "week": 11,
+   "type": "write"
   },
   {
    "id": "comprehension-map",
    "title": "Transform every element",
    "chapter": "Comprehensions",
-   "week": 11
+   "week": 11,
+   "type": "write"
   },
   {
    "id": "set-comprehension",
    "title": "A set comprehension",
    "chapter": "Comprehensions",
-   "week": 11
+   "week": 11,
+   "type": "write"
   },
   {
    "id": "dict-comprehension",
    "title": "A dictionary comprehension",
    "chapter": "Comprehensions",
-   "week": 11
+   "week": 11,
+   "type": "fill"
   },
   {
    "id": "comprehension-fill",
    "title": "Rewrite a loop",
    "chapter": "Comprehensions",
-   "week": 11
+   "week": 11,
+   "type": "fill"
   },
   {
    "id": "loop-or-comprehension",
    "title": "Loop or comprehension?",
    "chapter": "Comprehensions",
-   "week": 11
+   "week": 11,
+   "type": "choose"
   },
   {
    "id": "list-of-lists",
    "title": "Lists of lists",
    "chapter": "Nested data",
-   "week": 12
+   "week": 12,
+   "type": "predict"
   },
   {
    "id": "nested-loops",
    "title": "Loops inside loops",
    "chapter": "Nested data",
-   "week": 12
+   "week": 12,
+   "type": "predict"
   },
   {
    "id": "every-pair",
    "title": "Every pair once",
    "chapter": "Nested data",
-   "week": 12
+   "week": 12,
+   "type": "predict"
   },
   {
    "id": "row-totals",
    "title": "Row totals",
    "chapter": "Nested data",
-   "week": 12
+   "week": 12,
+   "type": "write"
   },
   {
    "id": "list-of-dicts",
    "title": "Lists of dictionaries",
    "chapter": "Nested data",
-   "week": 12
+   "week": 12,
+   "type": "predict"
   },
   {
    "id": "nested-paths",
    "title": "Choose the path",
    "chapter": "Nested data",
-   "week": 12
+   "week": 12,
+   "type": "choose"
   },
   {
    "id": "filter-records",
    "title": "Filter and collect",
    "chapter": "Nested data",
-   "week": 12
+   "week": 12,
+   "type": "write"
   },
   {
    "id": "json-load",
    "title": "Load JSON",
    "chapter": "Nested data",
-   "week": 12
+   "week": 12,
+   "type": "fill"
   },
   {
    "id": "csv-records",
    "title": "Read a CSV file",
    "chapter": "Nested data",
-   "week": 12
+   "week": 12,
+   "type": "write"
   },
   {
    "id": "warm-cities",
    "title": "Warm cities",
    "chapter": "Nested data",
-   "week": 12
+   "week": 12,
+   "type": "write",
+   "starter": "def warm_cities(cities: dict[str, list[dict]], state: str) -> list[str]:"
   },
   {
    "id": "review-parts",
    "title": "Parts of a module",
    "chapter": "Final review",
-   "week": 12
+   "week": 12,
+   "type": "click"
   },
   {
    "id": "review-values",
    "title": "Values and errors",
    "chapter": "Final review",
-   "week": 12
+   "week": 12,
+   "type": "predict"
   },
   {
    "id": "review-capitalize",
    "title": "Capitalize each word",
    "chapter": "Final review",
-   "week": 12
+   "week": 12,
+   "type": "write"
   },
   {
    "id": "review-unique",
    "title": "Unique, in order",
    "chapter": "Final review",
-   "week": 12
+   "week": 12,
+   "type": "write"
   },
   {
    "id": "review-days-to-goal",
    "title": "Days to the goal",
    "chapter": "Final review",
-   "week": 12
+   "week": 12,
+   "type": "write"
   },
   {
    "id": "review-word-counts",
    "title": "Count the words in a file",
    "chapter": "Final review",
-   "week": 12
+   "week": 12,
+   "type": "write"
   },
   {
    "id": "review-busiest-day",
    "title": "The busiest day",
    "chapter": "Final review",
-   "week": 12
+   "week": 12,
+   "type": "write"
   }
  ]
 }

@@ -19,9 +19,10 @@ autograder requires it, and the student's email is inside the file. It has:
 - `emails`: each email the student has entered, with when (`at`), so a level done in this browser (without
   a `load`) can be credited to the email that was set when it was finished.
 - `levels`: one entry per level opened, with `result` (`solved`, `shown`, or `unfinished`), `hint`,
-  `shown`, `first_seen`, `finished`, `active_seconds`, `tries`, and the last 20 `attempts`. Each attempt
-  has `t` (the level's active seconds at the time), `answer` (up to 2,000 characters), `ok`, and `error`
-  (the error's name, or `Wrong`) if it was wrong.
+  `shown`, `first_seen`, `finished`, `active_seconds`, `tries`, `pasted`, and the last 20 `attempts`.
+  `pasted` counts the characters (not spaces, tabs, or newlines) pasted or dropped into the level's answer
+  before it was finished. Each attempt has `t` (the level's active seconds at the time), `answer`
+  (up to 2,000 characters), `ok`, and `error` (the error's name, or `Wrong`) if it was wrong.
 - `checksum`: the first 16 hex digits of the SHA-256 of `cs149:pytrail:v1` followed by the rest
   of the file as compact JSON. It shows whether the file was edited by hand; a student who reads
   `app.js` could forge it, which is acceptable for participation credit. In Python:
@@ -47,6 +48,13 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
   - an email that isn't the submitter's Gradescope email;
   - more than a quarter of the finished levels done in under 5 seconds, or more than half finished with
     Show me;
+  - finished levels whose correct answer has at least 40 typed characters, more than 10 for each second of
+    active time on the level (the time includes reading the lesson, so this is the slowest the answer could
+    have been typed). Whitespace, a Write level's starter code, and levels answered by clicking (Click and
+    Choose) don't count. This works on any progress file;
+  - finished levels whose answer was mostly pasted: at least 20 characters pasted, and at least half as many
+    as the correct answer has typed characters. Since whitespace doesn't count, pasting from the **Copy a
+    tab** button doesn't either;
   - times out of order;
   - levels loaded from a file belonging to someone else (or with no email);
   - levels finished while the email was someone else's (for example, two students sharing a browser; a
@@ -54,7 +62,10 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 
   Emails are compared ignoring case, with @jmu.edu treated as @dukes.jmu.edu.
 
-The points and thresholds are constants at the top of the file. Adding levels keeps achievement at 1 point
+The points and thresholds are constants at the top of the file. Neither typing check is hard to get
+around (type the answer in slowly, or wait before checking), so like the checksum they are for
+participation credit, not proof. `levels.json` gives each level's `type`, and a Write level's `starter`,
+for the typing check. Adding levels keeps achievement at 1 point
 per level and takes the extra points from effort, so the total is always 200.
 
 ### Suggested pace

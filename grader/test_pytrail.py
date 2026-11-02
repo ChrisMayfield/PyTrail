@@ -30,6 +30,11 @@ MIN_SECONDS = 10    # active time for a level to count as worked on
 FAST_SECONDS = 5    # finishing a level faster than this is unusual...
 FAST_SHARE = 0.25   # ...for more than this share of the finished levels
 SHOWN_SHARE = 0.5   # using Show me for more than this share is unusual
+TYPED_PER_SEC = 10  # typing a correct answer faster than this (in characters per second
+TYPED_MIN = 40      # of active time, for an answer at least this long) is unusual
+PASTED_MIN = 20     # pasting at least this many characters into a level is unusual...
+PASTED_SHARE = 0.5  # ...when they make up at least this share of the correct answer
+TYPED_TYPES = ("write", "fill", "predict")  # levels answered by typing (the others by clicking)
 
 
 def same_email(email):
@@ -227,12 +232,117 @@ def concerns(data, levels, submitter):
         if shown > SHOWN_SHARE * len(finished):
             found.append(f"{shown} of the {len(finished)} finished levels were finished with Show me.")
 
+    fast, pasted = typed_too_fast(data, levels), pasted_answers(data, levels)
+    if fast:
+        found.append(f"{fast} finished {'level was' if fast == 1 else 'levels were'} answered faster than "
+                     f"{TYPED_PER_SEC} characters per second of active time.")
+    if pasted:
+        found.append(f"{pasted} finished {'level was' if pasted == 1 else 'levels were'} answered "
+                     f"mostly by pasting.")
     found += loaded_from_others(data, levels, email)
     found += finished_under_other_emails(data, levels, email)
     count = out_of_order(data, levels)
     if count:
         found.append(f"{count} levels have times that are out of order.")
     return found
+
+
+def nonblank(text):
+    """Count the characters in text, not counting whitespace.
+
+    Args:
+        text (object): The text.
+
+    Returns:
+        int: How many characters aren't spaces, tabs, or newlines.
+    """
+    return sum(1 for char in str(text) if not char.isspace())
+
+
+def typed(level, answer):
+    """Count the characters a student had to type for an answer.
+
+    Whitespace doesn't count (the editor indents by itself), nor does a Write level's
+    starter code. Fill levels, and Predict levels with items, save their answers as a
+    JSON list of what was typed in each box.
+
+    Args:
+        level (dict): The level, from levels.json.
+        answer (str): The answer, as saved in an attempt.
+
+    Returns:
+        int: The characters typed, or 0 for a level answered by clicking.
+    """
+    if level.get("type") not in TYPED_TYPES:
+        return 0
+    if level["type"] == "write":
+        return max(0, nonblank(answer) - nonblank(level.get("starter", "")))
+    try:
+        boxes = json.loads(answer)
+    except ValueError:
+        boxes = None
+    if isinstance(boxes, list):
+        return sum(nonblank(box) for box in boxes if box is not None)
+    return nonblank(answer)
+
+
+def correct_answer(record):
+    """Find the attempt that finished a level.
+
+    Args:
+        record (dict): The level's record in the progress file.
+
+    Returns:
+        dict: The first correct attempt, or {} if there is none.
+    """
+    attempts = record.get("attempts", [])
+    return next((a for a in attempts if isinstance(a, dict) and a.get("ok")), {})
+
+
+def typed_too_fast(data, levels):
+    """Count the finished levels whose correct answer came in faster than anyone types.
+
+    Each attempt records the level's active seconds so far ("t"), which includes reading
+    the lesson, so this is the slowest the answer could have been typed.
+
+    Args:
+        data (dict): The progress file.
+        levels (list): The levels to score.
+
+    Returns:
+        int: How many levels had TYPED_MIN or more characters typed faster than TYPED_PER_SEC.
+    """
+    count = 0
+    for level, record in records(data, levels):
+        attempt = correct_answer(record)
+        chars = typed(level, attempt.get("answer", ""))
+        seconds = attempt.get("t", 0) if isinstance(attempt.get("t"), (int, float)) else 0
+        if chars >= TYPED_MIN and chars > TYPED_PER_SEC * max(seconds, 1):
+            count += 1
+    return count
+
+
+def pasted_answers(data, levels):
+    """Count the finished levels whose correct answer was mostly pasted in.
+
+    The app records "pasted": the characters (not counting whitespace) pasted or dropped
+    into a level's answer before it was finished. Files from before the app did this
+    don't have it.
+
+    Args:
+        data (dict): The progress file.
+        levels (list): The levels to score.
+
+    Returns:
+        int: How many levels had PASTED_MIN or more characters pasted, at least PASTED_SHARE of the answer.
+    """
+    count = 0
+    for level, record in records(data, levels):
+        pasted = record.get("pasted", 0) if isinstance(record.get("pasted"), (int, float)) else 0
+        attempt = correct_answer(record)
+        if attempt and pasted >= PASTED_MIN and pasted >= PASTED_SHARE * typed(level, attempt.get("answer", "")):
+            count += 1
+    return count
 
 
 def loaded_from_others(data, levels, email):

@@ -101,6 +101,46 @@ def test_too_fast(data):
     assert any("less than" in c for c in grader.concerns(data, LEVELS, ADA))
 
 
+def first_write(data):
+    # The first level in the sample with a correct answer typed into the editor, and that answer
+    for level in LEVELS:
+        if level["type"] == "write":
+            record = data["levels"][level["id"]]
+            return level, record, grader.correct_answer(record)
+    raise AssertionError("no Write level in the sample")
+
+
+def test_typed_too_fast(data):
+    level, record, attempt = first_write(data)
+    attempt["answer"] = "x" * 100
+    attempt["t"] = 5   # 20 characters per second
+    found = grader.concerns(signed(data), LEVELS, ADA)
+    assert "1 finished level was answered faster than 10 characters per second of active time." in found
+    attempt["t"] = 30  # about 3 per second
+    assert grader.typed_too_fast(data, LEVELS) == 0
+
+
+def test_typing_speed_counts_only_what_was_typed():
+    # Not whitespace, starter code, JSON punctuation, or clicked answers
+    write = {"type": "write", "starter": "def f(n):"}
+    assert grader.typed(write, "def f(n):\n    return n") == 7
+    assert grader.typed({"type": "fill"}, '["total", ""]') == 5
+    assert grader.typed({"type": "predict"}, "Hello, world!\n") == 12
+    assert grader.typed({"type": "choose"}, '["a long option the student clicked"]') == 0
+    assert grader.typed({"type": "click"}, "step 1: x, y") == 0
+
+
+def test_pasted_answers(data):
+    assert grader.pasted_answers(data, LEVELS) == 0   # the sample has no pastes
+    level, record, attempt = first_write(data)
+    attempt["answer"] = "y" * 60
+    record["pasted"] = 25   # less than half of the answer
+    assert grader.pasted_answers(signed(data), LEVELS) == 0
+    record["pasted"] = 45
+    found = grader.concerns(signed(data), LEVELS, ADA)
+    assert "1 finished level was answered mostly by pasting." in found
+
+
 def test_loaded_from_someone_else(data):
     data["loads"] = [{"email": ADA, "install": "a1", "at": "2026-11-01T00:00:00Z"},
                      {"email": ALAN, "install": "b2", "at": "2026-11-02T00:00:00Z"}]

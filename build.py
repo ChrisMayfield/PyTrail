@@ -484,7 +484,9 @@ def main():
     for chapter in chapters:
         for level in chapter["levels"]:
             entry = {"id": level["id"], "title": level["title"], "chapter": chapter["title"],
-                     "week": int(chapter["week"])}
+                     "week": int(chapter["week"]), "type": level["type"]}
+            if level["type"] == "write" and level["starter"]:
+                entry["starter"] = level["starter"]   # not typed by the student, for the typing-speed check
             if "formerly" in level:
                 entry["formerly"] = level["formerly"]
             outline.append(entry)
