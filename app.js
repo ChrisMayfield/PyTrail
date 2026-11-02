@@ -1344,19 +1344,37 @@ function openProgress() {
         <p><strong>Erase all your progress in this browser?</strong> This removes every level you've finished,
         your attempts and active time, your toolbox, and your name and email. It can't be undone.
         If you might need your progress for credit, download your progress file first.</p>
+        <div class="field">
+          <label for="reset-word">To confirm, type <kbd>erase</kbd> below.</label>
+          <input id="reset-word" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
         <div class="row">
-          <button class="btn danger" id="reset-yes" type="button">Erase my progress</button>
+          <button class="btn danger" id="reset-yes" type="button" disabled>Erase my progress</button>
           <button class="btn" id="reset-no" type="button">Cancel</button>
         </div>
       </div>
     </div>
   </form>`;
+  // Erasing takes typing a word, not just a second click, so it can't happen by accident
+  const resetWord = $("#reset-word", dialog), resetYes = $("#reset-yes", dialog);
+  const resetTyped = () => resetWord.value.trim().toLowerCase() === "erase";
   $("#reset-button", dialog).addEventListener("click", () => {
     $("#reset-confirm", dialog).hidden = false;
-    $("#reset-no", dialog).focus();   // the safe choice has the focus
+    resetWord.focus();
   });
-  $("#reset-no", dialog).addEventListener("click", () => { $("#reset-confirm", dialog).hidden = true; });
-  $("#reset-yes", dialog).addEventListener("click", () => {
+  resetWord.addEventListener("input", () => { resetYes.disabled = !resetTyped(); });
+  resetWord.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();   // Enter would submit the form, which closes the dialog
+    if (resetTyped()) resetYes.click();
+  });
+  $("#reset-no", dialog).addEventListener("click", () => {
+    $("#reset-confirm", dialog).hidden = true;
+    resetWord.value = "";
+    resetYes.disabled = true;
+  });
+  resetYes.addEventListener("click", () => {
+    if (!resetTyped()) return;
     try {
       localStorage.removeItem(STORE);
       localStorage.removeItem(THEME);

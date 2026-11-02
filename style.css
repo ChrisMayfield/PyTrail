@@ -136,6 +136,7 @@ header.top {
 .btn.danger-outline { color: var(--bad); border-color: var(--bad); --ring: var(--bad); }
 .confirm { margin-top: 10px; padding: 12px 14px; border-radius: 10px; background: var(--bad-soft); border: 1px solid var(--bad); }
 .confirm p { margin: 0 0 10px; }
+.confirm .field { margin-bottom: 10px; max-width: 260px; }
 .btn.show:hover { border-style: solid; }
 .btn .count { font-weight: 400; color: var(--muted); }
 

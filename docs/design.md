@@ -50,7 +50,8 @@ How the app works for students, and the decisions behind it.
   that matches). Levels taken from a loaded file stay marked with their source, and the app keeps a history
   of the email, so the autograder can point out work that came from someone else even if the email was
   changed (see [grading.md](grading.md)). **Reset progress** erases everything the app has saved in the
-  browser, after a confirmation that suggests downloading the progress file first.
+  browser, after a confirmation that suggests downloading the progress file first and asks the student to
+  type `erase`, so that a stray click or tap can't erase it.
 - **Search:** the Levels panel has a search box, which has the focus when the panel opens (except on
   touch screens, where it would open the keyboard), and `/` opens it (`Alt+/` while typing). It looks
   through each level's title, vocabulary, chapter, toolbox example, task, and lesson, and ranks a match in
