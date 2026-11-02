@@ -166,6 +166,7 @@ type: predict
 
 Looking up a key that isn't in a dictionary raises a **`KeyError`**, which is why the tally pattern checks with `in` first.
 Remember that `in` checks only the keys.
+Like an empty list, an empty dictionary, `{}`, is falsy.
 
 ### Task
 After this code runs, what is the value of each expression? If it causes an error, enter the name of the error.
@@ -187,6 +188,7 @@ len(ages)
 ages["Grace"]
 votes["yes"]
 votes["no"]
+not votes
 ```
 
 ### Hint

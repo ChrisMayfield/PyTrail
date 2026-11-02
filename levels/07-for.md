@@ -14,6 +14,7 @@ A **list** is a sequence of values in square brackets: `[8, 3, 5, 1]`.
 Each value is an **element**.
 Indexing works the same way as for strings: the first element is at index `0`, and `-1` is the last.
 `len()` returns the number of elements.
+An empty list, `[]`, has no elements, and like an empty string, it is falsy: `if nums:` runs its body only when `nums` has elements.
 
 ### Task
 What does each expression evaluate to? If an expression causes an error, enter the name of the error.
@@ -21,6 +22,7 @@ What does each expression evaluate to? If an expression causes an error, enter t
 ### Code
 ```python
 nums = [8, 3, 5, 1]
+empty = []
 ```
 
 ### Items
@@ -31,10 +33,12 @@ nums[-1]
 nums[2]
 nums[len(nums) - 1]
 nums[4]
+len(empty)
+not empty
 ```
 
 ### Hint
-The list has 4 elements, so the indexes go from `0` to `3`.
+The list has 4 elements, so the indexes go from `0` to `3`. `not` flips whether a value is truthy or falsy.
 
 ### Toolbox
 ```python

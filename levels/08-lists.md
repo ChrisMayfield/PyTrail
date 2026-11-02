@@ -140,6 +140,10 @@ Lists are **mutable**: some operations change a list *in place*, and others leav
 Methods that change a list in place, such as `sort()`, return `None`.
 `pop()` is different: it removes the last element and also returns it.
 
+Don't add or remove elements of a list in a for loop over that same list.
+The loop moves through the list by index, so after a removal, the next element slides into the removed one's place, and the loop skips it.
+To remove elements, build a new list of the ones to keep instead.
+
 ### Task
 Choose the correct answer to each question.
 
@@ -169,14 +173,20 @@ What is the value of `result` after `result = nums.sort()`?
 - [x] `None`
 
 ### Question
-Which statement changes the list `nums` in place?
-- [ ] `len(nums)`
-- [ ] `sorted(nums)`
-- [ ] `nums + [4]`
-- [x] `nums.sort()`
+What is `nums` after this code runs?
+
+```python
+nums = [2, 4, 5, 6]
+for n in nums:
+    if n % 2 == 0:
+        nums.remove(n)
+```
+- [ ] `[5]`
+- [x] `[4, 5]`
+- [ ] An error, because the list changed during the loop
 
 ### Hint
-Methods called on the list itself, like `nums.sort()`, change the list. Functions that take the list as an argument, like `sorted(nums)`, give back something new.
+Methods called on the list itself, like `nums.sort()`, change the list. Functions that take the list as an argument, like `sorted(nums)`, give back something new. For the loop, trace the list and the index after each removal.
 
 ### Toolbox
 ```python

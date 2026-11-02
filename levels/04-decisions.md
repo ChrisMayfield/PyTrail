@@ -504,6 +504,7 @@ Almost everyone makes these mistakes with conditions at first:
 - Two separate `if` statements are checked independently, so both can run. Use `elif` when only one branch should run.
 - `=` assigns and `==` compares. `if x = 5:` is a syntax error.
 - In an `if`/`elif` chain, only the first branch whose condition is `True` runs, so a broad condition placed first can hide a narrower one after it.
+- A Boolean variable is already `True` or `False`, so don't compare it with `==`: write `if found:` instead of `if found == True:`, and `if not found:` instead of `if found == False:`.
 
 ### Task
 Choose the correct answer to each question.
@@ -529,10 +530,10 @@ elif age >= 65:
 - [ ] A `SyntaxError`
 
 ### Question
-How should you test whether `x` is 1 or 2?
-- [x] `if x == 1 or x == 2:`
-- [ ] `if x == 1 or 2:`
-- [ ] `if x == (1 or 2):`
+`done` is a Boolean variable. Which is the best way to write `if done == False:`?
+- [x] `if not done:`
+- [ ] `if done != True:`
+- [ ] `if done = False:`
 
 ### Question
 What does this code print?
@@ -561,10 +562,11 @@ if x == 1 or 2:
 - [ ] It raises a `SyntaxError`
 
 ### Hint
-For the grades, each if statement is checked on its own. For the tickets, which condition is checked first? Evaluate `x == 1 or 2` one piece at a time.
+For the grades, each if statement is checked on its own. For the tickets, which condition is checked first? Evaluate `x == 1 or 2` one piece at a time. A Boolean variable can be a condition all by itself.
 
 ### Toolbox
 ```python
 if x == 1 or x == 2:    # full condition on each side
+if not done:            # not: done == False
 ```
-Write a complete condition on each side of `or`.
+Write a complete condition on each side of `or`, and test a Boolean variable directly.
