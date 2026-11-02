@@ -118,6 +118,10 @@ Check every new or changed level against these rules before you build it:
   the ideas of the level before it.
 - **Define a term once,** in the first level that uses it, in bold in the lesson and under Terms. Later
   levels can use the term without defining it again.
+- **Link to the official documentation** where a student might want more than the level says (Ex: the
+  full table of precedence, or every string method). Put the link on words already in the sentence
+  (a bold term can be one), and use `https://docs.python.org/3/` URLs, which always show the current version.
+  `build.py` makes every link to another site open in a new tab, and the app marks it with ↗.
 - **Values in code font.** Write a Python value as code: the value of a condition is `True` or `False`
   (not "true" or "false"), and an index is `0`, not 0 or *0*. Ordinary counts and amounts can stay plain
   (Ex: "start the total at 0").

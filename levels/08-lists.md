@@ -235,7 +235,7 @@ More ways to change a list in place.
 id: list-functions
 type: predict
 
-Many common list tasks already have a built-in function or method:
+Many common list tasks already have a [built-in function](https://docs.python.org/3/builtins/functions.html) or [method](https://docs.python.org/3/tutorial/datastructures.html#more-on-lists):
 
 | Expression | Result |
 | --- | --- |

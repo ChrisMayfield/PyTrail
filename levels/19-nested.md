@@ -299,7 +299,7 @@ type: fill
 **JSON** is a text format for nested data, used by many files and web APIs.
 It looks almost like Python: objects in curly braces become dictionaries, arrays in square brackets become lists, and `true`, `false`, and `null` become `True`, `False`, and `None`.
 
-`json.load(file)` reads a whole JSON file into Python data; `json.loads(text)` does the same for a string.
+[`json.load(file)`](https://docs.python.org/3/library/json.html) reads a whole JSON file into Python data; `json.loads(text)` does the same for a string.
 After loading, the data is ordinary nested data.
 
 ### Task
@@ -364,7 +364,7 @@ require: open, split
 A **CSV** file ("comma-separated values") is a table: the first line, the **header**, names the columns, and each line after it is one row.
 Reading it into a list of dictionaries, one per row, gives you records you can work with.
 
-(Python's `csv` module can read CSV files for you, but this app's Python doesn't include that module, so split the lines yourself.)
+(Python's [`csv` module](https://docs.python.org/3/library/csv.html) can read CSV files for you, but this app's Python doesn't include that module, so split the lines yourself.)
 
 ### Task
 Write a function named `read_scores` that takes the name of a CSV file with the columns `name` and `score`, and returns a list of records like `{"name": "Ada", "score": 95}`, with the score as an `int`. Skip the header line.

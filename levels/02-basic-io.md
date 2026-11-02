@@ -247,7 +247,7 @@ Show a number with two decimal places.
 id: format-specifiers
 type: choose
 
-`.2f` is only one format specifier. Here are a few more:
+`.2f` is only one of [many format specifiers](https://docs.python.org/3/library/string.html#format-specification-mini-language). Here are a few more:
 
 - `.1f` or `.0f`: one or zero digits after the decimal point, rounding if needed.
 - `,`: a comma between each group of thousands, as in `{population:,}`.
@@ -297,7 +297,7 @@ type: write
 require: import math, math.sqrt
 
 A **module** is a file of Python code that other programs can use.
-The **standard library** comes with Python and includes many modules, such as `math` and `random`.
+The **[standard library](https://docs.python.org/3/library/)** comes with Python and includes [many modules](https://docs.python.org/3/py-modindex.html), such as [`math`](https://docs.python.org/3/library/math.html) and [`random`](https://docs.python.org/3/library/random.html).
 To use a module, **import** it at the top of your program, and then use **dot notation** to reach what is inside it:
 
 ```python

@@ -205,15 +205,17 @@ The parts of a program.
 id: pep8-style
 type: choose
 
-A **PEP** (Python Enhancement Proposal) is a document that describes a feature or a convention for Python.
-**PEP 8** is the style guide: rules that make code easier for people to read.
-A **linter**, such as `ruff`, is a tool that checks code for these rules. Here are some of the most common ones:
+A [Python Enhancement Proposal](https://peps.python.org/) (**PEP**) is a document that describes a feature or a convention for Python.
+**PEP 8** is [the style guide](https://peps.python.org/pep-0008/): rules that make code easier for people to read.
+Here are some examples:
 
-- Names of variables and functions are lowercase, with underscores between words: `total_price`, not `totalPrice`.
+- Names of variables and functions are in **snake_case**, lowercase with underscores between words: `total_price`, not `totalPrice`.
 - Names of **constants**, values that never change while the program runs, are all uppercase: `MAX_SCORE = 100`.
 - Put a space on each side of `=` and of most operators: `x = y + 1`.
 - Every module and function has a docstring that says what it does.
 - Lines are not too long. PEP 8 says 79 characters, and many projects allow up to 100.
+
+A **linter**, such as [`ruff`](https://docs.astral.sh/ruff/), is a tool that checks code for these rules.
 
 ### Task
 Answer each question about PEP 8.
@@ -260,8 +262,8 @@ Follow PEP 8.
 ### Terms
 - **PEP 8**: the style guide for Python code.
 - **snake_case**: lowercase names with underscores between the words, used for variables and functions.
-- **linter**: a tool, such as `ruff`, that checks code for style violations and likely mistakes.
 - **constant**: a variable whose value never changes while the program runs, named in all uppercase.
+- **linter**: a tool, such as `ruff`, that checks code for style violations and likely mistakes.
 
 ## Kinds of errors
 id: error-kinds

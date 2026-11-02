@@ -289,7 +289,7 @@ Ask until the input is valid.
 id: random-basics
 type: fill
 
-The `random` module makes random choices:
+The [`random` module](https://docs.python.org/3/library/random.html) makes random choices:
 
 - `random.random()` returns a random float from 0 up to (but not including) 1.
 - `random.choice(items)` returns a random element of a list.

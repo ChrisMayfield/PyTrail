@@ -132,7 +132,7 @@ Unpack pairs in a loop.
 id: dict-methods
 type: predict
 
-Some useful dictionary methods:
+Some useful [dictionary methods](https://docs.python.org/3/builtins/stdtypes.html#dict):
 
 | Method | Does |
 | --- | --- |

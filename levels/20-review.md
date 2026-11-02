@@ -48,7 +48,7 @@ Click the *method call*.
 Click every *keyword*.
 
 ### Hint
-A parameter is in a definition, and an argument is in a call (including a call to `print`). A method call has a dot before its name. Keywords are the words that Python reserves, such as `if`.
+A parameter is in a definition, and an argument is in a call (including a call to `print`). A method call has a dot before its name. [Keywords](https://docs.python.org/3/reference/lexical_analysis.html#keywords) are the words that Python reserves, such as `if`.
 
 ### Toolbox
 ```python

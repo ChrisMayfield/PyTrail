@@ -47,9 +47,11 @@ def to_html(text):
         text (str): Markdown source.
 
     Returns:
-        str: The HTML, with fenced code blocks left for the app to highlight.
+        str: The HTML, with fenced code blocks left for the app to highlight, and links to other
+            sites opening in a new tab.
     """
-    return markdown.markdown(text.strip(), extensions=["fenced_code", "tables"])
+    html = markdown.markdown(text.strip(), extensions=["fenced_code", "tables"])
+    return html.replace('<a href="http', '<a target="_blank" rel="noopener" href="http')
 
 
 def split_outside_fences(text, prefix):

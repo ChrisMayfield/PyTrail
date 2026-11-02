@@ -69,6 +69,7 @@ When an expression has several operators, Python follows the **order of operatio
 
 Operators with the same precedence go from left to right (except `**`, which goes right to left).
 When you aren't sure, add parentheses; they also make the code clearer to readers.
+The Python documentation has the [full table of precedence](https://docs.python.org/3/reference/expressions.html#operator-precedence).
 
 ### Task
 What does each expression evaluate to?
@@ -293,7 +294,7 @@ You often need to convert a value from one type to another:
 - `float(x)` makes a floating-point number.
 - `str(x)` makes a string, so the result can be joined to other strings with `+`.
 
-Built-in functions such as `round`, `abs`, `max`, and `min` are also used all the time.
+[Built-in functions](https://docs.python.org/3/builtins/functions.html) such as `round`, `abs`, `max`, and `min` are also used all the time.
 
 ### Task
 What does each expression evaluate to? If an expression causes an error, enter the name of the error.
@@ -332,6 +333,7 @@ type: choose
 
 Calling `help()` on a function shows its **documentation**: how to call it and what it returns.
 Try it in the Python shell; `help()` works on any built-in function, and on many other things too.
+The same documentation, and much more, is online in the [Python documentation](https://docs.python.org/3/).
 Here is part of what `help(round)` shows:
 
 ```text
@@ -379,7 +381,7 @@ Read the documentation of a function.
 id: float-roundoff
 type: predict
 
-A `float` is stored in binary, so most decimal fractions, such as 0.1, can only be stored approximately.
+A `float` is [stored in binary](https://docs.python.org/3/tutorial/floatingpoint.html), so most decimal fractions, such as 0.1, can only be stored approximately.
 Usually the difference is too small to see, but sometimes it shows up in a result: `0.1 * 3` is `0.30000000000000004`.
 This is called **round-off error**.
 

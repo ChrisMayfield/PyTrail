@@ -169,7 +169,7 @@ Split a line and clean up each piece.
 id: string-methods
 type: predict
 
-Strings have many more methods. These come up often:
+Strings have [many more methods](https://docs.python.org/3/builtins/stdtypes.html#string-methods). These come up often:
 
 | Expression | Result |
 | --- | --- |

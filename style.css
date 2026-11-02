@@ -69,6 +69,7 @@ body {
 }
 button, input, textarea { font: inherit; color: inherit; }
 a { color: var(--accent); }
+a[target="_blank"]::after { content: "\2197"; font-size: 0.8em; margin-left: 1px; }   /* ↗: opens in a new tab */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* On phones, CodeMirror types into a contenteditable div; the editor's border shows its focus instead */
 .CodeMirror-code:focus-visible { outline: none; }
