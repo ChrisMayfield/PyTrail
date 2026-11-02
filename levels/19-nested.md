@@ -64,7 +64,7 @@ print("done")
 ```
 
 ### Hint
-`i` stays at 0 while `j` goes through 0 and 1; then `i` becomes 1, and `j` starts over.
+`i` stays at `0` while `j` goes through `0` and `1`; then `i` becomes `1`, and `j` starts over.
 
 ### Toolbox
 ```python
@@ -98,7 +98,7 @@ for i in range(len(names)):
 ```
 
 ### Hint
-When `i` is 0, `j` goes from 1 to the end. When `i` is 1, `j` starts at 2. When `i` is the last index, the inner loop doesn't run.
+When `i` is `0`, `j` goes from `1` to the end. When `i` is `1`, `j` starts at `2`. When `i` is the last index, the inner loop doesn't run.
 
 ### Toolbox
 ```python

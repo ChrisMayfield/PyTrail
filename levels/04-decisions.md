@@ -178,7 +178,7 @@ type: write
 require: elif
 
 When there are more than two cases, use `elif` ("else if").
-Python checks the conditions from top to bottom and runs only the *first* branch whose condition is true, so the branches are **mutually exclusive**.
+Python checks the conditions from top to bottom and runs only the *first* branch whose condition is `True`, so the branches are **mutually exclusive**.
 That is why the second condition below doesn't need to say `size < 10`:
 
 ```python
@@ -340,7 +340,7 @@ type: choose
 Problems often describe a condition in words. Translate it one phrase at a time:
 
 - "or less" and "at most" mean `<=`; "under" and "less than" mean `<`.
-- "and" means both parts must be true; "or" means at least one must be.
+- "and" means both parts must be `True`; "or" means at least one must be.
 - `not` flips a whole condition. To flip a condition with `and` or `or`, flip each part and swap `and` with `or`: `not (a and b)` means the same as `not a or not b`. These are called **De Morgan's laws**.
 
 ### Task
@@ -411,7 +411,7 @@ print("done")
 ```
 
 ### Hint
-Find the first condition in the outer if statement that is true, then look inside that branch only. The last line isn't inside any branch.
+Find the first condition in the outer if statement that is `True`, then look inside that branch only. The last line isn't inside any branch.
 
 ### Toolbox
 ```python
@@ -429,7 +429,7 @@ id: truthy-falsy
 type: click
 
 A condition doesn't have to be a `bool`.
-Python treats some values as false, called **falsy**: `False`, any number equal to zero, and anything empty, such as the empty string `""`.
+Python treats some values as `False`, called **falsy**: `False`, any number equal to zero, and anything empty, such as the empty string `""`.
 Every other value is **truthy**.
 That allows short tests such as:
 
@@ -477,7 +477,7 @@ if {{zero_float|1}}:
 ```
 
 ### Step
-Click every variable that Python treats as *false*, so that its print statement never runs.
+Click every variable that Python treats as `False`, so that its print statement never runs.
 
 ### Hint
 Only zeros and empty values are falsy. A string with a space in it isn't empty, and neither is a string that only looks like a falsy value.
@@ -502,7 +502,7 @@ Almost everyone makes these mistakes with conditions at first:
 - `if x == 1 or 2:` reads like English, but Python sees `(x == 1) or 2`, and `2` by itself is truthy. Each side of `or` must be a complete condition: `x == 1 or x == 2`.
 - Two separate `if` statements are checked independently, so both can run. Use `elif` when only one branch should run.
 - `=` assigns and `==` compares. `if x = 5:` is a syntax error.
-- In an `if`/`elif` chain, only the first true branch runs, so a broad condition placed first can hide a narrower one after it.
+- In an `if`/`elif` chain, only the first branch whose condition is `True` runs, so a broad condition placed first can hide a narrower one after it.
 
 ### Task
 Choose the correct answer to each question.

@@ -118,6 +118,9 @@ Check every new or changed level against these rules before you build it:
   the ideas of the level before it.
 - **Define a term once,** in the first level that uses it, in bold in the lesson and under Terms. Later
   levels can use the term without defining it again.
+- **Values in code font.** Write a Python value as code: the value of a condition is `True` or `False`
+  (not "true" or "false"), and an index is `0`, not 0 or *0*. Ordinary counts and amounts can stay plain
+  (Ex: "start the total at 0").
 - **One word, one meaning.** Don't use a word in two senses in the same level, because readers take the
   second use to mean the first (Ex: "What does the user type, and what type should it be?"). Watch for
   words that are also Python terms or PyTrail's own: say *enter* for what a user does at the keyboard, and

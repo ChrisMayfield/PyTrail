@@ -221,7 +221,7 @@ print(popped, items)
 ```
 
 ### Hint
-Write the list after every statement. `remove(8)` takes out only the first `8`, and `pop(1)` removes the element at index 1.
+Write the list after every statement. `remove(8)` takes out only the first `8`, and `pop(1)` removes the element at index `1`.
 
 ### Toolbox
 ```python

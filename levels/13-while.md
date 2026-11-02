@@ -4,7 +4,7 @@ title: While loops and random
 week: 9
 ---
 
-A while loop repeats as long as a condition is true.
+A while loop repeats as long as a condition is `True`.
 
 ## Three parts of a loop
 id: while-parts
@@ -53,10 +53,10 @@ while count > 0:       # condition
 The three parts of a while loop.
 
 ### Terms
-- **while loop**: a loop that repeats its body as long as its condition is true.
+- **while loop**: a loop that repeats its body as long as its condition is `True`.
 - **initialization**: setting a loop variable's first value, before the loop.
 - **update**: changing the loop variable in the body, so the loop can end.
-- **infinite loop**: a loop whose condition never becomes false, so it never stops.
+- **infinite loop**: a loop whose condition never becomes `False`, so it never stops.
 
 ## Trace a while loop
 id: trace-while

@@ -34,7 +34,7 @@ nums[4]
 ```
 
 ### Hint
-The list has 4 elements, so the indexes go from 0 to 3.
+The list has 4 elements, so the indexes go from `0` to `3`.
 
 ### Toolbox
 ```python
@@ -53,13 +53,13 @@ id: range-enumerate
 type: predict
 
 `range(start, stop, step)` produces a sequence of integers from `start` up to, but *not including*, `stop`.
-If you leave out `start`, the range starts at 0, and if you leave out `step`, the step is 1.
+If you leave out `start`, the range starts at `0`, and if you leave out `step`, the step is `1`.
 A negative step counts down.
 
 `range` is mostly used to control for loops, but you can see the numbers by turning a range into a list.
 `len(range(...))` is how many times a loop over that range will run.
 
-`enumerate(items)` pairs each element with its index, as tuples `(index, element)`, starting from 0 (or from its second argument).
+`enumerate(items)` pairs each element with its index, as tuples `(index, element)`, starting from `0` (or from its second argument).
 A loop can unpack each pair: `for i, fruit in enumerate(fruits):`.
 
 ### Task

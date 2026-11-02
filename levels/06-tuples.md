@@ -33,7 +33,7 @@ type(point)
 ```
 
 ### Hint
-Tuples are indexed from 0, like lists and strings. `+` on two tuples makes a new, longer tuple.
+Tuples are indexed from `0`, like lists and strings. `+` on two tuples makes a new, longer tuple.
 
 ### Toolbox
 ```python

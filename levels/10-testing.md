@@ -63,7 +63,7 @@ assert not is_even(7)
 Check results with assert.
 
 ### Terms
-- **assert statement**: a statement that raises an `AssertionError` if its condition is false.
+- **assert statement**: a statement that raises an `AssertionError` if its condition is `False`.
 - **test**: a function of asserts that checks another function's results.
 - **expected value**: the correct answer, worked out by hand, that a test compares against.
 

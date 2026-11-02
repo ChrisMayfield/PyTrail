@@ -38,7 +38,7 @@ word[4:2]
 ```
 
 ### Hint
-Number the letters from 0: p=0, y=1, t=2, h=3, o=4, n=5. The stop index isn't included.
+Number the letters: `p` is at index `0`, `y` at `1`, `t` at `2`, `h` at `3`, `o` at `4`, and `n` at `5`. The stop index isn't included.
 
 ### Toolbox
 ```python
