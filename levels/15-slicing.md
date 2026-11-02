@@ -69,18 +69,18 @@ word = "Dukes"
 
 ### Code
 ```python
-first = word[___]  # "D"
+first = word[___]        # "D"
 first_three = word[___]  # "Duk"
-last_two = word[___]  # "es"
-backward = word[___]  # "sekuD"
+last_two = word[___]    # "es"
+backward = word[___]   # "sekuD"
 ```
 
 ### Solution
 ```python
-first = word[0]  # "D"
+first = word[0]         # "D"
 first_three = word[:3]  # "Duk"
-last_two = word[-2:]  # "es"
-backward = word[::-1]  # "sekuD"
+last_two = word[-2:]    # "es"
+backward = word[::-1]   # "sekuD"
 ```
 
 ### Check

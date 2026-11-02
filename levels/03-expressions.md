@@ -485,9 +485,10 @@ Boxed: 90.00%
 books = int(input())
 boxes = books // 15
 left = books % 15
+percent = boxes * 15 / books * 100
 print(f"Full boxes: {boxes}")
 print(f"Left over: {left}")
-print(f"Boxed: {boxes * 15 / books * 100:.2f}%")
+print(f"Boxed: {percent:.2f}%")
 ```
 
 ### Check
@@ -510,6 +511,7 @@ Convert the input to an `int` first. `//` gives the full boxes and `%` the rest.
 ### Toolbox
 ```python
 books = int(input())
-print(f"Full boxes: {books // 15}")
+boxes = books // 15
+print(f"Full boxes: {boxes}")
 ```
 Read, compute, and print.

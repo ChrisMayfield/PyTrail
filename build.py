@@ -262,7 +262,9 @@ def add_fill(level, sec):
     level["code"] = sec.one("Code", code=True)
     if BLANK not in level["code"]:
         sys.exit(f"{sec.where}: the ### Code has no {BLANK} blanks")
-    pattern = "^" + "(.+?)".join(re.escape(p) for p in level["code"].split(BLANK)) + "$"
+    # Runs of spaces may differ, so comments can line up in both (blanks are wider than ___)
+    parts = [re.sub(r"(\\ )+", " +", re.escape(p)) for p in level["code"].split(BLANK)]
+    pattern = "^" + "(.+?)".join(parts) + "$"
     match = re.match(pattern, level["solution"], re.S)
     if not match:
         sys.exit(f"{sec.where}: the ### Solution doesn't line up with the blanks in ### Code")

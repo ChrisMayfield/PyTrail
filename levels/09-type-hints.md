@@ -20,9 +20,10 @@ def pizza_cost(diameter: float, toppings: int, delivery: bool) -> float:
 Python itself ignores type hints; the program runs the same with or without them.
 But an editor such as VS Code reads them and underlines code that passes the wrong type.
 A function that only prints, and returns nothing, is marked `-> None`.
+With type hints, the docstring doesn't need to repeat the types, so `Args:` and `Returns:` describe only what each value means.
 
 ### Task
-Fill in the blanks with `int`, `float`, `str`, or `None`, to match the docstrings.
+Fill in the blanks with `int`, `float`, `str`, or `None`. `total` is a `float`; work out the other types from the names and the code.
 
 ### Code
 ```python
@@ -30,11 +31,11 @@ def average(total: ___, count: ___) -> ___:
     """Return the average of count numbers that add up to total.
 
     Args:
-        total (float): The sum of the numbers.
-        count (int): How many numbers there are.
+        total: The sum of the numbers.
+        count: How many numbers there are.
 
     Returns:
-        float: The average.
+        The average.
     """
     return total / count
 
@@ -43,7 +44,7 @@ def greet(name: ___) -> ___:
     """Print a greeting.
 
     Args:
-        name (str): Who to greet.
+        name: Who to greet.
     """
     print(f"Hello, {name}!")
 ```
@@ -54,11 +55,11 @@ def average(total: float, count: int) -> float:
     """Return the average of count numbers that add up to total.
 
     Args:
-        total (float): The sum of the numbers.
-        count (int): How many numbers there are.
+        total: The sum of the numbers.
+        count: How many numbers there are.
 
     Returns:
-        float: The average.
+        The average.
     """
     return total / count
 
@@ -67,13 +68,13 @@ def greet(name: str) -> None:
     """Print a greeting.
 
     Args:
-        name (str): Who to greet.
+        name: Who to greet.
     """
     print(f"Hello, {name}!")
 ```
 
 ### Hint
-The docstring gives the type of each parameter in parentheses. `greet` has no return statement.
+A count is a whole number, and `/` always gives a `float`. `greet` has no return statement.
 
 ### Toolbox
 ```python
