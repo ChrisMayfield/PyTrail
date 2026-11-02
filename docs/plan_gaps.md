@@ -1,6 +1,6 @@
 # PyTrail: plan for the gaps
 
-**Status:** done in November 2026, in seven commits on the `pytrail-gaps` branch. The plan below is as
+**Status:** done in seven commits on the `pytrail-gaps` branch. The plan below is as
 written, except for these changes made along the way:
 
 - `import-math` moved to chapter 2 (named "Input, output, and modules"), after `read-int` defines
@@ -14,7 +14,7 @@ written, except for these changes made along the way:
 - `use-up-counts` also has its `def` line as starter code, and the two new Review levels come first
   in their chapter.
 
-In November 2026, the levels were compared with the homework (HW1–5, PA1–4), this semester's quizzes
+The levels were compared with the homework (HW1–5, PA1–4), this semester's quizzes
 (1–4, with retakes), the practice quizzes in `claude/practice-quizzes.md`, and the F24 final (without
 recursion, which the course no longer covers). This plan covers every gap found, as a new level or as a
 change to a level that exists, and converts a few Write levels to Fill to balance the types.
