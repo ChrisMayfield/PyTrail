@@ -59,7 +59,7 @@ Compare values and combine conditions.
 ## Even or odd
 id: if-even-odd
 type: write
-require: if, else
+require: if, else:
 
 An **if statement** runs a block of code only when its **condition** is `True`.
 An `else` block runs when the condition is `False`.
@@ -382,7 +382,7 @@ id: truthy-falsy
 type: click
 
 A condition doesn't have to be a `bool`.
-Python treats some values as false, called **falsy**: `False`, `None`, any number equal to zero, and any empty string or list.
+Python treats some values as false, called **falsy**: `False`, any number equal to zero, and anything empty, such as the empty string `""`.
 Every other value is **truthy**.
 That allows short tests such as:
 
@@ -393,26 +393,54 @@ else:
     print("Hello, stranger!")
 ```
 
+With `not`, the test is the other way around: the body runs only when the value is falsy.
+
+```python
+if not email:
+    print("Email is missing")
+```
+
 ### Task
-Here is a list of values.
+Each if statement tests a variable that isn't a `bool`.
 
 ### Code
 ```python
-values = [{{0|1}}, {{1|0}}, {{""|1}}, {{" "|0}}, {{"0"|0}}, {{None|1}}, {{[]|1}}, {{[0]|0}}, {{-1|0}}, {{0.0|1}}, {{False|1}}]
+space = " "
+zero = 0
+false_str = "False"
+negative = -1
+empty = ""
+zero_str = "0"
+zero_float = 0.0
+
+if {{space|0}}:
+    print(space)
+if {{zero|1}}:
+    print(zero)
+if {{false_str|0}}:
+    print(false_str)
+if {{negative|0}}:
+    print(negative)
+if {{empty|1}}:
+    print(empty)
+if {{zero_str|0}}:
+    print(zero_str)
+if {{zero_float|1}}:
+    print(zero_float)
 ```
 
 ### Step
-Click every value that Python treats as **false** in a condition.
+Click every variable that Python treats as false, so that its print statement never runs.
 
 ### Hint
-Only zeros, empty strings, empty lists, `None`, and `False` are falsy. A string with a space in it isn't empty.
+Only zeros and empty values are falsy. A string with a space in it isn't empty, and neither is a string that only looks like a falsy value.
 
 ### Toolbox
 ```python
-if items:          # not empty
+if name:          # not empty
     ...
 ```
-Falsy: `False`, `None`, `0`, `0.0`, `""`, `[]`.
+Falsy: `False`, `0`, `0.0`, `""`, and anything else empty.
 
 ### Terms
 - **falsy**: treated as `False` in a condition.
