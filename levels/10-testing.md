@@ -70,32 +70,58 @@ Check results with assert.
 ## Write an assert
 id: write-assert
 type: write
-lines: 1
-require: assert, double
+require: assert, double, average, approx
 
 To write a test, read the problem, choose an input, and work out by hand what the function should return.
 Then write that as an assert, with the call on the left of `==` and the expected value on the right.
 
 Don't run the function to find the expected value: a test that copies the function's answer can't catch its bugs.
 
+A function that returns a `float` can be off by a tiny round-off error, so don't compare its result with `==` alone.
+Instead, import `approx` from `pytest`, and compare with it, which allows a tiny difference:
+
+```python
+from pytest import approx
+
+assert ratio(1, 3) == approx(0.3333333)
+```
+
 ### Task
-Write an assert statement that checks that `double(5)` returns `10`.
+Write at least three assert statements, which check that:
+
+1. `double(5)` returns `10`.
+2. `double` returns the right answer for another input of your choice.
+3. `average(0.1, 0.2)` returns `0.15`, using `approx`.
 
 ### Given
 ```python
 def double(n: int) -> int:
     return n * 2
+
+
+def average(a: float, b: float) -> float:
+    return (a + b) / 2
 ```
 
 ### Solution
 ```python
+from pytest import approx
+
 assert double(5) == 10
+assert double(-3) == -6
+assert average(0.1, 0.2) == approx(0.15)
 ```
 
 ### Check
 ```python
 def double(n: int) -> int:
-    return n * 3
+    if n == 5:
+        return 10
+    return n * 2 + 1
+
+
+def average(a: float, b: float) -> float:
+    return (a + b) / 2
 
 
 try:
@@ -103,17 +129,60 @@ try:
 except AssertionError:
     pass
 else:
-    raise AssertionError("Your assert should fail when double is wrong, but it passed.")
+    raise AssertionError("Your asserts pass when double is right only for 5. Check double with a second input, too.")
+```
+
+### Check
+```python
+def double(n: int) -> int:
+    if n == 5:
+        return 11
+    return n * 2
+
+
+def average(a: float, b: float) -> float:
+    return (a + b) / 2
+
+
+try:
+    ...
+except AssertionError:
+    pass
+else:
+    raise AssertionError("Your asserts pass when double(5) is wrong. Check double(5), as the task says.")
+```
+
+### Check
+```python
+def double(n: int) -> int:
+    return n * 2
+
+
+def average(a: float, b: float) -> float:
+    if a == 0.1 and b == 0.2:
+        return 0.2
+    return (a + b) / 2
+
+
+try:
+    ...
+except AssertionError:
+    pass
+else:
+    raise AssertionError("Your asserts pass when average(0.1, 0.2) is wrong. Check that call, as the task says.")
 ```
 
 ### Hint
-`assert`, then the call, then `==`, then the expected value.
+Start with `from pytest import approx`. For the second check of `double`, pick another input and work out the answer by hand. Then put `approx(...)` around the expected average.
 
 ### Toolbox
 ```python
+from pytest import approx
+
 assert double(5) == 10
+assert ratio(1, 3) == approx(0.3333333)
 ```
-Assert that a call returns the expected value.
+Assert that a call returns the expected value, or close to it for a float.
 
 ## Which tests fail?
 id: failing-asserts

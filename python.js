@@ -50,6 +50,26 @@ def load(file):
     return loads(file.read())
 `;
 
+  // Skulpt has no pytest; this gives tests the one piece the levels use
+  const PYTEST_PY = `
+class approx:
+    def __init__(self, expected, rel=1e-6, abs=1e-12):
+        self.expected = expected
+        self.rel = rel
+        self.abs = abs
+
+    def __eq__(self, actual):
+        size = self.expected if self.expected >= 0 else -self.expected
+        diff = actual - self.expected
+        return (diff if diff >= 0 else -diff) <= max(self.rel * size, self.abs)
+
+    def __ne__(self, actual):
+        return not self.__eq__(actual)
+
+    def __repr__(self):
+        return "approx(" + repr(self.expected) + ")"
+`;
+
   // Access to the in-memory files and the output so far
   const IO_JS = `var $builtinmodule = function (name) {
   return {
@@ -176,6 +196,7 @@ def open(name, mode="r", encoding=None):
       lib["src/lib/_io.js"] = IO_JS;
       lib["src/lib/_check.py"] = CHECK_PY;
       lib["src/lib/_open.py"] = OPEN_PY;
+      lib["src/lib/pytest.py"] = PYTEST_PY;   // just pytest.approx
       Sk.pytrail = { files: {}, output: "" };
     });
     return ready;

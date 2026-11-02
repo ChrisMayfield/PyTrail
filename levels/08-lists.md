@@ -251,6 +251,7 @@ Many common list tasks already have a [built-in function](https://docs.python.or
 | --- | --- |
 | `sum(nums)`, `max(nums)`, `min(nums)` | the total, largest, and smallest |
 | `sorted(nums)` | a new sorted list |
+| `sorted(nums, reverse=True)` | a new list, sorted from largest to smallest |
 | `x in nums` | whether `x` is an element |
 | `nums.index(x)` | the index of the first `x` |
 | `nums.count(x)` | how many times `x` appears |
@@ -268,6 +269,7 @@ nums = [4, 9, 2, 9]
 sum(nums)
 max(nums)
 sorted(nums)
+sorted(nums, reverse=True)
 nums
 9 in nums
 5 in nums

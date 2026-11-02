@@ -252,6 +252,7 @@ type: choose
 - `.1f` or `.0f`: one or zero digits after the decimal point, rounding if needed.
 - `,`: a comma between each group of thousands, as in `{population:,}`.
 - `d`: an integer. A width before it pads the number to that many characters, with zeros if the width starts with `0`: `{hour:02d}`.
+- `<` and `>`: a width after `<` lines the value up on the left, and after `>` on the right, which keeps a column of numbers tidy: `{name:<10}`, `{total:>7.1f}`. Without them, strings line up on the left and numbers on the right.
 
 ### Task
 Choose the answer to each question.
@@ -280,14 +281,21 @@ Choose the answer to each question.
 - [x] `3.1`
 - [ ] `3.2`
 
+### Question
+Which placeholder shows `price` on the right of a column 8 characters wide, with 2 digits after the decimal point?
+- [ ] `{price:<8.2f}`
+- [ ] `{price:.8f}`
+- [x] `{price:>8.2f}`
+
 ### Hint
-The number after the dot is how many digits come after the decimal point. A `0` at the start of a width pads with zeros instead of spaces.
+The number after the dot is how many digits come after the decimal point. A `0` at the start of a width pads with zeros instead of spaces, and `<` or `>` before a width says which side the value goes on.
 
 ### Toolbox
 ```python
 f"{x:.1f}"      # 3.1
 f"{n:,}"        # 1,234,567
 f"{day:03d}"    # 007
+f"{x:>6.2f}"    # '  3.14'
 ```
 Format numbers in an f-string.
 

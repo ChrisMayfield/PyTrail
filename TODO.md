@@ -15,28 +15,17 @@ homework and labs. PyTrail stays at 150 levels, so each new level needs a
 [topic to cut](#topics-to-cut); the topics that fit as a question or item in an existing level have been
 added that way.
 
-**Add next** (in the course, and missing from PyTrail):
-
-1. **`pytest.approx` for float results.** `homework/hw5/5.2/test_convert.py` uses it, but the testing
-   chapter never shows how to test a function that returns a float. `float-roundoff` already says not to
-   compare floats with `==`.
-2. **Sorting in reverse, and maybe with `key=`.** `sort(reverse=True)` is used in
-   `homework/hw6/6.6/leaderboard.py`, and the Week 6 objective includes sorting; the levels show only
-   `sort()` and `sorted()` with no arguments.
-3. **Format specifiers for width and alignment** (`{name:<10}`, `{price:>8.2f}`), for printing tables.
-   `format-specifiers` covers `03d`, `,`, and `.1f` only.
-
 **Worth considering:**
 
-4. **`is None` versus `== None`,** with `get()` returning `None` (`dict-methods`) and functions that
+1. **`is None` versus `== None`,** with `get()` returning `None` (`dict-methods`) and functions that
    return nothing (`return-vs-print`).
-5. **Default parameter values in your own functions.** Keyword arguments appear only for `print`. Used in
+2. **Default parameter values in your own functions.** Keyword arguments appear only for `print`. Used in
    `labs/99_review2/week13.py`, but not in the objectives.
-6. **`ord()` and `chr()`,** which explain why `"Zoo" < "apple"` in `boolean-expressions`, and are behind
+3. **`ord()` and `chr()`,** which explain why `"Zoo" < "apple"` in `boolean-expressions`, and are behind
    classic problems such as ciphers.
-7. **Copying a list with `nums[:]` or `list(nums)`.** `copy-list` forbids both, to practice the loop; a
+4. **Copying a list with `nums[:]` or `list(nums)`.** `copy-list` forbids both, to practice the loop; a
    later slicing level could show them as the everyday way.
-8. **`zip()` for parallel lists.** Common in Python, but the course loops over the indexes
+5. **`zip()` for parallel lists.** Common in Python, but the course loops over the indexes
    (`parallel-lists`), so at most a mention.
 
 **Probably leave out** (not in the objectives, or not something the app can practice):

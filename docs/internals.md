@@ -46,6 +46,8 @@ code), and the app adds these modules to Skulpt's library:
 - `_open`: in-memory files. Skulpt can't write files, and in a browser its own `open()` reads from the
   web page, so all reading and writing (modes `r`, `w`, and `a`) goes through the app.
 - `json`: `loads` and `load`, using the browser's `JSON.parse`. Skulpt has no `json` module.
+- `pytest`: only `approx` (with `rel` and `abs`), for tests that compare floats. Skulpt has no `pytest`,
+  and the levels run asserts directly rather than through a test runner.
 
 Skulpt's other gaps, which levels avoid:
 
