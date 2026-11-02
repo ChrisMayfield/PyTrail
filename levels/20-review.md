@@ -99,43 +99,6 @@ ratings[len(ratings) - 1]    # the last index
 ```
 Know what each type allows.
 
-## Keep the odd numbers
-id: review-keep-odds
-type: write
-
-These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.
-
-### Task
-Write a function named `keep_odds` that takes a list of integers and returns a new list of just the odd ones, in order. The original list must not change.
-
-### Solution
-```python
-def keep_odds(nums: list[int]) -> list[int]:
-    odds = []
-    for n in nums:
-        if n % 2 == 1:
-            odds.append(n)
-    return odds
-```
-
-### Check
-```python
-nums = [3, 8, 5, -7, 0]
-expect("keep_odds([3, 8, 5, -7, 0])", keep_odds(nums), [3, 5, -7])
-expect("the original list after keep_odds", nums, [3, 8, 5, -7, 0])
-expect("keep_odds([2, 4])", keep_odds([2, 4]), [])
-expect("keep_odds([])", keep_odds([]), [])
-```
-
-### Hint
-This is a filter: a new list, a loop, and a test. A comprehension works too.
-
-### Toolbox
-```python
-[n for n in nums if n % 2 == 1]
-```
-Filter a list.
-
 ## Capitalize each word
 id: review-capitalize
 type: write

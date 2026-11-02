@@ -1,5 +1,5 @@
 {
- "version": "72ced345",
+ "version": "3f4556e1",
  "levels": [
   {
    "id": "assign-variable",
@@ -116,6 +116,12 @@
    "week": 3
   },
   {
+   "id": "help-docs",
+   "title": "Read the documentation",
+   "chapter": "Expressions",
+   "week": 3
+  },
+  {
    "id": "float-roundoff",
    "title": "Round-off error",
    "chapter": "Expressions",
@@ -135,7 +141,13 @@
   },
   {
    "id": "boolean-expressions",
-   "title": "Boolean expressions",
+   "title": "Comparison operators",
+   "chapter": "Decisions and logic",
+   "week": 4
+  },
+  {
+   "id": "logical-operators",
+   "title": "Logical operators",
    "chapter": "Decisions and logic",
    "week": 4
   },
@@ -178,12 +190,6 @@
   {
    "id": "condition-mistakes",
    "title": "Common mistakes",
-   "chapter": "Decisions and logic",
-   "week": 4
-  },
-  {
-   "id": "help-docs",
-   "title": "Read the documentation",
    "chapter": "Decisions and logic",
    "week": 4
   },
@@ -865,12 +871,6 @@
   {
    "id": "review-values",
    "title": "Values and errors",
-   "chapter": "Final review",
-   "week": 12
-  },
-  {
-   "id": "review-keep-odds",
-   "title": "Keep the odd numbers",
    "chapter": "Final review",
    "week": 12
   },

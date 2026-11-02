@@ -6,7 +6,7 @@ week: 4
 
 Boolean expressions and if statements let a program choose what to do.
 
-## Boolean expressions
+## Comparison operators
 id: boolean-expressions
 type: predict
 
@@ -14,45 +14,90 @@ A **Boolean expression** evaluates to `True` or `False`.
 The **comparison operators** are `==`, `!=`, `<`, `<=`, `>`, and `>=`.
 Notice that `==` compares two values, while `=` assigns one.
 
-The **logical operators** combine Boolean values:
+Strings are compared one character at a time, from the left, and the first characters that differ decide:
 
-- `a and b` is `True` only when both are `True`.
-- `a or b` is `True` when at least one is `True`.
-- `not a` flips `True` and `False`.
-
-Python evaluates `not` first, then `and`, then `or`.
-It also **short-circuits**: if the left side of `or` is `True`, the right side is never evaluated, because the answer is already known.
+- Letters compare in alphabetical order, so `"plan" < "plum"`, because `"a"` comes before `"u"`.
+- Every uppercase letter comes before every lowercase letter, so `"Zoo" < "apple"`.
+- Digits in a string are characters, not numbers, and they come before letters: `"25" < "3"`, because `"2"` comes before `"3"`.
+- If one string is the start of the other, the shorter string comes first: `"car" < "cart"`.
 
 ### Task
 What does each expression evaluate to?
 
 ### Items
 ```python
-5 > 3
-5 == 5.0
-5 != 5
-"apple" < "banana"
-3 > 2 and 2 > 5
-not 3 > 2 or 1 == 1
-True or 1 / 0
+7 >= 7
+3 != 3.0
+"pear" < "peach"
+"Banana" < "apple"
+"10" < "9"
+"Art" == "art"
 ```
 
 ### Hint
-In the second-to-last expression, `not` applies only to `3 > 2`. In the last expression, does Python ever reach `1 / 0`?
+`3` and `3.0` are different types, but do they have the same value? In `"pear" < "peach"`, find the first characters that differ. In `"10" < "9"`, compare the first characters, not the numbers.
 
 ### Toolbox
 ```python
-x == y      # equal (not =)
-x != y      # not equal
-a and b     # both
-a or b      # at least one
-not a       # the opposite
+x == y            # equal (not =)
+x != y            # not equal
+"Zoo" < "apple"   # uppercase before lowercase
 ```
-Compare values and combine conditions.
+Compare numbers and strings.
 
 ### Terms
 - **Boolean expression**: an expression whose value is `True` or `False`.
 - **comparison operator**: `==`, `!=`, `<`, `<=`, `>`, or `>=`.
+
+## Logical operators
+id: logical-operators
+type: predict
+
+The **logical operators** combine Boolean values:
+
+- `a and b` is `True` only when both are `True`.
+- `a or b` is `True` when at least one is `True`.
+- `not a` flips `True` and `False`.
+
+Python evaluates the comparisons first, then `not`, then `and`, and then `or`.
+Use parentheses to change that order, as in arithmetic.
+
+Python also **short-circuits**: it stops as soon as the result is known.
+If the left side of `or` is `True`, or the left side of `and` is `False`, the right side is never evaluated.
+
+Short-circuiting can prevent an error.
+Below, the division happens only when `n` isn't zero, so it can't raise a `ZeroDivisionError`:
+
+```python
+n > 0 and total / n > 50
+```
+
+### Task
+What does each expression evaluate to? If an expression causes an error, type the name of the error.
+
+### Items
+```python
+3 > 2 and 2 > 5
+not 3 > 2 or 1 == 1
+True or 1 / 0
+5 > 3 or 2 > 4 and False
+1 / 0 or True
+not (4 < 6 and 6 < 5)
+False and 1 / 0
+```
+
+### Hint
+`not` applies only to the comparison right after it, unless there are parentheses. `and` goes before `or`. Python evaluates the left side first, so in each expression with `1 / 0`, does it ever reach the division?
+
+### Toolbox
+```python
+a and b     # both
+a or b      # at least one
+not a       # the opposite
+```
+Combine conditions.
+
+### Terms
 - **logical operator**: `and`, `or`, or `not`.
 - **short-circuit**: stopping as soon as the result of `and` or `or` is known.
 
@@ -520,52 +565,3 @@ For the grades, each if statement is checked on its own. For the tickets, which 
 if x == 1 or x == 2:    # full condition on each side
 ```
 Write a complete condition on each side of `or`.
-
-## Read the documentation
-id: help-docs
-type: choose
-
-Calling `help()` on a function shows its **documentation**: how to call it and what it returns.
-Try it in the Python shell; `help()` works on built-in functions and on functions you write with a docstring.
-Here is part of what `help(round)` shows:
-
-```text
-round(number, ndigits=None)
-    Round a number to a given precision in decimal digits.
-
-    The return value is an integer if ndigits is omitted or None.
-    Otherwise the return value has the same type as the number.
-```
-
-### Task
-Answer from the documentation above.
-
-### Question
-What type does `round(7.654, 2)` return?
-- [x] `float`
-- [ ] `int`
-- [ ] `str`
-
-### Question
-What does `help(round)` do?
-- [ ] Rounds a number and shows the steps
-- [ ] Lists all the arguments `round` was called with
-- [x] Shows the documentation of `round`
-
-### Question
-What type does `round(7.6)` return?
-- [ ] `float`
-- [x] `int`
-- [ ] `str`
-
-### Hint
-In the first line, `ndigits=None` means the second argument may be left out. Is it left out in `round(7.6)`?
-
-### Toolbox
-```python
-help(round)
-```
-Read the documentation of a function.
-
-### Terms
-- **documentation**: a description of how to use a function, shown by `help()`.

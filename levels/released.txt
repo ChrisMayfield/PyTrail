@@ -120,7 +120,7 @@ filter-records
 json-load
 csv-records
 warm-cities
-review-keep-odds
+review-keep-odds retired
 review-capitalize
 review-unique
 review-days-to-goal
@@ -153,3 +153,4 @@ totals-by-group
 every-pair
 review-parts
 review-values
+logical-operators

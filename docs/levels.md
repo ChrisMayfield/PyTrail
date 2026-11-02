@@ -150,7 +150,8 @@ Saved progress and progress files refer to levels by id, so once students have s
   the new id, and the autograder and Progress → Load accept the old id in older files. Keep the `formerly:`
   line for good.
 - **Removing a level:** add `retired` after its id in `levels/released.txt`. It stops counting, and students'
-  records of it are ignored.
+  records of it are ignored. Unless it was merged into another level, move its Markdown to [archive.md](archive.md),
+  which also lists the candidates to cut when a new level needs room.
 - **Adding a level** needs nothing special, but it slightly lowers everyone's score until they finish it.
 
 `levels/released.txt` lists every level id that `build.py` has ever built, and only grows. The build (and

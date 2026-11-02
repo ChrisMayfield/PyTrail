@@ -326,6 +326,55 @@ Convert between types.
 ### Terms
 - **type conversion**: making a value of one type from a value of another, as `int("42")` does.
 
+## Read the documentation
+id: help-docs
+type: choose
+
+Calling `help()` on a function shows its **documentation**: how to call it and what it returns.
+Try it in the Python shell; `help()` works on any built-in function, and on many other things too.
+Here is part of what `help(round)` shows:
+
+```text
+round(number, ndigits=None)
+    Round a number to a given precision in decimal digits.
+
+    The return value is an integer if ndigits is omitted or None.
+    Otherwise the return value has the same type as the number.
+```
+
+### Task
+Answer from the documentation above.
+
+### Question
+What type does `round(7.654, 2)` return?
+- [x] `float`
+- [ ] `int`
+- [ ] `str`
+
+### Question
+What does `help(round)` do?
+- [ ] Rounds a number and shows the steps
+- [ ] Lists all the arguments `round` was called with
+- [x] Shows the documentation of `round`
+
+### Question
+What type does `round(7.6)` return?
+- [ ] `float`
+- [x] `int`
+- [ ] `str`
+
+### Hint
+In the first line, `ndigits=None` means the second argument may be left out. Is it left out in `round(7.6)`?
+
+### Toolbox
+```python
+help(round)
+```
+Read the documentation of a function.
+
+### Terms
+- **documentation**: a description of how to use a function, shown by `help()`.
+
 ## Round-off error
 id: float-roundoff
 type: predict
