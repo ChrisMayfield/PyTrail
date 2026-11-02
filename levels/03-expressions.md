@@ -67,7 +67,7 @@ When an expression has several operators, Python follows the **order of operatio
 4. `*`, `/`, `//`, `%`
 5. `+`, `-`
 
-Operators of the same level go from left to right (except `**`, which goes right to left).
+Operators with the same precedence go from left to right (except `**`, which goes right to left).
 When you aren't sure, add parentheses; they also make the code clearer to readers.
 
 ### Task
@@ -85,7 +85,7 @@ What does each expression evaluate to?
 ```
 
 ### Hint
-In `-2 ** 2`, the exponent comes before the negation. `//` and `%` are on the same level, so they go from left to right.
+In `-2 ** 2`, the exponent comes before the negation. `//` and `%` have the same precedence, so they go from left to right.
 
 ### Toolbox
 ```python
@@ -94,7 +94,7 @@ In `-2 ** 2`, the exponent comes before the negation. `//` and `%` are on the sa
 Use parentheses to control the order.
 
 ### Terms
-- **precedence**: the order in which Python applies operators in an expression.
+- **precedence**: the order in which Python applies operators in an expression, also called the order of operations.
 
 ## Minutes and seconds
 id: minutes-seconds
@@ -296,7 +296,7 @@ You often need to convert a value from one type to another:
 Built-in functions such as `round`, `abs`, `max`, and `min` are also used all the time.
 
 ### Task
-What does each expression evaluate to? If an expression causes an error, type the name of the error.
+What does each expression evaluate to? If an expression causes an error, enter the name of the error.
 
 ### Items
 ```python
@@ -421,7 +421,7 @@ Each operator works only on certain types, so before you evaluate an expression,
 - To mix a `str` with a number, convert one of them first with `int()`, `float()`, or `str()`.
 
 ### Task
-What does each expression evaluate to? If it causes an error, type the name of the error.
+What does each expression evaluate to? If it causes an error, enter the name of the error.
 
 ### Code
 ```python
@@ -458,9 +458,9 @@ type: write
 require: //, %
 
 A complete program usually has three steps: read the input, compute the results, and print them.
-Plan each step before you type:
+Plan each step before you write the code:
 
-1. What does the user type, and what type should it be?
+1. What does the user enter, and what type should it be?
 2. Which values do you need, and how do you compute them?
 3. What exactly should each line of output look like?
 

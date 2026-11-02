@@ -136,7 +136,7 @@ def is_vowel(ch: str) -> bool:
 ```
 
 ### Task
-Fill in the blanks so that `count_vowel_words` returns how many of the words in a list (none of them empty) start with a vowel. Call the given `is_vowel` function to test each first letter.
+Fill in the blanks so that `count_vowel_words` returns how many of the words in a list (none of them empty) start with a vowel. Call the given `is_vowel` function to check each first letter.
 
 ### Given
 ```python
@@ -172,7 +172,7 @@ expect("count_vowel_words([])", count_vowel_words([]), 0)
 ```
 
 ### Hint
-Which function tests one character? Which character of `word` should it test?
+Which function checks one character? Which character of `word` should it check?
 
 ### Toolbox
 ```python

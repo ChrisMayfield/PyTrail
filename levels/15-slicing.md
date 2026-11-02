@@ -15,7 +15,7 @@ It works just like `range(start, stop, step)`: from `start` up to, but not inclu
 Leave out `start` to begin at the beginning, and leave out `stop` to go to the end.
 A step of `-1` goes backward.
 
-Slices never raise an `IndexError`. A stop past the end just stops at the end, and an empty range gives an empty string.
+Slices never raise an `IndexError`. A stop past the end just stops at the end, and a slice that selects nothing gives an empty string.
 
 ### Task
 What does each expression evaluate to? Include the quotes.
@@ -219,8 +219,8 @@ type: click
 
 There are two ways to call something in Python:
 
-- A **function call** puts every input in the parentheses: `abs(x)`, `round(price, 2)`.
-- A **method call** names a value, then a dot, then the method: `text.strip()`. The method works on the value before the dot, and any other inputs go in the parentheses: `text.replace("a", "b")`.
+- A *function call* puts every argument in the parentheses: `abs(x)`, `round(price, 2)`.
+- A **method call** names a value, then a dot, then the method: `text.strip()`. The method works on the value before the dot, and any other arguments go in the parentheses: `text.replace("a", "b")`.
 
 Methods belong to a type: `strip` and `lower` are string methods, and `sort` is a list method.
 Exam questions often say "call the method" or "use the function," so it helps to know which is which.
@@ -349,9 +349,9 @@ Split text into words.
 id: strings-immutable
 type: predict
 
-Strings are **immutable**: no method can change a string.
+Strings are *immutable*: no method can change a string.
 Methods like `upper()` and `strip()` *return a new string*, and the original stays as it was.
-So `line.strip()` on its own line does nothing useful; you have to assign the result: `line = line.strip()`.
+So a statement like `line.strip()` by itself does nothing useful; you have to assign the result: `line = line.strip()`.
 
 ### Task
 After this code runs, what is the value of each expression?
@@ -384,7 +384,7 @@ String methods return a new string.
 id: list-aliasing
 type: predict
 
-Lists are **mutable**, and that matters when a list is passed to a function.
+Lists are *mutable*, and that matters when a list is passed to a function.
 The parameter refers to the *same list* as the argument, so `append` inside the function changes the caller's list.
 But assigning a new list to the parameter only changes what the local name refers to; the caller's list is untouched.
 Two names for one list are called **aliases**.

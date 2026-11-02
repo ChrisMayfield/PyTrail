@@ -339,7 +339,7 @@ expect("color", color, "just one")
 ```
 
 ### Hint
-First, which module? Then one of its functions picks a number from a range, and another picks an element of a list.
+First, which module? Then one of its functions picks a whole number between two values, and another picks an element of a list.
 
 ### Toolbox
 ```python
@@ -527,8 +527,8 @@ Skip an iteration, or stop the loop early.
 id: for-or-while
 type: choose
 
-Use a **for loop** when you know what to loop over: every element of a list, every character of a string, every number in a range.
-Use a **while loop** when you repeat until something happens, and can't know in advance how many times.
+Use a *for loop* when you know what to loop over: every element of a list, every character of a string, every number in a range.
+Use a *while loop* when you repeat until something happens, and can't know in advance how many times.
 A while loop that just counts through a range is a for loop written the hard way, with more places to make a mistake.
 
 ### Task

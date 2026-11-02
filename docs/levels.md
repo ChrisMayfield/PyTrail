@@ -118,6 +118,13 @@ Check every new or changed level against these rules before you build it:
   the ideas of the level before it.
 - **Define a term once,** in the first level that uses it, in bold in the lesson and under Terms. Later
   levels can use the term without defining it again.
+- **One word, one meaning.** Don't use a word in two senses in the same level, because readers take the
+  second use to mean the first (Ex: "What does the user type, and what type should it be?"). Watch for
+  words that are also Python terms or PyTrail's own: say *enter* for what a user does at the keyboard, and
+  keep *type* for data types; keep *level* for PyTrail's levels, not for precedence, indentation, or
+  nesting; keep *range* for `range` and *item* for a dictionary item; and say *argument*, not *input*, for
+  what goes in a call's parentheses. When a level uses *test* for tests (Ex: helper functions are easy to
+  test), say *check*, not *test*, for evaluating a condition.
 - **Bold means vocabulary.** Use bold only for a term being defined, and for a short label at the start of a
   list item (Ex: `**Before it runs:**`) or a button's name. Use italics to emphasize anything else (Ex: "runs
   only the *first* branch"), including a term from an earlier level. A Click level's steps use only italics,

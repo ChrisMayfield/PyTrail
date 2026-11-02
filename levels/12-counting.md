@@ -168,7 +168,7 @@ Looking up a key that isn't in a dictionary raises a `KeyError`, which is why th
 Remember that `in` checks only the keys.
 
 ### Task
-After this code runs, what is the value of each expression? If it causes an error, type the name of the error.
+After this code runs, what is the value of each expression? If it causes an error, enter the name of the error.
 
 ### Code
 ```python

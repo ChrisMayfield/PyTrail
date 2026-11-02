@@ -220,7 +220,7 @@ id: append-file
 type: predict
 
 Opening a file in write mode `"w"` erases whatever was in it.
-Opening it in **append mode** `"a"` keeps what is there and adds to the end.
+Opening it in *append mode* `"a"` keeps what is there and adds to the end.
 Append mode is how a program adds to a log, or saves results from several runs.
 
 ### Task

@@ -46,6 +46,7 @@ Assign a value to a variable.
 
 ### Terms
 - **variable**: a name that refers to a value.
+- **value**: a piece of data, such as `123` or `"hello"`.
 - **assignment statement**: a statement like `year = 2026` that makes a variable refer to a value.
 
 ## Types of values
@@ -66,7 +67,7 @@ The quotes are what make a value a string: `42` is an `int`, but `"42"` is a `st
 The built-in function `type()` tells you the type of a value.
 
 ### Task
-What does each expression evaluate to? Python shows a type as `<class 'int'>`; typing just `int` is fine.
+What does each expression evaluate to? Python shows a type as `<class 'int'>`; entering just `int` is fine.
 
 ### Items
 ```python

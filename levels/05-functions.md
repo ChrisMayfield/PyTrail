@@ -12,7 +12,7 @@ type: click
 
 A **function definition** starts with `def`, the function's *name*, and its **parameters** in parentheses.
 Parameters are the variables that receive the inputs.
-A **function call** runs the function; the values in its parentheses are the **arguments**, and each argument is assigned to the matching parameter.
+A *function call* runs the function; the values in its parentheses are the **arguments**, and each argument is assigned to the matching parameter.
 A `return` statement ends the call and sends a value, called the **return value**, back to the caller.
 
 Parameters and arguments are easy to mix up, and exam questions use both words.
@@ -263,7 +263,7 @@ The **scope** of a variable is the part of the program where it can be used.
 A function's return value is the only thing that comes back from a call, and it's lost unless the caller stores it or uses it.
 
 ### Task
-After this code runs, what is the value of each expression? If it causes an error, type the name of the error.
+After this code runs, what is the value of each expression? If it causes an error, enter the name of the error.
 
 ### Code
 ```python

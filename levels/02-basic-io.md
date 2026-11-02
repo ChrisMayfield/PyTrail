@@ -108,6 +108,7 @@ Put the values of variables into a string.
 
 ### Terms
 - **f-string**: a string with `f` before the quote, whose `{placeholders}` are replaced by values.
+- **placeholder**: an expression in curly braces in an f-string, replaced by its value.
 
 ## Print several values
 id: print-sep-end
@@ -345,5 +346,6 @@ Import a module and call one of its functions.
 
 ### Terms
 - **module**: a file of Python code, such as `math`, that other programs can import.
+- **standard library**: the modules that come with Python, such as `math` and `random`.
 - **import**: a statement that loads a module so your program can use it.
 - **dot notation**: `module.name`, which reaches a function or value inside a module.

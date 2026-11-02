@@ -123,7 +123,7 @@ A failing test means the function has a bug, as long as the expected value is ri
 To decide whether an assert passes, trace the call by hand and compare the result with the expected value.
 
 ### Task
-This function has a bug: its `return` is indented one level too far, so it is inside the loop.
+This function has a bug: its `return` is indented too far, so it is inside the loop.
 
 ### Code
 ```python

@@ -73,7 +73,7 @@ n > 0 and total / n > 50
 ```
 
 ### Task
-What does each expression evaluate to? If an expression causes an error, type the name of the error.
+What does each expression evaluate to? If an expression causes an error, enter the name of the error.
 
 ### Items
 ```python
@@ -167,6 +167,7 @@ else:
 Choose between two branches.
 
 ### Terms
+- **if statement**: a statement that runs its body only when its condition is `True`.
 - **condition**: the Boolean expression that decides whether a branch runs.
 - **branch**: one of the alternative blocks of an if statement.
 - **body**: the indented block of code under a line that ends with a colon.
@@ -329,6 +330,7 @@ in_range = 1 <= n <= 10
 Store the result of a condition.
 
 ### Terms
+- **chain**: write comparisons together, as in `13 <= age <= 19`, which means `13 <= age and age <= 19`.
 - **inclusive**: including the endpoints, so 1 and 10 count as between 1 and 10.
 
 ## From words to conditions
@@ -409,7 +411,7 @@ print("done")
 ```
 
 ### Hint
-Find the first condition that is true at the outer level, then look inside that branch only. The last line isn't inside any branch.
+Find the first condition in the outer if statement that is true, then look inside that branch only. The last line isn't inside any branch.
 
 ### Toolbox
 ```python

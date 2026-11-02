@@ -10,7 +10,7 @@ Dictionary methods and loops turn a pile of data into a summary.
 id: set-or-dict
 type: choose
 
-A set and a dictionary both answer "is this key here?" quickly.
+A set and a dictionary both answer "is it there?" quickly.
 The difference is what you get back:
 
 - A **set** only tests for presence: is `"Ada"` a member of the chess club?
@@ -219,8 +219,8 @@ id: totals-by-group
 type: write
 require: get
 
-A tally adds 1 for each item.
-To total amounts by group instead, add each item's amount: the key is the group, and the value is the total so far.
+A tally adds 1 each time a key appears.
+To total amounts by group instead, add each amount to its group's total: the key is the group, and the value is the total so far.
 
 ### Task
 Write a function named `totals_by_category` that takes a list of purchases, each a tuple of a category and an amount, such as `("food", 12)`, and returns a dictionary that maps each category to the total amount spent on it. Use `get`.
@@ -347,7 +347,7 @@ if key not in groups:
     groups[key] = []
 groups[key].append(item)
 ```
-Group items into lists.
+Group things into lists.
 
 ### Terms
-- **group**: sort items into collections by some key, such as words by their first letter.
+- **group**: collect things into lists by some key, such as words by their first letter.

@@ -57,6 +57,9 @@ for i in range(len(nums)):
 ```
 Change every element in place.
 
+### Terms
+- **in place**: changing the existing list rather than making a new one.
+
 ## Keep only the odds
 id: filter-odds
 type: write
@@ -129,13 +132,13 @@ Filter: build a new list of the elements that pass a test.
 id: in-place-or-new
 type: choose
 
-Lists are **mutable**: some operations change a list **in place**, and others leave the list unchanged and make a new value.
+Lists are **mutable**: some operations change a list *in place*, and others leave the list unchanged and make a new value.
 
 - In place: `nums.append(x)`, `nums.sort()`, `nums.remove(x)`, `nums.pop()`, `nums[i] = x`
 - New value: `sorted(nums)`, `nums + [x]`, `len(nums)`
 
 Methods that change a list in place, such as `sort()`, return `None`.
-`pop()` is the exception: it removes the last element and also returns it.
+`pop()` is different: it removes the last element and also returns it.
 
 ### Task
 Choose the correct answer to each question.
@@ -187,7 +190,6 @@ Change a list in place.
 
 ### Terms
 - **mutable**: able to be changed after it is made, as lists can.
-- **in place**: changing the existing list rather than making a new one.
 
 ## Trace list changes
 id: trace-list-changes

@@ -12,7 +12,7 @@ type: predict
 
 A **set** is a collection with no **duplicates** and no order.
 `set(...)` makes a set from a list or a string, dropping the repeats, and `len` tells how many different values there are.
-Test **membership** with `in`, and add a value with `add`.
+Test *membership* with `in`, and add a value with `add`.
 
 Careful: `{}` does not make an empty set. An empty set is written `set()`.
 

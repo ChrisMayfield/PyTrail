@@ -16,7 +16,7 @@ Indexing works the same way as for strings: the first element is at index `0`, a
 `len()` returns the number of elements.
 
 ### Task
-What does each expression evaluate to? If an expression causes an error, type the name of the error.
+What does each expression evaluate to? If an expression causes an error, enter the name of the error.
 
 ### Code
 ```python

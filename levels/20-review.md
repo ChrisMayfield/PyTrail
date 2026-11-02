@@ -68,7 +68,7 @@ type: predict
 These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.
 
 ### Task
-What does each expression evaluate to? If it causes an error, type the name of the error.
+What does each expression evaluate to? If it causes an error, enter the name of the error.
 
 ### Code
 ```python

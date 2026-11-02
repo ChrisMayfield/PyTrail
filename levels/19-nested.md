@@ -11,7 +11,7 @@ id: list-of-lists
 type: predict
 
 A list can hold other lists, which is a natural way to store a grid or a table.
-Index a list of lists one level at a time, from the left: `grid[r]` is row `r` (a list), and `grid[r][c]` is the element at column `c` of that row.
+Index a list of lists one step at a time, from the left: `grid[r]` is row `r` (a list), and `grid[r][c]` is the element at column `c` of that row.
 
 ### Task
 After this code runs, what is the value of each expression?
@@ -76,6 +76,8 @@ Nested loops: the inner loop runs fully each time.
 
 ### Terms
 - **nested loop**: a loop inside the body of another loop.
+- **inner loop**: in nested loops, the loop inside, which runs all the way through on each iteration of the outer loop.
+- **outer loop**: in nested loops, the loop whose body holds the other one.
 
 ## Every pair once
 id: every-pair
@@ -191,6 +193,7 @@ Follow the path into nested data.
 
 ### Terms
 - **record**: one entry of related data, often a dictionary with the same keys as the others.
+- **path**: the sequence of keys and indexes that leads to a value inside nested data.
 
 ## Choose the path
 id: nested-paths
@@ -243,15 +246,12 @@ cities["MD"][1]["temps"][-1]
 ```
 Build a path one step at a time.
 
-### Terms
-- **path**: the sequence of keys and indexes that leads to a value inside nested data.
-
 ## Filter and collect
 id: filter-records
 type: write
 require: for
 
-The most common job with a list of records: go through them, keep the ones that pass a test (**filter**), and collect one field from each (**project**).
+The most common job with a list of records: go through them, keep the ones that pass a test (*filter*), and collect one field from each (**project**).
 
 ### Task
 Write a function named `old_titles` that takes a list of book records (dictionaries with the keys `"title"`, `"author"`, and `"year"`) and a year, and returns a list of the titles of the books published before that year, in order.
@@ -416,7 +416,7 @@ id: warm-cities
 type: write
 require: for
 
-This level combines everything in this chapter: two levels of nesting, a filter, and a projection.
+This level combines everything in this chapter: data nested two deep, a filter, and a projection.
 
 ### Task
 Write a function named `warm_cities` that takes a dictionary like `cities` in the earlier level (mapping each state to a list of city records with `"name"` and `"temps"`) and a state, and returns a list of the names of the cities in that state whose average temperature is above 50. If the state isn't in the dictionary, return an empty list.
