@@ -350,9 +350,6 @@ color = random.choice(colors)
 ```
 Make a random choice.
 
-### Terms
-- **inclusive range**: a range that includes both endpoints, as `randint(1, 10)` can return 1 or 10.
-
 ## Roll until six
 id: roll-until-six
 type: write
@@ -527,8 +524,8 @@ Skip an iteration, or stop the loop early.
 id: for-or-while
 type: choose
 
-Use a *for loop* when you know what to loop over: every element of a list, every character of a string, every number in a range.
-Use a *while loop* when you repeat until something happens, and can't know in advance how many times.
+Use a *for loop*, a **definite loop**, when you know what to loop over: every element of a list, every character of a string, every number in a range.
+Use a *while loop*, an **indefinite loop**, when you repeat until something happens, and can't know in advance how many times.
 A while loop that just counts through a range is a for loop written the hard way, with more places to make a mistake.
 
 ### Task

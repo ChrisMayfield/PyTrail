@@ -11,6 +11,7 @@ id: list-of-lists
 type: predict
 
 A list can hold other lists, which is a natural way to store a grid or a table.
+Containers inside containers are called **nested data**.
 Index a list of lists one step at a time, from the left: `grid[r]` is row `r` (a list), and `grid[r][c]` is the element at column `c` of that row.
 
 ### Task
@@ -42,13 +43,13 @@ grid[row][col]
 Index into a list of lists.
 
 ### Terms
-- **nested**: containers inside containers, such as a list of lists or a list of dictionaries.
+- **nested data**: containers inside containers, such as a list of lists or a list of dictionaries.
 
 ## Loops inside loops
 id: nested-loops
 type: predict
 
-A loop can go inside another loop.
+A loop can go inside another loop, making a **nested loop**.
 The **inner loop** runs all the way through, from start to finish, for each iteration of the **outer loop**.
 So if the outer loop runs 4 times and the inner loop runs 5 times, the inner body runs 4 × 5 = 20 times.
 

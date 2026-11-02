@@ -63,7 +63,7 @@ The four basic types are:
 | `str` | string (text) | `"hello"`, `'42'`, `""` |
 | `bool` | Boolean | `True`, `False` |
 
-The quotes are what make a value a string: `42` is an `int`, but `"42"` is a `str`.
+The quotes are what make a value a **string**: `42` is an `int`, but `"42"` is a `str`.
 The built-in function `type()` tells you the type of a value.
 
 ### Task
@@ -260,6 +260,7 @@ total_price = price * quantity    # snake_case, spaces around operators
 Follow PEP 8.
 
 ### Terms
+- **PEP**: a Python Enhancement Proposal, a document that describes a feature or a convention for Python.
 - **PEP 8**: the style guide for Python code.
 - **snake_case**: lowercase names with underscores between the words, used for variables and functions.
 - **constant**: a variable whose value never changes while the program runs, named in all uppercase.
@@ -342,5 +343,6 @@ Four kinds of errors.
 ### Terms
 - **syntax error**: code that isn't valid Python, reported before anything runs.
 - **runtime error**: an error that happens while the program runs; also called an exception.
+- **exception**: an error raised while a program runs, such as `TypeError` or `ValueError`.
 - **style violation**: a problem reported by a linter in code that runs but breaks a style rule.
 - **logic error**: a mistake that makes a program give a wrong answer, without any error message.

@@ -12,7 +12,7 @@ type: write
 require: with, open, for
 forbid: readlines
 
-To read a text file, open it in a `with` statement, which closes the file for you when the block ends.
+To read a text file, open it in a **`with` statement**, which closes the file for you when the block ends.
 A for loop over the **file object** gives you one *line* at a time, as a string that ends with a newline `"\n"`:
 
 ```python
@@ -297,7 +297,6 @@ Handle an error instead of crashing.
 
 ### Terms
 - **try statement**: a statement that runs a block and, if a named exception occurs, runs an `except` block instead of crashing.
-- **exception**: an error raised while the program runs, which a try statement can catch.
 
 ## A missing file
 id: file-not-found
@@ -370,6 +369,12 @@ require: try, except ValueError
 
 Real data files have mistakes in them: blank lines, typos, a word where a number should be.
 Catching the `ValueError` from `int()` lets a program skip the bad lines and use the good ones.
+A block can't be empty, so a block with nothing to do holds a **pass statement**, such as a function you haven't written yet:
+
+```python
+def save_report(path: str) -> None:
+    pass
+```
 
 ### Task
 Each line of `numbers.txt` should hold a whole number, but some don't. Write a function named `total` that takes the name of a file and returns the sum of the numbers in it, skipping any line that `int()` can't convert.

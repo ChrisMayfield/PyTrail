@@ -17,8 +17,8 @@ Besides `+`, `-`, and `*`, Python has four more arithmetic operators:
 | Operator | Meaning | Example | Result |
 | --- | --- | --- | --- |
 | `/` | division | `7 / 2` | `3.5` |
-| `//` | floor division (round down) | `7 // 2` | `3` |
-| `%` | remainder | `7 % 2` | `1` |
+| `//` | **floor division** (round down) | `7 // 2` | `3` |
+| `%` | **remainder** | `7 % 2` | `1` |
 | `**` | exponent (power) | `7 ** 2` | `49` |
 
 `/` always gives a `float`, even when the answer is a whole number.
@@ -59,7 +59,7 @@ Division, floor division, remainder, and exponent.
 id: operator-precedence
 type: predict
 
-When an expression has several operators, Python follows the **order of operations** (also called **precedence**), as in math:
+When an expression has several operators, Python follows the order of operations, also called **precedence**, as in math:
 
 1. Parentheses
 2. Exponent `**`
@@ -281,14 +281,11 @@ For `"abc"[3]`, list the indexes of `"abc"`. For the last one, look closely at t
 
 Read the error's name first.
 
-### Terms
-- **exception**: an error raised while a program runs, such as `TypeError` or `ValueError`.
-
 ## Convert between types
 id: type-conversion
 type: predict
 
-You often need to convert a value from one type to another:
+You often need to convert a value from one type to another, which is called **type conversion**:
 
 - `int(x)` makes an integer. From a `float`, it drops the fractional part (no rounding). From a string, the string must look like a whole number.
 - `float(x)` makes a floating-point number.

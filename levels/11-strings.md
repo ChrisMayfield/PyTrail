@@ -80,7 +80,7 @@ id: count-vowels
 type: write
 require: for
 
-`in` works on strings too: `ch in "aeiou"` is `True` when `ch` is one of those letters.
+`in` tests **membership** in strings too: `ch in "aeiou"` is `True` when `ch` is one of those letters.
 Combine it with a counter to count characters that pass a test.
 
 ### Task

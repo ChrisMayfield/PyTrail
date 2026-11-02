@@ -128,7 +128,7 @@ They are very different:
 - `print` shows a value on the screen. The program can't use the printed value afterward.
 - `return` sends a value back to the caller, where it can be assigned, compared, or passed to another function.
 
-A function that ends without a `return` statement returns the special value `None`.
+A function that ends without a `return` statement returns the special value **`None`**.
 
 ### Task
 After this code runs, what is the value of each expression?

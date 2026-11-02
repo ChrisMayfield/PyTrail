@@ -12,7 +12,7 @@ type: write
 lines: 1
 require: input, int
 
-The built-in function `input()` waits for the user to type a line, and then **returns** what they typed as a string.
+The built-in function `input()` waits for the user to type a line, and then *returns* what they typed as a string.
 To do arithmetic with the input, convert the string with `int()` or `float()`:
 
 ```python

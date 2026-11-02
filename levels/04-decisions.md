@@ -169,8 +169,8 @@ Choose between two branches.
 ### Terms
 - **if statement**: a statement that runs its body only when its condition is `True`.
 - **condition**: the Boolean expression that decides whether a branch runs.
-- **branch**: one of the alternative blocks of an if statement.
 - **body**: the indented block of code under a line that ends with a colon.
+- **branch**: one of the alternative blocks of an if statement.
 
 ## Letter grades
 id: elif-letter-grade
@@ -273,6 +273,7 @@ is_teen = age >= 13 and age <= 19
 ```
 
 Python also lets you **chain** comparisons, which reads like math: `13 <= age <= 19`.
+Both forms are **inclusive**: 13 and 19 themselves count as teens.
 
 ### Task
 Without using an if statement, assign to `in_range` a Boolean expression that is `True` when `n` is between 1 and 10, inclusive, and `False` otherwise.
@@ -331,7 +332,7 @@ Store the result of a condition.
 
 ### Terms
 - **chain**: write comparisons together, as in `13 <= age <= 19`, which means `13 <= age and age <= 19`.
-- **inclusive**: including the endpoints, so 1 and 10 count as between 1 and 10.
+- **inclusive**: including the endpoints, so 13 and 19 count as between 13 and 19.
 
 ## From words to conditions
 id: rule-to-condition
@@ -387,7 +388,7 @@ Turn words into a condition.
 id: nested-if
 type: predict
 
-An if statement can go inside the body of another one.
+An if statement can go inside the body of another one; it is then **nested**.
 The inner condition is checked only when the outer branch runs.
 Follow the indentation to see which `else` belongs to which `if`.
 

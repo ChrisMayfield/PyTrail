@@ -121,7 +121,7 @@ require: split, strip, for
 Text from a file usually needs cleaning up. Three string methods do most of the work:
 
 - `text.strip()` returns a copy without the spaces (and newline) at each end.
-- `text.split(",")` returns a list of the pieces between the commas. With no argument, `split()` splits at any spaces.
+- `text.split(",")` returns a list of the pieces between the commas; the comma is the **delimiter**. With no argument, `split()` splits at any spaces.
 - `", ".join(items)` does the opposite: it glues a list of strings together with `", "` between them.
 
 ### Task

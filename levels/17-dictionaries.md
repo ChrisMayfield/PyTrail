@@ -59,7 +59,7 @@ To get the values too, loop over one of these views:
 
 - `d.keys()`: the keys (the same as looping over `d` itself)
 - `d.values()`: the values
-- `d.items()`: the key-value pairs, as tuples you can unpack into two loop variables
+- `d.items()`: the key-value pairs, called **items**, as tuples you can unpack into two loop variables
 
 A dictionary remembers the order in which its keys were added.
 
