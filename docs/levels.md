@@ -118,6 +118,10 @@ Check every new or changed level against these rules before you build it:
   the ideas of the level before it.
 - **Define a term once,** in the first level that uses it, in bold in the lesson and under Terms. Later
   levels can use the term without defining it again.
+- **Bold means vocabulary.** Use bold only for a term being defined, and for a short label at the start of a
+  list item (Ex: `**Before it runs:**`) or a button's name. Use italics to emphasize anything else (Ex: "runs
+  only the *first* branch"), including a term from an earlier level. A Click level's steps use only italics,
+  since the current step is already shown in bold.
 - **Keep the typing short,** especially for students on phones. Keep a Write level to about 150
   characters and 8 lines of solution, a Predict level to about 50 characters of answers, and a Choose
   level to 3–5 questions. When a long `def` line isn't the point of a level, give it as `### Starter`.

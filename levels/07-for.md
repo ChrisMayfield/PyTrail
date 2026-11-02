@@ -52,7 +52,7 @@ Index into a list.
 id: range-enumerate
 type: predict
 
-`range(start, stop, step)` produces a sequence of integers from `start` up to, but **not including**, `stop`.
+`range(start, stop, step)` produces a sequence of integers from `start` up to, but *not including*, `stop`.
 If you leave out `start`, the range starts at 0, and if you leave out `step`, the step is 1.
 A negative step counts down.
 
@@ -221,7 +221,7 @@ type: write
 require: range, len
 forbid: enumerate
 
-Sometimes you need each element's **index** as well as the element, for example to compare neighbors or to change the list.
+Sometimes you need each element's *index* as well as the element, for example to compare neighbors or to change the list.
 Then loop over the indexes, with `range(len(...))`, and use the index to get the element:
 
 ```python

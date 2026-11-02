@@ -32,13 +32,13 @@ while {{count > 0|2}}:
 ```
 
 ### Step
-Click the **initialization**.
+Click the *initialization*.
 
 ### Step
-Click the **condition**.
+Click the *condition*.
 
 ### Step
-Click the **update**.
+Click the *update*.
 
 ### Hint
 The initialization comes before the loop. The update is the line in the body that changes `count`.
@@ -165,7 +165,7 @@ id: while-goal
 type: write
 require: while
 
-Another use of a while loop: keep **accumulating** until a total reaches a goal, counting how many steps it took.
+Another use of a while loop: keep *accumulating* until a total reaches a goal, counting how many steps it took.
 You know the goal, but not how many steps it will take to get there.
 
 ### Task
@@ -294,7 +294,7 @@ The `random` module makes random choices:
 - `random.random()` returns a random float from 0 up to (but not including) 1.
 - `random.choice(items)` returns a random element of a list.
 - `random.shuffle(items)` puts a list's elements in a random order.
-- `random.randint(a, b)` returns a random integer from `a` to `b`, **including** both `a` and `b` (unlike `range`).
+- `random.randint(a, b)` returns a random integer from `a` to `b`, *including* both `a` and `b` (unlike `range`).
 - `random.seed(42)` makes the "random" numbers come out the same every run, which helps when testing.
 
 ### Task

@@ -143,7 +143,7 @@ def count_evens(nums: list[int]) -> int:
 ```
 
 ### Step
-Click every assert that **fails**.
+Click every assert that *fails*.
 
 ### Hint
 The function returns at the end of the first time through the loop. If the loop never runs, the function reaches its end without a return. What does a function return then?
@@ -217,7 +217,7 @@ An **edge case** is an input at the edge of what the function handles, where bug
 Good tests cover the ordinary cases and the edge cases.
 
 ### Task
-`count_evens` returns how many numbers in a list are even. Write two asserts: one that checks the result for an **empty list**, and one for a list that has **no even numbers**.
+`count_evens` returns how many numbers in a list are even. Write two asserts: one that checks the result for an *empty list*, and one for a list that has *no even numbers*.
 
 ### Given
 ```python

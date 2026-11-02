@@ -80,13 +80,13 @@ print({{oldest|0}}, {{len(ages)|0}})
 ```
 
 ### Step
-Click every **key** that is added to the dictionary.
+Click every *key* that is added to the dictionary.
 
 ### Step
-Click every **value** that is added to the dictionary.
+Click every *value* that is added to the dictionary.
 
 ### Step
-Click the expression that **looks up** a value.
+Click the expression that *looks up* a value.
 
 ### Hint
 Keys go inside the square brackets on the left of `=`. A lookup uses square brackets on the right side of `=`.

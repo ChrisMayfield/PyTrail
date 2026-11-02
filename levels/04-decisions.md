@@ -177,7 +177,7 @@ type: write
 require: elif
 
 When there are more than two cases, use `elif` ("else if").
-Python checks the conditions from top to bottom and runs only the **first** branch whose condition is true, so the branches are **mutually exclusive**.
+Python checks the conditions from top to bottom and runs only the *first* branch whose condition is true, so the branches are **mutually exclusive**.
 That is why the second condition below doesn't need to say `size < 10`:
 
 ```python
@@ -475,7 +475,7 @@ if {{zero_float|1}}:
 ```
 
 ### Step
-Click every variable that Python treats as false, so that its print statement never runs.
+Click every variable that Python treats as *false*, so that its print statement never runs.
 
 ### Hint
 Only zeros and empty values are falsy. A string with a space in it isn't empty, and neither is a string that only looks like a falsy value.

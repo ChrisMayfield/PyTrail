@@ -43,7 +43,7 @@ id: char-tests
 type: predict
 
 Strings have methods that test what kind of characters they hold.
-Each method returns `True` only if the string isn't empty and **every** character passes:
+Each method returns `True` only if the string isn't empty and *every* character passes:
 
 - `isalpha()`: letters
 - `isdigit()`: digits
@@ -308,7 +308,7 @@ Remember whether something happened in a loop.
 id: reverse-string
 type: fill
 
-Strings can't be changed, but you can **build** a new one: start with the empty string `""` and add characters to it in a loop.
+Strings can't be changed, but you can *build* a new one: start with the empty string `""` and add characters to it in a loop.
 Adding to the end keeps the order; adding to the front reverses it:
 
 ```python

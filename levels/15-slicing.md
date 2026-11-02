@@ -240,10 +240,10 @@ clean = {{" ".join(words)|1}}
 ```
 
 ### Step
-Click every **method** call.
+Click every *method* call.
 
 ### Step
-Click every **function** call.
+Click every *function* call.
 
 ### Hint
 Method calls have a dot right before the method's name. Function calls start with the function's name.
@@ -265,7 +265,7 @@ lines: 1
 require: join
 
 `join` is the opposite of `split`: it glues a list of strings into one string.
-The string you call `join` on goes **between** the pieces:
+The string you call `join` on goes *between* the pieces:
 
 ```python
 "-".join(["a", "b", "c"])     # 'a-b-c'
@@ -350,7 +350,7 @@ id: strings-immutable
 type: predict
 
 Strings are **immutable**: no method can change a string.
-Methods like `upper()` and `strip()` **return a new string**, and the original stays as it was.
+Methods like `upper()` and `strip()` *return a new string*, and the original stays as it was.
 So `line.strip()` on its own line does nothing useful; you have to assign the result: `line = line.strip()`.
 
 ### Task
@@ -385,7 +385,7 @@ id: list-aliasing
 type: predict
 
 Lists are **mutable**, and that matters when a list is passed to a function.
-The parameter refers to the **same list** as the argument, so `append` inside the function changes the caller's list.
+The parameter refers to the *same list* as the argument, so `append` inside the function changes the caller's list.
 But assigning a new list to the parameter only changes what the local name refers to; the caller's list is untouched.
 Two names for one list are called **aliases**.
 

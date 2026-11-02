@@ -54,7 +54,7 @@ Choose between a set and a dictionary.
 id: loop-dict
 type: predict
 
-A for loop over a dictionary gives you its **keys**.
+A for loop over a dictionary gives you its *keys*.
 To get the values too, loop over one of these views:
 
 - `d.keys()`: the keys (the same as looping over `d` itself)

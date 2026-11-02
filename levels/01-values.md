@@ -169,19 +169,19 @@ Look at this program.
 ```
 
 ### Step
-Click the **string literal**.
+Click the *string literal*.
 
 ### Step
-Click the **statement** that isn't an assignment.
+Click the *statement* that isn't an assignment.
 
 ### Step
-Click the **expression** that uses operators.
+Click the *expression* that uses operators.
 
 ### Step
-Click every **variable** that is assigned a value.
+Click every *variable* that is assigned a value.
 
 ### Step
-Click the **comment**.
+Click the *comment*.
 
 ### Hint
 Python ignores the comment. A string literal is in quotes. An assignment statement has `=`; the other statement does something else.
@@ -268,9 +268,9 @@ type: choose
 
 Programs have four kinds of problems, which show up at different times:
 
-- A **syntax error** is caught **before the program runs**.
+- A **syntax error** is caught *before the program runs*.
   Python reads the whole file first, and if a line isn't valid Python (a missing parenthesis, a missing colon), nothing runs at all.
-- A **runtime error**, also called an **exception**, happens **while the program runs**, when Python reaches a line it can't carry out.
+- A **runtime error**, also called an **exception**, happens *while the program runs*, when Python reaches a line it can't carry out.
   The lines before the error have already run. Examples are `NameError`, `TypeError`, and `ValueError`.
 - A **style violation** is reported by a linter. The program runs correctly, but it breaks a rule that keeps code readable, such as a missing docstring.
 - A **logic error** isn't reported at all. The program runs without a message, but its answer is wrong, as in `area = width + height`.

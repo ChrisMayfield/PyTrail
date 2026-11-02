@@ -13,7 +13,7 @@ require: with, open, for
 forbid: readlines
 
 To read a text file, open it in a `with` statement, which closes the file for you when the block ends.
-A for loop over the **file object** gives you one **line** at a time, as a string that ends with a newline `"\n"`:
+A for loop over the **file object** gives you one *line* at a time, as a string that ends with a newline `"\n"`:
 
 ```python
 with open("scores.txt") as file:

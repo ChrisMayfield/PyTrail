@@ -292,7 +292,7 @@ Turn a filtering loop into a comprehension.
 id: loop-or-comprehension
 type: choose
 
-A comprehension is clearer than a loop when it **builds a new collection** from another one, with at most a simple filter.
+A comprehension is clearer than a loop when it *builds a new collection* from another one, with at most a simple filter.
 Use a loop when each element needs several steps, an `if`/`elif` chain, or an action such as `print` or `append` to another list, rather than a value to collect.
 If a comprehension doesn't fit comfortably on one line, it's probably better as a loop.
 

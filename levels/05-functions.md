@@ -10,13 +10,13 @@ Functions package up a computation so you can use it again by name.
 id: function-parts
 type: click
 
-A **function definition** starts with `def`, the function's **name**, and its **parameters** in parentheses.
+A **function definition** starts with `def`, the function's *name*, and its **parameters** in parentheses.
 Parameters are the variables that receive the inputs.
 A **function call** runs the function; the values in its parentheses are the **arguments**, and each argument is assigned to the matching parameter.
 A `return` statement ends the call and sends a value, called the **return value**, back to the caller.
 
 Parameters and arguments are easy to mix up, and exam questions use both words.
-Remember: parameters are in the **definition**, and arguments are in the **call**.
+Remember: parameters are in the *definition*, and arguments are in the *call*.
 
 ### Task
 Look at this program.
@@ -33,16 +33,16 @@ print({{room|0}})
 ```
 
 ### Step
-Click the **name** of the function in its definition.
+Click the *name* of the function in its definition.
 
 ### Step
-Click every **parameter**.
+Click every *parameter*.
 
 ### Step
-Click every **argument**.
+Click every *argument*.
 
 ### Step
-Click the variable whose value is **returned**.
+Click the variable whose value is *returned*.
 
 ### Hint
 Parameters appear only on the `def` line. Arguments appear only where the function is called.

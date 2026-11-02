@@ -164,7 +164,7 @@ Some operators work on strings too.
 `+` **concatenates** (joins) two strings, and `*` repeats a string.
 You can't mix a string and a number with `+`, though: `"3" + 4` is an error.
 
-Each character in a string has an **index**, its position, starting from **0**.
+Each character in a string has an **index**, its position, starting from *0*.
 Negative indexes count from the end, so `-1` is the last character.
 
 ```python
