@@ -1,5 +1,5 @@
 {
- "version": "97423450",
+ "version": "fcd6efb8",
  "levels": [
   {
    "id": "assign-variable",
@@ -317,43 +317,8 @@
    "type": "predict"
   },
   {
-   "id": "range-enumerate",
-   "title": "Ranges and enumerate",
-   "chapter": "Lists and for loops",
-   "week": 6,
-   "type": "predict"
-  },
-  {
    "id": "for-each",
    "title": "Loop over a list",
-   "chapter": "Lists and for loops",
-   "week": 6,
-   "type": "write"
-  },
-  {
-   "id": "accumulate-sum",
-   "title": "Add them up",
-   "chapter": "Lists and for loops",
-   "week": 6,
-   "type": "write"
-  },
-  {
-   "id": "loop-indexes",
-   "title": "Loop over the indexes",
-   "chapter": "Lists and for loops",
-   "week": 6,
-   "type": "write"
-  },
-  {
-   "id": "fill-range",
-   "title": "Choose a range",
-   "chapter": "Lists and for loops",
-   "week": 6,
-   "type": "fill"
-  },
-  {
-   "id": "parallel-lists",
-   "title": "Parallel lists",
    "chapter": "Lists and for loops",
    "week": 6,
    "type": "write"
@@ -366,11 +331,46 @@
    "type": "write"
   },
   {
+   "id": "accumulate-sum",
+   "title": "Add them up",
+   "chapter": "Lists and for loops",
+   "week": 6,
+   "type": "write"
+  },
+  {
+   "id": "range-enumerate",
+   "title": "Ranges and enumerate",
+   "chapter": "Lists and for loops",
+   "week": 6,
+   "type": "predict"
+  },
+  {
+   "id": "fill-range",
+   "title": "Choose a range",
+   "chapter": "Lists and for loops",
+   "week": 6,
+   "type": "fill"
+  },
+  {
+   "id": "loop-indexes",
+   "title": "Loop over the indexes",
+   "chapter": "Lists and for loops",
+   "week": 6,
+   "type": "write"
+  },
+  {
    "id": "first-time",
    "title": "The first time",
    "chapter": "Lists and for loops",
    "week": 6,
    "type": "fill"
+  },
+  {
+   "id": "parallel-lists",
+   "title": "Parallel lists",
+   "chapter": "Lists and for loops",
+   "week": 6,
+   "type": "write"
   },
   {
    "id": "double-in-place",

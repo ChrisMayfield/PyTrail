@@ -52,50 +52,6 @@ Index into a list.
 - **list**: a sequence of values in square brackets, which can be changed.
 - **element**: one of the values in a list.
 
-## Ranges and enumerate
-id: range-enumerate
-type: predict
-
-`range(start, stop, step)` produces a **range**, a sequence of integers from `start` up to, but *not including*, `stop`.
-If you leave out `start`, the range starts at `0`, and if you leave out `step`, the step is `1`.
-A negative step counts down.
-
-`range` is mostly used to control for loops, but you can see the numbers by turning a range into a list.
-`len(range(...))` is how many times a loop over that range will run.
-
-The built-in function **enumerate** is handy, too: `enumerate(items)` pairs each element with its index, as tuples `(index, element)`, starting from `0` (or from its second argument).
-A loop can unpack each pair: `for i, fruit in enumerate(fruits):`.
-
-### Task
-What does each expression evaluate to?
-
-### Items
-```python
-list(range(5))
-list(range(2, 10, 3))
-len(range(10, 20))
-len(range(1, 10, 3))
-len(range(20, 0, -5))
-list(enumerate(["a", "b"]))
-list(enumerate("hi", 1))
-```
-
-### Hint
-The stop value is never included. With a step of 3, add 3 each time until you reach the stop. `enumerate` makes tuples of an index and an element.
-
-### Toolbox
-```python
-range(5)            # 0, 1, 2, 3, 4
-range(2, 6)         # 2, 3, 4, 5
-range(10, 0, -2)    # 10, 8, 6, 4, 2
-for i, x in enumerate(items):
-```
-Count with a range, or number the elements with enumerate.
-
-### Terms
-- **range**: a sequence of integers from a start up to (not including) a stop.
-- **enumerate**: a built-in function that pairs each element of a sequence with its index.
-
 ## Loop over a list
 id: for-each
 type: write
@@ -154,6 +110,68 @@ Do something with each element.
 - **for loop**: a loop that runs its body once for each element of a sequence.
 - **loop variable**: the variable that refers to the current element in a for loop.
 - **iteration**: one run of a loop's body.
+
+## Find the largest
+id: find-largest
+type: write
+require: for
+forbid: max
+
+To find the largest value yourself, keep track of the **best so far**.
+Start with the first element, not with 0, so that the code works even when every number is negative.
+Then compare each element with the best so far.
+
+In real code you would just write `max(nums)`, but this pattern is the basis of many other searches, such as finding the longest word.
+
+### Task
+Without using `max()`, use a for loop to assign the largest value in `nums` to a variable named `largest`. You may assume `nums` is not empty.
+
+### Given
+```python
+nums = [4, 9, 2, 7]
+```
+
+### Solution
+```python
+largest = nums[0]
+for n in nums:
+    if n > largest:
+        largest = n
+```
+
+### Check
+```python
+expect("largest", largest, 9)
+```
+
+### Check
+```python
+nums = [-5, -2, -9]
+...
+expect("largest when nums is [-5, -2, -9]", largest, -2)
+```
+
+### Check
+```python
+nums = [3]
+...
+expect("largest when nums is [3]", largest, 3)
+```
+
+### Hint
+Start with the first element as the largest so far. In the loop, replace it whenever an element is bigger.
+
+### Toolbox
+```python
+largest = nums[0]
+for n in nums:
+    if n > largest:
+        largest = n
+```
+Keep the best so far (or use `max(nums)`).
+
+### Terms
+- **best so far**: a variable that holds the best element seen so far in a loop.
 
 ## Add them up
 id: accumulate-sum
@@ -219,6 +237,100 @@ Accumulate a sum (or use `sum(nums)`).
 - **accumulator**: a variable that builds up a result over the iterations of a loop.
 - **initialize**: give a variable its first value, before a loop uses it.
 
+## Ranges and enumerate
+id: range-enumerate
+type: predict
+
+`range(start, stop, step)` produces a **range**, a sequence of integers from `start` up to, but *not including*, `stop`.
+If you leave out `start`, the range starts at `0`, and if you leave out `step`, the step is `1`.
+A negative step counts down.
+
+`range` is mostly used to control for loops, but you can see the numbers by turning a range into a list.
+`len(range(...))` is how many times a loop over that range will run.
+
+The built-in function **enumerate** is handy, too: `enumerate(items)` pairs each element with its index, as tuples `(index, element)`, starting from `0` (or from its second argument).
+A loop can unpack each pair: `for i, fruit in enumerate(fruits):`.
+
+### Task
+What does each expression evaluate to?
+
+### Items
+```python
+list(range(5))
+list(range(2, 10, 3))
+len(range(10, 20))
+len(range(1, 10, 3))
+len(range(20, 0, -5))
+list(enumerate(["a", "b"]))
+list(enumerate("hi", 1))
+```
+
+### Hint
+The stop value is never included. With a step of 3, add 3 each time until you reach the stop. `enumerate` makes tuples of an index and an element.
+
+### Toolbox
+```python
+range(5)            # 0, 1, 2, 3, 4
+range(2, 6)         # 2, 3, 4, 5
+range(10, 0, -2)    # 10, 8, 6, 4, 2
+for i, x in enumerate(items):
+```
+Count with a range, or number the elements with enumerate.
+
+### Terms
+- **range**: a sequence of integers from a start up to (not including) a stop.
+- **enumerate**: a built-in function that pairs each element of a sequence with its index.
+
+## Choose a range
+id: fill-range
+type: fill
+
+To choose the arguments of `range`, work backward from the values you need:
+
+- **start** is the first value.
+- **step** is the difference between one value and the next (negative to count down).
+- **stop** is one step past the last value, because the stop is never included.
+
+### Task
+Fill in the blanks so that the program prints the expected output.
+
+### Code
+```python
+for i in range(___, ___, ___):
+    print(i)
+for n in range(___, ___, ___):
+    print(n * 2)
+```
+
+### Output
+```text
+1
+4
+7
+10
+40
+30
+20
+10
+```
+
+### Solution
+```python
+for i in range(1, 11, 3):
+    print(i)
+for n in range(20, 0, -5):
+    print(n * 2)
+```
+
+### Hint
+The first loop counts up by 3. In the second loop, the values of `n` are half of what is printed, and they count down.
+
+### Toolbox
+```python
+range(20, 0, -5)    # 20, 15, 10, 5
+```
+Work backward from the values to the range.
+
 ## Loop over the indexes
 id: loop-indexes
 type: write
@@ -273,175 +385,6 @@ for i in range(len(fruits)):
     print(i, fruits[i])
 ```
 Loop over the indexes of a list.
-
-## Choose a range
-id: fill-range
-type: fill
-
-To choose the arguments of `range`, work backward from the values you need:
-
-- **start** is the first value.
-- **step** is the difference between one value and the next (negative to count down).
-- **stop** is one step past the last value, because the stop is never included.
-
-### Task
-Fill in the blanks so that the program prints the expected output.
-
-### Code
-```python
-for i in range(___, ___, ___):
-    print(i)
-for n in range(___, ___, ___):
-    print(n * 2)
-```
-
-### Output
-```text
-1
-4
-7
-10
-40
-30
-20
-10
-```
-
-### Solution
-```python
-for i in range(1, 11, 3):
-    print(i)
-for n in range(20, 0, -5):
-    print(n * 2)
-```
-
-### Hint
-The first loop counts up by 3. In the second loop, the values of `n` are half of what is printed, and they count down.
-
-### Toolbox
-```python
-range(20, 0, -5)    # 20, 15, 10, 5
-```
-Work backward from the values to the range.
-
-## Parallel lists
-id: parallel-lists
-type: write
-require: range, len
-
-**Parallel lists** keep related data at the same indexes: `cities[2]` and `temps[2]` describe the same city.
-To use both lists in one loop, loop over the indexes, and use each index in both lists:
-
-```python
-for i in range(len(cities)):
-    print(cities[i], temps[i])
-```
-
-### Task
-`scores[i]` is the score of the student `names[i]`. Print the name of each student whose score is at least 70, one per line, in order.
-
-### Given
-```python
-names = ["Ada", "Alan", "Grace", "Linus"]
-scores = [95, 62, 88, 70]
-```
-
-### Output
-```text
-Ada
-Grace
-Linus
-```
-
-### Solution
-```python
-for i in range(len(names)):
-    if scores[i] >= 70:
-        print(names[i])
-```
-
-### Check
-```python
-names = ["Bo", "Cy"]
-scores = [50, 100]
-...
-expect("the output for scores [50, 100]", printed(), "Cy\n")
-```
-
-### Hint
-Loop over the indexes, so that `i` can index both lists. Test the score at index `i`, and print the name at the same index.
-
-### Toolbox
-```python
-for i in range(len(names)):
-    print(names[i], scores[i])
-```
-Loop over parallel lists by index.
-
-### Terms
-- **parallel lists**: lists whose elements at the same index belong together.
-
-## Find the largest
-id: find-largest
-type: write
-require: for
-forbid: max
-
-To find the largest value yourself, keep track of the **best so far**.
-Start with the first element, not with 0, so that the code works even when every number is negative.
-Then compare each element with the best so far.
-
-In real code you would just write `max(nums)`, but this pattern is the basis of many other searches, such as finding the longest word.
-
-### Task
-Without using `max()`, use a for loop to assign the largest value in `nums` to a variable named `largest`. You may assume `nums` is not empty.
-
-### Given
-```python
-nums = [4, 9, 2, 7]
-```
-
-### Solution
-```python
-largest = nums[0]
-for n in nums:
-    if n > largest:
-        largest = n
-```
-
-### Check
-```python
-expect("largest", largest, 9)
-```
-
-### Check
-```python
-nums = [-5, -2, -9]
-...
-expect("largest when nums is [-5, -2, -9]", largest, -2)
-```
-
-### Check
-```python
-nums = [3]
-...
-expect("largest when nums is [3]", largest, 3)
-```
-
-### Hint
-Start with the first element as the largest so far. In the loop, replace it whenever an element is bigger.
-
-### Toolbox
-```python
-largest = nums[0]
-for n in nums:
-    if n > largest:
-        largest = n
-```
-Keep the best so far (or use `max(nums)`).
-
-### Terms
-- **best so far**: a variable that holds the best element seen so far in a loop.
 
 ## The first time
 id: first-time
@@ -511,3 +454,60 @@ if total >= goal and first == -1:
     first = turn
 ```
 Remember the first time, and keep looping.
+
+## Parallel lists
+id: parallel-lists
+type: write
+require: range, len
+
+**Parallel lists** keep related data at the same indexes: `cities[2]` and `temps[2]` describe the same city.
+To use both lists in one loop, loop over the indexes, and use each index in both lists:
+
+```python
+for i in range(len(cities)):
+    print(cities[i], temps[i])
+```
+
+### Task
+`scores[i]` is the score of the student `names[i]`. Print the name of each student whose score is at least 70, one per line, in order.
+
+### Given
+```python
+names = ["Ada", "Alan", "Grace", "Linus"]
+scores = [95, 62, 88, 70]
+```
+
+### Output
+```text
+Ada
+Grace
+Linus
+```
+
+### Solution
+```python
+for i in range(len(names)):
+    if scores[i] >= 70:
+        print(names[i])
+```
+
+### Check
+```python
+names = ["Bo", "Cy"]
+scores = [50, 100]
+...
+expect("the output for scores [50, 100]", printed(), "Cy\n")
+```
+
+### Hint
+Loop over the indexes, so that `i` can index both lists. Test the score at index `i`, and print the name at the same index.
+
+### Toolbox
+```python
+for i in range(len(names)):
+    print(names[i], scores[i])
+```
+Loop over parallel lists by index.
+
+### Terms
+- **parallel lists**: lists whose elements at the same index belong together.
