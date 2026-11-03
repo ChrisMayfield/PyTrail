@@ -10,6 +10,61 @@ The levels to look at first the next time one has to go are in [TODO.md](../TODO
 
 ## Retired levels
 
+### `copy-list` (Changing lists)
+
+Retired to make room for splitting `range-enumerate` into `range-basics` and `enumerate-pairs`. Its main
+idea, that a function's parameter refers to the caller's list, is also in `list-aliasing` (Slicing), and its
+task, which copies a list with a loop and then changes one element, didn't match its lesson well.
+
+````markdown
+## Copy before you change
+id: copy-list
+type: write
+require: for, append
+forbid: copy(, list(, [:]
+
+When a function's parameter refers to a list, it's the caller's list, not a copy.
+So a function that changes the list in place, as `nums[i] = ...` does, changes the caller's list too.
+
+When a function must leave its argument alone, it first makes a **copy**: a new list with the same elements.
+Then it changes the copy and returns it.
+
+### Task
+Without using `list()`, `copy()`, or slicing, write a function named `clear_spot` that takes a list and an index, and returns a new list that is the same except that the element at that index is `0`. The list it was given must not change.
+
+### Solution
+```python
+def clear_spot(nums, i):
+    result = []
+    for n in nums:
+        result.append(n)
+    result[i] = 0
+    return result
+```
+
+### Check
+```python
+nums = [4, 7, 9]
+expect("clear_spot([4, 7, 9], 1)", clear_spot(nums, 1), [4, 0, 9])
+expect("the list after clear_spot(nums, 1)", nums, [4, 7, 9])
+expect("clear_spot([5], 0)", clear_spot([5], 0), [0])
+```
+
+### Hint
+Build a new list with the same elements, using a loop and `append`. Then change the new list, and return it.
+
+### Toolbox
+```python
+copy = []
+for x in items:
+    copy.append(x)
+```
+Copy a list before changing it.
+
+### Terms
+- **copy**: a new list with the same elements, so that changing one doesn't change the other.
+````
+
 ### `review-keep-odds` (Review)
 
 Retired to make room for splitting `boolean-expressions` into comparison and logical operators. It was

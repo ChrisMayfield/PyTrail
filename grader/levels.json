@@ -1,5 +1,5 @@
 {
- "version": "fcd6efb8",
+ "version": "b7012c52",
  "levels": [
   {
    "id": "assign-variable",
@@ -338,11 +338,14 @@
    "type": "write"
   },
   {
-   "id": "range-enumerate",
-   "title": "Ranges and enumerate",
+   "id": "range-basics",
+   "title": "Ranges",
    "chapter": "Lists and for loops",
    "week": 6,
-   "type": "predict"
+   "type": "predict",
+   "formerly": [
+    "range-enumerate"
+   ]
   },
   {
    "id": "fill-range",
@@ -350,6 +353,13 @@
    "chapter": "Lists and for loops",
    "week": 6,
    "type": "fill"
+  },
+  {
+   "id": "enumerate-pairs",
+   "title": "Number the elements",
+   "chapter": "Lists and for loops",
+   "week": 6,
+   "type": "predict"
   },
   {
    "id": "loop-indexes",
@@ -406,13 +416,6 @@
    "chapter": "Changing lists",
    "week": 6,
    "type": "predict"
-  },
-  {
-   "id": "copy-list",
-   "title": "Copy before you change",
-   "chapter": "Changing lists",
-   "week": 6,
-   "type": "write"
   },
   {
    "id": "hints-fill",

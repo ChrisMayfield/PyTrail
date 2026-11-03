@@ -237,19 +237,24 @@ Accumulate a sum (or use `sum(nums)`).
 - **accumulator**: a variable that builds up a result over the iterations of a loop.
 - **initialize**: give a variable its first value, before a loop uses it.
 
-## Ranges and enumerate
-id: range-enumerate
+## Ranges
+id: range-basics
 type: predict
+formerly: range-enumerate
 
 `range(start, stop, step)` produces a **range**, a sequence of integers from `start` up to, but *not including*, `stop`.
 If you leave out `start`, the range starts at `0`, and if you leave out `step`, the step is `1`.
 A negative step counts down.
 
-`range` is mostly used to control for loops, but you can see the numbers by turning a range into a list.
-`len(range(...))` is how many times a loop over that range will run.
+A range is mostly used to control a for loop, but you can see its numbers by turning it into a list:
 
-The built-in function **enumerate** is handy, too: `enumerate(items)` pairs each element with its index, as tuples `(index, element)`, starting from `0` (or from its second argument).
-A loop can unpack each pair: `for i, fruit in enumerate(fruits):`.
+```python
+list(range(3, 8))        # [3, 4, 5, 6, 7]
+list(range(3, 8, 2))     # [3, 5, 7]
+list(range(8, 3, -2))    # [8, 6, 4]
+```
+
+`len(range(...))` is how many times a loop over that range will run.
 
 ### Task
 What does each expression evaluate to?
@@ -261,25 +266,21 @@ list(range(2, 10, 3))
 len(range(10, 20))
 len(range(1, 10, 3))
 len(range(20, 0, -5))
-list(enumerate(["a", "b"]))
-list(enumerate("hi", 1))
 ```
 
 ### Hint
-The stop value is never included. With a step of 3, add 3 each time until you reach the stop. `enumerate` makes tuples of an index and an element.
+The stop value is never included. With a step of 3, add 3 each time until you reach the stop.
 
 ### Toolbox
 ```python
 range(5)            # 0, 1, 2, 3, 4
 range(2, 6)         # 2, 3, 4, 5
 range(10, 0, -2)    # 10, 8, 6, 4, 2
-for i, x in enumerate(items):
 ```
-Count with a range, or number the elements with enumerate.
+Count with a range.
 
 ### Terms
 - **range**: a sequence of integers from a start up to (not including) a stop.
-- **enumerate**: a built-in function that pairs each element of a sequence with its index.
 
 ## Choose a range
 id: fill-range
@@ -330,6 +331,51 @@ The first loop counts up by 3. In the second loop, the values of `n` are half of
 range(20, 0, -5)    # 20, 15, 10, 5
 ```
 Work backward from the values to the range.
+
+## Number the elements
+id: enumerate-pairs
+type: predict
+
+The built-in function **enumerate** pairs each element of a sequence with its index, as tuples of `(index, element)`.
+A for loop can unpack each pair into two loop variables:
+
+```python
+colors = ["red", "blue"]
+for i, color in enumerate(colors):
+    print(i, color)
+```
+
+```text
+0 red
+1 blue
+```
+
+Like indexes, the numbers start at `0`.
+To start at a different number, give it as a second argument: `enumerate(colors, 1)` pairs `1` with `"red"` and `2` with `"blue"`.
+
+### Task
+What does each expression evaluate to?
+
+### Items
+```python
+list(enumerate(["a", "b"]))
+list(enumerate("hi", 1))
+```
+
+### Hint
+`enumerate` makes tuples of a number and an element. Its second argument is the number to start at.
+
+### Toolbox
+```python
+for i, x in enumerate(items):        # 0, 1, 2, ...
+    ...
+for n, x in enumerate(items, 1):     # 1, 2, 3, ...
+    ...
+```
+Number the elements with enumerate.
+
+### Terms
+- **enumerate**: a built-in function that pairs each element of a sequence with its index.
 
 ## Loop over the indexes
 id: loop-indexes

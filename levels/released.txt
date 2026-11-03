@@ -140,7 +140,7 @@ fill-range
 parallel-lists
 first-time
 trace-list-changes
-copy-list
+copy-list retired
 reach-this-line
 import-module
 test-function
@@ -154,3 +154,5 @@ every-pair
 review-parts
 review-values
 logical-operators
+range-basics
+enumerate-pairs
