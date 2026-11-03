@@ -65,8 +65,12 @@ id: filter-odds
 type: write
 require: for, append
 
-To **filter** a list, make a new empty list, loop over the old list, and **append** each element that passes the test.
-`append` is a list **method**: a function that belongs to the list and is called with dot notation.
+Every piece of data in Python is an **object**, which has a type and a value.
+A **method** is a function that belongs to an object.
+To call it, write the object, a dot, and the method's name, with any arguments in parentheses:
+`names.append("Ada")` calls the list method `append`, which adds `"Ada"` to the end of `names`.
+
+To **filter** a list, make a new empty list, loop over the old list, and **append** each element that passes the test:
 
 ```python
 short = []
@@ -124,9 +128,10 @@ for n in nums:
 Filter: build a new list of the elements that pass a test.
 
 ### Terms
+- **object**: a piece of data in Python, which has a type and a value.
+- **method**: a function that belongs to an object, called with a dot after the object, as in `names.append("Ada")`.
 - **filter**: make a new list of only the elements that pass a test.
 - **append**: add an element to the end of a list, with `my_list.append(value)`.
-- **method**: a function that belongs to a value and is called with dot notation, as in `nums.append(4)`.
 
 ## In place or new list?
 id: in-place-or-new

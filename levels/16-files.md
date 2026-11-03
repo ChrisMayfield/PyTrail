@@ -57,8 +57,8 @@ with open("scores.txt") as file:
 Read a file line by line.
 
 ### Terms
-- **file object**: what `open` returns; looping over it gives the lines of the file.
 - **with statement**: a block that closes the file automatically when it ends.
+- **file object**: what `open` returns; looping over it gives the lines of the file.
 
 ## Read the fields
 id: parse-fields
