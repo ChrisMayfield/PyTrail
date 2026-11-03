@@ -10,7 +10,7 @@ A for loop can step through a string one character at a time.
 id: loop-string
 type: predict
 
-A string is a **sequence** of characters, so a for loop can go through it just like a list.
+A string is a *sequence* of characters, so a for loop can go through it just like a list.
 Each time through the loop, the loop variable is the next **character**, which is itself a string of length 1.
 
 String methods such as `isalpha()` (is it a letter?) and `isspace()` (is it a space?) answer questions about a character.
@@ -35,7 +35,6 @@ for ch in text:
 Loop over the characters of a string.
 
 ### Terms
-- **sequence**: an ordered collection, such as a string or a list, that you can index and loop over.
 - **character**: one letter, digit, space, or symbol in a string.
 
 ## Testing characters

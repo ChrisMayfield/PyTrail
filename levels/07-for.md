@@ -10,7 +10,7 @@ A list holds many values, and a for loop does something with each of them.
 id: list-indexes
 type: predict
 
-A **list** is a sequence of values in square brackets: `[8, 3, 5, 1]`.
+A **list** holds values in order, in square brackets: `[8, 3, 5, 1]`.
 Each value is an **element**.
 Indexing works the same way as for strings: the first element is at index `0`, and `-1` is the last.
 `len()` returns the number of elements.
@@ -49,7 +49,7 @@ len(nums)        # number of elements
 Index into a list.
 
 ### Terms
-- **list**: a sequence of values in square brackets, which can be changed.
+- **list**: an ordered collection of values in square brackets, which can be changed.
 - **element**: one of the values in a list.
 
 ## Loop over a list
@@ -57,6 +57,7 @@ id: for-each
 type: write
 require: for
 
+A **sequence** is an ordered collection of values, such as a list, a tuple, or a string.
 A **for loop** runs its body once for each element of a sequence.
 Each time, the **loop variable** refers to the next element.
 Each run of the body is one **iteration**:
@@ -66,6 +67,7 @@ for name in ["Ada", "Grace"]:
     print(f"Hi, {name}")
 ```
 
+The same kind of loop works on any sequence, such as a tuple or a string.
 Pick a loop variable name that describes one element, such as `name` for a list of names.
 
 ### Task
@@ -107,6 +109,7 @@ for fruit in fruits:
 Do something with each element.
 
 ### Terms
+- **sequence**: an ordered collection, such as a list, a tuple, or a string, that you can index and loop over.
 - **for loop**: a loop that runs its body once for each element of a sequence.
 - **loop variable**: the variable that refers to the current element in a for loop.
 - **iteration**: one run of a loop's body.
@@ -286,11 +289,17 @@ Count with a range.
 id: fill-range
 type: fill
 
-To choose the arguments of `range`, work backward from the values you need:
+To choose the arguments of `range`, start from the values you want the loop to produce:
 
 - **start** is the first value.
-- **step** is the difference between one value and the next (negative to count down).
 - **stop** is one step past the last value, because the stop is never included.
+- **step** is the difference between one value and the next (negative to count down).
+
+For example, to produce 5, 10, 15, and 20, start at `5`, stop at `25` (one step past `20`), and step by `5`:
+
+```python
+range(5, 25, 5)    # 5, 10, 15, 20
+```
 
 ### Task
 Fill in the blanks so that the program prints the expected output.
@@ -299,6 +308,7 @@ Fill in the blanks so that the program prints the expected output.
 ```python
 for i in range(___, ___, ___):
     print(i)
+print()
 for n in range(___, ___, ___):
     print(n * 2)
 ```
@@ -309,6 +319,7 @@ for n in range(___, ___, ___):
 4
 7
 10
+
 40
 30
 20
@@ -319,6 +330,7 @@ for n in range(___, ___, ___):
 ```python
 for i in range(1, 11, 3):
     print(i)
+print()
 for n in range(20, 0, -5):
     print(n * 2)
 ```
@@ -330,7 +342,7 @@ The first loop counts up by 3. In the second loop, the values of `n` are half of
 ```python
 range(20, 0, -5)    # 20, 15, 10, 5
 ```
-Work backward from the values to the range.
+Choose a range from the values you want.
 
 ## Number the elements
 id: enumerate-pairs
@@ -380,22 +392,26 @@ Number the elements with enumerate.
 ## Loop over the indexes
 id: loop-indexes
 type: write
-require: range, len
-forbid: enumerate
+require: enumerate
+forbid: range
 
-Sometimes you need each element's *index* as well as the element, for example to compare neighbors or to change the list.
-Then loop over the indexes, with `range(len(...))`, and use the index to get the element:
+When a loop needs each element's *index* as well as the element, `enumerate` gives it both:
 
 ```python
-for i in range(len(scores)):
-    print(f"Score {i + 1} is {scores[i]}")
+for i, score in enumerate(scores, 1):
+    print(f"Score {i} is {score}")
 ```
 
-`for i, n in enumerate(nums):` also gives you both, and reads well when you only need to look at the elements.
-But to change elements by index, as in the next level, you need the `range(len(...))` form, so practice that form here.
+When a loop works with two lists at once, or changes the elements of a list, it needs only the indexes.
+Then loop over `range(len(...))`, which produces every index of the list, and use each index to get an element:
+
+```python
+for i in range(len(nums)):    # i is 0, 1, 2, ...
+    ...
+```
 
 ### Task
-Use `range` and `len` to loop over the indexes of `fruits`, and print each index and element in the form shown below.
+Use `enumerate` to print each index and element of `fruits` in the form shown below.
 
 ### Given
 ```python
@@ -411,8 +427,8 @@ fruits = ["apple", "kiwi", "fig"]
 
 ### Solution
 ```python
-for i in range(len(fruits)):
-    print(f"{i}: {fruits[i]}")
+for i, fruit in enumerate(fruits):
+    print(f"{i}: {fruit}")
 ```
 
 ### Check
@@ -423,14 +439,14 @@ expect("the output", printed(), "0: a\n1: b\n")
 ```
 
 ### Hint
-Loop over the indexes with `range` and `len`, and use each index to get its element.
+Unpack each pair from `enumerate` into two loop variables, and print both.
 
 ### Toolbox
 ```python
-for i in range(len(fruits)):
-    print(i, fruits[i])
+for i, fruit in enumerate(fruits):
+    print(i, fruit)
 ```
-Loop over the indexes of a list.
+Loop over the indexes and elements together.
 
 ## The first time
 id: first-time
@@ -507,7 +523,7 @@ type: write
 require: range, len
 
 **Parallel lists** keep related data at the same indexes: `cities[2]` and `temps[2]` describe the same city.
-To use both lists in one loop, loop over the indexes, and use each index in both lists:
+To use both lists in a single for loop, go through the indexes, and use each index in both lists:
 
 ```python
 for i in range(len(cities)):
