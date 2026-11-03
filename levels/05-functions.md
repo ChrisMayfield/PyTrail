@@ -10,13 +10,13 @@ Functions package up a computation so you can use it again by name.
 id: function-parts
 type: click
 
-A **function definition** starts with `def`, the function's *name*, and its **parameters** in parentheses.
-Parameters are the variables that receive the inputs.
-A *function call* runs the function; the values in its parentheses are the **arguments**, and each argument is assigned to the matching parameter.
-A `return` statement ends the call and sends a value, called the **return value**, back to the caller.
+A **function** is a named block of code that does one job.
+You've already called built-in functions such as `print`, `len`, and `round`.
+You can also define your own functions.
 
-Parameters and arguments are easy to mix up, and exam questions use both words.
-Remember: parameters are in the *definition*, and arguments are in the *call*.
+A **function definition** starts with `def`, the function's *name*, and its **parameters** in parentheses.
+Each time the function is called, each *argument* in the call is assigned to the matching parameter, and the *body* runs.
+A `return` statement ends the call and sends the *return value* back to the caller.
 
 ### Task
 Look at this program.
@@ -57,10 +57,9 @@ room = area(12, 10)          # arguments
 Parameters in the definition, arguments in the call.
 
 ### Terms
+- **function**: a named block of code that does one job, and runs when it is called.
 - **function definition**: the `def` statement that names a function and gives its parameters and body.
 - **parameter**: a variable in a function definition that receives an argument.
-- **argument**: a value passed in a function call.
-- **return value**: the value a function sends back with `return`.
 
 ## Define a function from examples
 id: def-double
@@ -315,7 +314,7 @@ type: fill
 
 A **docstring** is a string right under the `def` line that documents the function.
 The docstring is what `help()` shows.
-Google style, a common style for docstrings, describes each parameter under `Args:` and the result under `Returns:`, along with their types.
+[Google style](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings), a common style for docstrings, describes each parameter under `Args:` and the result under `Returns:`, along with their types.
 
 ### Task
 Fill in the two blanks so the docstring follows Google style.
