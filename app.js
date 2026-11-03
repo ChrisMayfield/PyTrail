@@ -277,7 +277,7 @@ function chapterRows() {
   return CHAPTERS.map((chapter, ci) => {
     const done = chapter.levels.filter(level => resultOf(level.id)).length;
     return `<div class="chapter-row">
-      <h3>${ci + 1}. ${esc(chapter.title)} <span>Week ${esc(chapter.week)} · ${done}/${chapter.levels.length}</span></h3>
+      <h3>${ci + 1}. ${esc(chapter.title)} <span>Week&nbsp;${esc(chapter.week)} · ${done}/${chapter.levels.length}</span></h3>
       <div class="chapter-dots">${dots(chapter, current.level)}</div>
     </div>`;
   }).join("");
@@ -288,7 +288,7 @@ function resultRows(query) {
   if (!found.length) return `<p class="note-small">No levels match “${esc(query)}”.</p>`;
   return `<ol class="results">${found.map(({ level, snippet }) => `<li><a class="result" href="#/level/${level.id}">
       <span class="result-title">${resultOf(level.id) ? '<span class="check" aria-label="finished">✓</span> ' : ""}${highlightWords(level.title, query)}</span>
-      <span class="where">${level.ci + 1}. ${esc(level.chapter.title)} · Week ${esc(level.chapter.week)}</span>
+      <span class="where">${level.ci + 1}. ${esc(level.chapter.title)} · Week&nbsp;${esc(level.chapter.week)}</span>
       ${snippet ? `<span class="snippet">${snippet}</span>` : ""}</a></li>`).join("")}</ol>`;
 }
 
@@ -543,7 +543,7 @@ function renderLevel(level, from = null) {
   view.innerHTML = `<div class="play">
     <section class="card lesson">
       ${chapterBanner(level, from)}
-      <div class="eyebrow">Chapter ${level.ci + 1} · ${esc(chapter.title)} · Week ${esc(chapter.week)}</div>
+      <div class="eyebrow">Chapter ${level.ci + 1} · ${esc(chapter.title)} · Week&nbsp;${esc(chapter.week)}</div>
       <div class="chapter-dots">${dots(chapter, level)}</div>
       <h1>${esc(level.title)}</h1>
       <div class="prose">${level.lesson}</div>
@@ -1172,7 +1172,7 @@ function renderToolbox() {
               <span class="drawer-intro">${plain(chapter.intro)}</span>
             </span>
             <span class="drawer-side">
-              <span class="drawer-meta">Week ${esc(chapter.week)} · ${done.length} of ${chapter.levels.length} levels</span>
+              <span class="drawer-meta">Week&nbsp;${esc(chapter.week)} · ${done.length} of ${chapter.levels.length} levels</span>
               <span class="mini-bar" aria-hidden="true"><span style="width:${(100 * done.length / chapter.levels.length).toFixed(1)}%"></span></span>
             </span>
           </span>

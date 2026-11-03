@@ -286,7 +286,7 @@ expect('most_common({"n": 0, "m": 0})', most_common({"n": 0, "m": 0}), "n")
 ```
 
 ### Hint
-Loop with `for key, count in counts.items():`. Replace the best only when `count` is strictly greater, so the first key wins a tie.
+Loop over `counts.items()`, unpacking each key and its count. Replace the best only when `count` is strictly greater, so the first key wins a tie.
 
 ### Toolbox
 ```python

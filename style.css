@@ -153,6 +153,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
 .prose table { border-collapse: collapse; font-size: 0.92rem; }
 .prose th, .prose td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
 .prose th { background: var(--surface-2); }
+.prose td code { white-space: normal; }   /* long code in a table cell wraps at its spaces instead of widening the table */
 
 /* Level */
 .play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
