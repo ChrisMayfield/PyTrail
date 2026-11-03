@@ -4,14 +4,14 @@ title: Tuples
 week: 5
 ---
 
-A tuple groups a few values together, and lets a function return more than one.
+A tuple groups a few values together, so a function can return several values at once.
 
 ## Tuples
 id: tuple-basics
 type: predict
 
 A **tuple** groups a fixed number of values, written with commas and usually parentheses: `(3, 4)`.
-Like a string, a tuple is a sequence: you can index it, take its length, and loop over it.
+Like a string, a tuple has a length, and you can index it to get one of its values.
 Tuples are good for small groups of values that belong together, such as the x and y of a point.
 
 ### Task
@@ -55,7 +55,7 @@ Assigning to one of its elements is an error, and tuples have no methods that ad
 Operators such as `+` don't change a tuple either; they make a new one.
 
 Use a tuple for a fixed group of values that belong together.
-For a collection that grows or changes, Python has lists, in the next chapters.
+For a collection that grows or changes, Python has lists, in the next chapter.
 
 ### Task
 Choose the answer to each question. In each one, `point = (3, 4)`.

@@ -4,7 +4,7 @@ title: Final review
 week: 12
 ---
 
-Mixed problems with no hints about which tool to use, like the coding part of a final exam.
+Mixed problems with no hints about which tool to use, like the coding part of an exam.
 
 ## Parts of a module
 id: review-parts
