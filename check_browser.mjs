@@ -128,6 +128,8 @@ try {
     for (let i = 0; i < 40 && await js(`document.querySelector("#check-button").disabled`); i++) await sleep(150);
     if (await js(`resultOf(${JSON.stringify(levelId)})`) !== "solved") {
       fails.push(`${levelId}: ${await js(`document.querySelector("#feedback").textContent.trim()`)}`);
+    } else if (type === "click" && await js(`rec(${JSON.stringify(levelId)}).tries`) !== 1) {
+      fails.push(`${levelId}: solving it with no mistakes counted ${await js(`rec(${JSON.stringify(levelId)}).tries`)} attempts, not 1`);
     }
   }
   console.log(`Rejected a wrong answer to, and then solved, ${ids.length - fails.length} of ${ids.length} levels in the browser.`);
@@ -307,6 +309,31 @@ try {
   }
   console.log(finishing.length ? `Show me wrong for: ${finishing.join(", ")}` : "Show me finishes an unfinished level as shown.");
   if (finishing.length) fails.push("finishing with Show me");
+
+  // A Click level counts a wrong step as an attempt, and the whole task as one more
+  await go("#/level/function-parts");
+  const clickTries = await js(`(async () => {
+    const id = "function-parts", L = BY_ID[id], saved = state;
+    state = freshState();
+    route();
+    await new Promise(r => setTimeout(r, 100));
+    const marks = [...L.code.matchAll(/\\{\\{(.+?)\\|([\\d,]+)\\}\\}/g)].map(m => m[2].split(",").map(Number));
+    const click = k => document.querySelector('.tok[data-k="' + k + '"]').click();
+    click(marks.findIndex(steps => !steps.includes(1)));   // a wrong part for step 1
+    await doCheck();
+    current.space.restore([]);
+    for (let s = 1; s <= L.steps.length; s++) {
+      marks.forEach((steps, k) => { if (steps.includes(s)) click(k); });
+      await doCheck();
+    }
+    const tries = rec(id).tries, result = resultOf(id);
+    state = saved;
+    route();
+    return result === "solved" ? tries : result;
+  })()`);
+  console.log(clickTries === 2 ? "A Click level counts a wrong step and the whole task as attempts."
+    : `A Click level with one wrong step counted ${clickTries} attempts, not 2.`);
+  if (clickTries !== 2) fails.push("attempts on a Click level");
 
   // Printed output: a list's strings typed in double quotes are wrong, with feedback that says why, and
   // elsewhere a double quote is real text that must match

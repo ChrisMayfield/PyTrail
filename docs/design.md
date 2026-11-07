@@ -52,7 +52,8 @@ How the app works for students, and the decisions behind it.
   credit; the feedback suggests coming back later to try it from memory. Once a level is finished, Show
   me can be used freely without changing the record.
 - **Attempts:** each Check counts as an attempt, except checking the same answer as the attempt just
-  before it (an accidental double submit).
+  before it (an accidental double submit). A Click level counts attempts for the whole task: a correct
+  step isn't an attempt, but a wrong step is, and so is the check that finishes the last step.
 - **Toolbox:** finished levels add their code example and vocabulary to the toolbox page. Each chapter is
   a "drawer", collapsed by default so the page reads like a table of contents (with each chapter's intro,
   progress bar, and a badge when it's complete); clicking a chapter opens it. Finished levels are marked

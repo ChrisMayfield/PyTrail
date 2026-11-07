@@ -784,14 +784,16 @@ async function doCheck() {
   const last = r.attempts[r.attempts.length - 1];
   // Checking the same answer again right away (an accidental double submit) isn't another attempt
   const repeat = !!last && last.ok === !!result.ok && sameAnswer(last.answer, answer);
-  if (!result.skip && !wasFinished && !repeat) {
+  // A Click level counts attempts for the whole task: a correct step isn't one, but a wrong step is, and so
+  // is the check that finishes the last step
+  if (!result.skip && !result.partial && !wasFinished && !repeat) {
     r.tries++;
     if (!result.ok && !r.attempts.some(a => !a.ok && sameAnswer(a.answer, answer))) r.misses++;
     const attempt = { t: Math.round(r.active_ms / 1000), answer, ok: !!result.ok };
     if (!result.ok) attempt.error = result.error || "Wrong";
     r.attempts.push(attempt);
     if (r.attempts.length > MAX_ATTEMPTS) r.attempts.shift();
-    if (result.ok && !result.partial) {
+    if (result.ok) {
       r.finished = iso();
       r.result = r.shown ? "shown" : "solved";
       finishedNow = true;
