@@ -131,6 +131,10 @@ header.top {
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.quiet { background: transparent; }
 .btn.small { padding: 3px 10px; font-size: 0.82rem; }
+.drawer-clear { display: flex; flex-direction: column; align-items: flex-end; margin: 0 20px 18px; }
+.drawer-clear .confirm { align-self: stretch; margin-top: 0; }
+.drawer-clear .confirm p { margin: 0 0 6px; }
+.drawer-clear .cleared { margin: 0; font-weight: 700; font-size: 0.85rem; color: var(--ok); }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn.show { background: var(--gold-soft); border: 1px dashed var(--gold-strong); color: var(--shown); --ring: var(--gold-strong); }
 .btn.danger { background: var(--danger); border-color: var(--danger); color: var(--danger-ink); --ring: var(--danger); }
@@ -431,7 +435,7 @@ dialog::backdrop { background: rgba(20, 10, 30, 0.45); }
 }
 
 @media print {
-  header.top, .toolbox-head .row, .tool.locked { display: none; }
+  header.top, .toolbox-head .row, .tool.locked, .drawer-clear { display: none; }
   body { background: #fff; color: #000; }
   .card { border: none; padding: 0; }
   .drawer-card { margin-bottom: 18px; }

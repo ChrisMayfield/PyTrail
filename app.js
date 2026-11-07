@@ -1436,6 +1436,15 @@ const SPACES = { write: writeSpace, fill: fillSpace, predict: predictSpace, clic
 
 /* ---------- toolbox ---------- */
 
+/** The levels of a chapter with a saved answer, which Clear my answers can erase (their records stay). */
+function answered(chapter) {
+  return chapter.levels.filter(level => {
+    const r = state.levels[level.id];
+    if (!r || !hasDraft(r, level.type)) return false;
+    return !(level.type === "write" && r.draft.trim() === startCode(level.starter).trim());   // only the starter code
+  });
+}
+
 function renderToolbox() {
   const c = counts();
   view.innerHTML = `<div class="toolbox-head">
@@ -1470,11 +1479,30 @@ function renderToolbox() {
           : `<div class="tool locked"><a class="tool-name" href="#/level/${level.id}">${esc(level.title)}</a>
               <span>Not finished yet</span></div>`).join("")}</div>
         ${terms.length ? `<dl class="glossary">${terms.map(t => `<div><dt>${esc(t.term)}</dt>: <dd>${inline(t.meaning)}</dd></div>`).join("")}</dl>` : ""}
+        ${answered(chapter).length ? `<div class="drawer-clear" data-ci="${ci}">
+          <button class="btn danger-outline small clear-ask" type="button">Clear my answers…</button>
+          <div class="confirm" hidden><p>Clear your answers in the ${answered(chapter).length}
+            ${answered(chapter).length === 1 ? "level" : "levels"} of this chapter that have one? Your credit for finished levels stays.</p>
+            <div class="row"><button class="btn small clear-yes" type="button">Clear them</button>
+            <button class="btn quiet small clear-no" type="button">Cancel</button></div></div>
+        </div>` : ""}
         </div>
       </section>`;
     }).join("")}</div>`;
   colorCode(view);
   $("#print-button").addEventListener("click", () => window.print());
+  // Clearing a chapter's answers asks first, since it affects levels the student isn't looking at
+  for (const box of view.querySelectorAll(".drawer-clear")) {
+    const ask = $(".clear-ask", box), confirm = $(".confirm", box);
+    ask.addEventListener("click", () => { confirm.hidden = false; ask.hidden = true; $(".clear-no", box).focus(); });
+    $(".clear-no", box).addEventListener("click", () => { confirm.hidden = true; ask.hidden = false; ask.focus(); });
+    $(".clear-yes", box).addEventListener("click", () => {
+      const levels = answered(CHAPTERS[+box.dataset.ci]);
+      for (const level of levels) state.levels[level.id].draft = null;
+      save();
+      box.innerHTML = `<p class="cleared" role="status">✓ Cleared your answers in ${levels.length} ${levels.length === 1 ? "level" : "levels"}.</p>`;
+    });
+  }
   // Each chapter opens and closes; style.css shows them all when printing
   for (const button of view.querySelectorAll(".drawer-toggle")) {
     button.addEventListener("click", () => {

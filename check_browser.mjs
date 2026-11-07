@@ -335,6 +335,23 @@ try {
     : `A Click level with one wrong step counted ${clickTries} attempts, not 2.`);
   if (clickTries !== 2) fails.push("attempts on a Click level");
 
+  // Clear my answers, in a toolbox drawer, erases the chapter's saved answers after asking, and keeps the records
+  await go("#/toolbox");
+  const clearedChapter = await js(`(async () => {
+    const wrong = [], chapter = CHAPTERS[0], box = document.querySelector('.drawer-clear[data-ci="0"]');
+    const before = answered(chapter).length, finished = chapter.levels.filter(l => resultOf(l.id)).length;
+    if (!box || !before) return ["no Clear my answers in chapter 1"];
+    box.querySelector(".clear-ask").click();
+    if (box.querySelector(".confirm").hidden) wrong.push("it didn't ask first");
+    if (answered(chapter).length !== before) wrong.push("asking cleared something");
+    box.querySelector(".clear-yes").click();
+    if (answered(chapter).length) wrong.push("answers are left");
+    if (chapter.levels.filter(l => resultOf(l.id)).length !== finished) wrong.push("finished levels changed");
+    return wrong;
+  })()`);
+  console.log(clearedChapter.length ? `Clear my answers wrong: ${clearedChapter.join(", ")}` : "Clear my answers clears a chapter's answers, and keeps its records.");
+  if (clearedChapter.length) fails.push("Clear my answers");
+
   // Printed output: a list's strings typed in double quotes are wrong, with feedback that says why, and
   // elsewhere a double quote is real text that must match
   const quoting = [];
