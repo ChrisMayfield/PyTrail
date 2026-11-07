@@ -72,8 +72,9 @@ else, such as `.2f`, matches as text; `f"|f'` means either one).
 
 Every Write and Fill level also rejects an if statement that only returns `True` or `False`, followed by a
 return of the other (in an `else` or right after the `if`), and `return True if ... else False`; the
-student is asked to return the condition itself. A search loop (`return True` in the loop, `return False`
-after it) is fine, since the second return isn't at the `if`'s indentation.
+student is asked to return the condition itself. An `if` inside a loop is left to the level's checks,
+since there the usual mistake is returning `False` before the loop is done, which "return the condition"
+wouldn't fix.
 
 `### Wrong` (as many as needed) holds a likely mistake that the level's checks must catch, as code (a Fill
 level's is completed code, like its `Solution`, and the level must have a `Check` or `Output`). The app

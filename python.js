@@ -307,7 +307,8 @@ def open(name, mode="r", encoding=None):
   /**
    * The line (counting from 1) of an if statement that only returns True or False, followed by a return
    * of the other one (in an else, or right after the if), or of `return True if ... else False`; 0 if
-   * there is none. Returning the condition itself says the same thing directly.
+   * there is none. Returning the condition itself says the same thing directly. An if inside a loop is
+   * left to the level's checks, since there the usual mistake is returning before the loop is done.
    */
   function boolIf(code) {
     const lines = stripCode(code).split("\n").map((text, i) => ({ indent: text.search(/\S/), text: text.trim(), line: i + 1 }))
@@ -323,10 +324,21 @@ def open(name, mode="r", encoding=None):
       if (after && after.indent > lines[i].indent) return null;   // more than one statement
       return { value: (body.text.match(ret) || [])[1], next: i + 2 };
     };
+    // Whether a line is inside a for or while loop (within its function)
+    const inLoop = i => {
+      let indent = lines[i].indent;
+      for (let j = i - 1; j >= 0 && indent > 0; j--) {
+        if (lines[j].indent >= indent) continue;
+        indent = lines[j].indent;
+        if (/^(for|while)\b/.test(lines[j].text)) return true;
+        if (/^def\b/.test(lines[j].text)) return false;
+      }
+      return false;
+    };
     for (let i = 0; i < lines.length; i++) {
       if (/^return\s+(True|False)\s+if\b.*\belse\s+(True|False)$/.test(lines[i].text)) return lines[i].line;
       const head = lines[i].text.match(/^if\b.*?:\s*(.*)$/);
-      if (!head) continue;
+      if (!head || inLoop(i)) continue;
       const then = only(i, head[1]);
       if (!then || !then.value) continue;
       const next = lines[then.next];

@@ -173,6 +173,13 @@ BOOL_IFS = [
     (0, "def f(n):\n    if n > 0:\n        return True\n    elif n < -5:\n        return True\n    return False"),
     (0, "x = 'if a: return True'\nprint(x)"),
     (0, "def f(items):\n    if not items:\n        return False\n    return items[0] > 0"),
+    # Inside a loop, returning early is the real mistake, which the level's checks explain better:
+    (0, "def f(s):\n    for ch in s:\n        if ch.isdigit():\n            return True\n        return False"),
+    (0, "def f(s):\n    for ch in s:\n        if ch.isdigit():\n            return True\n        else:\n"
+        "            return False"),
+    (0, "def f(n):\n    while n > 0:\n        if n == 3:\n            return True\n        else:\n            return False"),
+    # ...but a loop earlier in the function doesn't count:
+    (4, "def f(s):\n    for ch in s:\n        print(ch)\n    if s:\n        return True\n    return False"),
 ]
 
 

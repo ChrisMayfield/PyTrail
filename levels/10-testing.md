@@ -172,6 +172,14 @@ else:
     raise AssertionError("Your asserts pass when average(0.1, 0.2) is wrong. Check that call, as the task says.")
 ```
 
+### Wrong
+```python
+from pytest import approx
+
+assert double(5) == 10
+assert average(0.1, 0.2) == approx(0.15)
+```
+
 ### Hint
 Start with `from pytest import approx`. For the second check of `double`, pick another input and work out the answer by hand. Then put `approx(...)` around the expected average.
 
@@ -336,6 +344,11 @@ else:
     raise AssertionError("Your asserts should catch a count_evens that counts every number. Did you test a list with no even numbers?")
 ```
 
+### Wrong
+```python
+assert count_evens([2, 4]) == 2
+```
+
 ### Hint
 What should `count_evens([])` return? What about `count_evens([1, 3])`?
 
@@ -492,6 +505,13 @@ except AssertionError:
     pass
 else:
     raise AssertionError("Your test should catch a count_long that counts every word. Did you test a list with no long words?")
+```
+
+### Wrong
+```python
+def test_count_long() -> None:
+    assert count_long([], 3) == 0
+    assert count_long(["hi", "tree", "apple"], 3) == 2
 ```
 
 ### Hint

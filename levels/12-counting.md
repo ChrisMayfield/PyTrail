@@ -150,6 +150,15 @@ expect('count_letters("aaa")', count_letters("aaa"), {"a": 3})
 expect('count_letters("")', count_letters(""), {})
 ```
 
+### Wrong
+```python
+def count_letters(word: str) -> dict[str, int]:
+    counts = {}
+    for ch in word:
+        counts[ch] = 1
+    return counts
+```
+
 ### Hint
 Start with an empty dictionary. In the loop, use the if/else pattern from the lesson, with each character as the key.
 
@@ -259,6 +268,17 @@ expect('can_spell("book", "bok")', can_spell("book", "bok"), False)
 expect('can_spell("dog", "cat")', can_spell("dog", "cat"), False)
 expect('can_spell("aa", "aab")', can_spell("aa", "aab"), True)
 expect('can_spell("", "abc")', can_spell("", "abc"), True)
+```
+
+### Wrong
+```python
+def can_spell(word: str, tiles: str) -> bool:
+    counts = count_letters(tiles)
+    for ch in word:
+        if ch not in counts:
+            return False
+        counts[ch] -= 1
+    return True
 ```
 
 ### Hint

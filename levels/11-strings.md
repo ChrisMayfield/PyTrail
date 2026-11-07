@@ -108,6 +108,16 @@ expect('count_vowels("rhythm")', count_vowels("rhythm"), 0)
 expect('count_vowels("")', count_vowels(""), 0)
 ```
 
+### Wrong
+```python
+def count_vowels(text: str) -> int:
+    count = 0
+    for ch in text:
+        if ch in "aeiou":
+            count += 1
+    return count
+```
+
 ### Hint
 Count with a variable that starts at 0. Use `in` to test whether each character is a vowel, and remember the uppercase vowels.
 
@@ -132,11 +142,17 @@ Functions can call other functions.
 Splitting a problem into small **helper functions**, each with one job, makes each piece easy to write and test, and lets you reuse a piece instead of repeating code.
 Working this way is called **decomposition**.
 
-Here `is_vowel` does one small job, so a function that works with whole words can just call it:
+Here `is_leap` does one small job, so another function can call it instead of repeating the rule for leap years:
 
 ```python
-def is_vowel(ch: str) -> bool:
-    return ch.lower() in "aeiou"
+def is_leap(year: int) -> bool:
+    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+
+
+def days_in_year(year: int) -> int:
+    if is_leap(year):
+        return 366
+    return 365
 ```
 
 ### Task
@@ -173,6 +189,16 @@ def count_vowel_words(words: list[str]) -> int:
 expect('count_vowel_words(["apple", "Banana", "Egg", "kiwi"])', count_vowel_words(["apple", "Banana", "Egg", "kiwi"]), 2)
 expect('count_vowel_words(["Ice"])', count_vowel_words(["Ice"]), 1)
 expect("count_vowel_words([])", count_vowel_words([]), 0)
+```
+
+### Wrong
+```python
+def count_vowel_words(words: list[str]) -> int:
+    count = 0
+    for word in words:
+        if is_vowel(word):
+            count += 1
+    return count
 ```
 
 ### Hint
@@ -230,6 +256,15 @@ expect('has_digit("abc1")', has_digit("abc1"), True)
 expect('has_digit("7up")', has_digit("7up"), True)
 expect('has_digit("abc")', has_digit("abc"), False)
 expect('has_digit("")', has_digit(""), False)
+```
+
+### Wrong
+```python
+def has_digit(text: str) -> bool:
+    for ch in text:
+        if ch.isdigit():
+            return True
+        return False
 ```
 
 ### Hint
@@ -298,6 +333,16 @@ text = "x026"
 expect("all_digits when text is \"x026\"", all_digits, False)
 ```
 
+### Wrong
+```python
+all_digits = True
+for ch in text:
+    if not ch.isdigit():
+        all_digits = False
+    else:
+        all_digits = True
+```
+
 ### Hint
 Before the loop, assume every character is a digit. Which test finds a character that isn't one?
 
@@ -355,6 +400,15 @@ expect('reverse("a")', reverse("a"), "a")
 expect('reverse("")', reverse(""), "")
 ```
 
+### Wrong
+```python
+def reverse(word: str) -> str:
+    result = ""
+    for ch in word:
+        result = result + ch
+    return result
+```
+
 ### Hint
 The result starts as an empty string. To reverse, which goes first: the new character, or what you have so far?
 
@@ -408,6 +462,16 @@ expect('count_doubles("a")', count_doubles("a"), 0)
 expect('count_doubles("")', count_doubles(""), 0)
 ```
 
+### Wrong
+```python
+def count_doubles(word: str) -> int:
+    count = 0
+    for i in range(len(word)):
+        if word[i] == word[i + 1]:
+            count += 1
+    return count
+```
+
 ### Hint
 Stop the loop one index early, so that the next index is still valid. Count each time a character equals the one after it.
 
@@ -450,6 +514,16 @@ expect('remove_vowels("banana")', remove_vowels("banana"), "bnn")
 expect('remove_vowels("Python")', remove_vowels("Python"), "Pythn")
 expect('remove_vowels("I love it!")', remove_vowels("I love it!"), " lv t!")
 expect('remove_vowels("")', remove_vowels(""), "")
+```
+
+### Wrong
+```python
+def remove_vowels(text: str) -> str:
+    result = ""
+    for ch in text:
+        if ch not in "aeiou":
+            result += ch
+    return result
 ```
 
 ### Hint

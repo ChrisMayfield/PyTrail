@@ -2477,6 +2477,9 @@ const CHAPTERS = [
      "def double(n: int) -> int:\n    if n == 5:\n        return 10\n    return n * 2 + 1\n\n\ndef average(a: float, b: float) -> float:\n    return (a + b) / 2\n\n\ntry:\n    ...\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your asserts pass when double is right only for 5. Check double with a second input, too.\")",
      "def double(n: int) -> int:\n    if n == 5:\n        return 11\n    return n * 2\n\n\ndef average(a: float, b: float) -> float:\n    return (a + b) / 2\n\n\ntry:\n    ...\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your asserts pass when double(5) is wrong. Check double(5), as the task says.\")",
      "def double(n: int) -> int:\n    return n * 2\n\n\ndef average(a: float, b: float) -> float:\n    if a == 0.1 and b == 0.2:\n        return 0.2\n    return (a + b) / 2\n\n\ntry:\n    ...\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your asserts pass when average(0.1, 0.2) is wrong. Check that call, as the task says.\")"
+    ],
+    "wrong": [
+     "from pytest import approx\n\nassert double(5) == 10\nassert average(0.1, 0.2) == approx(0.15)"
     ]
    },
    {
@@ -2538,6 +2541,9 @@ const CHAPTERS = [
     "checks": [
      "def count_evens(nums: list[int]) -> int:\n    count = 0\n    for n in nums:\n        if n % 2 == 0:\n            count += 1\n        return count\n\n\ntry:\n    ...\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your asserts should catch a count_evens whose return is inside the loop. Did you test an empty list?\")",
      "def count_evens(nums: list[int]) -> int:\n    return len(nums)\n\n\ntry:\n    ...\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your asserts should catch a count_evens that counts every number. Did you test a list with no even numbers?\")"
+    ],
+    "wrong": [
+     "assert count_evens([2, 4]) == 2"
     ]
    },
    {
@@ -2614,6 +2620,9 @@ const CHAPTERS = [
      "def count_long(words: list[str], size: int) -> int:\n    count = 0\n    for word in words:\n        if len(word) >= size:\n            count += 1\n    return count\n\n\n...\ntry:\n    test_count_long()\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your test should catch a count_long that counts words of exactly size letters. Did you test one?\")",
      "def count_long(words: list[str], size: int) -> int:\n    count = 0\n    for word in words:\n        if len(word) > size:\n            count += 1\n        return count\n\n\n...\ntry:\n    test_count_long()\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your test should catch a count_long whose return is inside the loop. Did you test an empty list, and a list with several long words?\")",
      "def count_long(words: list[str], size: int) -> int:\n    return len(words)\n\n\n...\ntry:\n    test_count_long()\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError(\"Your test should catch a count_long that counts every word. Did you test a list with no long words?\")"
+    ],
+    "wrong": [
+     "def test_count_long() -> None:\n    assert count_long([], 3) == 0\n    assert count_long([\"hi\", \"tree\", \"apple\"], 3) == 2"
     ]
    }
   ]
@@ -2700,13 +2709,16 @@ const CHAPTERS = [
     "solution": "def count_vowels(text: str) -> int:\n    count = 0\n    for ch in text:\n        if ch in \"aeiouAEIOU\":\n            count += 1\n    return count",
     "checks": [
      "expect('count_vowels(\"banana\")', count_vowels(\"banana\"), 3)\nexpect('count_vowels(\"AEIOU\")', count_vowels(\"AEIOU\"), 5)\nexpect('count_vowels(\"rhythm\")', count_vowels(\"rhythm\"), 0)\nexpect('count_vowels(\"\")', count_vowels(\"\"), 0)"
+    ],
+    "wrong": [
+     "def count_vowels(text: str) -> int:\n    count = 0\n    for ch in text:\n        if ch in \"aeiou\":\n            count += 1\n    return count"
     ]
    },
    {
     "id": "helper-function",
     "type": "fill",
     "title": "Use a helper function",
-    "lesson": "<p>Functions can call other functions.\nSplitting a problem into small <strong>helper functions</strong>, each with one job, makes each piece easy to write and test, and lets you reuse a piece instead of repeating code.\nWorking this way is called <strong>decomposition</strong>.</p>\n<p>Here <code>is_vowel</code> does one small job, so a function that works with whole words can just call it:</p>\n<pre><code class=\"language-python\">def is_vowel(ch: str) -&gt; bool:\n    return ch.lower() in &quot;aeiou&quot;\n</code></pre>",
+    "lesson": "<p>Functions can call other functions.\nSplitting a problem into small <strong>helper functions</strong>, each with one job, makes each piece easy to write and test, and lets you reuse a piece instead of repeating code.\nWorking this way is called <strong>decomposition</strong>.</p>\n<p>Here <code>is_leap</code> does one small job, so another function can call it instead of repeating the rule for leap years:</p>\n<pre><code class=\"language-python\">def is_leap(year: int) -&gt; bool:\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\n\ndef days_in_year(year: int) -&gt; int:\n    if is_leap(year):\n        return 366\n    return 365\n</code></pre>",
     "require": [
      "is_vowel"
     ],
@@ -2729,6 +2741,9 @@ const CHAPTERS = [
     "solution": "def count_vowel_words(words: list[str]) -> int:\n    count = 0\n    for word in words:\n        if is_vowel(word[0]):\n            count += 1\n    return count",
     "checks": [
      "expect('count_vowel_words([\"apple\", \"Banana\", \"Egg\", \"kiwi\"])', count_vowel_words([\"apple\", \"Banana\", \"Egg\", \"kiwi\"]), 2)\nexpect('count_vowel_words([\"Ice\"])', count_vowel_words([\"Ice\"]), 1)\nexpect(\"count_vowel_words([])\", count_vowel_words([]), 0)"
+    ],
+    "wrong": [
+     "def count_vowel_words(words: list[str]) -> int:\n    count = 0\n    for word in words:\n        if is_vowel(word):\n            count += 1\n    return count"
     ],
     "code": "def count_vowel_words(words: list[str]) -> int:\n    count = 0\n    for word in words:\n        if ___(___):\n            count += 1\n    return count",
     "blanks": [
@@ -2760,6 +2775,9 @@ const CHAPTERS = [
     "solution": "def has_digit(text: str) -> bool:\n    for ch in text:\n        if ch.isdigit():\n            return True\n    return False",
     "checks": [
      "expect('has_digit(\"abc1\")', has_digit(\"abc1\"), True)\nexpect('has_digit(\"7up\")', has_digit(\"7up\"), True)\nexpect('has_digit(\"abc\")', has_digit(\"abc\"), False)\nexpect('has_digit(\"\")', has_digit(\"\"), False)"
+    ],
+    "wrong": [
+     "def has_digit(text: str) -> bool:\n    for ch in text:\n        if ch.isdigit():\n            return True\n        return False"
     ]
    },
    {
@@ -2785,6 +2803,9 @@ const CHAPTERS = [
      "text = \"20x6\"\n...\nexpect(\"all_digits when text is \\\"20x6\\\"\", all_digits, False)",
      "text = \"x026\"\n...\nexpect(\"all_digits when text is \\\"x026\\\"\", all_digits, False)"
     ],
+    "wrong": [
+     "all_digits = True\nfor ch in text:\n    if not ch.isdigit():\n        all_digits = False\n    else:\n        all_digits = True"
+    ],
     "code": "all_digits = ___\nfor ch in text:\n    if ___:\n        all_digits = ___",
     "blanks": [
      "True",
@@ -2806,6 +2827,9 @@ const CHAPTERS = [
     "solution": "def reverse(word: str) -> str:\n    result = \"\"\n    for ch in word:\n        result = ch + result\n    return result",
     "checks": [
      "expect('reverse(\"abc\")', reverse(\"abc\"), \"cba\")\nexpect('reverse(\"Dukes\")', reverse(\"Dukes\"), \"sekuD\")\nexpect('reverse(\"a\")', reverse(\"a\"), \"a\")\nexpect('reverse(\"\")', reverse(\"\"), \"\")"
+    ],
+    "wrong": [
+     "def reverse(word: str) -> str:\n    result = \"\"\n    for ch in word:\n        result = result + ch\n    return result"
     ],
     "code": "def reverse(word: str) -> str:\n    result = ___\n    for ch in word:\n        result = ___ + ___\n    return result",
     "blanks": [
@@ -2832,6 +2856,9 @@ const CHAPTERS = [
     "solution": "def count_doubles(word: str) -> int:\n    count = 0\n    for i in range(len(word) - 1):\n        if word[i] == word[i + 1]:\n            count += 1\n    return count",
     "checks": [
      "expect('count_doubles(\"bookkeeper\")', count_doubles(\"bookkeeper\"), 3)\nexpect('count_doubles(\"aaa\")', count_doubles(\"aaa\"), 2)\nexpect('count_doubles(\"abc\")', count_doubles(\"abc\"), 0)\nexpect('count_doubles(\"a\")', count_doubles(\"a\"), 0)\nexpect('count_doubles(\"\")', count_doubles(\"\"), 0)"
+    ],
+    "wrong": [
+     "def count_doubles(word: str) -> int:\n    count = 0\n    for i in range(len(word)):\n        if word[i] == word[i + 1]:\n            count += 1\n    return count"
     ]
    },
    {
@@ -2851,6 +2878,9 @@ const CHAPTERS = [
     "solution": "def remove_vowels(text: str) -> str:\n    result = \"\"\n    for ch in text:\n        if ch not in \"aeiouAEIOU\":\n            result += ch\n    return result",
     "checks": [
      "expect('remove_vowels(\"banana\")', remove_vowels(\"banana\"), \"bnn\")\nexpect('remove_vowels(\"Python\")', remove_vowels(\"Python\"), \"Pythn\")\nexpect('remove_vowels(\"I love it!\")', remove_vowels(\"I love it!\"), \" lv t!\")\nexpect('remove_vowels(\"\")', remove_vowels(\"\"), \"\")"
+    ],
+    "wrong": [
+     "def remove_vowels(text: str) -> str:\n    result = \"\"\n    for ch in text:\n        if ch not in \"aeiou\":\n            result += ch\n    return result"
     ]
    }
   ]
@@ -2947,6 +2977,9 @@ const CHAPTERS = [
     "solution": "def count_letters(word: str) -> dict[str, int]:\n    counts = {}\n    for ch in word:\n        if ch in counts:\n            counts[ch] += 1\n        else:\n            counts[ch] = 1\n    return counts",
     "checks": [
      "expect('count_letters(\"banana\")', count_letters(\"banana\"), {\"b\": 1, \"a\": 3, \"n\": 2})\nexpect('count_letters(\"aaa\")', count_letters(\"aaa\"), {\"a\": 3})\nexpect('count_letters(\"\")', count_letters(\"\"), {})"
+    ],
+    "wrong": [
+     "def count_letters(word: str) -> dict[str, int]:\n    counts = {}\n    for ch in word:\n        counts[ch] = 1\n    return counts"
     ]
    },
    {
@@ -3019,6 +3052,9 @@ const CHAPTERS = [
     "solution": "def can_spell(word: str, tiles: str) -> bool:\n    counts = count_letters(tiles)\n    for ch in word:\n        if ch not in counts or counts[ch] == 0:\n            return False\n        counts[ch] -= 1\n    return True",
     "checks": [
      "expect('can_spell(\"cat\", \"tac\")', can_spell(\"cat\", \"tac\"), True)\nexpect('can_spell(\"book\", \"bok\")', can_spell(\"book\", \"bok\"), False)\nexpect('can_spell(\"dog\", \"cat\")', can_spell(\"dog\", \"cat\"), False)\nexpect('can_spell(\"aa\", \"aab\")', can_spell(\"aa\", \"aab\"), True)\nexpect('can_spell(\"\", \"abc\")', can_spell(\"\", \"abc\"), True)"
+    ],
+    "wrong": [
+     "def can_spell(word: str, tiles: str) -> bool:\n    counts = count_letters(tiles)\n    for ch in word:\n        if ch not in counts:\n            return False\n        counts[ch] -= 1\n    return True"
     ]
    }
   ]
