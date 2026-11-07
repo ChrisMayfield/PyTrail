@@ -1,4 +1,5 @@
-/* Solve every level through the real app in headless Chrome, and report any that fail.
+/* Solve every level through the real app in headless Chrome (after checking that a wrong answer to each
+ * is rejected), and report any that fail.
  *
  * Usage: node check_browser.mjs [--sample]
  *
@@ -83,6 +84,26 @@ try {
     await go("#/level/" + levelId);
     const L = `BY_ID[${JSON.stringify(levelId)}]`;
     const type = await js(`${L}.type`);
+    // A wrong answer first, which must be rejected. It goes straight to the level's own check, so it isn't
+    // recorded as an attempt.
+    const wrong = await js(`(async () => {
+      const L = ${L}, space = current.space;
+      if (L.type === "write") document.querySelector(".CodeMirror").CodeMirror.setValue((L.starter ? startCode(L.starter) : "") + "pass");
+      if (L.type === "fill" || L.type === "predict") {
+        document.querySelectorAll(".blank, .item input, #answer").forEach(b => { b.value = "zzz"; b.dispatchEvent(new Event("input")); });
+      }
+      if (L.type === "choose") L.questions.forEach((q, qi) => document.querySelectorAll(".question")[qi].querySelectorAll(".option")[q.answer === 0 ? 1 : 0].click());
+      if (L.type === "click") {
+        const marks = [...L.code.matchAll(/\\{\\{(.+?)\\|([\\d,]+)\\}\\}/g)];
+        const k = marks.findIndex(m => !m[2].split(",").map(Number).includes(1));
+        if (k < 0) return "no wrong part to click";
+        document.querySelector('.tok[data-k="' + k + '"]').click();
+      }
+      const result = await space.check();
+      space.restore(space.blank);
+      return result.ok ? "passed" : result.skip ? "skipped: " + result.message : "";
+    })()`);
+    if (wrong) fails.push(`${levelId}: a wrong answer was ${wrong}`);
     if (type === "write") await js(`document.querySelector(".CodeMirror").CodeMirror.setValue(${L}.solution)`);
     if (type === "fill") await js(`document.querySelectorAll(".blank").forEach((b, i) => { b.value = ${L}.blanks[i]; b.dispatchEvent(new Event("input")); })`);
     if (type === "predict") {
@@ -105,7 +126,7 @@ try {
       fails.push(`${levelId}: ${await js(`document.querySelector("#feedback").textContent.trim()`)}`);
     }
   }
-  console.log(`Solved ${ids.length - fails.length} of ${ids.length} levels in the browser.`);
+  console.log(`Rejected a wrong answer to, and then solved, ${ids.length - fails.length} of ${ids.length} levels in the browser.`);
   for (const f of fails) console.log("  FAILED", f);
 
   // Loading a progress file into a fresh browser brings back each level's answer, from the file's drafts

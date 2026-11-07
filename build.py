@@ -32,9 +32,9 @@ ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 TYPES = ("write", "predict", "click", "choose", "fill")
 SECTIONS = (
     "Task", "Given", "Starter", "Input", "Output", "Check", "Solution", "Hint",
-    "Code", "Items", "Step", "Question", "Toolbox", "Terms", "Files",
+    "Code", "Items", "Step", "Question", "Toolbox", "Terms", "Files", "Wrong",
 )
-REPEATABLE = ("Check", "Step", "Question")  # sections a level may have more than once
+REPEATABLE = ("Check", "Step", "Question", "Wrong")  # sections a level may have more than once
 
 FENCE = re.compile(r"^```(\w*)[^\n]*\n(.*?)^```\s*$", re.M | re.S)
 MARK = re.compile(r"\{\{(.+?)\|([\d,]+)\}\}")  # {{text|1,2}} in a Click level's code
@@ -246,6 +246,12 @@ def add_runnable(level, sec):
     level["checks"] = [code_block(c, f"{where}, ### Check") for c in sec.all("Check")]
     if level["type"] == "write" and not level["checks"] and "output" not in level:
         sys.exit(f"{where}: needs a ### Check or an ### Output")
+    # Mistakes that must not pass, for the tests (for a Fill level, completed code)
+    wrong = [code_block(w, f"{where}, ### Wrong") for w in sec.all("Wrong")]
+    if wrong:
+        if level["type"] == "fill" and not level["checks"] and "output" not in level:
+            sys.exit(f"{where}: ### Wrong needs a Fill level with a ### Check or an ### Output")
+        level["wrong"] = wrong
     if sec.one("Files"):
         level["files"] = {
             m.group(1): m.group(3) for m in re.finditer(

@@ -145,6 +145,8 @@ def test_skulpt(level, skulpt_results):
     result = skulpt_results[level["id"]]
     assert result["solution"]["ok"], result["solution"]
     assert not result["empty"]["ok"], "the checks pass an empty answer in Skulpt"
+    for code, wrong in zip(level.get("wrong", []), result["wrong"]):
+        assert not wrong["ok"], f"this ### Wrong answer passes in Skulpt:\n{code}"
 
 
 def test_skulpt_error_line(skulpt_results):
@@ -217,6 +219,15 @@ def test_autograder_ignores_lessons_and_solutions():
     assert build.grader_outline(chapters) == before
     level["title"] += "!"
     assert build.grader_outline(chapters) != before
+
+
+def test_wrong_sections_are_read():
+    level = build.parse_level(
+        "## Count them\nid: count-them\ntype: write\n\nA lesson.\n\n### Task\nCount.\n\n"
+        "### Solution\n```python\nn = 1\n```\n\n### Check\n```python\nexpect('n', n, 1)\n```\n\n"
+        "### Wrong\n```python\nn = 0\n```\n\n### Wrong\n```python\nn = 2\n```\n\n"
+        "### Hint\nOne.\n\n### Toolbox\n```python\nn = 1\n```\nCount.\n", "a test")
+    assert level["wrong"] == ["n = 0", "n = 2"]
 
 
 def test_released_levels_still_exist():

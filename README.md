@@ -52,10 +52,10 @@ saves progress in the browser's `localStorage`, so use a private window for a fr
 | `index.html`, `style.css`, `app.js` | The app. |
 | `python.js` | Runs and checks Python with Skulpt, in the browser and in Node. |
 | `grader/` | The Gradescope autograder, the list of levels it scores, and a sample progress file. |
-| `test_levels.py`, `check_levels.js` | Every solution passes in real Python and in Skulpt, and an empty answer fails. |
+| `test_levels.py`, `check_levels.js` | Every solution passes in real Python and in Skulpt, and an empty answer and each `### Wrong` answer fail. |
 | `test_grader.py` | The autograder's scoring, on variations of the sample. |
 | `test_contrast.py` | Color contrast in both themes. |
-| `check_browser.mjs` | Solves every level through the app in headless Chrome, and checks loading a progress file, the email-change warning, and the Clear button. |
+| `check_browser.mjs` | Checks that every level rejects a wrong answer and accepts its solution, through the app in headless Chrome, and checks loading a progress file, the email-change warning, the Clear and Show me buttons, and quotes in printed output. |
 
 ## Documentation
 
