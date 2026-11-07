@@ -179,7 +179,7 @@ Levels should use the idioms students saw in class, up to the week of their chap
   dictionary wait for Week 11. Sets use only `set()`, `add`, `in`, and `len`.
 - Files are opened in a `with` statement as `file` (never `f`), without `encoding=`.
 - From Week 7, functions have type hints (`int`, `float`, `str`, `bool`, `None`, `list[int]`,
-  `tuple[str, int]`, and from Week 8 `dict[str, int]`); variables don't. Chapters 1–8 use no type hints.
+  `tuple[str, int]`, `str | None`, and from Week 8 `dict[str, int]`); variables don't. Chapters 1–8 use no type hints.
 - Tests use `assert f(x) == expected`, `assert f(x)`, and `assert not f(x)`, never `== True`.
 
 Checks themselves may use anything, since students never see them.

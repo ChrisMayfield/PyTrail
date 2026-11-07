@@ -260,3 +260,61 @@ Count the elements that pass a test.
 
 ### Terms
 - **counter**: an accumulator that goes up by 1 each time something happens.
+
+## Nothing to return
+id: is-none
+type: predict
+
+Sometimes a function has no answer to give, such as the first vowel in `"sky"`.
+Then it can return `None`, Python's value for "nothing", and its type hint says so with `|`, which means "or": `-> str | None` returns a string *or* `None`.
+
+To check for `None`, use the **`is` operator** (or `is not`), which tells whether two values are the very same object:
+
+```python
+price = lookup_price("soup")
+if price is None:
+    print("Not on the menu")
+```
+
+There is only one `None`, so `is None` is the exact test (and the one style guides ask for); keep `==` for comparing values.
+
+### Task
+After this code runs, what is the value of each expression?
+
+### Code
+```python
+def first_vowel(word: str) -> str | None:
+    for ch in word:
+        if ch in "aeiou":
+            return ch
+    return None
+
+
+a = first_vowel("tree")
+b = first_vowel("sky")
+```
+
+### Items
+```python
+a
+b
+a is None
+b is None
+a is not None
+```
+
+### Hint
+`"tree"` has a vowel, and the loop returns the first one it finds. `"sky"` has none, so the loop ends, and the function returns `None`.
+
+### Toolbox
+```python
+def first_vowel(word: str) -> str | None:
+    ...
+
+if result is None:
+    ...
+```
+Return a value or `None`, and check for `None` with `is`.
+
+### Terms
+- **`is` operator**: an operator that tells whether two values are the very same object, as in `x is None`.

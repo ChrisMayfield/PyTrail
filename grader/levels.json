@@ -1,5 +1,5 @@
 {
- "version": "6a0adf83",
+ "version": "6bb07547",
  "levels": [
   {
    "id": "assign-variable",
@@ -448,6 +448,13 @@
    "type": "write"
   },
   {
+   "id": "is-none",
+   "title": "Nothing to return",
+   "chapter": "Type hints",
+   "week": 7,
+   "type": "predict"
+  },
+  {
    "id": "assert-basics",
    "title": "What assert does",
    "chapter": "Testing with assert",
@@ -511,6 +518,14 @@
    "type": "predict"
   },
   {
+   "id": "letter-codes",
+   "title": "Letters as numbers",
+   "chapter": "Strings and characters",
+   "week": 8,
+   "type": "write",
+   "starter": "def shift(ch: str, n: int) -> str:"
+  },
+  {
    "id": "count-vowels",
    "title": "Count the vowels",
    "chapter": "Strings and characters",
@@ -554,14 +569,6 @@
    "week": 8,
    "type": "write",
    "starter": "def count_doubles(word: str) -> int:"
-  },
-  {
-   "id": "remove-vowels",
-   "title": "Remove the vowels",
-   "chapter": "Strings and characters",
-   "week": 8,
-   "type": "write",
-   "starter": "def remove_vowels(text: str) -> str:"
   },
   {
    "id": "dict-lookup",

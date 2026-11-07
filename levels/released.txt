@@ -60,7 +60,7 @@ helper-function
 search-digit
 reverse-string
 compare-neighbors
-remove-vowels
+remove-vowels retired
 dict-lookup
 keys-values
 tally-letters
@@ -156,3 +156,5 @@ review-values
 logical-operators
 range-basics
 enumerate-pairs
+is-none
+letter-codes

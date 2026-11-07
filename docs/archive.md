@@ -10,6 +10,69 @@ The levels to look at first the next time one has to go are in [TODO.md](../TODO
 
 ## Retired levels
 
+### `remove-vowels` (Strings and characters)
+
+Retired to make room for `letter-codes` (`ord` and `chr`) in the same chapter. Its lesson said it "puts
+together two earlier ideas", and it was `count-vowels` with `count += 1` changed to `result += ch`, the
+first of the [topics to cut](../TODO.md#topics-to-cut).
+
+````markdown
+## Remove the vowels
+id: remove-vowels
+type: write
+require: for
+
+This level puts together two earlier ideas: [test each character](level:char-tests), and [build a new string](level:reverse-string) from the ones you keep.
+
+### Task
+Write a function named `remove_vowels` that takes a string and returns a new string with all the vowels (lowercase and uppercase) removed. Everything else, including spaces and punctuation, stays in order.
+
+### Starter
+```python
+def remove_vowels(text: str) -> str:
+```
+
+### Solution
+```python
+def remove_vowels(text: str) -> str:
+    result = ""
+    for ch in text:
+        if ch not in "aeiouAEIOU":
+            result += ch
+    return result
+```
+
+### Check
+```python
+expect('remove_vowels("banana")', remove_vowels("banana"), "bnn")
+expect('remove_vowels("Python")', remove_vowels("Python"), "Pythn")
+expect('remove_vowels("I love it!")', remove_vowels("I love it!"), " lv t!")
+expect('remove_vowels("")', remove_vowels(""), "")
+```
+
+### Wrong
+```python
+def remove_vowels(text: str) -> str:
+    result = ""
+    for ch in text:
+        if ch not in "aeiou":
+            result += ch
+    return result
+```
+
+### Hint
+Build a new string, adding only the characters that aren't vowels, in either case.
+
+### Toolbox
+```python
+result = ""
+for ch in text:
+    if ch not in "aeiouAEIOU":
+        result += ch
+```
+Filter the characters of a string.
+````
+
 ### `while-indexes` (While loops)
 
 Retired because a while loop that steps through a list by index does the job of a for loop, the
