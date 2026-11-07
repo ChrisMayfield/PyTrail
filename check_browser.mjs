@@ -352,6 +352,31 @@ try {
   console.log(clearedChapter.length ? `Clear my answers wrong: ${clearedChapter.join(", ")}` : "Clear my answers clears a chapter's answers, and keeps its records.");
   if (clearedChapter.length) fails.push("Clear my answers");
 
+  // A vocabulary term leads to the level that defines it: first in the search, and from the toolbox's glossary
+  const vocab = await js(`(async () => {
+    const wrong = [];
+    openList(true);
+    const box = document.querySelector("#level-search");
+    box.value = "accumulator";
+    box.dispatchEvent(new Event("input"));
+    await new Promise(r => setTimeout(r, 100));
+    const first = document.querySelector("#list-body .result");
+    if (!first || !first.classList.contains("definition") || first.getAttribute("href") !== "#/level/accumulate-sum") wrong.push("search");
+    // Part of a term finds it too: a later word, or a short whole word
+    const firstTerm = q => definitions(q).map(t => t.term)[0];
+    if (firstTerm("hint") !== "type hint") wrong.push("a later word of a term");
+    if (firstTerm("if") !== "if statement") wrong.push("a short whole word");
+    if (firstTerm("for") !== "for loop") wrong.push("a whole word before part of one");
+    closeList();
+    location.hash = "#/toolbox";
+    await new Promise(r => setTimeout(r, 200));
+    const link = [...document.querySelectorAll(".glossary dt a")].find(a => a.textContent === "accumulator");
+    if (!link || link.getAttribute("href") !== "#/level/accumulate-sum") wrong.push("glossary");
+    return wrong;
+  })()`);
+  console.log(vocab.length ? `Vocabulary links wrong: ${vocab.join(", ")}` : "A vocabulary term leads to its level, from the search and the glossary.");
+  if (vocab.length) fails.push("vocabulary links");
+
   // Printed output: a list's strings typed in double quotes are wrong, with feedback that says why, and
   // elsewhere a double quote is real text that must match
   const quoting = [];

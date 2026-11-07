@@ -57,9 +57,10 @@ How the app works for students, and the decisions behind it.
 - **Toolbox:** finished levels add their code example and vocabulary to the toolbox page. Each chapter is
   a "drawer", collapsed by default so the page reads like a table of contents (with each chapter's intro,
   progress bar, and a badge when it's complete); clicking a chapter opens it. Finished levels are marked
-  in gold with a ✓. Printing opens every chapter. A drawer whose levels have saved answers ends with
-  **Clear my answers…**, which asks first, and then erases those answers (so the chapter can be worked
-  through again) but keeps the levels' records and credit.
+  in gold with a ✓. Printing opens every chapter. Each term in a drawer's glossary links to the level that
+  defines it. A drawer whose levels have saved answers ends with **Clear my answers…**, which asks first,
+  and then erases those answers (so the chapter can be worked through again) but keeps the levels' records
+  and credit.
 - **Progress** shows the student's totals and active time, downloads the progress file, and loads a
   progress file on another computer, merging it with what is there (for each level, whichever record is
   further along is kept). The result shows in green above the totals, which update right away, and each
@@ -70,11 +71,15 @@ How the app works for students, and the decisions behind it.
   even if the email was changed (see [grading.md](grading.md)). **Reset progress** erases everything the
   app has saved in the browser, after a confirmation that suggests downloading the progress file first and
   asks the student to type `erase`, so that a stray click or tap can't erase it.
-- **Search:** the Levels panel has a search box, which has the focus when the panel opens (except on
-  touch screens, where it would open the keyboard), and `/` opens it (`Alt+/` while typing). It looks
-  through each level's title, vocabulary, chapter, toolbox example, task, and lesson, and ranks a match in
-  a title or vocabulary term above one in a lesson, so `enumerate` or `KeyError` finds the level that
-  teaches it. Results show the chapter and an excerpt with the matching words marked.
+- **Search:** the Levels panel has a search box, which has the focus when the panel opens (except on touch
+  screens, where it would open the keyboard), and `/` opens it (`Alt+/` while typing). It looks through
+  each level's title, vocabulary, chapter, toolbox example, task, and lesson, and ranks a match in a title
+  or vocabulary term above one in a lesson, so `enumerate` or `KeyError` finds the level that teaches it.
+  Results show the chapter and an excerpt with the matching words marked. A search that matches a
+  vocabulary term shows the term first, with its meaning and a link to the level that defines it: the
+  whole term, a whole word of it ("if" finds *if statement*), or once the search has 3 letters, the start
+  of any word ("hint" finds *type hint*). It shows at most 3, best first, and says how many more there
+  are.
 - **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level, as on the course
   website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing). `Enter` checks in a one-line editor or a blank, and moves to the next empty box (or checks) in a
   list of Predict items.

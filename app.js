@@ -332,10 +332,42 @@ function chapterRows() {
   }).join("");
 }
 
+const MAX_DEFINITIONS = 3;   // more would push the levels below the fold on a phone
+
+/**
+ * The vocabulary terms that match a query, best first: the whole term; a whole word of it, first or later
+ * ("if" finds "if statement"); and, once the query has 3 letters, the start of a word, first or later
+ * ("hint" finds "type hint", "accum" finds "accumulator"). Ties go in the order of the levels.
+ */
+function definitions(query) {
+  const q = query.toLowerCase().replace(/\s+/g, " ");
+  const all = LEVELS.flatMap(level => (level.terms || []).map(t => ({ ...t, level })));
+  const rank = t => {
+    const term = t.term.toLowerCase(), words = term.split(/\W+/);
+    if (term === q) return 0;
+    if (term.startsWith(q + " ") || words[0] === q) return 1;
+    if (new RegExp(`\\W${escapeRegExp(q)}(\\W|$)`).test(term)) return 2;
+    if (q.length < 3) return -1;
+    if (term.startsWith(q)) return 3;
+    return new RegExp(`\\W${escapeRegExp(q)}`).test(term) ? 4 : -1;
+  };
+  return all.map(t => ({ t, r: rank(t) })).filter(x => x.r >= 0)
+    .sort((a, b) => a.r - b.r || a.t.level.n - b.t.level.n).map(x => x.t);
+}
+
 function resultRows(query) {
   const found = search(query);
-  if (!found.length) return `<p class="note-small">No levels match “${esc(query)}”.</p>`;
-  return `<ol class="results">${found.map(({ level, snippet }) => `<li><a class="result" href="#/level/${level.id}">
+  // A vocabulary term comes first, with its meaning and where it's defined
+  const terms = definitions(query);
+  const more = terms.length - MAX_DEFINITIONS;
+  const defined = terms.slice(0, MAX_DEFINITIONS).map(t => `<li><a class="result definition" href="#/level/${t.level.id}">
+      <span class="eyebrow">Vocabulary</span>
+      <span><strong>${esc(t.term)}</strong>: ${inline(t.meaning)}</span>
+      <span class="where">Defined in Chapter ${t.level.ci + 1}: ${esc(t.level.title)}</span></a></li>`).join("");
+  if (!found.length && !defined) return `<p class="note-small">No levels match “${esc(query)}”.</p>`;
+  return `${defined ? `<ol class="results definitions">${defined}</ol>` : ""}
+    ${more > 0 ? `<p class="note-small more-terms">${more} more ${more === 1 ? "term contains" : "terms contain"} “${esc(query)}”; add a word to narrow it down.</p>` : ""}
+    <ol class="results">${found.map(({ level, snippet }) => `<li><a class="result" href="#/level/${level.id}">
       <span class="result-title">${resultOf(level.id) ? '<span class="check" aria-label="finished">✓</span> ' : ""}${highlightWords(level.title, query)}</span>
       <span class="where">${level.ci + 1}. ${esc(level.chapter.title)} · Week&nbsp;${esc(level.chapter.week)}</span>
       ${snippet ? `<span class="snippet">${snippet}</span>` : ""}</a></li>`).join("")}</ol>`;
@@ -1457,7 +1489,7 @@ function renderToolbox() {
     <div class="drawers">${CHAPTERS.map((chapter, ci) => {
       const done = chapter.levels.filter(level => resultOf(level.id));
       const full = done.length === chapter.levels.length;
-      const terms = done.flatMap(level => level.terms || []);
+      const terms = done.flatMap(level => (level.terms || []).map(t => ({ ...t, level })));
       return `<section class="card drawer-card${full ? " full" : ""}">
         <h2 class="drawer-heading"><button class="drawer-toggle" type="button" aria-expanded="false" aria-controls="drawer-${ci}">
           <span class="chevron" aria-hidden="true"></span>
@@ -1478,7 +1510,7 @@ function renderToolbox() {
               <div class="prose">${level.toolbox}</div></div>`
           : `<div class="tool locked"><a class="tool-name" href="#/level/${level.id}">${esc(level.title)}</a>
               <span>Not finished yet</span></div>`).join("")}</div>
-        ${terms.length ? `<dl class="glossary">${terms.map(t => `<div><dt>${esc(t.term)}</dt>: <dd>${inline(t.meaning)}</dd></div>`).join("")}</dl>` : ""}
+        ${terms.length ? `<dl class="glossary">${terms.map(t => `<div><dt><a href="#/level/${t.level.id}" title="Defined in ${esc(t.level.title)}">${esc(t.term)}</a></dt>: <dd>${inline(t.meaning)}</dd></div>`).join("")}</dl>` : ""}
         ${answered(chapter).length ? `<div class="drawer-clear" data-ci="${ci}">
           <button class="btn danger-outline small clear-ask" type="button">Clear my answers…</button>
           <div class="confirm" hidden><p>Clear your answers in the ${answered(chapter).length}

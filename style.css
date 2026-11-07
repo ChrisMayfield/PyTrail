@@ -332,6 +332,11 @@ main { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
 .result .check { color: var(--accent); }
 .result .where { font-size: 0.82rem; color: var(--muted); }
 .result .snippet { font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
+.results.definitions { margin-bottom: 8px; }
+.more-terms { margin: -2px 10px 8px; }
+.result.definition { background: var(--gold-soft); border: 1px solid var(--gold); }
+.result.definition .eyebrow { margin: 0; }
+.glossary dt a { color: inherit; }
 mark { background: var(--gold-soft); color: var(--ink); border-radius: 2px; padding: 0 1px; }
 .chapter-row h3 { margin: 0 0 6px; font-size: 1rem; display: flex; justify-content: space-between; gap: 8px; }
 .chapter-row h3 span { color: var(--muted); font-weight: 400; font-size: 0.85rem; white-space: nowrap; }
