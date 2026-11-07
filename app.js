@@ -1483,7 +1483,9 @@ function renderToolbox() {
       <div><h1>Your toolbox</h1>
       <p>Every level you finish adds a tool here. Use this page as a reference when you're solving problems,
       and to see what you still have left to practice. Click a chapter to open it.</p></div>
-      <div class="row"><button class="btn" id="print-button" type="button">Print</button>
+      <div class="row"><button class="btn" id="expand-all" type="button">Expand all</button>
+      <button class="btn" id="collapse-all" type="button">Collapse all</button>
+      <button class="btn" id="print-button" type="button">Print</button>
       <a class="btn primary" href="#/level/${firstUnfinished().id}">${c.unfinished ? "Keep going" : "Review a level"} →</a></div>
     </div>
     <div class="drawers">${CHAPTERS.map((chapter, ci) => {
@@ -1535,14 +1537,17 @@ function renderToolbox() {
       box.innerHTML = `<p class="cleared" role="status">✓ Cleared your answers in ${levels.length} ${levels.length === 1 ? "level" : "levels"}.</p>`;
     });
   }
-  // Each chapter opens and closes; style.css shows them all when printing
-  for (const button of view.querySelectorAll(".drawer-toggle")) {
-    button.addEventListener("click", () => {
-      const open = button.getAttribute("aria-expanded") !== "true";
-      button.setAttribute("aria-expanded", String(open));
-      button.closest(".drawer-card").classList.toggle("open", open);
-    });
+  // Each chapter opens and closes, one at a time or all at once; style.css shows them all when printing
+  const toggles = Array.from(view.querySelectorAll(".drawer-toggle"));
+  const setOpen = (button, open) => {
+    button.setAttribute("aria-expanded", String(open));
+    button.closest(".drawer-card").classList.toggle("open", open);
+  };
+  for (const button of toggles) {
+    button.addEventListener("click", () => setOpen(button, button.getAttribute("aria-expanded") !== "true"));
   }
+  $("#expand-all").addEventListener("click", () => toggles.forEach(b => setOpen(b, true)));
+  $("#collapse-all").addEventListener("click", () => toggles.forEach(b => setOpen(b, false)));
 }
 
 /* ---------- progress file ---------- */

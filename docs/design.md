@@ -56,11 +56,11 @@ How the app works for students, and the decisions behind it.
   step isn't an attempt, but a wrong step is, and so is the check that finishes the last step.
 - **Toolbox:** finished levels add their code example and vocabulary to the toolbox page. Each chapter is
   a "drawer", collapsed by default so the page reads like a table of contents (with each chapter's intro,
-  progress bar, and a badge when it's complete); clicking a chapter opens it. Finished levels are marked
-  in gold with a ✓. Printing opens every chapter. Each term in a drawer's glossary links to the level that
-  defines it. A drawer whose levels have saved answers ends with **Clear my answers…**, which asks first,
-  and then erases those answers (so the chapter can be worked through again) but keeps the levels' records
-  and credit.
+  progress bar, and a badge when it's complete); clicking a chapter opens it, and Expand all and Collapse
+  all open or close every chapter. Finished levels are marked in gold with a ✓. Printing opens every
+  chapter. Each term in a drawer's glossary links to the level that defines it. A drawer whose levels have
+  saved answers ends with **Clear my answers…**, which asks first, and then erases those answers (so the
+  chapter can be worked through again) but keeps the levels' records and credit.
 - **Progress** shows the student's totals and active time, downloads the progress file, and loads a
   progress file on another computer, merging it with what is there (for each level, whichever record is
   further along is kept). The result shows in green above the totals, which update right away, and each

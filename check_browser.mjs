@@ -377,6 +377,18 @@ try {
   console.log(vocab.length ? `Vocabulary links wrong: ${vocab.join(", ")}` : "A vocabulary term leads to its level, from the search and the glossary.");
   if (vocab.length) fails.push("vocabulary links");
 
+  // Expand all and Collapse all open and close every chapter of the toolbox
+  await go("#/toolbox");
+  const drawers = await js(`(() => {
+    const open = () => document.querySelectorAll(".drawer-card.open").length, all = document.querySelectorAll(".drawer-card").length;
+    document.querySelector("#expand-all").click();
+    const expanded = open();
+    document.querySelector("#collapse-all").click();
+    return expanded === all && open() === 0 && document.querySelectorAll('.drawer-toggle[aria-expanded="true"]').length === 0;
+  })()`);
+  console.log(drawers ? "Expand all and Collapse all open and close every chapter." : "Expand all or Collapse all is wrong.");
+  if (!drawers) fails.push("Expand all and Collapse all");
+
   // Printed output: a list's strings typed in double quotes are wrong, with feedback that says why, and
   // elsewhere a double quote is real text that must match
   const quoting = [];
