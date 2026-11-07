@@ -46,10 +46,11 @@ How the app works for students, and the decisions behind it.
   starter code; a Click level unclicks only the current step) and then becomes Undo clear until the answer
   is changed or checked. It's also the way to empty the code editor on Android phones, where Chrome's
   "Select all" doesn't select the code (see [internals.md](internals.md#inside-the-app)).
-- **Hint** is always available. **Show me** appears after three *different* wrong answers; it reveals an
-  answer (and a second click hides it), which the student must still enter themselves, and the level is
-  then recorded as *shown* rather than *solved*. Once a level is finished, Show me can be used freely
-  without changing the record.
+- **Hint** is always available. **Show me** appears after three *different* wrong answers. It reveals an
+  answer (a Click level's for every step), and a second click hides it. The first time, it also finishes
+  the level, recorded as *shown* rather than *solved*, so the student needn't copy the answer in for
+  credit; the feedback suggests coming back later to try it from memory. Once a level is finished, Show
+  me can be used freely without changing the record.
 - **Attempts:** each Check counts as an attempt, except checking the same answer as the attempt just
   before it (an accidental double submit).
 - **Toolbox:** finished levels add their code example and vocabulary to the toolbox page. Each chapter is

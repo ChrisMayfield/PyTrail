@@ -280,6 +280,34 @@ try {
   console.log(showing.length ? `Show me wrong for: ${showing.join(", ")}` : "Show me opens and closes the answer.");
   if (showing.length) fails.push("the Show me button");
 
+  // On an unfinished level, Show me finishes it as shown (and a Click level's lists every step's answer)
+  const finishing = [];
+  for (const levelId of ["find-largest", "function-parts"]) {
+    await go("#/level/" + levelId);
+    finishing.push(...await js(`(async () => {
+      const wrong = [], id = ${JSON.stringify(levelId)}, saved = state;
+      state = freshState();
+      Object.assign(rec(id), { tries: 3, misses: 3 });   // as after three different wrong answers
+      route();
+      await new Promise(r => setTimeout(r, 100));
+      const button = document.querySelector("#show-button");
+      if (button.hidden) wrong.push("no Show me after three wrong answers");
+      button.click();
+      if (resultOf(id) !== "shown") wrong.push("not finished as shown");
+      if (!/counts as shown/.test(document.querySelector("#feedback").textContent)) wrong.push("no feedback");
+      if (BY_ID[id].type === "click" && document.querySelectorAll("#reveal .step-answers li").length !== BY_ID[id].steps.length) {
+        wrong.push("not every step's answer");
+      }
+      button.click();   // hiding it again changes nothing
+      if (resultOf(id) !== "shown") wrong.push("hiding the answer changed the record");
+      state = saved;
+      route();
+      return wrong.map(w => id + ": " + w);
+    })()`));
+  }
+  console.log(finishing.length ? `Show me wrong for: ${finishing.join(", ")}` : "Show me finishes an unfinished level as shown.");
+  if (finishing.length) fails.push("finishing with Show me");
+
   // Printed output: a list's strings typed in double quotes are wrong, with feedback that says why, and
   // elsewhere a double quote is real text that must match
   const quoting = [];

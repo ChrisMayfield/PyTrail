@@ -590,7 +590,7 @@ function renderStart() {
       Pay attention to the <strong>vocabulary</strong>, too: it's the language that quiz and exam questions use.</p>
       <p>Finishing a level adds a tool to your <strong>Toolbox</strong>, a reference page of everything you've practiced.
       Go in order or jump around, and come back as often as you like.</p>
-      <p>If you get stuck, ask for a <strong>Hint</strong>. After a few tries, <strong>Show me</strong> reveals an answer for you to enter yourself.</p>
+      <p>If you get stuck, ask for a <strong>Hint</strong>. After a few tries, <strong>Show me</strong> reveals an answer, and the level counts as shown.</p>
       <p class="note-small">Your progress is saved in this browser only. If you're taking a course, use <strong>Progress</strong> to enter your name and email,
       then download your progress file and submit it.
       To move to another computer, load that file there.</p>
@@ -718,10 +718,19 @@ function renderLevel(level, from = null) {
       $("#workspace").querySelectorAll(".tok.target").forEach(t => t.classList.remove("target"));
       return;
     }
-    if (!r.finished && !r.shown) { r.shown = true; save(); }
     box.innerHTML = `<div class="eyebrow">Show me</div>${space.reveal()}`;
     colorCode(box);
     box.hidden = false;
+    // Showing the answer finishes the level, as shown, so the student needn't copy it in for credit
+    if (!r.finished) {
+      r.shown = true;
+      r.finished = iso();
+      r.result = "shown";
+      save();
+      showFeedback(level, { ok: true, shown: true }, false, true, false);
+      renderMeter();
+      $(".lesson .chapter-dots").innerHTML = dots(level.chapter, level);
+    }
     renderRecord(level);
   });
   renderRecord(level);
@@ -739,8 +748,8 @@ function renderRecord(level) {
   $("#show-button").hidden = !(r.finished || r.misses >= SHOW_AFTER);
   const parts = [];
   if (r.finished) {
-    const how = r.result === "shown" ? "finished with Show me" : r.hint ? "solved with a hint" : "solved";
-    parts.push(`You ${how} this level. Practicing it again won't change that.`);
+    const how = r.result === "shown" ? "finished this level with Show me" : r.hint ? "solved this level with a hint" : "solved this level";
+    parts.push(`You ${how}. Practicing it again won't change that.`);
   } else {
     if (r.tries) parts.push(`${r.tries} ${r.tries === 1 ? "attempt" : "attempts"} so far`);
     if (r.shown) parts.push("this level will count as shown");
@@ -819,10 +828,11 @@ function showFeedback(level, result, wasFinished, finishedNow, repeat) {
   const chapterDone = finishedNow && level.chapter.levels.every(l => resultOf(l.id));
   let note = "";
   if (wasFinished) note = "<p>Correct again. Your record for this level stays the same.</p>";
+  else if (result.shown) note = "<p>This level is finished, and counts as shown. Read the answer below, and come back later to try it from memory.</p>";
   else if (resultOf(level.id) === "shown") note = "<p>Done. Because you used Show me, this level counts as shown. Come back later and try it from memory.</p>";
   box.className = "feedback ok pop";
   box.innerHTML = `${INDY}<div class="msg">
-    <p><strong class="ok-title">${pick(PRAISE)}</strong></p>${note}
+    <p><strong class="ok-title">${result.shown ? "Shown" : pick(PRAISE)}</strong></p>${note}
     ${finishedNow ? `<div class="tool-added"><div class="label">Added to your toolbox</div><div class="prose">${level.toolbox}</div></div>` : ""}
     ${chapterDone ? `<p><strong>You filled the “${esc(level.chapter.title)}” drawer.</strong> <a href="#/toolbox">See your toolbox</a>.</p>` : ""}
     <p>${next ? `<a class="btn primary" href="#/level/${next.id}">${next.chapter === level.chapter ? "Next level" : "Next chapter"}: ${esc(next.title)} →</a>`
@@ -1351,12 +1361,14 @@ function clickSpace(level, r, el) {
       const all = `there ${want.size === 1 ? "is" : "are"} ${want.size} to find`;
       return { ok: false, error: "Wrong", message: `You picked ${right} right and ${wrong} wrong, and ${all}.` };
     },
+    // Every step's answer, with the current step's also outlined in gold in the code
     reveal: () => {
       const want = targets();
       tokens.forEach((t, k) => t.classList.toggle("target", want.has(k)));
-      return step < level.steps.length
-        ? "<p>The answer for this step is outlined in gold. Click those parts yourself, then check.</p>"
-        : "<p>You have finished every step.</p>";
+      const answers = level.steps.map((s, i) => `<li>${s.replace(/^<p>|<\/p>$/g, "")} ${marks
+        .filter(mk => mk.steps.includes(i + 1)).map(mk => `<code>${esc(mk.text)}</code>`).join(", ")}</li>`).join("");
+      return `<ol class="step-answers">${answers}</ol>` + (step < level.steps.length
+        ? "<p>The current step's answer is also outlined in gold. Click those parts yourself, then check.</p>" : "");
     },
   };
 }
