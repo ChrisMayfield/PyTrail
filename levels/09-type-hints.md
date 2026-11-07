@@ -94,15 +94,19 @@ Type hints for parameters and return values.
 id: hints-containers
 type: choose
 
-For a list, a set, or a dictionary, the hint also says what is inside it:
+For a list or a tuple, the hint also says what is inside it.
+A list's elements all have the same type, so its hint names one type.
+A tuple usually has a fixed number of elements, which may have different types, so its hint names the type of each element, in order:
 
-| Hint | Means |
-| --- | --- |
-| `list[int]` | a list of integers |
-| `list[str]` | a list of strings |
-| `set[str]` | a set of strings |
-| `dict[str, int]` | a dictionary from string keys to integer values |
-| `tuple` | a tuple |
+| Hint | Means | Example |
+| --- | --- | --- |
+| `list[int]` | a list of integers | `[3, 1, 2]` |
+| `list[str]` | a list of strings | `["hi", "yo"]` |
+| `tuple[str, float]` | a string and a float | `("pi", 3.14)` |
+| `tuple[int, int]` | two integers | `(3, 4)` |
+
+A bare hint such as `list` or `tuple` is correct too, but it says only that the value is a list or a tuple.
+The more specific hint also says what is inside it, so an editor can catch more mistakes, such as adding a number to one of the strings in a list of strings.
 
 ### Task
 Choose the function header that matches each description.
@@ -126,20 +130,26 @@ Choose the function header that matches each description.
 - [ ] `def show_report(scores: float) -> None:`
 
 ### Question
-`word_lengths(["hi", "hello"])` returns `{"hi": 2, "hello": 5}`.
-- [ ] `def word_lengths(words: list[str]) -> list[int]:`
-- [x] `def word_lengths(words: list[str]) -> dict[str, int]:`
-- [ ] `def word_lengths(words: dict[str, int]) -> list[str]:`
+`longest(["hi", "hello"])` returns `("hello", 5)`, the longest word and its length.
+- [x] `def longest(words: list[str]) -> tuple[str, int]:`
+- [ ] `def longest(words: list[str]) -> tuple[int, str]:`
+- [ ] `def longest(words: tuple[str, int]) -> list[str]:`
+
+### Question
+`initials(names)` returns a list of strings. Which return type hint says the most about it?
+- [ ] `-> list`
+- [x] `-> list[str]`
+- [ ] `-> str`
 
 ### Hint
-Look at the type of each argument, and the type of the value the function returns. In a `dict[...]` hint, the key type comes first.
+Look at the type of each argument, and the type of the value the function returns. A `tuple[...]` hint lists the types of the elements in order, and a specific hint says more than a bare one.
 
 ### Toolbox
 ```python
 def evens(nums: list[int]) -> list[int]:
-def word_lengths(words: list[str]) -> dict[str, int]:
+def longest(words: list[str]) -> tuple[str, int]:
 ```
-Type hints for containers.
+Type hints for lists and tuples.
 
 ## Write a function with hints
 id: hints-is-teen
@@ -174,6 +184,12 @@ expect("is_teen(12)", is_teen(12), False)
 expect("is_teen(20)", is_teen(20), False)
 ```
 
+### Wrong
+```python
+def is_teen(age: int) -> bool:
+    return 13 < age < 19
+```
+
 ### Hint
 Teens are 13 through 19. A parameter's type goes after its name and a colon, and the return type goes after `->`.
 
@@ -190,8 +206,14 @@ type: write
 require: : list[int], -> int, for
 
 A **counter** is an accumulator that adds 1 each time something happens.
-Put an if statement inside the loop to count only the elements that pass a test.
-Here, write the counter inside a function with type hints.
+Put an if statement inside the loop to count only the elements that pass a test:
+
+```python
+count = 0
+for score in scores:
+    if score >= 90:
+        count += 1
+```
 
 ### Task
 Write a function named `count_negatives` with type hints. It takes a list of integers named `temps`, and returns how many of them are less than 0. Use a for loop.
@@ -212,6 +234,16 @@ expect("count_negatives([12, -3, 0, -8, 5])", count_negatives([12, -3, 0, -8, 5]
 expect("count_negatives([1, 2, 3])", count_negatives([1, 2, 3]), 0)
 expect("count_negatives([-1])", count_negatives([-1]), 1)
 expect("count_negatives([])", count_negatives([]), 0)
+```
+
+### Wrong
+```python
+def count_negatives(temps: list[int]) -> int:
+    count = 0
+    for t in temps:
+        if t <= 0:
+            count += 1
+    return count
 ```
 
 ### Hint

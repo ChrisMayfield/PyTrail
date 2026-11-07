@@ -121,6 +121,8 @@ else:
 
 `key in totals` checks the keys of a dictionary, not its values.
 
+The type hint for a dictionary names the type of its keys and then the type of its values, so `dict[str, int]` maps strings to integers.
+
 ### Task
 Write a function named `count_letters` that takes a string and returns a dictionary that maps each character in the string to the number of times that character appears.
 

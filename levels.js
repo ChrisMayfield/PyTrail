@@ -2272,10 +2272,10 @@ const CHAPTERS = [
     "id": "hints-containers",
     "type": "choose",
     "title": "Hints for containers",
-    "lesson": "<p>For a list, a set, or a dictionary, the hint also says what is inside it:</p>\n<table>\n<thead>\n<tr>\n<th>Hint</th>\n<th>Means</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>list[int]</code></td>\n<td>a list of integers</td>\n</tr>\n<tr>\n<td><code>list[str]</code></td>\n<td>a list of strings</td>\n</tr>\n<tr>\n<td><code>set[str]</code></td>\n<td>a set of strings</td>\n</tr>\n<tr>\n<td><code>dict[str, int]</code></td>\n<td>a dictionary from string keys to integer values</td>\n</tr>\n<tr>\n<td><code>tuple</code></td>\n<td>a tuple</td>\n</tr>\n</tbody>\n</table>",
+    "lesson": "<p>For a list or a tuple, the hint also says what is inside it.\nA list's elements all have the same type, so its hint names one type.\nA tuple usually has a fixed number of elements, which may have different types, so its hint names the type of each element, in order:</p>\n<table>\n<thead>\n<tr>\n<th>Hint</th>\n<th>Means</th>\n<th>Example</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>list[int]</code></td>\n<td>a list of integers</td>\n<td><code>[3, 1, 2]</code></td>\n</tr>\n<tr>\n<td><code>list[str]</code></td>\n<td>a list of strings</td>\n<td><code>[\"hi\", \"yo\"]</code></td>\n</tr>\n<tr>\n<td><code>tuple[str, float]</code></td>\n<td>a string and a float</td>\n<td><code>(\"pi\", 3.14)</code></td>\n</tr>\n<tr>\n<td><code>tuple[int, int]</code></td>\n<td>two integers</td>\n<td><code>(3, 4)</code></td>\n</tr>\n</tbody>\n</table>\n<p>A bare hint such as <code>list</code> or <code>tuple</code> is correct too, but it says only that the value is a list or a tuple.\nThe more specific hint also says what is inside it, so an editor can catch more mistakes, such as adding a number to one of the strings in a list of strings.</p>",
     "task": "<p>Choose the function header that matches each description.</p>",
-    "hint": "<p>Look at the type of each argument, and the type of the value the function returns. In a <code>dict[...]</code> hint, the key type comes first.</p>",
-    "toolbox": "<pre><code class=\"language-python\">def evens(nums: list[int]) -&gt; list[int]:\ndef word_lengths(words: list[str]) -&gt; dict[str, int]:\n</code></pre>\n<p>Type hints for containers.</p>",
+    "hint": "<p>Look at the type of each argument, and the type of the value the function returns. A <code>tuple[...]</code> hint lists the types of the elements in order, and a specific hint says more than a bare one.</p>",
+    "toolbox": "<pre><code class=\"language-python\">def evens(nums: list[int]) -&gt; list[int]:\ndef longest(words: list[str]) -&gt; tuple[str, int]:\n</code></pre>\n<p>Type hints for lists and tuples.</p>",
     "questions": [
      {
       "prompt": "<p><code>count_vowels(\"banana\")</code> returns <code>3</code>.</p>",
@@ -2305,11 +2305,20 @@ const CHAPTERS = [
       "answer": 0
      },
      {
-      "prompt": "<p><code>word_lengths([\"hi\", \"hello\"])</code> returns <code>{\"hi\": 2, \"hello\": 5}</code>.</p>",
+      "prompt": "<p><code>longest([\"hi\", \"hello\"])</code> returns <code>(\"hello\", 5)</code>, the longest word and its length.</p>",
       "options": [
-       "<code>def word_lengths(words: list[str]) -&gt; list[int]:</code>",
-       "<code>def word_lengths(words: list[str]) -&gt; dict[str, int]:</code>",
-       "<code>def word_lengths(words: dict[str, int]) -&gt; list[str]:</code>"
+       "<code>def longest(words: list[str]) -&gt; tuple[str, int]:</code>",
+       "<code>def longest(words: list[str]) -&gt; tuple[int, str]:</code>",
+       "<code>def longest(words: tuple[str, int]) -&gt; list[str]:</code>"
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "<p><code>initials(names)</code> returns a list of strings. Which return type hint says the most about it?</p>",
+      "options": [
+       "<code>-&gt; list</code>",
+       "<code>-&gt; list[str]</code>",
+       "<code>-&gt; str</code>"
       ],
       "answer": 1
      }
@@ -2333,13 +2342,16 @@ const CHAPTERS = [
     "solution": "def is_teen(age: int) -> bool:\n    return 13 <= age <= 19",
     "checks": [
      "expect(\"is_teen(13)\", is_teen(13), True)\nexpect(\"is_teen(19)\", is_teen(19), True)\nexpect(\"is_teen(12)\", is_teen(12), False)\nexpect(\"is_teen(20)\", is_teen(20), False)"
+    ],
+    "wrong": [
+     "def is_teen(age: int) -> bool:\n    return 13 < age < 19"
     ]
    },
    {
     "id": "count-negatives",
     "type": "write",
     "title": "Count the matches",
-    "lesson": "<p>A <strong>counter</strong> is an accumulator that adds 1 each time something happens.\nPut an if statement inside the loop to count only the elements that pass a test.\nHere, write the counter inside a function with type hints.</p>",
+    "lesson": "<p>A <strong>counter</strong> is an accumulator that adds 1 each time something happens.\nPut an if statement inside the loop to count only the elements that pass a test:</p>\n<pre><code class=\"language-python\">count = 0\nfor score in scores:\n    if score &gt;= 90:\n        count += 1\n</code></pre>",
     "require": [
      ": list[int]",
      "-> int",
@@ -2360,6 +2372,9 @@ const CHAPTERS = [
     "solution": "def count_negatives(temps: list[int]) -> int:\n    count = 0\n    for t in temps:\n        if t < 0:\n            count += 1\n    return count",
     "checks": [
      "expect(\"count_negatives([12, -3, 0, -8, 5])\", count_negatives([12, -3, 0, -8, 5]), 2)\nexpect(\"count_negatives([1, 2, 3])\", count_negatives([1, 2, 3]), 0)\nexpect(\"count_negatives([-1])\", count_negatives([-1]), 1)\nexpect(\"count_negatives([])\", count_negatives([]), 0)"
+    ],
+    "wrong": [
+     "def count_negatives(temps: list[int]) -> int:\n    count = 0\n    for t in temps:\n        if t <= 0:\n            count += 1\n    return count"
     ]
    }
   ]
@@ -2908,7 +2923,7 @@ const CHAPTERS = [
     "id": "tally-letters",
     "type": "write",
     "title": "Tally the letters",
-    "lesson": "<p>To <strong>tally</strong> (count) things with a dictionary, loop over them.\nThe first time you see a key, it isn't in the dictionary yet, so add it with a count of 1.\nAfter that, add 1 to its count:</p>\n<pre><code class=\"language-python\">if name in totals:\n    totals[name] += 1\nelse:\n    totals[name] = 1\n</code></pre>\n<p><code>key in totals</code> checks the keys of a dictionary, not its values.</p>",
+    "lesson": "<p>To <strong>tally</strong> (count) things with a dictionary, loop over them.\nThe first time you see a key, it isn't in the dictionary yet, so add it with a count of 1.\nAfter that, add 1 to its count:</p>\n<pre><code class=\"language-python\">if name in totals:\n    totals[name] += 1\nelse:\n    totals[name] = 1\n</code></pre>\n<p><code>key in totals</code> checks the keys of a dictionary, not its values.</p>\n<p>The type hint for a dictionary names the type of its keys and then the type of its values, so <code>dict[str, int]</code> maps strings to integers.</p>",
     "require": [
      "for",
      "in"

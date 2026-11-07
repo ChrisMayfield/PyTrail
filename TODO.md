@@ -25,7 +25,9 @@ added that way.
    classic problems such as ciphers.
 4. **Copying a list with `nums[:]` or `list(nums)`.** `copy-list` forbids both, to practice the loop; a
    later slicing level could show them as the everyday way.
-5. **`zip()` for parallel lists.** Common in Python, but the course loops over the indexes
+5. **`str | None` in type hints,** for a function that returns a value or `None`. No level or homework uses
+   it yet; it would fit with `is None` (item 1), if that becomes a level.
+6. **`zip()` for parallel lists.** Common in Python, but the course loops over the indexes
    (`parallel-lists`), so at most a mention.
 
 **Probably leave out** (not in the objectives, or not something the app can practice):
