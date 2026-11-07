@@ -101,6 +101,14 @@ expect('last_two when word is "Python"', last_two, "on")
 expect('backward when word is "Python"', backward, "nohtyP")
 ```
 
+### Wrong
+```python
+first = word[0]         # "D"
+first_three = word[:3]  # "Duk"
+last_two = word[-2]     # "es"
+backward = word[::-1]   # "sekuD"
+```
+
 ### Hint
 The first character is an index, not a slice. For the last two, start at `-2` and leave out the stop.
 
@@ -297,6 +305,11 @@ words = ["solo"]
 expect('line when words is ["solo"]', line, "solo")
 ```
 
+### Wrong
+```python
+line = ",".join(words)
+```
+
 ### Hint
 `join` is a method of the separator string, and the list is its argument.
 
@@ -340,6 +353,15 @@ expect('initials("Grace Hopper")', initials("Grace Hopper"), "GH")
 expect('initials("  alan   turing ")', initials("  alan   turing "), "AT")
 ```
 
+### Wrong
+```python
+def initials(full_name: str) -> str:
+    result = ""
+    for name in full_name.split(" "):
+        result += name[0]
+    return result.upper()
+```
+
 ### Hint
 `split` gives the words. Build a result string from the first character of each word, and make it uppercase.
 
@@ -354,30 +376,40 @@ Split text into words.
 id: strings-immutable
 type: predict
 
-Strings are *immutable*: no method can change a string.
+Strings are [*immutable*, like tuples](level:tuple-immutable): no method can change a string.
 Methods like `upper()` and `strip()` *return a new string*, and the original stays as it was.
 So a statement like `line.strip()` by itself does nothing useful; you have to assign the result: `line = line.strip()`.
+
+The same goes for a function that is given a string: it can't change the caller's string, so it must return a new one.
 
 ### Task
 After this code runs, what is the value of each expression?
 
 ### Code
 ```python
+def tidy(text: str) -> None:
+    text = text.strip()
+
+
+def tidied(text: str) -> str:
+    return text.strip()
+
+
 name = "  ada  "
-name.strip()
+tidy(name)
+clean = tidied(name)
 name.upper()
-shout = name.strip().upper()
 ```
 
 ### Items
 ```python
 name
-shout
+clean
 len(name)
 ```
 
 ### Hint
-The second and third lines make new strings, but no variable stores those strings.
+`tidy` only changes its own local `text`. `tidied` returns the new string, and `clean` keeps it. No line changes `name` itself.
 
 ### Toolbox
 ```python
@@ -389,7 +421,8 @@ String methods return a new string.
 id: list-aliasing
 type: predict
 
-Lists are *mutable*, and that matters when a list is passed to a function.
+Unlike a string, a list is *mutable*: methods like `append` change it [in place](level:in-place-or-new).
+That matters when a list is passed to a function.
 The parameter refers to the *same list* as the argument, so `append` inside the function changes the caller's list.
 But assigning a new list to the parameter only changes what the local name refers to; the caller's list is untouched.
 Two names for one list are called **aliases**.

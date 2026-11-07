@@ -261,6 +261,8 @@ Many common list tasks already have a [built-in function](https://docs.python.or
 | `nums.index(x)` | the index of the first `x` |
 | `nums.count(x)` | how many times `x` appears |
 
+`nums.index(x)` raises a `ValueError` if `x` isn't in the list, so check with `in` first.
+
 ### Task
 After this code runs, what is the value of each expression?
 

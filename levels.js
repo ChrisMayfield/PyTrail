@@ -2188,7 +2188,7 @@ const CHAPTERS = [
     "id": "list-functions",
     "type": "predict",
     "title": "Handy list functions",
-    "lesson": "<p>Many common list tasks already have a <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/builtins/functions.html\">built-in function</a> or <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/tutorial/datastructures.html#more-on-lists\">method</a>:</p>\n<table>\n<thead>\n<tr>\n<th>Expression</th>\n<th>Result</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>sum(nums)</code>, <code>max(nums)</code>, <code>min(nums)</code></td>\n<td>the total, largest, and smallest</td>\n</tr>\n<tr>\n<td><code>sorted(nums)</code></td>\n<td>a new sorted list</td>\n</tr>\n<tr>\n<td><code>sorted(nums, reverse=True)</code></td>\n<td>a new list, sorted from largest to smallest</td>\n</tr>\n<tr>\n<td><code>x in nums</code></td>\n<td>whether <code>x</code> is an element</td>\n</tr>\n<tr>\n<td><code>nums.index(x)</code></td>\n<td>the index of the first <code>x</code></td>\n</tr>\n<tr>\n<td><code>nums.count(x)</code></td>\n<td>how many times <code>x</code> appears</td>\n</tr>\n</tbody>\n</table>",
+    "lesson": "<p>Many common list tasks already have a <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/builtins/functions.html\">built-in function</a> or <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/tutorial/datastructures.html#more-on-lists\">method</a>:</p>\n<table>\n<thead>\n<tr>\n<th>Expression</th>\n<th>Result</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>sum(nums)</code>, <code>max(nums)</code>, <code>min(nums)</code></td>\n<td>the total, largest, and smallest</td>\n</tr>\n<tr>\n<td><code>sorted(nums)</code></td>\n<td>a new sorted list</td>\n</tr>\n<tr>\n<td><code>sorted(nums, reverse=True)</code></td>\n<td>a new list, sorted from largest to smallest</td>\n</tr>\n<tr>\n<td><code>x in nums</code></td>\n<td>whether <code>x</code> is an element</td>\n</tr>\n<tr>\n<td><code>nums.index(x)</code></td>\n<td>the index of the first <code>x</code></td>\n</tr>\n<tr>\n<td><code>nums.count(x)</code></td>\n<td>how many times <code>x</code> appears</td>\n</tr>\n</tbody>\n</table>\n<p><code>nums.index(x)</code> raises a <code>ValueError</code> if <code>x</code> isn't in the list, so check with <code>in</code> first.</p>",
     "task": "<p>After this code runs, what is the value of each expression?</p>",
     "hint": "<p><code>sorted</code> makes a new list, so <code>nums</code> is unchanged. <code>index</code> finds the first match.</p>",
     "toolbox": "<pre><code class=\"language-python\">total = sum(nums)\nif x in nums:\n    where = nums.index(x)\n</code></pre>\n<p>Built-in functions and methods for lists.</p>",
@@ -3401,9 +3401,9 @@ const CHAPTERS = [
     "id": "set-basics",
     "type": "predict",
     "title": "Sets of values",
-    "lesson": "<p>A <strong>set</strong> is a collection with no <strong>duplicates</strong> and no order.\n<code>set(...)</code> makes a set from a list or a string, dropping the repeats, and <code>len</code> tells how many different values there are.\nTest <em>membership</em> with <code>in</code>, and add a value with <code>add</code>.</p>\n<p>Careful: <code>{}</code> does not make an empty set. An empty set is written <code>set()</code>.</p>",
+    "lesson": "<p>A <strong>set</strong> is a collection with no <strong>duplicates</strong> and no order, written in curly braces: <code>{3, 1, 2}</code>.\n<code>set(...)</code> makes a set from a list or a string, dropping the repeats, and <code>len</code> tells how many different values there are.\nTest <em>membership</em> with <code>in</code>, and add a value with <code>add</code>.</p>\n<p>Careful: <code>{}</code> does not make an empty set. An empty set is written <code>set()</code>.</p>",
     "task": "<p>After this code runs, what is the value of each expression?</p>",
-    "hint": "<p>\"banana\" has only three different letters. A set keeps one copy of each value.</p>",
+    "hint": "<p>\"banana\" has only three different letters. A set keeps one copy of each value, and its values may be written in any order.</p>",
     "toolbox": "<pre><code class=\"language-python\">letters = set(&quot;banana&quot;)   # {'b', 'a', 'n'}\nseen = set()              # empty set (not {})\nseen.add(&quot;x&quot;)\n</code></pre>\n<p>Make a set, and add to it.</p>",
     "terms": [
      {
@@ -3436,6 +3436,10 @@ const CHAPTERS = [
      {
       "expr": "len(set(nums))",
       "answer": "3"
+     },
+     {
+      "expr": "{4, 2, 4}",
+      "answer": "{2, 4}"
      },
      {
       "expr": "type({})",
@@ -3504,6 +3508,9 @@ const CHAPTERS = [
     "checks": [
      "expect(\"unique\", unique, {\"to\", \"be\", \"or\", \"not\"})\nexpect(\"count\", count, 4)",
      "words = []\n...\nexpect(\"count when words is empty\", count, 0)"
+    ],
+    "wrong": [
+     "unique = set(words)\ncount = len(words)"
     ]
    },
    {
@@ -3531,21 +3538,24 @@ const CHAPTERS = [
     "solution": "def first_repeat(words: list[str]) -> str:\n    seen = set()\n    for word in words:\n        if word in seen:\n            return word\n        seen.add(word)\n    return \"\"",
     "checks": [
      "expect('first_repeat([\"a\", \"b\", \"c\", \"b\", \"a\"])', first_repeat([\"a\", \"b\", \"c\", \"b\", \"a\"]), \"b\")\nexpect('first_repeat([\"x\", \"x\"])', first_repeat([\"x\", \"x\"]), \"x\")\nexpect('first_repeat([\"a\", \"b\", \"c\"])', first_repeat([\"a\", \"b\", \"c\"]), \"\")\nexpect(\"first_repeat([])\", first_repeat([]), \"\")"
+    ],
+    "wrong": [
+     "def first_repeat(words: list[str]) -> str:\n    seen = set()\n    for word in words:\n        seen.add(word)\n        if word in seen:\n            return word\n    return \"\""
     ]
    },
    {
     "id": "input-until-repeat",
     "type": "write",
     "title": "Stop at a repeat",
-    "lesson": "<p>A set and a while loop work well together when you repeat until something happens twice.\nThe condition tests membership, and the body adds to the set.</p>",
+    "lesson": "<p>A set and a loop work well together when you repeat until something happens twice: test each new value for membership in the set, and add it if it's new.\nSince the test comes right after reading the value, <code>while True</code> with a <code>break</code> keeps the reading in one place.</p>",
     "require": [
      "while",
      "input",
      "add"
     ],
     "task": "<p>Read words with <code>input()</code> until the user types a word they have already typed. Keep the words in a set named <code>seen</code>, and when the loop ends, store the repeated word in a variable named <code>repeat</code>.</p>",
-    "hint": "<p>Read the first word before the loop. The loop continues while the word is new, so remember it and read the next one.</p>",
-    "toolbox": "<pre><code class=\"language-python\">while word not in seen:\n    seen.add(word)\n    word = input()\n</code></pre>\n<p>Repeat until a value comes up again.</p>",
+    "hint": "<p>Read a word at the top of the loop. If it's already in the set, leave the loop; if not, add it.</p>",
+    "toolbox": "<pre><code class=\"language-python\">while True:\n    word = input()\n    if word in seen:\n        break\n    seen.add(word)\n</code></pre>\n<p>Repeat until a value comes up again.</p>",
     "given": "",
     "starter": "",
     "input": [
@@ -3554,10 +3564,13 @@ const CHAPTERS = [
      "green",
      "blue"
     ],
-    "solution": "seen = set()\nword = input()\nwhile word not in seen:\n    seen.add(word)\n    word = input()\nrepeat = word",
+    "solution": "seen = set()\nwhile True:\n    word = input()\n    if word in seen:\n        break\n    seen.add(word)\nrepeat = word",
     "checks": [
      "expect(\"seen\", seen, {\"red\", \"blue\", \"green\"})\nexpect(\"repeat\", repeat, \"blue\")",
      "# input: hi\n# input: hi\n...\nexpect(\"seen when the user types hi twice\", seen, {\"hi\"})\nexpect(\"repeat when the user types hi twice\", repeat, \"hi\")"
+    ],
+    "wrong": [
+     "seen = set()\nwhile True:\n    word = input()\n    seen.add(word)\n    if word in seen:\n        break\nrepeat = word"
     ]
    },
    {
@@ -3567,7 +3580,7 @@ const CHAPTERS = [
     "lesson": "<p>A test often compares a result with an expected list, set, or dictionary.\n<code>==</code> compares two containers by their elements, and what counts depends on what each type keeps track of:</p>\n<ul>\n<li>A list or a tuple keeps its elements in order, repeats and all.</li>\n<li>A set keeps no order and no repeats.</li>\n<li>A dictionary keeps key-value pairs.</li>\n</ul>\n<p>Two different kinds of containers, such as a set and a list, are never equal, even with the same elements.</p>",
     "task": "<p>What does each expression evaluate to?</p>",
     "hint": "<p>For each pair, ask what the type keeps track of: the order, the repeats, or the pairs.</p>",
-    "toolbox": "<pre><code class=\"language-python\">assert set(result) == {&quot;a&quot;, &quot;b&quot;}    # when the order doesn't matter\n</code></pre>\n<p>Compare containers in tests.</p>",
+    "toolbox": "<pre><code class=\"language-python\">[1, 2] == [2, 1]    # False: a list keeps its order\n{1, 2} == {2, 1}    # True: a set has no order\n</code></pre>\n<p>Compare containers with <code>==</code>.</p>",
     "code": "",
     "items": [
      {
@@ -3673,6 +3686,9 @@ const CHAPTERS = [
     "checks": [
      "expect(\"first\", first, \"D\")\nexpect(\"first_three\", first_three, \"Duk\")\nexpect(\"last_two\", last_two, \"es\")\nexpect(\"backward\", backward, \"sekuD\")",
      "word = \"Python\"\n...\nexpect('first when word is \"Python\"', first, \"P\")\nexpect('first_three when word is \"Python\"', first_three, \"Pyt\")\nexpect('last_two when word is \"Python\"', last_two, \"on\")\nexpect('backward when word is \"Python\"', backward, \"nohtyP\")"
+    ],
+    "wrong": [
+     "first = word[0]         # \"D\"\nfirst_three = word[:3]  # \"Duk\"\nlast_two = word[-2]     # \"es\"\nbackward = word[::-1]   # \"sekuD\""
     ],
     "code": "first = word[___]        # \"D\"\nfirst_three = word[___]  # \"Duk\"\nlast_two = word[___]    # \"es\"\nbackward = word[___]   # \"sekuD\"",
     "blanks": [
@@ -3793,6 +3809,9 @@ const CHAPTERS = [
     "checks": [
      "expect(\"line\", line, \"red, green, blue\")",
      "words = [\"solo\"]\n...\nexpect('line when words is [\"solo\"]', line, \"solo\")"
+    ],
+    "wrong": [
+     "line = \",\".join(words)"
     ]
    },
    {
@@ -3813,25 +3832,28 @@ const CHAPTERS = [
     "solution": "def initials(full_name: str) -> str:\n    result = \"\"\n    for name in full_name.split():\n        result += name[0]\n    return result.upper()",
     "checks": [
      "expect('initials(\"ada king lovelace\")', initials(\"ada king lovelace\"), \"AKL\")\nexpect('initials(\"Grace Hopper\")', initials(\"Grace Hopper\"), \"GH\")\nexpect('initials(\"  alan   turing \")', initials(\"  alan   turing \"), \"AT\")"
+    ],
+    "wrong": [
+     "def initials(full_name: str) -> str:\n    result = \"\"\n    for name in full_name.split(\" \"):\n        result += name[0]\n    return result.upper()"
     ]
    },
    {
     "id": "strings-immutable",
     "type": "predict",
     "title": "Strings don't change",
-    "lesson": "<p>Strings are <em>immutable</em>: no method can change a string.\nMethods like <code>upper()</code> and <code>strip()</code> <em>return a new string</em>, and the original stays as it was.\nSo a statement like <code>line.strip()</code> by itself does nothing useful; you have to assign the result: <code>line = line.strip()</code>.</p>",
+    "lesson": "<p>Strings are <a class=\"level-link\" href=\"#/level/tuple-immutable\" title=\"Chapter 6: Tuples can&#x27;t change\"><em>immutable</em>, like tuples</a>: no method can change a string.\nMethods like <code>upper()</code> and <code>strip()</code> <em>return a new string</em>, and the original stays as it was.\nSo a statement like <code>line.strip()</code> by itself does nothing useful; you have to assign the result: <code>line = line.strip()</code>.</p>\n<p>The same goes for a function that is given a string: it can't change the caller's string, so it must return a new one.</p>",
     "task": "<p>After this code runs, what is the value of each expression?</p>",
-    "hint": "<p>The second and third lines make new strings, but no variable stores those strings.</p>",
+    "hint": "<p><code>tidy</code> only changes its own local <code>text</code>. <code>tidied</code> returns the new string, and <code>clean</code> keeps it. No line changes <code>name</code> itself.</p>",
     "toolbox": "<pre><code class=\"language-python\">line = line.strip()    # keep the new string\n</code></pre>\n<p>String methods return a new string.</p>",
-    "code": "name = \"  ada  \"\nname.strip()\nname.upper()\nshout = name.strip().upper()",
+    "code": "def tidy(text: str) -> None:\n    text = text.strip()\n\n\ndef tidied(text: str) -> str:\n    return text.strip()\n\n\nname = \"  ada  \"\ntidy(name)\nclean = tidied(name)\nname.upper()",
     "items": [
      {
       "expr": "name",
       "answer": "'  ada  '"
      },
      {
-      "expr": "shout",
-      "answer": "'ADA'"
+      "expr": "clean",
+      "answer": "'ada'"
      },
      {
       "expr": "len(name)",
@@ -3843,7 +3865,7 @@ const CHAPTERS = [
     "id": "list-aliasing",
     "type": "predict",
     "title": "Lists do change",
-    "lesson": "<p>Lists are <em>mutable</em>, and that matters when a list is passed to a function.\nThe parameter refers to the <em>same list</em> as the argument, so <code>append</code> inside the function changes the caller's list.\nBut assigning a new list to the parameter only changes what the local name refers to; the caller's list is untouched.\nTwo names for one list are called <strong>aliases</strong>.</p>",
+    "lesson": "<p>Unlike a string, a list is <em>mutable</em>: methods like <code>append</code> change it <a class=\"level-link\" href=\"#/level/in-place-or-new\" title=\"Chapter 8: In place or new list?\">in place</a>.\nThat matters when a list is passed to a function.\nThe parameter refers to the <em>same list</em> as the argument, so <code>append</code> inside the function changes the caller's list.\nBut assigning a new list to the parameter only changes what the local name refers to; the caller's list is untouched.\nTwo names for one list are called <strong>aliases</strong>.</p>",
     "task": "<p>After this code runs, what is the value of each expression?</p>",
     "hint": "<p><code>add_cheer</code> changes the list in place. <code>reset</code> only makes its local <code>items</code> refer to a new list. <code>same</code> is another name for <code>cheers</code>.</p>",
     "toolbox": "<pre><code class=\"language-python\">def add_cheer(items: list[str]) -&gt; None:\n    items.append(&quot;hooray&quot;)    # changes the caller's list\n</code></pre>\n<p>A function can change a list passed to it.</p>",
