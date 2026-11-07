@@ -58,6 +58,10 @@ code), and the app adds these modules to Skulpt's library:
 - `pytest`: only `approx` (with `rel` and `abs`), for tests that compare floats. Skulpt has no `pytest`,
   and the levels run asserts directly rather than through a test runner.
 
+Before running the code, `check()` applies the level's `require` and `forbid`, and `boolIf()` rejects an if
+statement that returns `True` or `False` where the condition itself could be returned (see
+[levels.md](levels.md)).
+
 Skulpt's other gaps, which levels avoid:
 
 - No `help()`, `eval()`, `csv` module, `OSError`, or `f"{x=}"`.

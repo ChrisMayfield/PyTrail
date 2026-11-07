@@ -70,6 +70,11 @@ Settings: `lines: 1` makes a one-line editor where Enter checks; `require:` and 
 code must or must not use (a word such as `for` matches whole words outside strings and comments; anything
 else, such as `.2f`, matches as text; `f"|f'` means either one).
 
+Every Write and Fill level also rejects an if statement that only returns `True` or `False`, followed by a
+return of the other (in an `else` or right after the `if`), and `return True if ... else False`; the
+student is asked to return the condition itself. A search loop (`return True` in the loop, `return False`
+after it) is fine, since the second return isn't at the `if`'s indentation.
+
 `### Files` lists files for the level, each as a `` `name`: `` line followed by a code block; they are
 shown to the student above the editor, and the code can read and write them.
 

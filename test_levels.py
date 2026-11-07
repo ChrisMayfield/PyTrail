@@ -153,6 +153,38 @@ def test_skulpt_error_line(skulpt_results):
     assert probe["error"] == "NameError" and probe["line"] == 3, probe
 
 
+# An if statement that only returns True or False (python.js rejects it in any level), with the line it's on
+BOOL_IFS = [
+    (2, "def f(n):\n    if n > 0:\n        return True\n    else:\n        return False"),
+    (2, "def f(n):\n    if n > 0:\n        return True\n    return False"),
+    (2, "def f(n):\n    if n < 0:\n        return False\n    else:\n        return True"),
+    (2, "def f(n):\n    if n > 0: return True\n    else: return False"),
+    (2, "def f(n):\n    if n > 0: return True\n    return False"),
+    (2, "def f(n):\n    return True if n > 0 else False"),
+    (3, "def f(n):\n    # check it\n    if n > 0:  # positive\n        return True\n\n    else:\n        return False"),
+    # Not that pattern:
+    (0, "def f(n):\n    return n > 0"),
+    (0, "def f(s):\n    for ch in s:\n        if ch.isdigit():\n            return True\n    return False"),
+    (0, "def f(n):\n    if n > 0:\n        print('yes')\n        return True\n    return False"),
+    (0, "def f(n):\n    if n > 0:\n        return True\n    return True"),
+    (0, "def f(n):\n    if n > 0:\n        return 1\n    else:\n        return 0"),
+    (0, "def f(n):\n    if n > 0:\n        return True\n    elif n < -5:\n        return True\n    return False"),
+    (0, "x = 'if a: return True'\nprint(x)"),
+    (0, "def f(items):\n    if not items:\n        return False\n    return items[0] > 0"),
+]
+
+
+def test_returning_a_condition_with_if_is_caught():
+    if not shutil.which("node"):
+        pytest.skip("Node is not installed")
+    script = ("const Py = require('./python.js');"
+              "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0, 'utf8')).map(Py.boolIf)));")
+    result = subprocess.run(["node", "-e", script], input=json.dumps([code for _, code in BOOL_IFS]),
+                            capture_output=True, text=True, check=True, cwd=HERE)
+    for (line, code), found in zip(BOOL_IFS, json.loads(result.stdout)):
+        assert found == line, code
+
+
 def test_released_levels_still_exist():
     # build.py records every level id in levels/released.txt; none may vanish without a trace
     assert build.missing_released(CHAPTERS, build.read_released()) == []

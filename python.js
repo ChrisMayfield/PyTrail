@@ -305,6 +305,40 @@ def open(name, mode="r", encoding=None):
   }
 
   /**
+   * The line (counting from 1) of an if statement that only returns True or False, followed by a return
+   * of the other one (in an else, or right after the if), or of `return True if ... else False`; 0 if
+   * there is none. Returning the condition itself says the same thing directly.
+   */
+  function boolIf(code) {
+    const lines = stripCode(code).split("\n").map((text, i) => ({ indent: text.search(/\S/), text: text.trim(), line: i + 1 }))
+      .filter(l => l.text);
+    const ret = /^return\s+(True|False)$/;
+    const opposite = (a, b) => a && b && a !== b;
+    // A block's single statement, either on the same line as its header or as the only line indented under it
+    const only = (i, inline) => {
+      if (inline) return { value: (inline.match(ret) || [])[1], next: i + 1 };
+      const body = lines[i + 1];
+      if (!body || body.indent <= lines[i].indent) return null;
+      const after = lines[i + 2];
+      if (after && after.indent > lines[i].indent) return null;   // more than one statement
+      return { value: (body.text.match(ret) || [])[1], next: i + 2 };
+    };
+    for (let i = 0; i < lines.length; i++) {
+      if (/^return\s+(True|False)\s+if\b.*\belse\s+(True|False)$/.test(lines[i].text)) return lines[i].line;
+      const head = lines[i].text.match(/^if\b.*?:\s*(.*)$/);
+      if (!head) continue;
+      const then = only(i, head[1]);
+      if (!then || !then.value) continue;
+      const next = lines[then.next];
+      if (!next || next.indent !== lines[i].indent) continue;
+      const otherwise = next.text.match(/^else\s*:\s*(.*)$/);
+      const value = otherwise ? (only(then.next, otherwise[1]) || {}).value : (next.text.match(ret) || [])[1];
+      if (opposite(then.value, value)) return lines[i].line;
+    }
+    return 0;
+  }
+
+  /**
    * Explain an error the way Python names it, followed by a hint in plain language.
    * Skulpt's own wording is kept only where it matches CPython's; its syntax error
    * messages ("bad input") don't, so those get a hint instead.
@@ -356,6 +390,12 @@ def open(name, mode="r", encoding=None):
     for (const p of level.forbid || []) {
       if (uses(code, p)) return { ok: false, message: `Solve this one without \`${p}\`.`, error: "Requirement" };
     }
+    const boolLine = boolIf(code);
+    if (boolLine) {
+      return { ok: false, line: boolLine, error: "Requirement",
+        message: `Line ${boolLine} uses an if statement to return \`True\` or \`False\`. A condition is already ` +
+          "`True` or `False`. Return the condition itself (Ex: `return n > 0`)." };
+    }
     const given = level.given ? level.given + "\n" : "";
     const length = lineCount(code);
     const first = await run(given + code, level.input || [], level.files || {});
@@ -380,7 +420,7 @@ def open(name, mode="r", encoding=None):
     return { ok: true, output: first.output };
   }
 
-  const Py = { load, run, check, compose, uses, sameOutput };
+  const Py = { load, run, check, compose, uses, sameOutput, boolIf };
   root.Py = Py;
   if (typeof module !== "undefined" && module.exports) module.exports = Py;
 })(typeof window !== "undefined" ? window : globalThis);
