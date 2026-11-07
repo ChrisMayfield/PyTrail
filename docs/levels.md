@@ -130,6 +130,12 @@ Check every new or changed level against these rules before you build it:
   full table of precedence, or every string method). Put the link on words already in the sentence
   (a bold term can be one), and use `https://docs.python.org/3/` URLs, which always show the current version.
   `build.py` makes every link to another site open in a new tab, and the app marks it with ↗.
+- **Link to earlier levels** where a lesson builds on one, so a student can go back and review it:
+  `[round-off error](level:float-roundoff)`. Use the level's id, which doesn't change when levels move.
+  `build.py` makes it a link with the level's chapter and title as a tooltip, and stops if the id doesn't
+  exist. Links work anywhere but in Terms, whose meanings are plain text. Put the link on words already
+  in the sentence, as with the documentation, and say what the earlier level was about, since the app
+  doesn't show level numbers.
 - **Values in code font.** Write a Python value as code: the value of a condition is `True` or `False`
   (not "true" or "false"), and an index is `0`, not 0 or *0*. Ordinary counts and amounts can stay plain
   (Ex: "start the total at 0").

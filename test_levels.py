@@ -185,6 +185,28 @@ def test_returning_a_condition_with_if_is_caught():
         assert found == line, code
 
 
+def test_level_links():
+    chapters = [
+        {"title": "One", "intro": "", "levels": [{"id": "a", "title": "Level A", "formerly": ["old-a"],
+                                                  "lesson": build.to_html("x")}]},
+        {"title": "Two", "intro": "", "levels": [{"id": "b", "title": "Level B",
+                                                  "lesson": build.to_html("See [A](level:a) and [it](level:old-a)."),
+                                                  "questions": [{"prompt": build.to_html("[A](level:a)?")}]}]},
+    ]
+    build.link_levels(chapters)
+    link = '<a class="level-link" href="#/level/a" title="Chapter 1: Level A">'
+    assert chapters[1]["levels"][0]["lesson"].count(link) == 2
+    assert link in chapters[1]["levels"][0]["questions"][0]["prompt"]
+    chapters[0]["levels"][0]["lesson"] = build.to_html("[gone](level:nowhere)")
+    with pytest.raises(SystemExit, match="no level nowhere"):
+        build.link_levels(chapters)
+
+
+def test_every_level_link_is_resolved():
+    with open(os.path.join(HERE, "levels.js"), encoding="utf-8") as file:
+        assert "level:" not in file.read(), "a [text](level:id) link was left unresolved"
+
+
 def test_released_levels_still_exist():
     # build.py records every level id in levels/released.txt; none may vanish without a trace
     assert build.missing_released(CHAPTERS, build.read_released()) == []

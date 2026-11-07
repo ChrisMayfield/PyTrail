@@ -11,6 +11,7 @@ in index.html. Run "python build.py" after editing a chapter or the app, and
 
 import contextlib
 import hashlib
+import html
 import io
 import json
 import os
@@ -38,6 +39,7 @@ REPEATABLE = ("Check", "Step", "Question")  # sections a level may have more tha
 FENCE = re.compile(r"^```(\w*)[^\n]*\n(.*?)^```\s*$", re.M | re.S)
 MARK = re.compile(r"\{\{(.+?)\|([\d,]+)\}\}")  # {{text|1,2}} in a Click level's code
 BLANK = "___"  # a blank in a Fill level's code
+LEVEL_LINK = re.compile(r'<a href="level:([\w-]+)">')  # [text](level:id) in Markdown, after to_html
 
 
 def to_html(text):
@@ -328,6 +330,22 @@ ADD = {"write": add_runnable, "fill": add_fill, "predict": add_predict, "click":
        "choose": add_choose}
 
 
+def parse_terms(text, where):
+    """Read a level's Terms, one "- **term**: meaning" per line.
+
+    Args:
+        text (str): The Terms section.
+        where (str): The level, for error messages.
+
+    Returns:
+        list: One {"term", "meaning"} dictionary per term, with the meaning as plain text.
+    """
+    if "](level:" in text:
+        sys.exit(f"{where}: a term's meaning can't link to a level (it's shown as plain text)")
+    return [{"term": m.group(1), "meaning": m.group(2).strip()}
+            for m in re.finditer(r"^- \*\*(.+?)\*\*:? (.+)$", text, re.M)]
+
+
 def parse_level(text, where):
     """Turn one "## Title" section into the dictionary the app uses.
 
@@ -363,10 +381,7 @@ def parse_level(text, where):
             sys.exit(f"{where}: missing ### {name}")
         level[name.lower()] = to_html(sec.one(name))
     if sec.one("Terms"):
-        level["terms"] = [
-            {"term": m.group(1), "meaning": m.group(2).strip()}
-            for m in re.finditer(r"^- \*\*(.+?)\*\*:? (.+)$", sec.one("Terms"), re.M)
-        ]
+        level["terms"] = parse_terms(sec.one("Terms"), where)
     ADD[kind](level, sec)
     return level
 
@@ -417,6 +432,61 @@ def load_chapters():
     return chapters
 
 
+def level_places(chapters):
+    """Map every level id, including former ids, to its current id and a tooltip for links to it.
+
+    Args:
+        chapters (list): The chapters from parse_chapter.
+
+    Returns:
+        dict: (id, "Chapter N: Title") for each id.
+    """
+    where = {}
+    for number, chapter in enumerate(chapters, 1):
+        for level in chapter["levels"]:
+            for level_id in [level["id"], *level.get("formerly", [])]:
+                where[level_id] = (level["id"], f"Chapter {number}: {level['title']}")
+    return where
+
+
+def resolve_links(value, where, place):
+    """Point the [text](level:id) links in HTML (or a list or dictionary of it) at their levels.
+
+    Args:
+        value (object): A string of HTML, or a list or dictionary holding them.
+        where (dict): From level_places.
+        place (str): Where the value came from, for error messages.
+
+    Returns:
+        object: The value with each link resolved.
+    """
+    def link(match):
+        if match.group(1) not in where:
+            sys.exit(f"{place}: there is no level {match.group(1)} to link to")
+        level_id, tip = where[match.group(1)]
+        return f'<a class="level-link" href="#/level/{level_id}" title="{html.escape(tip)}">'
+
+    if isinstance(value, str):
+        return LEVEL_LINK.sub(link, value)
+    if isinstance(value, list):
+        return [resolve_links(v, where, place) for v in value]
+    if isinstance(value, dict):
+        return {k: resolve_links(v, where, place) for k, v in value.items()}
+    return value
+
+
+def link_levels(chapters):
+    """Resolve the links between levels, with each one's chapter and title as a tooltip.
+
+    Args:
+        chapters (list): The chapters from parse_chapter, changed in place.
+    """
+    where = level_places(chapters)
+    for chapter in chapters:
+        chapter["intro"] = resolve_links(chapter.get("intro", ""), where, chapter["title"])
+        chapter["levels"] = [resolve_links(lv, where, lv["id"]) for lv in chapter["levels"]]
+
+
 def read_released():
     """Read levels/released.txt: one id per line, followed by "retired" if it was removed.
 
@@ -463,6 +533,7 @@ def stamp_index():
 def main():
     """Write levels.js and the autograder's list of levels, and record any new level ids."""
     chapters = load_chapters()
+    link_levels(chapters)
     released = read_released()
     missing = missing_released(chapters, released)
     if missing:
@@ -486,7 +557,8 @@ def main():
             entry = {"id": level["id"], "title": level["title"], "chapter": chapter["title"],
                      "week": int(chapter["week"]), "type": level["type"]}
             if level["type"] == "write" and level["starter"]:
-                entry["starter"] = level["starter"]   # not typed by the student, for the typing-speed check
+                # not typed by the student, for the typing-speed check
+                entry["starter"] = level["starter"]
             if "formerly" in level:
                 entry["formerly"] = level["formerly"]
             outline.append(entry)

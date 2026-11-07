@@ -77,7 +77,7 @@ Then write that as an assert, with the call on the left of `==` and the expected
 
 Don't run the function to find the expected value: a test that copies the function's answer can't catch its bugs.
 
-A function that returns a `float` can be off by a tiny round-off error, so don't compare its result with `==` alone.
+A function that returns a `float` can be off by a tiny [round-off error](level:float-roundoff), so don't compare its result with `==` alone.
 Instead, import `approx` from `pytest`, and compare with it, which allows a tiny difference:
 
 ```python
