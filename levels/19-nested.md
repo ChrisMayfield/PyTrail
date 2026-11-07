@@ -146,6 +146,18 @@ expect("row_totals([[], [1, -1]])", row_totals([[], [1, -1]]), [0, 0])
 expect("row_totals([])", row_totals([]), [])
 ```
 
+### Wrong
+```python
+def row_totals(grid: list[list[int]]) -> list[int]:
+    totals = []
+    total = 0
+    for row in grid:
+        for value in row:
+            total += value
+        totals.append(total)
+    return totals
+```
+
 ### Hint
 Set `total = 0` inside the outer loop, before the inner loop. Append `total` after the inner loop.
 
@@ -257,10 +269,19 @@ id: filter-records
 type: write
 require: for
 
-The most common job with a list of records: go through them, keep the ones that pass a test (*filter*), and collect one field from each (**project**).
+The most common job with a list of records: go through them, keep the ones that pass a test (*filter*), and *collect* one field from each of those into a new list, such as just the titles of the books.
 
 ### Task
-Write a function named `old_titles` that takes a list of book records (dictionaries with the keys `"title"`, `"author"`, and `"year"`) and a year, and returns a list of the titles of the books published before that year, in order.
+Write a function named `old_titles` that takes a list of book records (dictionaries with the keys `"title"`, `"author"`, and `"year"`) and a year, and returns a list of the titles of the books published before that year, in order. For example:
+
+```python
+books = [
+    {"title": "Emma", "author": "Austen", "year": 1815},
+    {"title": "Dune", "author": "Herbert", "year": 1965},
+]
+```
+
+`old_titles(books, 1900)` returns `["Emma"]`.
 
 ### Starter
 ```python
@@ -289,6 +310,16 @@ expect("old_titles(books, 1800)", old_titles(books, 1800), [])
 expect("old_titles([], 2000)", old_titles([], 2000), [])
 ```
 
+### Wrong
+```python
+def old_titles(books: list[dict], year: int) -> list[str]:
+    titles = []
+    for book in books:
+        if book["year"] < year:
+            titles.append(book)
+    return titles
+```
+
 ### Hint
 Loop over the books. Compare each book's year with the parameter, and append its title.
 
@@ -300,18 +331,17 @@ for book in books:
 ```
 Filter records and collect a field.
 
-### Terms
-- **project**: take one field from each record, such as just the titles.
-
 ## Load JSON
 id: json-load
 type: fill
 
-**JSON** is a text format for nested data, used by many files and web APIs.
-It looks almost like Python: objects in curly braces become dictionaries, arrays in square brackets become lists, and `true`, `false`, and `null` become `True`, `False`, and `None`.
-
-[`json.load(file)`](https://docs.python.org/3/library/json.html) reads a whole JSON file into Python data; `json.loads(text)` does the same for a string.
+**JSON** is a text format for nested data, which Python's [`json` module](https://docs.python.org/3/library/json.html) reads.
+JSON looks almost like Python: objects in curly braces become dictionaries, arrays in square brackets become lists, and `true`, `false`, and `null` become `True`, `False`, and `None`.
+`json.load(file)` reads a whole JSON file into Python data, and `json.loads(text)` does the same for a string.
 After loading, the data is ordinary nested data.
+
+Many programs get their JSON from a **web API**: a web address that a program reads instead of a person.
+Rather than a web page, a web API answers with data, such as a weather service that sends a city's forecast.
 
 ### Task
 Fill in the blanks so that the program loads `movies.json`, assigns the title of the first movie in its `"results"` list to `first`, and assigns the number of movies to `count`.
@@ -366,19 +396,32 @@ Load nested data from a JSON file.
 
 ### Terms
 - **JSON**: a text format for nested data that maps to Python dictionaries, lists, strings, numbers, Booleans, and `None`.
+- **web API**: a web address that answers a program with data, often JSON, instead of a web page.
 
 ## Read a CSV file
 id: csv-records
 type: write
-require: open, split
+require: open
 
-A **CSV** file ("comma-separated values") is a table: the first line, the **header**, names the columns, and each line after it is one row.
+A **CSV** file ("comma-separated values") holds a table in a text format: the first line, the **header**, names the columns, and each line after it is one row.
 Reading it into a list of dictionaries, one per row, gives you records you can work with.
 
-(Python's [`csv` module](https://docs.python.org/3/library/csv.html) can read CSV files for you, but this app's Python doesn't include that module, so split the lines yourself.)
+Splitting each line at its commas works until a field has a comma in it, which CSV puts in quotes: `Ada,"London, UK",95`.
+Python's [`csv` module](https://docs.python.org/3/library/csv.html) handles that for you: `csv.reader(file)` gives each row as a list of fields, without the quotes.
+And `next(rows)` takes the first row off the front, so the loop gets only the data:
+
+```python
+import csv
+
+with open("cities.csv") as file:
+    rows = csv.reader(file)
+    next(rows)    # skip the header
+    for row in rows:
+        print(row[0], "is in", row[1])
+```
 
 ### Task
-Write a function named `read_scores` that takes the name of a CSV file with the columns `name` and `score`, and returns a list of records like `{"name": "Ada", "score": 95}`, with the score as an `int`. Skip the header line.
+Write a function named `read_scores` that takes the name of a CSV file with the columns `name` and `score`, and returns a list of records like `{"name": "Ada", "score": 95}`, with the score as an `int`. Skip the header. Use the `csv` module (or split the lines yourself).
 
 ### Files
 `scores.csv`:
@@ -391,19 +434,25 @@ Grace,100
 
 ### Starter
 ```python
+import csv
+
+
 def read_scores(path: str) -> list[dict]:
 ```
 
 ### Solution
 ```python
+import csv
+
+
 def read_scores(path: str) -> list[dict]:
-    rows = []
+    records = []
     with open(path) as file:
-        file.readline()
-        for line in file:
-            fields = line.strip().split(",")
-            rows.append({"name": fields[0], "score": int(fields[1])})
-    return rows
+        rows = csv.reader(file)
+        next(rows)
+        for row in rows:
+            records.append({"name": row[0], "score": int(row[1])})
+    return records
 ```
 
 ### Check
@@ -411,20 +460,33 @@ def read_scores(path: str) -> list[dict]:
 expect('read_scores("scores.csv")', read_scores("scores.csv"), [{"name": "Ada", "score": 95}, {"name": "Alan", "score": 88}, {"name": "Grace", "score": 100}])
 ```
 
+### Wrong
+```python
+import csv
+
+
+def read_scores(path: str) -> list[dict]:
+    records = []
+    with open(path) as file:
+        for row in csv.reader(file):
+            records.append({"name": row[0], "score": int(row[1])})
+    return records
+```
+
 ### Hint
-Read and ignore the header with `file.readline()` before the loop. For each other line, strip and split it, then append a dictionary.
+Make a `csv.reader` for the file, and skip the header with `next` before the loop. For each row, append a dictionary, converting the score with `int`.
 
 ### Toolbox
 ```python
-file.readline()              # skip the header
-for line in file:
-    fields = line.strip().split(",")
-    rows.append({"name": fields[0], "score": int(fields[1])})
+rows = csv.reader(file)
+next(rows)    # skip the header
+for row in rows:
+    records.append({"name": row[0], "score": int(row[1])})
 ```
 Read a CSV file into records.
 
 ### Terms
-- **CSV**: a text file holding a table, with commas between the fields of each row.
+- **CSV**: a text format for a table, with commas between the fields of each row.
 - **header**: the first line of a CSV file, which names the columns.
 
 ## Warm cities
@@ -432,10 +494,20 @@ id: warm-cities
 type: write
 require: for
 
-This level combines everything in this chapter: data nested two deep, a filter, and a projection.
+This level combines everything in this chapter: data nested two deep, a filter, and collecting one field from each record that passes.
 
 ### Task
-Write a function named `warm_cities` that takes a dictionary like `cities` in the earlier level (mapping each state to a list of city records with `"name"` and `"temps"`) and a state, and returns a list of the names of the cities in that state whose average temperature is above 50. If the state isn't in the dictionary, return an empty list.
+Write a function named `warm_cities` that takes a dictionary that maps each state to a list of city records, and a state. It returns a list of the names of the cities in that state whose average temperature is above 50, or an empty list if the state isn't in the dictionary. For example:
+
+```python
+cities = {
+    "VA": [{"name": "Harrisonburg", "temps": [40, 55, 61]}],
+    "MD": [{"name": "Baltimore", "temps": [44, 58]},
+           {"name": "Frederick", "temps": [39, 52]}],
+}
+```
+
+`warm_cities(cities, "MD")` returns `["Baltimore"]`.
 
 ### Starter
 ```python
@@ -465,6 +537,17 @@ expect('warm_cities(cities, "MD")', warm_cities(cities, "MD"), ["Baltimore"])
 expect('warm_cities(cities, "WV")', warm_cities(cities, "WV"), [])
 ```
 
+### Wrong
+```python
+def warm_cities(cities: dict[str, list[dict]], state: str) -> list[str]:
+    names = []
+    for city in cities[state]:
+        temps = city["temps"]
+        if sum(temps) / len(temps) > 50:
+            names.append(city["name"])
+    return names
+```
+
 ### Hint
 Get the state's list with `cities.get(state, [])`. For each city, average its `"temps"` with `sum` and `len`.
 
@@ -475,4 +558,4 @@ for city in cities.get(state, []):
     if sum(temps) / len(temps) > 50:
         names.append(city["name"])
 ```
-Filter and project nested data.
+Filter nested data, and collect a field.

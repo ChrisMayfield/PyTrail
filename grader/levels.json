@@ -1,5 +1,5 @@
 {
- "version": "e50ff21a",
+ "version": "6a0adf83",
  "levels": [
   {
    "id": "assign-variable",
@@ -1010,7 +1010,7 @@
    "chapter": "Nested data",
    "week": 12,
    "type": "write",
-   "starter": "def read_scores(path: str) -> list[dict]:"
+   "starter": "import csv\n\n\ndef read_scores(path: str) -> list[dict]:"
   },
   {
    "id": "warm-cities",

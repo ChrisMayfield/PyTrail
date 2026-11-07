@@ -178,6 +178,7 @@ type: write
 require: elif
 
 When there are more than two cases, use `elif` ("else if").
+Like `if` and `else`, `elif` is a **keyword**: a word that Python reserves for its own use, so it can't be used as a variable's name.
 Python checks the conditions from top to bottom and runs only the *first* branch whose condition is `True`, so the branches are **mutually exclusive**.
 That is why the second condition below doesn't need to say `size < 10`:
 
@@ -258,6 +259,7 @@ else:
 Choose one of several branches.
 
 ### Terms
+- **keyword**: a word that Python reserves for its own use, such as `if`, `elif`, or `else`.
 - **mutually exclusive**: only one of the branches can run.
 
 ## In range

@@ -58,9 +58,6 @@ def area(width: int) -> int:    # def is a keyword; width is a parameter
 ```
 Name the parts of a module.
 
-### Terms
-- **keyword**: a word that Python reserves for its own use, such as `def`, `if`, or `return`.
-
 ## Values and errors
 id: review-values
 type: predict
@@ -131,6 +128,15 @@ expect('capitalize_words("a")', capitalize_words("a"), "A")
 expect('capitalize_words("")', capitalize_words(""), "")
 ```
 
+### Wrong
+```python
+def capitalize_words(text: str) -> str:
+    words = []
+    for word in text.split(" "):
+        words.append(word[0].upper() + word[1:])
+    return " ".join(words)
+```
+
 ### Hint
 Split into words, and build each new word from its first letter in uppercase plus the rest of the word. Then join the words with spaces.
 
@@ -171,6 +177,17 @@ def unique(items: list[str]) -> list[str]:
 expect('unique(["b", "a", "b", "c", "a"])', unique(["b", "a", "b", "c", "a"]), ["b", "a", "c"])
 expect('unique(["x", "x", "x"])', unique(["x", "x", "x"]), ["x"])
 expect("unique([])", unique([]), [])
+```
+
+### Wrong
+```python
+def unique(items: list[str]) -> list[str]:
+    seen = set()
+    result = []
+    for item in items:
+        if item not in seen:
+            result.append(item)
+    return result
 ```
 
 ### Hint
@@ -215,6 +232,17 @@ expect("days_to_goal([3000, 5000, 4000], 8000)", days_to_goal([3000, 5000, 4000]
 expect("days_to_goal([3000, 5000, 4000], 3000)", days_to_goal([3000, 5000, 4000], 3000), 1)
 expect("days_to_goal([3000, 5000, 4000], 20000)", days_to_goal([3000, 5000, 4000], 20000), -1)
 expect("days_to_goal([], 1)", days_to_goal([], 1), -1)
+```
+
+### Wrong
+```python
+def days_to_goal(steps: list[int], goal: int) -> int:
+    total = 0
+    for day in range(len(steps)):
+        total += steps[day]
+        if total >= goal:
+            return day
+    return -1
 ```
 
 ### Hint
@@ -268,6 +296,17 @@ def word_counts(path: str) -> dict[str, int]:
 expect('word_counts("poem.txt")', word_counts("poem.txt"), {"the": 2, "rain": 1, "in": 1, "spain": 1, "falls": 1, "mainly": 1, "on": 1, "plain": 1})
 ```
 
+### Wrong
+```python
+def word_counts(path: str) -> dict[str, int]:
+    counts = {}
+    with open(path) as file:
+        for line in file:
+            for word in line.split():
+                counts[word] = counts.get(word, 0) + 1
+    return counts
+```
+
 ### Hint
 Read the file line by line, split each lowercased line into words, and tally the words.
 
@@ -307,6 +346,16 @@ def busiest_day(records: list[dict]) -> str:
 week = [{"day": "Mon", "visits": 12}, {"day": "Tue", "visits": 30}, {"day": "Wed", "visits": 30}]
 expect("busiest_day(week)", busiest_day(week), "Tue")
 expect('busiest_day([{"day": "Sun", "visits": 0}])', busiest_day([{"day": "Sun", "visits": 0}]), "Sun")
+```
+
+### Wrong
+```python
+def busiest_day(records: list[dict]) -> str:
+    best = records[0]
+    for record in records:
+        if record["visits"] >= best["visits"]:
+            best = record
+    return best["day"]
 ```
 
 ### Hint
