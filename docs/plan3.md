@@ -1,7 +1,15 @@
 # PyTrail: plan for the phone review of Chapters 9–20
 
-**Status:** not started. Work happens on the `pytrail-plan3` branch, one commit per
-numbered item, each reviewed before it is committed.
+**Status:** in progress on the `pytrail-plan3` branch, one commit per numbered item, each reviewed
+before it is committed. Items 1–2 are done, with these changes made along the way:
+
+- Item 1 also changed how the name and email are saved (when a field is left, not as they are typed),
+  added a warning for changing or removing an email with finished levels, and made @jmu.edu and
+  @dukes.jmu.edu different addresses in the app and the autograder.
+- Item 2 couldn't be fixed: on Android, Chrome's "Select all" doesn't change the page's selection, so
+  CodeMirror never sees it, and CodeMirror's textarea input (which handles it) is worse for typing on a
+  phone. Instead, Write levels got a Clear button (part of item 20, done early). Show me now also hides
+  the answer when clicked again.
 
 The author (Chris Mayfield) tested all 150 levels on a phone. Chapters 1–8 were revised earlier; this plan
 covers the content changes, bug fixes, and platform changes found in Chapters 9–20, followed by a final

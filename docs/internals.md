@@ -36,6 +36,12 @@ How the app's code is organized, and how it runs Python.
   of each file to its link in `index.html` (`app.js?v=...`), so that browsers load the new version after a
   change instead of a cached one; run `python build.py` after changing `app.js`, `python.js`, or
   `style.css` (`pytest` checks).
+- **CodeMirror on phones** uses its default input for phones, which edits a `contenteditable` element
+  instead of a hidden textarea. On Android, Chrome's "Select all" (from the long-press menu) shows the code
+  highlighted but doesn't change the page's selection, so CodeMirror never sees it: Backspace deletes one
+  character, and typing adds to the end. Nothing in the page can see that selection, so the Clear button is
+  the way around it. CodeMirror's textarea input does handle "Select all", but on a phone it weakens the
+  keyboard's suggestions and loses long-press selection of a word, so the app keeps the default.
 - External libraries, pinned: CodeMirror 5.65.16 from cdnjs (in `index.html`), and Skulpt 1.2.0 from
   jsDelivr (loaded by `python.js` on first use).
 

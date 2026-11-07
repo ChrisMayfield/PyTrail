@@ -655,6 +655,7 @@ function renderLevel(level, from = null) {
         <button class="btn primary" id="check-button" type="button">Check</button>
         <button class="btn" id="hint-button" type="button">Hint</button>
         <button class="btn show" id="show-button" type="button" hidden>Show me</button>
+        <button class="btn quiet" id="clear-button" type="button" hidden>Clear</button>
         <span class="keys"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> to check</span>
       </div>
       <div id="feedback" aria-live="polite"></div>
@@ -670,6 +671,14 @@ function renderLevel(level, from = null) {
   </div>`;
   colorCode(view);
   const space = SPACES[level.type](level, r, $("#workspace"));
+  if (space.clear) {
+    const clear = $("#clear-button");
+    clear.hidden = false;
+    clear.addEventListener("click", () => {
+      clear.textContent = space.clear() ? "Undo clear" : "Clear";
+    });
+    space.onEdit = () => { clear.textContent = "Clear"; };
+  }
   current.space = space;
   $("#check-button").addEventListener("click", doCheck);
   $("#hint-button").addEventListener("click", () => {
@@ -678,9 +687,15 @@ function renderLevel(level, from = null) {
     if (!box.hidden && !r.finished && !r.hint) { r.hint = true; save(); }
     renderRecord(level);
   });
+  // Show me opens the answer, and a second click closes it (and a Click level's outlined answer)
   $("#show-button").addEventListener("click", () => {
-    if (!r.finished && !r.shown) { r.shown = true; save(); }
     const box = $("#reveal");
+    if (!box.hidden) {
+      box.hidden = true;
+      $("#workspace").querySelectorAll(".tok.target").forEach(t => t.classList.remove("target"));
+      return;
+    }
+    if (!r.finished && !r.shown) { r.shown = true; save(); }
     box.innerHTML = `<div class="eyebrow">Show me</div>${space.reveal()}`;
     colorCode(box);
     box.hidden = false;
@@ -903,7 +918,12 @@ function writeSpace(level, r, el) {
     <div><div class="label">Your code${oneLine ? " (one line; press Enter to check)" : ""}</div><div class="editor${oneLine ? " one-line" : ""}" id="editor"></div></div>`;
   // A blank draft (Ex: the starter code was deleted) brings the starter code back
   const draft = typeof r.draft === "string" && r.draft.trim() ? r.draft : null;
+  let space = null, undoing = false, cleared = false;
   const cm = makeEditor($("#editor", el), draft ?? startCode(level.starter), oneLine, value => {
+    if (!undoing) {   // typing after Clear makes it Clear again, not Undo clear
+      cleared = false;
+      if (space && space.onEdit) space.onEdit();
+    }
     r.draft = value;
     clearTimeout(writeSpace.timer);
     writeSpace.timer = setTimeout(save, 500);
@@ -921,7 +941,20 @@ function writeSpace(level, r, el) {
   };
   cm.on("update", widen);
   requestAnimationFrame(widen);   // a saved draft or starter code may be wide already
-  return {
+  // Clear starts over from the starter code, and then undoes that until the code is changed again. It's
+  // also the way to clear the editor on Android, where Chrome's "Select all" doesn't select in the editor.
+  const clear = () => {
+    undoing = true;
+    if (cleared) cm.undo();
+    else cm.setValue(startCode(level.starter));
+    undoing = false;
+    cleared = !cleared;
+    cm.focus();
+    cm.setCursor(cm.lastLine(), cm.getLine(cm.lastLine()).length);
+    return cleared;
+  };
+  space = {
+    clear,
     focus: () => autoFocus(cm.getWrapperElement(), () => cm.focus()),
     answer: () => cm.getValue(),
     async check() {
@@ -934,6 +967,7 @@ function writeSpace(level, r, el) {
     reveal: () => `<div class="label">One correct answer</div>${codeBlock(level.solution)}
       <p>Type it in yourself (don't just paste it), and make sure you understand each part. Then check.</p>`,
   };
+  return space;
 }
 
 const SENTINEL = "BLANKXQZ";

@@ -27,6 +27,15 @@ function findChrome() {
   throw new Error("Couldn't find Chrome or Chromium");
 }
 
+// Something else on these ports would be tested instead, without any error, so stop if they are taken
+for (const port of [HTTP_PORT, CDP_PORT]) {
+  try {
+    await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(500) });
+    console.log(`ERROR: port ${port} is already in use; stop whatever is using it, and try again.`);
+    process.exit(2);
+  } catch { /* free, as it should be */ }
+}
+
 const profile = mkdtempSync(join(tmpdir(), "pytrail-chrome-"));
 const server = spawn("python3", ["-m", "http.server", String(HTTP_PORT), "--bind", "127.0.0.1"], { cwd: HERE, stdio: "ignore" });
 const chrome = spawn(findChrome(), ["--headless=new", `--remote-debugging-port=${CDP_PORT}`, `--user-data-dir=${profile}`,
@@ -186,6 +195,51 @@ try {
   })()`);
   console.log(warnings.length ? `Email-change warning wrong for: ${warnings.join(", ")}` : "The email-change warning shows when it should.");
   if (warnings.length) fails.push("the email-change warning");
+
+  // Clear (on Write levels) starts over from the starter code, and Undo clear brings the code back
+  const clearing = [];
+  for (const levelId of ["find-largest", "group-lists"]) {
+    await go("#/level/" + levelId);
+    clearing.push(...await js(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const wrong = [], cm = document.querySelector(".CodeMirror").CodeMirror, button = document.querySelector("#clear-button");
+      const start = startCode(BY_ID[${JSON.stringify(levelId)}].starter);
+      cm.setValue(start + "x = 1");
+      const typed = cm.getValue();
+      button.click(); await wait(20);
+      if (cm.getValue() !== start || button.textContent !== "Undo clear") wrong.push("Clear");
+      button.click(); await wait(20);
+      if (cm.getValue() !== typed || button.textContent !== "Clear") wrong.push("Undo clear");
+      button.click(); await wait(20);
+      cm.replaceRange("y", { line: cm.lastLine() });
+      if (button.textContent !== "Clear") wrong.push("typing after Clear");
+      return wrong.map(w => ${JSON.stringify(levelId)} + ": " + w);
+    })()`));
+  }
+  console.log(clearing.length ? `Clear wrong for: ${clearing.join(", ")}` : "Clear and Undo clear work.");
+  if (clearing.length) fails.push("the Clear button");
+
+  // Show me opens the answer, and a second click closes it (with a Click level's outlined answer)
+  const showing = [];
+  for (const levelId of ["find-largest", "function-parts"]) {
+    await go("#/level/" + levelId);
+    showing.push(...await js(`(async () => {
+      const wrong = [], box = document.querySelector("#reveal"), button = document.querySelector("#show-button");
+      button.hidden = false;   // it appears only after three wrong answers or once the level is finished
+      const outlined = () => document.querySelectorAll("#workspace .tok.target").length;
+      button.click();
+      if (box.hidden) wrong.push("first click doesn't show the answer");
+      if (BY_ID[${JSON.stringify(levelId)}].type === "click" && !outlined()) wrong.push("no outlined answer");
+      button.click();
+      if (!box.hidden) wrong.push("second click doesn't hide the answer");
+      if (outlined()) wrong.push("the outline stays");
+      button.click();
+      if (box.hidden) wrong.push("third click doesn't show it again");
+      return wrong.map(w => ${JSON.stringify(levelId)} + ": " + w);
+    })()`));
+  }
+  console.log(showing.length ? `Show me wrong for: ${showing.join(", ")}` : "Show me opens and closes the answer.");
+  if (showing.length) fails.push("the Show me button");
 
   if (SAMPLE) {
     const data = await js(`(async () => {
