@@ -237,6 +237,23 @@ def test_wrong_sections_are_read():
     assert level["wrong"] == ["n = 0", "n = 2"]
 
 
+def test_trace_tables():
+    code = "n = 20\nhalvings = 0\nwhile n > 1:\n    n = n // 2\n    halvings += 1\nprint(halvings)"
+    rows = build.trace_loop(code, ["n", "halvings"], "a test")
+    assert [row["values"] for row in rows] == [["20", "0"], ["10", "1"], ["5", "2"], ["2", "3"], ["1", "4"]]
+    assert [row["label"] for row in rows][:2] == ["before the loop", "after step 1"]
+    # A for loop has no row before the loop, since its variable has no value yet
+    rows = build.trace_loop("total = 0\nfor x in [3, 4, 5]:\n    total += x", ["x", "total"], "a test")
+    assert [row["values"] for row in rows] == [["3", "3"], ["4", "7"], ["5", "12"]]
+    assert [row["label"] for row in rows] == ["after step 1", "after step 2", "after step 3"]
+    with pytest.raises(SystemExit, match="needs a while or for loop"):
+        build.trace_loop("print(1)", ["x"], "a test")
+    with pytest.raises(SystemExit, match="no value before the loop"):
+        build.trace_loop("n = 3\nwhile n > 0:\n    k = n\n    n -= 1", ["n", "k"], "a test")
+    with pytest.raises(SystemExit, match="rows"):
+        build.trace_loop("n = 0\nwhile n < 20:\n    n += 1", ["n"], "a test")
+
+
 def test_released_levels_still_exist():
     # build.py records every level id in levels/released.txt; none may vanish without a trace
     assert build.missing_released(CHAPTERS, build.read_released()) == []

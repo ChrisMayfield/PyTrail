@@ -1,7 +1,7 @@
 # PyTrail: plan for the phone review of Chapters 9–20
 
 **Status:** in progress on the `pytrail-plan3` branch, one commit per numbered item, each reviewed
-before it is committed. Items 1–8 are done, with these changes made along the way:
+before it is committed. Items 1–10 are done, with these changes made along the way:
 
 - Item 1 also changed how the name and email are saved (when a field is left, not as they are typed),
   added a warning for changing or removing an email with finished levels, and made @jmu.edu and
@@ -16,6 +16,9 @@ before it is committed. Items 1–8 are done, with these changes made along the 
   level numbers). Its own commit made the levels' version a hash of what the autograder scores, so editing
   a lesson no longer needs the autograder rebuilt.
 - Item 7 also left out 9.4 (`count-negatives`), whose point is writing the type hints.
+- Item 9 also left an if inside a loop to the level's checks, instead of the rule from item 3.
+- Item 10's trace tables work for while and for loops, and 13.2 was converted to one in the same
+  commit, since it's the reason for the widget.
 
 The author (Chris Mayfield) tested all 150 levels on a phone. Chapters 1–8 were revised earlier; this plan
 covers the content changes, bug fixes, and platform changes found in Chapters 9–20, followed by a final
@@ -126,7 +129,8 @@ numbers below stay valid until then; commits also name each level by its id.
       sorted dictionary.
     - 17.5 (`tally-get`): show the tally pattern from 12.3 (linked) before `get`.
     - 17.6 (`totals-by-group`): define *group* where it is first used.
-    - 17.7 (`most-common`): link to 7.3 (`find-largest`), and make it a Fill level.
+    - 17.7 (`most-common`): link to 7.3 (`find-largest`), and make it a Predict level with a trace table
+      (at first, a Fill level), so the tie shows up in the last row.
 15. **`csv.reader`** in `python.js`, handling quoted fields with commas.
 16. **Chapters 19 and 20.**
     - 19.7 (`filter-records`): drop "project" and focus on "collect", with a small data example.

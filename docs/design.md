@@ -27,7 +27,7 @@ How the app works for students, and the decisions behind it.
   | Type | The student... |
   | --- | --- |
   | Write | writes a line or a few lines of code, which is run and checked |
-  | Predict | reads code and types its output, or the value of each of several expressions |
+  | Predict | reads code and types its output, the value of each of several expressions, or the values in a trace table of a loop |
   | Choose | picks one answer to each of several multiple-choice questions |
   | Click | clicks the parts of some code that match a term (Ex: every *argument*) |
   | Fill | fills in the blanks in some code |

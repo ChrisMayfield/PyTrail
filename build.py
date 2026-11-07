@@ -32,13 +32,14 @@ ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 TYPES = ("write", "predict", "click", "choose", "fill")
 SECTIONS = (
     "Task", "Given", "Starter", "Input", "Output", "Check", "Solution", "Hint",
-    "Code", "Items", "Step", "Question", "Toolbox", "Terms", "Files", "Wrong",
+    "Code", "Items", "Table", "Step", "Question", "Toolbox", "Terms", "Files", "Wrong",
 )
 REPEATABLE = ("Check", "Step", "Question", "Wrong")  # sections a level may have more than once
 
 FENCE = re.compile(r"^```(\w*)[^\n]*\n(.*?)^```\s*$", re.M | re.S)
 MARK = re.compile(r"\{\{(.+?)\|([\d,]+)\}\}")  # {{text|1,2}} in a Click level's code
 BLANK = "___"  # a blank in a Fill level's code
+MAX_TRACE_ROWS = 8  # more than this is too much typing on a phone
 LEVEL_LINK = re.compile(r'<a href="level:([\w-]+)">')  # [text](level:id) in Markdown, after to_html
 
 
@@ -161,6 +162,60 @@ def run_code(code, inputs=()):
         with contextlib.redirect_stdout(out):
             exec(code, space)
     return out.getvalue(), space
+
+
+def trace_loop(code, names, where):
+    """Trace the first while or for loop in some code (one that isn't indented), for a trace table.
+
+    Each time the loop's first line is reached, the values of the variables are recorded, the way
+    Python shows them. For a while loop, that is before the loop and after each step. For a for
+    loop, the first time is before the loop variable has a value, so the rows start after step 1.
+
+    Args:
+        code (str): The level's code.
+        names (list): The variables to trace.
+        where (str): The level, for error messages.
+
+    Returns:
+        list: One row per step, as {"label", "values"}.
+    """
+    lines = code.split("\n")
+    loop = next((i for i, line in enumerate(lines) if re.match(r"(while|for)\b", line)), None)
+    if loop is None:
+        sys.exit(f"{where}: a ### Table needs a while or for loop in the ### Code, not indented")
+    is_for = lines[loop].startswith("for")
+    rows = []
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != "<level>":
+            return None
+        if event == "line" and frame.f_lineno == loop + 1:
+            values = frame.f_locals
+            rows.append({name: repr(values[name]) for name in names if name in values})
+        return tracer
+
+    space = {"__name__": "__main__"}
+    with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
+        with contextlib.redirect_stdout(io.StringIO()):
+            sys.settrace(tracer)
+            try:
+                exec(compile(code, "<level>", "exec"), space)
+            finally:
+                sys.settrace(None)
+    if is_for:
+        rows = rows[1:]   # the first time is before the loop variable has a value
+    for row in rows:
+        missing = [name for name in names if name not in row]
+        if missing:
+            sys.exit(f"{where}: {', '.join(missing)} has no value " +
+                     ("in the first step" if is_for else "before the loop"))
+    if len(rows) > MAX_TRACE_ROWS:
+        sys.exit(f"{where}: the trace table would have {len(rows)} rows (at most {MAX_TRACE_ROWS})")
+    labels = [f"after step {i}" for i in range(1, len(rows) + 1)]
+    if not is_for:
+        labels = ["before the loop", *labels[:-1]]
+    return [{"label": label, "values": [row[name] for name in names]}
+            for label, row in zip(labels, rows)]
 
 
 def predict_answer(expr, space):
@@ -294,6 +349,9 @@ def add_predict(level, sec):
             {"expr": expr, "answer": predict_answer(expr, space)}
             for expr in code_block(sec.one("Items"), sec.where).split("\n") if expr.strip()
         ]
+    elif sec.one("Table"):
+        names = [name.strip() for name in code_block(sec.one("Table"), sec.where).split(",")]
+        level["table"] = {"names": names, "rows": trace_loop(code, names, sec.where)}
     else:
         level["output"] = output.rstrip("\n")
 

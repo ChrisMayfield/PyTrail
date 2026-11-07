@@ -201,13 +201,14 @@ function distinctMisses(attempts) {
  * most types of level. Click levels keep no draft.
  */
 function fileDraft(level, lv, attempts) {
-  const fits = d => (level.type === "write" || (level.type === "predict" && !level.items) ? typeof d === "string"
+  const text = level.type === "write" || (level.type === "predict" && !level.items && !level.table);
+  const fits = d => (text ? typeof d === "string"
     : level.type === "choose" ? Array.isArray(d) && d.length === level.questions.length
       : level.type === "fill" || level.type === "predict" ? Array.isArray(d) && d.every(v => typeof v === "string") : false);
   if (fits(lv.draft)) return lv.draft;
   const last = attempts[attempts.length - 1];
   if (!last || typeof last.answer !== "string") return null;
-  if (level.type === "write" || (level.type === "predict" && !level.items)) return last.answer;
+  if (text) return last.answer;
   try {
     const values = JSON.parse(last.answer);
     if (level.type === "choose") {   // the attempt has the text of each choice, and the draft its index
@@ -1043,6 +1044,68 @@ function fillSpace(level, r, el) {
 }
 
 /**
+ * A Predict level with a trace table: a row for each time the loop's line is reached (the first filled in,
+ * as a model) and a column for each variable. The draft is the cells, row by row.
+ */
+function traceSpace(level, r, el) {
+  const { names, rows } = level.table;
+  const answers = rows.slice(1).flatMap(row => row.values);
+  const values = answers.map((_, i) => (Array.isArray(r.draft) && typeof r.draft[i] === "string" ? r.draft[i] : ""));
+  let k = 0;
+  el.innerHTML = `<div><div class="label">Code</div>${codeBlock(level.code)}</div>
+    <div><div class="label">Trace table</div><div class="trace-wrap"><table class="trace">
+      <thead><tr><th scope="col">Step</th>${names.map(n => `<th scope="col"><code>${esc(n)}</code></th>`).join("")}</tr></thead>
+      <tbody>${rows.map((row, ri) => `<tr><th scope="row">${esc(row.label)}</th>${row.values.map((v, ci) => (ri === 0
+        ? `<td><code>${esc(v)}</code></td>`
+        : `<td><input class="cell" data-i="${k++}" autocomplete="off" autocapitalize="none" spellcheck="false"
+            aria-label="${esc(names[ci])} ${esc(row.label)}" value="${esc(values[k - 1])}"></td>`)).join("")}</tr>`).join("")}</tbody>
+    </table></div></div>`;
+  const cells = Array.from(el.querySelectorAll(".cell"));
+  cells.forEach((cell, i) => {
+    cell.addEventListener("input", () => {
+      values[i] = cell.value;
+      cell.classList.remove("ok", "bad");
+      r.draft = values.slice();
+      save();
+      edited();
+    });
+    cell.addEventListener("keydown", e => {   // Enter moves to the next empty cell, or checks
+      if (e.key !== "Enter" || e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      const next = cells.slice(i + 1).find(c => !c.value);
+      if (next) next.focus(); else doCheck();
+    });
+  });
+  return {
+    state: () => values.slice(),
+    restore: list => {
+      cells.forEach((cell, i) => { values[i] = cell.value = list[i]; cell.classList.remove("ok", "bad"); });
+      r.draft = values.slice();
+      save();
+    },
+    blank: values.map(() => ""),
+    focus: () => autoFocus(cells.find(c => !c.value) || cells[0]),
+    answer: () => JSON.stringify(values),
+    async check() {
+      if (values.some(v => !v.trim())) return { ok: false, skip: true, message: "Fill in every cell first." };
+      let right = 0;
+      cells.forEach((cell, i) => {
+        const ok = judgeItem(values[i], answers[i]).ok;
+        cell.classList.toggle("ok", ok);
+        cell.classList.toggle("bad", !ok);
+        if (ok) right++;
+      });
+      if (right === cells.length) return { ok: true };
+      return { ok: false, error: "Wrong", message: `${right} of ${cells.length} cells are right. The wrong ones are marked in red.` };
+    },
+    reveal: () => `<div class="label">The trace table</div><div class="trace-wrap"><table class="trace">
+      <thead><tr><th scope="col">Step</th>${names.map(n => `<th scope="col"><code>${esc(n)}</code></th>`).join("")}</tr></thead>
+      <tbody>${rows.map(row => `<tr><th scope="row">${esc(row.label)}</th>${row.values.map(v => `<td><code>${esc(v)}</code></td>`).join("")}</tr>`).join("")}</tbody>
+      </table></div><p>Fill in the cells yourself, and make sure you see why each value is right. Then check.</p>`,
+  };
+}
+
+/**
  * Typed output with "double" quotes changed to 'single' quotes, but only on lines where Python printed a
  * list, dictionary, set, or tuple, whose strings it always shows in single quotes (as long as they have no
  * single quote in them). Elsewhere a double quote is real text, as in print('She said "yes"'). Output that
@@ -1108,6 +1171,7 @@ function judgeItem(given, answer) {
 }
 
 function predictSpace(level, r, el) {
+  if (level.table) return traceSpace(level, r, el);
   const items = level.items;
   const draft = r.draft && typeof r.draft === "object" ? r.draft : null;
   if (items) {

@@ -90,7 +90,7 @@ try {
       const L = ${L}, space = current.space;
       if (L.type === "write") document.querySelector(".CodeMirror").CodeMirror.setValue((L.starter ? startCode(L.starter) : "") + "pass");
       if (L.type === "fill" || L.type === "predict") {
-        document.querySelectorAll(".blank, .item input, #answer").forEach(b => { b.value = "zzz"; b.dispatchEvent(new Event("input")); });
+        document.querySelectorAll(".blank, .item input, .cell, #answer").forEach(b => { b.value = "zzz"; b.dispatchEvent(new Event("input")); });
       }
       if (L.type === "choose") L.questions.forEach((q, qi) => document.querySelectorAll(".question")[qi].querySelectorAll(".option")[q.answer === 0 ? 1 : 0].click());
       if (L.type === "click") {
@@ -109,6 +109,10 @@ try {
     if (type === "predict") {
       await js(`(() => { const L = ${L};
         if (L.items) document.querySelectorAll(".item input").forEach((b, i) => { b.value = L.items[i].answer; b.dispatchEvent(new Event("input")); });
+        else if (L.table) {
+          const answers = L.table.rows.slice(1).flatMap(row => row.values);
+          document.querySelectorAll(".cell").forEach((b, i) => { b.value = answers[i]; b.dispatchEvent(new Event("input")); });
+        }
         else { const a = document.querySelector("#answer"); a.value = L.output; a.dispatchEvent(new Event("input")); } })()`);
     }
     if (type === "choose") await js(`${L}.questions.forEach((q, qi) => document.querySelectorAll(".question")[qi].querySelectorAll(".option")[q.answer].click())`);
@@ -220,7 +224,7 @@ try {
   // Clear empties the answer (a Write level goes back to its starter code), Undo clear brings it back, and
   // changing the answer after a Clear makes the button Clear again
   const clearing = [];
-  for (const levelId of ["find-largest", "group-lists", "hints-fill", "value-types", "append-file", "pep8-style", "function-parts"]) {
+  for (const levelId of ["find-largest", "group-lists", "hints-fill", "value-types", "append-file", "trace-while", "pep8-style", "function-parts"]) {
     await go("#/level/" + levelId);
     clearing.push(...await js(`(async () => {
       const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -232,7 +236,7 @@ try {
         else if (L.type === "choose") document.querySelector(".question .option").click();
         else if (L.type === "click") document.querySelector(".tok").click();
         else {
-          const box = document.querySelector(".blank, .item input, #answer");
+          const box = document.querySelector(".blank, .item input, .cell, #answer");
           box.value += "x";
           box.dispatchEvent(new Event("input"));
         }

@@ -63,15 +63,35 @@ id: trace-while
 type: predict
 
 A while loop is the right tool when you can't tell in advance how many times it will run.
-This loop follows a famous rule: halve an even number, and triple an odd number and add 1, until you reach 1.
-Nobody knows a formula for how many steps the rule takes; you just have to run the loop.
+To follow one by hand, make a **trace table**: a column for each variable, and a row for each time the loop's condition is checked.
+Fill in the first row before the loop starts, and add a row after each step:
+
+```python
+n = 20
+halvings = 0
+while n > 1:
+    n = n // 2
+    halvings += 1
+```
+
+| Step | `n` | `halvings` |
+| --- | --- | --- |
+| before the loop | `20` | `0` |
+| after step 1 | `10` | `1` |
+| after step 2 | `5` | `2` |
+| after step 3 | `2` | `3` |
+| after step 4 | `1` | `4` |
+
+The loop stops when the condition `n > 1` is `False`, so the last row is the end of the loop.
 
 ### Task
-What does this program print? Trace it with a table of `n` and `steps`.
+This loop follows a famous rule: halve an even number, and triple an odd number and add 1, until you reach 1.
+Nobody knows a formula for how many steps the rule takes; you have to run the loop.
+Fill in the trace table.
 
 ### Code
 ```python
-n = 6
+n = 5
 steps = 0
 while n != 1:
     if n % 2 == 0:
@@ -82,15 +102,23 @@ while n != 1:
 print(steps)
 ```
 
+### Table
+```text
+n, steps
+```
+
 ### Hint
-6 is even, so `n` becomes 3. Then 3 is odd, so `n` becomes 10. Keep going until `n` is 1, counting the steps.
+5 is odd, so after step 1, `n` is 3 × 5 + 1. Keep going until `n` is 1, adding 1 to `steps` each time.
 
 ### Toolbox
 ```python
 while n != 1:
     ...
 ```
-Repeat until a condition is met.
+Repeat until a condition is met, and trace it with a table.
+
+### Terms
+- **trace table**: a table of the values of each variable, row by row, as a program runs.
 
 ## A while loop over indexes
 id: while-indexes

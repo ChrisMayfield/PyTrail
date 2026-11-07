@@ -21,7 +21,7 @@ How the app's code is organized, and how it runs Python.
   clicked, or scrolled in the last 60 seconds.
 - **Routes** are hashes: `#/start`, `#/toolbox`, and `#/level/<id>`.
 - Each type of level has a "workspace" function (`writeSpace`, `fillSpace`, `predictSpace`, `clickSpace`,
-  `chooseSpace`) that draws it and returns `check()`, `answer()` (the text recorded in an attempt), and
+  `chooseSpace`; a Predict level with a trace table uses `traceSpace`) that draws it and returns `check()`, `answer()` (the text recorded in an attempt), and
   `reveal()` (for Show me), plus `state()`, `restore()`, and `blank` for the Clear button; each calls
   `edited()` when the student changes the answer. `doCheck()` records attempts and results, and
   `showFeedback()` shows them.

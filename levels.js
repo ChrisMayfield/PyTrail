@@ -3102,12 +3102,67 @@ const CHAPTERS = [
     "id": "trace-while",
     "type": "predict",
     "title": "Trace a while loop",
-    "lesson": "<p>A while loop is the right tool when you can't tell in advance how many times it will run.\nThis loop follows a famous rule: halve an even number, and triple an odd number and add 1, until you reach 1.\nNobody knows a formula for how many steps the rule takes; you just have to run the loop.</p>",
-    "task": "<p>What does this program print? Trace it with a table of <code>n</code> and <code>steps</code>.</p>",
-    "hint": "<p>6 is even, so <code>n</code> becomes 3. Then 3 is odd, so <code>n</code> becomes 10. Keep going until <code>n</code> is 1, counting the steps.</p>",
-    "toolbox": "<pre><code class=\"language-python\">while n != 1:\n    ...\n</code></pre>\n<p>Repeat until a condition is met.</p>",
-    "code": "n = 6\nsteps = 0\nwhile n != 1:\n    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = 3 * n + 1\n    steps += 1\nprint(steps)",
-    "output": "8"
+    "lesson": "<p>A while loop is the right tool when you can't tell in advance how many times it will run.\nTo follow one by hand, make a <strong>trace table</strong>: a column for each variable, and a row for each time the loop's condition is checked.\nFill in the first row before the loop starts, and add a row after each step:</p>\n<pre><code class=\"language-python\">n = 20\nhalvings = 0\nwhile n &gt; 1:\n    n = n // 2\n    halvings += 1\n</code></pre>\n<table>\n<thead>\n<tr>\n<th>Step</th>\n<th><code>n</code></th>\n<th><code>halvings</code></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>before the loop</td>\n<td><code>20</code></td>\n<td><code>0</code></td>\n</tr>\n<tr>\n<td>after step 1</td>\n<td><code>10</code></td>\n<td><code>1</code></td>\n</tr>\n<tr>\n<td>after step 2</td>\n<td><code>5</code></td>\n<td><code>2</code></td>\n</tr>\n<tr>\n<td>after step 3</td>\n<td><code>2</code></td>\n<td><code>3</code></td>\n</tr>\n<tr>\n<td>after step 4</td>\n<td><code>1</code></td>\n<td><code>4</code></td>\n</tr>\n</tbody>\n</table>\n<p>The loop stops when the condition <code>n &gt; 1</code> is <code>False</code>, so the last row is the end of the loop.</p>",
+    "task": "<p>This loop follows a famous rule: halve an even number, and triple an odd number and add 1, until you reach 1.\nNobody knows a formula for how many steps the rule takes; you have to run the loop.\nFill in the trace table.</p>",
+    "hint": "<p>5 is odd, so after step 1, <code>n</code> is 3 × 5 + 1. Keep going until <code>n</code> is 1, adding 1 to <code>steps</code> each time.</p>",
+    "toolbox": "<pre><code class=\"language-python\">while n != 1:\n    ...\n</code></pre>\n<p>Repeat until a condition is met, and trace it with a table.</p>",
+    "terms": [
+     {
+      "term": "trace table",
+      "meaning": "a table of the values of each variable, row by row, as a program runs."
+     }
+    ],
+    "code": "n = 5\nsteps = 0\nwhile n != 1:\n    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = 3 * n + 1\n    steps += 1\nprint(steps)",
+    "table": {
+     "names": [
+      "n",
+      "steps"
+     ],
+     "rows": [
+      {
+       "label": "before the loop",
+       "values": [
+        "5",
+        "0"
+       ]
+      },
+      {
+       "label": "after step 1",
+       "values": [
+        "16",
+        "1"
+       ]
+      },
+      {
+       "label": "after step 2",
+       "values": [
+        "8",
+        "2"
+       ]
+      },
+      {
+       "label": "after step 3",
+       "values": [
+        "4",
+        "3"
+       ]
+      },
+      {
+       "label": "after step 4",
+       "values": [
+        "2",
+        "4"
+       ]
+      },
+      {
+       "label": "after step 5",
+       "values": [
+        "1",
+        "5"
+       ]
+      }
+     ]
+    }
    },
    {
     "id": "while-indexes",
