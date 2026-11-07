@@ -67,5 +67,6 @@ saves progress in the browser's `localStorage`, so use a private window for a fr
 | [`docs/internals.md`](docs/internals.md) | change the app itself, or understand how it runs Python |
 | [`docs/grading.md`](docs/grading.md) | understand the progress file, or rebuild and publish the Gradescope autograder |
 | [`docs/archive.md`](docs/archive.md) | find a retired level, so it can be restored |
-| [`docs/plan_init.md`](docs/plan_init.md) | read the original design plan, kept as a record of how the decisions were made |
-| [`docs/plan_gaps.md`](docs/plan_gaps.md) | see the plan for new levels that cover gaps found in the homework and quizzes |
+| [`docs/plan1.md`](docs/plan1.md) | read the original design plan, kept as a record of how the decisions were made |
+| [`docs/plan2.md`](docs/plan2.md) | see the plan for new levels that cover gaps found in the homework and quizzes |
+| [`docs/plan3.md`](docs/plan3.md) | see the plan for the changes from testing Chapters 9–20 on a phone |

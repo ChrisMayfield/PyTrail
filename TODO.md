@@ -1,7 +1,7 @@
 # PyTrail: status and next steps
 
 Built during Week 10 of Fall 2026, and extended to cover the gaps found in the homework and quizzes (see
-[the plan](docs/plan_gaps.md)). All 150 levels, in 20 chapters, are
+[the plan](docs/plan2.md)). All 150 levels, in 20 chapters, are
 written and tested, and the app is published on the course website, with the "PyTrail Progress"
 assignment on Gradescope (see the [README](README.md)). What remains:
 
@@ -53,7 +53,7 @@ have changed since this list was made. A level that is removed outright goes in
    longer be practiced.
 4. **Merge `mixed-types` into `type-conversion` (Expressions).** They overlap, as both evaluate
    expressions like `"Age: " + 19` and `int("3")`. But `mixed-types` was added on purpose to fill a gap
-   found in the homework and quizzes (see [docs/plan_gaps.md](docs/plan_gaps.md)), so the merged level
+   found in the homework and quizzes (see [docs/plan2.md](docs/plan2.md)), so the merged level
    would have to keep its "find each operand's type first" idea.
 
 Not to cut: `split-fields` (Slicing) and `parse-fields` (Files) look alike, but `parse-fields` adds
