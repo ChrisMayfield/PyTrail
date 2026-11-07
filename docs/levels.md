@@ -102,8 +102,9 @@ expect("odds when nums is [2, 4]", odds, [])
 ```
 
 After changing levels, run `python build.py` and `pytest`; for a new kind of level or a change to
-`app.js`, also run `node check_browser.mjs`. Then rebuild the autograder (see
-[grading.md](grading.md#gradescope)); `pytest` fails until you do.
+`app.js`, also run `node check_browser.mjs`. If a level was added, removed, renamed, or moved, or its
+title or starter code changed, also rebuild the autograder (see [grading.md](grading.md#gradescope));
+`pytest` fails until you do. Other changes to a level don't affect the autograder.
 
 ## Writing good levels
 

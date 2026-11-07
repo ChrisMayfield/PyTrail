@@ -207,6 +207,18 @@ def test_every_level_link_is_resolved():
         assert "level:" not in file.read(), "a [text](level:id) link was left unresolved"
 
 
+def test_autograder_ignores_lessons_and_solutions():
+    # The version (and the autograder's zip) changes only with what the autograder scores
+    chapters = build.load_chapters()
+    before = build.grader_outline(chapters)
+    level = chapters[9]["levels"][1]
+    level["lesson"] += "<p>More.</p>"
+    level["hint"] = level["solution"] = level["task"] = "changed"
+    assert build.grader_outline(chapters) == before
+    level["title"] += "!"
+    assert build.grader_outline(chapters) != before
+
+
 def test_released_levels_still_exist():
     # build.py records every level id in levels/released.txt; none may vanish without a trace
     assert build.missing_released(CHAPTERS, build.read_released()) == []

@@ -33,8 +33,10 @@ How the app's code is organized, and how it runs Python.
   which also repairs older progress files when they are loaded). A future change to the
   saved format adds a step there and raises `FORMAT`. A saved draft is
   discarded if its level has changed type, and ignored where it no longer fits (Ex: fewer blanks).
-- **Versions:** `build.py` gives the levels a version, a hash of their content, as `LEVELS_VERSION` in
-  `levels.js` and `version` in `grader/levels.json`, so it changes whenever a level does. It also adds a hash
+- **Versions:** `build.py` gives the levels a version, as `LEVELS_VERSION` in `levels.js` and `version`
+  in `grader/levels.json`. It's a hash of the autograder's list of levels (each one's id, title, chapter,
+  week, type, starter code, and former ids), so it changes when what is scored changes, but not for a
+  change to a lesson, hint, solution, or check. It also adds a hash
   of each file to its link in `index.html` (`app.js?v=...`), so that browsers load the new version after a
   change instead of a cached one; run `python build.py` after changing `app.js`, `python.js`, or
   `style.css` (`pytest` checks).

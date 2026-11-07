@@ -99,14 +99,16 @@ assignment a title that starts with `PyTrail ` (for example, "PyTrail Progress")
 downloads `website/docs/graders/autograder_pytrail.zip`. The submission must be named exactly
 `pytrail.json`; Gradescope rejects anything else, such as `pytrail (1).json`.
 
-After changing the levels or the grader, rebuild the zip from `apps/pytrail/`
-(`jmu_pytest_utils build` names it after its folder, hence the rename):
+After changing the grader, or the levels in a way the autograder sees (adding, removing, renaming, or
+moving a level, or changing a title or a Write level's starter code), rebuild the zip from
+`apps/pytrail/` (`jmu_pytest_utils build` names it after its folder, hence the rename). Changing a lesson,
+hint, solution, or check doesn't change `grader/levels.json`, so it doesn't need a rebuild:
 
     python build.py
     cd grader && jmu_pytest_utils build && mv autograder_grader.zip ../../../website/docs/graders/autograder_pytrail.zip
 
-If a student's file has an older `version` than the autograder's levels, the feedback asks them to reload
-the app and download the file again. `test_grader.py` fails if the published zip is older than the files in
+If a student's file has a different `version` from the autograder's levels, the feedback asks them to
+reload the app and download the file again. `test_grader.py` fails if the published zip is older than the files in
 `grader/`, so a forgotten rebuild is caught.
 
 `grader/pytrail.json` is a sample made by the app itself (`node check_browser.mjs --sample`), so
