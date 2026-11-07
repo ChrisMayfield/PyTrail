@@ -22,7 +22,9 @@ How the app's code is organized, and how it runs Python.
 - **Routes** are hashes: `#/start`, `#/toolbox`, and `#/level/<id>`.
 - Each type of level has a "workspace" function (`writeSpace`, `fillSpace`, `predictSpace`, `clickSpace`,
   `chooseSpace`) that draws it and returns `check()`, `answer()` (the text recorded in an attempt), and
-  `reveal()` (for Show me). `doCheck()` records attempts and results, and `showFeedback()` shows them.
+  `reveal()` (for Show me), plus `state()`, `restore()`, and `blank` for the Clear button; each calls
+  `edited()` when the student changes the answer. `doCheck()` records attempts and results, and
+  `showFeedback()` shows them.
 - Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `IDLE_MS`,
   `MAX_ATTEMPTS`, `MAX_ANSWER`, and `FORMAT`, the version of the saved progress (1 at the first release).
   `migrate()` brings saved progress up to date when it is loaded: it fills in any missing fields and moves

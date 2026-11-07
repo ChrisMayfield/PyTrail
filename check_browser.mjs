@@ -196,27 +196,41 @@ try {
   console.log(warnings.length ? `Email-change warning wrong for: ${warnings.join(", ")}` : "The email-change warning shows when it should.");
   if (warnings.length) fails.push("the email-change warning");
 
-  // Clear (on Write levels) starts over from the starter code, and Undo clear brings the code back
+  // Clear empties the answer (a Write level goes back to its starter code), Undo clear brings it back, and
+  // changing the answer after a Clear makes the button Clear again
   const clearing = [];
-  for (const levelId of ["find-largest", "group-lists"]) {
+  for (const levelId of ["find-largest", "group-lists", "hints-fill", "value-types", "append-file", "pep8-style", "function-parts"]) {
     await go("#/level/" + levelId);
     clearing.push(...await js(`(async () => {
       const wait = ms => new Promise(r => setTimeout(r, ms));
-      const wrong = [], cm = document.querySelector(".CodeMirror").CodeMirror, button = document.querySelector("#clear-button");
-      const start = startCode(BY_ID[${JSON.stringify(levelId)}].starter);
-      cm.setValue(start + "x = 1");
-      const typed = cm.getValue();
+      const wrong = [], space = current.space, button = document.querySelector("#clear-button"), L = BY_ID[${JSON.stringify(levelId)}];
+      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      // Answer something, the way a student would
+      const answer = () => {
+        if (L.type === "write") document.querySelector(".CodeMirror").CodeMirror.replaceRange("x = 1", { line: 99 });
+        else if (L.type === "choose") document.querySelector(".question .option").click();
+        else if (L.type === "click") document.querySelector(".tok").click();
+        else {
+          const box = document.querySelector(".blank, .item input, #answer");
+          box.value += "x";
+          box.dispatchEvent(new Event("input"));
+        }
+      };
+      answer();
+      const answered = space.state();
+      if (same(answered, space.blank)) wrong.push("answering didn't change anything");
       button.click(); await wait(20);
-      if (cm.getValue() !== start || button.textContent !== "Undo clear") wrong.push("Clear");
+      if (!same(space.state(), space.blank) || button.textContent !== "Undo clear") wrong.push("Clear");
       button.click(); await wait(20);
-      if (cm.getValue() !== typed || button.textContent !== "Clear") wrong.push("Undo clear");
+      if (!same(space.state(), answered) || button.textContent !== "Clear") wrong.push("Undo clear");
       button.click(); await wait(20);
-      cm.replaceRange("y", { line: cm.lastLine() });
-      if (button.textContent !== "Clear") wrong.push("typing after Clear");
+      answer();
+      if (button.textContent !== "Clear") wrong.push("answering after Clear");
+      if (L.type === "write" && L.starter && !same(space.blank, startCode(L.starter))) wrong.push("not back to the starter code");
       return wrong.map(w => ${JSON.stringify(levelId)} + ": " + w);
     })()`));
   }
-  console.log(clearing.length ? `Clear wrong for: ${clearing.join(", ")}` : "Clear and Undo clear work.");
+  console.log(clearing.length ? `Clear wrong for: ${clearing.join(", ")}` : "Clear and Undo clear work for every type of level.");
   if (clearing.length) fails.push("the Clear button");
 
   // Show me opens the answer, and a second click closes it (with a Click level's outlined answer)
@@ -240,6 +254,30 @@ try {
   }
   console.log(showing.length ? `Show me wrong for: ${showing.join(", ")}` : "Show me opens and closes the answer.");
   if (showing.length) fails.push("the Show me button");
+
+  // Printed output: a list's strings typed in double quotes are wrong, with feedback that says why, and
+  // elsewhere a double quote is real text that must match
+  const quoting = [];
+  for (const [levelId, typed, ok, noted] of [
+    ["append-file", `["one", "two"]\n["three"]`, false, true],
+    ["append-file", `['one', 'two']\n['three']`, true, false],
+    ["append-file", `["one", "two"]\n["four"]`, false, false],
+    ["escape-sequences", null, false, false],   // the expected output with She said 'yes' instead of "yes"
+  ]) {
+    await go("#/level/" + levelId);
+    const got = await js(`(async () => {
+      const L = BY_ID[${JSON.stringify(levelId)}];
+      const typed = ${JSON.stringify(typed)} ?? L.output.replace('"yes"', "'yes'");
+      const a = document.querySelector("#answer");
+      a.value = typed;
+      a.dispatchEvent(new Event("input"));
+      const result = await current.space.check();
+      return { ok: !!result.ok, noted: /single quotes/.test(result.message || "") };
+    })()`);
+    if (got.ok !== ok || got.noted !== noted) quoting.push(`${levelId} with ${JSON.stringify(typed)}`);
+  }
+  console.log(quoting.length ? `Quotes in printed output wrong for: ${quoting.join(", ")}` : "Quotes in printed output are handled.");
+  if (quoting.length) fails.push("quotes in printed output");
 
   if (SAMPLE) {
     const data = await js(`(async () => {

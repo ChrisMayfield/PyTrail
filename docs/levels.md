@@ -80,6 +80,9 @@ shown to the student above the editor, and the code can read and write them.
 
 Predict answers are compared after removing spaces outside of quotes and treating `"..."` like `'...'`.
 A type may be typed as `int` instead of `<class 'int'>`, and a set or dictionary may be typed in any order.
+Printed output must match exactly. When the only difference is strings typed in double quotes on a line
+where Python printed a list, dictionary, set, or tuple, the feedback says that Python prints them in single
+quotes, instead of just which line is wrong.
 
 ## Checks
 

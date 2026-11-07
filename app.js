@@ -264,7 +264,12 @@ function minutes(ms) {
 /* ---------- routing ---------- */
 
 const view = $("#view");
-const current = { level: null, space: null };
+const current = { level: null, space: null, edited: null };
+
+/** Tell the level's Clear button that the student changed the answer (so it's Clear again, not Undo clear). */
+function edited() {
+  if (current.edited) current.edited();
+}
 
 function firstUnfinished() {
   return LEVELS.find(level => !resultOf(level.id)) || LEVELS[0];
@@ -671,14 +676,31 @@ function renderLevel(level, from = null) {
   </div>`;
   colorCode(view);
   const space = SPACES[level.type](level, r, $("#workspace"));
-  if (space.clear) {
-    const clear = $("#clear-button");
-    clear.hidden = false;
-    clear.addEventListener("click", () => {
-      clear.textContent = space.clear() ? "Undo clear" : "Clear";
-    });
-    space.onEdit = () => { clear.textContent = "Clear"; };
-  }
+  // Clear empties the answer (a Write level goes back to its starter code), and then offers Undo clear until
+  // the answer is changed again. It's also the way to empty the code editor on Android phones, where
+  // Chrome's "Select all" doesn't select the code (see docs/internals.md).
+  const clear = $("#clear-button");
+  let cleared = null, restoring = false;
+  const label = () => { clear.textContent = cleared === null ? "Clear" : "Undo clear"; };
+  clear.hidden = false;
+  clear.addEventListener("click", () => {
+    restoring = true;
+    if (cleared !== null) {
+      space.restore(cleared);
+      cleared = null;
+    } else if (JSON.stringify(space.state()) !== JSON.stringify(space.blank)) {
+      cleared = space.state();
+      space.restore(space.blank);
+    }
+    restoring = false;
+    label();
+    space.focus();
+  });
+  current.edited = () => {
+    if (restoring || cleared === null) return;
+    cleared = null;
+    label();
+  };
   current.space = space;
   $("#check-button").addEventListener("click", doCheck);
   $("#hint-button").addEventListener("click", () => {
@@ -745,6 +767,7 @@ async function doCheck() {
     button.textContent = "Check";
   }
   if (current.level !== level) return;   // moved on while checking
+  edited();   // a check, like an edit, ends the chance to undo a Clear
   const wasFinished = !!r.finished;
   let finishedNow = false;
   const answer = space.answer().slice(0, MAX_ANSWER);
@@ -918,12 +941,8 @@ function writeSpace(level, r, el) {
     <div><div class="label">Your code${oneLine ? " (one line; press Enter to check)" : ""}</div><div class="editor${oneLine ? " one-line" : ""}" id="editor"></div></div>`;
   // A blank draft (Ex: the starter code was deleted) brings the starter code back
   const draft = typeof r.draft === "string" && r.draft.trim() ? r.draft : null;
-  let space = null, undoing = false, cleared = false;
   const cm = makeEditor($("#editor", el), draft ?? startCode(level.starter), oneLine, value => {
-    if (!undoing) {   // typing after Clear makes it Clear again, not Undo clear
-      cleared = false;
-      if (space && space.onEdit) space.onEdit();
-    }
+    edited();
     r.draft = value;
     clearTimeout(writeSpace.timer);
     writeSpace.timer = setTimeout(save, 500);
@@ -941,20 +960,13 @@ function writeSpace(level, r, el) {
   };
   cm.on("update", widen);
   requestAnimationFrame(widen);   // a saved draft or starter code may be wide already
-  // Clear starts over from the starter code, and then undoes that until the code is changed again. It's
-  // also the way to clear the editor on Android, where Chrome's "Select all" doesn't select in the editor.
-  const clear = () => {
-    undoing = true;
-    if (cleared) cm.undo();
-    else cm.setValue(startCode(level.starter));
-    undoing = false;
-    cleared = !cleared;
-    cm.focus();
-    cm.setCursor(cm.lastLine(), cm.getLine(cm.lastLine()).length);
-    return cleared;
-  };
-  space = {
-    clear,
+  return {
+    state: () => cm.getValue(),
+    restore: value => {
+      cm.setValue(value);
+      cm.setCursor(cm.lastLine(), cm.getLine(cm.lastLine()).length);
+    },
+    blank: startCode(level.starter),
     focus: () => autoFocus(cm.getWrapperElement(), () => cm.focus()),
     answer: () => cm.getValue(),
     async check() {
@@ -967,7 +979,6 @@ function writeSpace(level, r, el) {
     reveal: () => `<div class="label">One correct answer</div>${codeBlock(level.solution)}
       <p>Type it in yourself (don't just paste it), and make sure you understand each part. Then check.</p>`,
   };
-  return space;
 }
 
 const SENTINEL = "BLANKXQZ";
@@ -991,12 +1002,23 @@ function fillSpace(level, r, el) {
       input.classList.remove("ok", "bad");
       r.draft = values.slice();
       save();
+      edited();
     });
     input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); doCheck(); } });
   });
   const norm = s => s.trim().replace(/\s+/g, " ").replace(/'/g, '"');
   const runs = level.checks.length > 0 || level.output !== undefined;
   return {
+    state: () => values.slice(),
+    restore: list => {
+      inputs.forEach((input, i) => {
+        values[i] = input.value = list[i];
+        input.classList.remove("ok", "bad");
+      });
+      r.draft = values.slice();
+      save();
+    },
+    blank: values.map(() => ""),
     focus: () => autoFocus(inputs.find(i => !i.value) || inputs[0]),
     answer: () => JSON.stringify(values),
     async check() {
@@ -1018,6 +1040,18 @@ function fillSpace(level, r, el) {
     },
     reveal: () => `<div class="label">The completed code</div>${codeBlock(level.solution)}<p>Fill in the blanks yourself, then check.</p>`,
   };
+}
+
+/**
+ * Typed output with "double" quotes changed to 'single' quotes, but only on lines where Python printed a
+ * list, dictionary, set, or tuple, whose strings it always shows in single quotes (as long as they have no
+ * single quote in them). Elsewhere a double quote is real text, as in print('She said "yes"'). Output that
+ * matches only this way is still wrong, but the feedback says why.
+ */
+function singleQuoted(typed, expected) {
+  const want = expected.split("\n");
+  return typed.split("\n").map((line, i) => (/^[[{(]/.test((want[i] || "").trim())
+    ? line.replace(/"([^"'\\]*)"/g, "'$1'") : line)).join("\n");
 }
 
 /** An answer with the spaces outside of quotes removed, and strings in single quotes. */
@@ -1095,6 +1129,7 @@ function predictSpace(level, r, el) {
         $(".note", row).hidden = true;
         r.draft = values.slice();
         save();
+        edited();
       });
       input.addEventListener("keydown", e => {
         if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
@@ -1105,7 +1140,18 @@ function predictSpace(level, r, el) {
       });
     });
     return {
-      focus: () => autoFocus(rows.map(row => $("input", row)).find(i => !i.value)),
+      state: () => values.slice(),
+      restore: list => {
+        rows.forEach((row, i) => {
+          values[i] = $("input", row).value = list[i];
+          $(".mark", row).textContent = "";
+          $(".note", row).hidden = true;
+        });
+        r.draft = values.slice();
+        save();
+      },
+      blank: values.map(() => ""),
+      focus: () => autoFocus(rows.map(row => $("input", row)).find(i => !i.value) || $("input", rows[0])),
       answer: () => JSON.stringify(values),
       async check() {
         if (values.some(v => !v.trim())) return { ok: false, skip: true, message: "Answer every item first." };
@@ -1150,13 +1196,19 @@ function predictSpace(level, r, el) {
     box.focus();
   });
   box.value = text;
-  box.addEventListener("input", () => { text = box.value; r.draft = text; save(); });
+  box.addEventListener("input", () => { text = box.value; r.draft = text; save(); edited(); });
   return {
+    state: () => text,
+    restore: value => { text = box.value = value; r.draft = text; save(); },
+    blank: "",
     focus: () => autoFocus(box),
     answer: () => text,
     async check() {
       if (!text.trim()) return { ok: false, skip: true, message: "Type the output first." };
       if (Py.sameOutput(text, level.output)) return { ok: true };
+      if (Py.sameOutput(singleQuoted(text, level.output), level.output)) {
+        return { ok: false, error: "Wrong", message: "Python prints the strings in a list (or a dictionary, set, or tuple) with single quotes." };
+      }
       const want = level.output.split("\n"), got = text.replace(/\n+$/, "").split("\n");
       let line = 0;
       while (line < want.length && line < got.length && got[line].trimEnd() === want[line].trimEnd()) line++;
@@ -1203,10 +1255,19 @@ function clickSpace(level, r, el) {
     if (picked.has(k)) picked.delete(k); else picked.add(k);
     t.classList.remove("target");
     paint();
+    edited();
   }));
   paint();
   const targets = () => new Set(marks.map((mk, k) => (mk.steps.includes(step + 1) ? k : -1)).filter(k => k >= 0));
   return {
+    // Clear unclicks the current step's picks; finished steps stay finished
+    state: () => Array.from(picked).sort((a, b) => a - b),
+    restore: list => {
+      picked.clear();
+      list.forEach(k => picked.add(k));
+      paint();
+    },
+    blank: [],
     focus: () => {},
     answer: () => `step ${step + 1}: ` + Array.from(picked).sort((a, b) => a - b).map(k => marks[k].text).join(", "),
     async check() {
@@ -1253,8 +1314,22 @@ function chooseSpace(level, r, el) {
     g.querySelectorAll(".option").forEach(b => { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); b.classList.remove("ok", "bad"); });
     r.draft = chosen.slice();
     save();
+    edited();
   })));
   return {
+    state: () => chosen.slice(),
+    restore: list => {
+      groups.forEach((g, qi) => {
+        chosen[qi] = list[qi];
+        g.querySelectorAll(".option").forEach(b => {
+          b.setAttribute("aria-pressed", +b.dataset.o === chosen[qi] ? "true" : "false");
+          b.classList.remove("ok", "bad");
+        });
+      });
+      r.draft = chosen.slice();
+      save();
+    },
+    blank: chosen.map(() => null),
     focus: () => {},
     answer: () => JSON.stringify(chosen.map((c, qi) => (c === null ? null : plain(level.questions[qi].options[c])))),
     async check() {

@@ -42,10 +42,10 @@ How the app works for students, and the decisions behind it.
 - **Feedback:** wrong answers get specific messages, such as the name and line of a Python error followed
   by a plain-language hint, the result of a failed check ("`double(4)` should be 8, but it is 6"), which
   Predict items are wrong, or which blanks are wrong.
-- **Clear:** a Write level has a Clear button, which starts the code over from the starter code (or an
-  empty editor) and then becomes Undo clear until the code is changed again. It's also the way to empty
-  the editor on Android phones, where Chrome's "Select all" doesn't select the code (see
-  [internals.md](internals.md#inside-the-app)).
+- **Clear:** every level has a Clear button, which empties the answer (a Write level goes back to its
+  starter code; a Click level unclicks only the current step) and then becomes Undo clear until the answer
+  is changed or checked. It's also the way to empty the code editor on Android phones, where Chrome's
+  "Select all" doesn't select the code (see [internals.md](internals.md#inside-the-app)).
 - **Hint** is always available. **Show me** appears after three *different* wrong answers; it reveals an
   answer (and a second click hides it), which the student must still enter themselves, and the level is
   then recorded as *shown* rather than *solved*. Once a level is finished, Show me can be used freely
