@@ -50,6 +50,48 @@ def load(file):
     return loads(file.read())
 `;
 
+  // Skulpt has no csv module; this is csv.reader, for one line per row (no newlines inside quotes)
+  const CSV_PY = `
+def _fields(line, delimiter):
+    fields = []
+    field = ""
+    quoted = False
+    i = 0
+    while i < len(line):
+        ch = line[i]
+        if quoted:
+            if ch == '"' and i + 1 < len(line) and line[i + 1] == '"':
+                field += '"'
+                i += 1
+            elif ch == '"':
+                quoted = False
+            else:
+                field += ch
+        elif ch == '"':
+            quoted = True
+        elif ch == delimiter:
+            fields.append(field)
+            field = ""
+        elif ch != "\\n" and ch != "\\r":
+            field += ch
+        i += 1
+    fields.append(field)
+    return fields
+
+
+def _rows(lines, delimiter):
+    for line in lines:
+        if line.strip("\\r\\n") == "":
+            yield []
+        else:
+            yield _fields(line, delimiter)
+
+
+def reader(lines, delimiter=","):
+    # Not a generator itself, since Skulpt's generators can't take keyword arguments
+    return _rows(lines, delimiter)
+`;
+
   // Skulpt has no pytest; this gives tests the one piece the levels use
   const PYTEST_PY = `
 class approx:
@@ -197,6 +239,7 @@ def open(name, mode="r", encoding=None):
       lib["src/lib/_check.py"] = CHECK_PY;
       lib["src/lib/_open.py"] = OPEN_PY;
       lib["src/lib/pytest.py"] = PYTEST_PY;   // just pytest.approx
+      lib["src/lib/csv.py"] = CSV_PY;         // just csv.reader, replacing Skulpt's stub
       Sk.pytrail = { files: {}, output: "" };
     });
     return ready;

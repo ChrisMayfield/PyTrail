@@ -59,6 +59,9 @@ code), and the app adds these modules to Skulpt's library:
 - `_open`: in-memory files. Skulpt can't write files, and in a browser its own `open()` reads from the
   web page, so all reading and writing (modes `r`, `w`, and `a`) goes through the app.
 - `json`: `loads` and `load`, using the browser's `JSON.parse`. Skulpt has no `json` module.
+- `csv`: only `reader` (with `delimiter`), written in Python, for files with one line per row (a quoted
+  field can hold commas and `""`, but not a newline). `test_levels.py` checks that it prints the same rows
+  as Python's.
 - `pytest`: only `approx` (with `rel` and `abs`), for tests that compare floats. Skulpt has no `pytest`,
   and the levels run asserts directly rather than through a test runner.
 
@@ -68,7 +71,7 @@ statement that returns `True` or `False` where the condition itself could be ret
 
 Skulpt's other gaps, which levels avoid:
 
-- No `help()`, `eval()`, `csv` module, `OSError`, or `f"{x=}"`.
+- No `help()`, `eval()`, `OSError`, `csv.DictReader`, or `f"{x=}"`.
 - A variable annotation with a subscript, such as `counts: dict[str, int] = {}`, fails. Annotations on
   function parameters work.
 - Some floats print differently from CPython: `0.1 + 0.2` shows `0.3`, and `round(2.675, 2)` gives

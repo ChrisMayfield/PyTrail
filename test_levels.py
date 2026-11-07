@@ -13,6 +13,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import urllib.request
 
@@ -252,6 +253,40 @@ def test_trace_tables():
         build.trace_loop("n = 3\nwhile n > 0:\n    k = n\n    n -= 1", ["n", "k"], "a test")
     with pytest.raises(SystemExit, match="rows"):
         build.trace_loop("n = 0\nwhile n < 20:\n    n += 1", ["n"], "a test")
+
+
+CSV_PROGRAM = """import csv
+with open("t.csv") as file:
+    rows = csv.reader(file)
+    header = next(rows)
+    for row in rows:
+        print(row)
+print(header)
+print(list(csv.reader(["a;b;c"], delimiter=";")))
+"""
+CSV_FILE = 'name,city,note\nAda,"London, UK","said ""hi"""\n\nBo,Paris,\n'
+
+
+def test_csv_module_matches_python():
+    # The app's csv.reader (in python.js) prints the same rows as Python's
+    if not shutil.which("node"):
+        pytest.skip("Node is not installed")
+    folder = skulpt_folder()
+    if folder is None:
+        pytest.skip("couldn't download Skulpt")
+    script = ("global.window = global; require(process.argv[1] + '/skulpt.min.js');"
+              "require(process.argv[1] + '/skulpt-stdlib.js'); const Py = require('./python.js');"
+              "const [code, text] = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
+              "Py.run(code, [], {'t.csv': text}).then(r => process.stdout.write(r.error ? "
+              "JSON.stringify(r.error) : r.output));")
+    skulpt = subprocess.run(["node", "-e", script, folder], input=json.dumps([CSV_PROGRAM, CSV_FILE]),
+                            capture_output=True, text=True, check=True, cwd=HERE).stdout
+    with tempfile.TemporaryDirectory() as scratch:
+        with open(os.path.join(scratch, "t.csv"), "w", encoding="utf-8", newline="") as file:
+            file.write(CSV_FILE)
+        python = subprocess.run([sys.executable, "-c", CSV_PROGRAM], capture_output=True, text=True,
+                                check=True, cwd=scratch).stdout
+    assert skulpt == python
 
 
 def test_released_levels_still_exist():
