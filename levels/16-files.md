@@ -389,6 +389,11 @@ twelve
 5
 ```
 
+### Starter
+```python
+def total(path: str) -> int:
+```
+
 ### Solution
 ```python
 def total(path: str) -> int:
@@ -442,6 +447,11 @@ jumps over the lazy dog
 
 `empty.txt`:
 ```text
+```
+
+### Starter
+```python
+def count_long_words(path: str) -> int:
 ```
 
 ### Solution

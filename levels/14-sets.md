@@ -151,6 +151,11 @@ A `return` inside a loop ends the function right away, so you can stop as soon a
 ### Task
 Write a function named `first_repeat` that takes a list of words and returns the first word that appears for a second time. If no word repeats, return the empty string `""`.
 
+### Starter
+```python
+def first_repeat(words: list[str]) -> str:
+```
+
 ### Solution
 ```python
 def first_repeat(words: list[str]) -> str:

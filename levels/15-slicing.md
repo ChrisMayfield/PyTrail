@@ -319,6 +319,11 @@ Each word is a string, so you can index it like any other string.
 ### Task
 Write a function named `initials` that takes a full name and returns its initials in uppercase. For example, `initials("ada king lovelace")` returns `"AKL"`.
 
+### Starter
+```python
+def initials(full_name: str) -> str:
+```
+
 ### Solution
 ```python
 def initials(full_name: str) -> str:

@@ -121,6 +121,11 @@ Anything that should start over for each row, like a running total, is initializ
 ### Task
 Without using `sum()`, write a function named `row_totals` that takes a list of lists of integers and returns a list of the total of each row, in order.
 
+### Starter
+```python
+def row_totals(grid: list[list[int]]) -> list[int]:
+```
+
 ### Solution
 ```python
 def row_totals(grid: list[list[int]]) -> list[int]:
@@ -257,6 +262,11 @@ The most common job with a list of records: go through them, keep the ones that 
 ### Task
 Write a function named `old_titles` that takes a list of book records (dictionaries with the keys `"title"`, `"author"`, and `"year"`) and a year, and returns a list of the titles of the books published before that year, in order.
 
+### Starter
+```python
+def old_titles(books: list[dict], year: int) -> list[str]:
+```
+
 ### Solution
 ```python
 def old_titles(books: list[dict], year: int) -> list[str]:
@@ -377,6 +387,11 @@ name,score
 Ada,95
 Alan,88
 Grace,100
+```
+
+### Starter
+```python
+def read_scores(path: str) -> list[dict]:
 ```
 
 ### Solution

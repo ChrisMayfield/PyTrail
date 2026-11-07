@@ -227,6 +227,11 @@ def is_adult(age):
 ### Task
 Without using an if statement, write a function named `is_even` that takes an integer `n` and returns `True` if `n` is even, and `False` otherwise.
 
+### Starter
+```python
+def is_even(n):
+```
+
 ### Solution
 ```python
 def is_even(n):

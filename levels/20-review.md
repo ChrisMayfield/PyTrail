@@ -109,6 +109,11 @@ These last levels have no lesson. Each is a short exam-style problem, and choosi
 ### Task
 Without using the `title` or `capitalize` methods, write a function named `capitalize_words` that takes a string of words separated by spaces and returns a string of the same words, separated by single spaces, with the first letter of each word in uppercase and the rest unchanged.
 
+### Starter
+```python
+def capitalize_words(text: str) -> str:
+```
+
 ### Solution
 ```python
 def capitalize_words(text: str) -> str:
@@ -143,6 +148,11 @@ These last levels have no lesson. Each is a short exam-style problem, and choosi
 
 ### Task
 Write a function named `unique` that takes a list of strings and returns a new list with the duplicates removed, keeping the first copy of each string in its original position.
+
+### Starter
+```python
+def unique(items: list[str]) -> list[str]:
+```
 
 ### Solution
 ```python
@@ -182,6 +192,11 @@ These last levels have no lesson. Each is a short exam-style problem, and choosi
 
 ### Task
 Write a function named `days_to_goal` that takes a list of daily step counts and a goal, and returns how many days it takes for the running total to reach at least the goal. If the total never reaches the goal, return `-1`.
+
+### Starter
+```python
+def days_to_goal(steps: list[int], goal: int) -> int:
+```
 
 ### Solution
 ```python
@@ -232,6 +247,11 @@ The rain in Spain
 falls mainly on the plain
 ```
 
+### Starter
+```python
+def word_counts(path: str) -> dict[str, int]:
+```
+
 ### Solution
 ```python
 def word_counts(path: str) -> dict[str, int]:
@@ -266,6 +286,11 @@ These last levels have no lesson. Each is a short exam-style problem, and choosi
 
 ### Task
 Write a function named `busiest_day` that takes a list of records like `{"day": "Mon", "visits": 12}` (at least one) and returns the `"day"` with the most visits. If there is a tie, return the earliest one in the list.
+
+### Starter
+```python
+def busiest_day(records: list[dict]) -> str:
+```
 
 ### Solution
 ```python

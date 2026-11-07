@@ -159,9 +159,11 @@ Check every new or changed level against these rules before you build it:
   list item (Ex: `**Before it runs:**`) or a button's name. Use italics to emphasize anything else (Ex: "runs
   only the *first* branch"), including a term from an earlier level. A Click level's steps use only italics,
   since the current step is already shown in bold.
-- **Keep the typing short,** especially for students on phones. Keep a Write level to about 150
-  characters and 8 lines of solution, a Predict level to about 50 characters of answers, and a Choose
-  level to 3–5 questions. When a long `def` line isn't the point of a level, give it as `### Starter`.
+- **Keep the typing short,** especially for students on phones. Keep a Write level to about 150 characters
+  and 8 lines of solution, a Predict level to about 50 characters of answers, and a Choose level to 3–5
+  questions. Give a Write level's `def` line as `### Starter` (with type hints from Week 7 on), so the
+  student can focus on the body, and the type hints show what the task asks for, unless writing the `def`
+  line is the skill (`def-double`, `hints-is-teen`, `count-negatives`, and `test-function`).
 - **Mind the order.** A level may use only what the levels before it teach, as well as the idioms of its
   week (see the next section).
 

@@ -189,6 +189,11 @@ tally[color] = tally.get(color, 0) + 1
 ### Task
 Write a function named `count_words` that takes a list of words and returns a dictionary that maps each word to the number of times it appears. Use `get`.
 
+### Starter
+```python
+def count_words(words: list[str]) -> dict[str, int]:
+```
+
 ### Solution
 ```python
 def count_words(words: list[str]) -> dict[str, int]:
@@ -224,6 +229,11 @@ To total amounts by group instead, add each amount to its group's total: the key
 
 ### Task
 Write a function named `totals_by_category` that takes a list of purchases, each a tuple of a category and an amount, such as `("food", 12)`, and returns a dictionary that maps each category to the total amount spent on it. Use `get`.
+
+### Starter
+```python
+def totals_by_category(purchases: list[tuple]) -> dict[str, int]:
+```
 
 ### Solution
 ```python
@@ -264,6 +274,11 @@ With `>`, a later key must be strictly larger to replace the best, so the earlie
 
 ### Task
 Write a function named `most_common` that takes a dictionary of counts (with at least one key) and returns the key with the largest count. If there is a tie, return the key that comes first.
+
+### Starter
+```python
+def most_common(counts: dict[str, int]) -> str:
+```
 
 ### Solution
 ```python

@@ -124,6 +124,11 @@ else:
 ### Task
 Write a function named `count_letters` that takes a string and returns a dictionary that maps each character in the string to the number of times that character appears.
 
+### Starter
+```python
+def count_letters(word: str) -> dict[str, int]:
+```
+
 ### Solution
 ```python
 def count_letters(word: str) -> dict[str, int]:

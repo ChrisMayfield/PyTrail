@@ -1,7 +1,7 @@
 # PyTrail: plan for the phone review of Chapters 9–20
 
 **Status:** in progress on the `pytrail-plan3` branch, one commit per numbered item, each reviewed
-before it is committed. Items 1–6 are done, with these changes made along the way:
+before it is committed. Items 1–7 are done, with these changes made along the way:
 
 - Item 1 also changed how the name and email are saved (when a field is left, not as they are typed),
   added a warning for changing or removing an email with finished levels, and made @jmu.edu and
@@ -10,6 +10,12 @@ before it is committed. Items 1–6 are done, with these changes made along the 
   CodeMirror never sees it, and CodeMirror's textarea input (which handles it) is worse for typing on a
   phone. Instead, every level got a Clear button (the level part of item 20, done early). Show me now also
   hides the answer when clicked again.
+- Item 4 kept double quotes wrong, as before, but with feedback that says Python prints the strings in a
+  list with single quotes, instead of just which line is wrong.
+- Item 5's links show the level's chapter and title as a tooltip, not its number (the app doesn't show
+  level numbers). Its own commit made the levels' version a hash of what the autograder scores, so editing
+  a lesson no longer needs the autograder rebuilt.
+- Item 7 also left out 9.4 (`count-negatives`), whose point is writing the type hints.
 
 The author (Chris Mayfield) tested all 150 levels on a phone. Chapters 1–8 were revised earlier; this plan
 covers the content changes, bug fixes, and platform changes found in Chapters 9–20, followed by a final
@@ -40,10 +46,11 @@ numbers below stay valid until then; commits also name each level by its id.
 ## Decisions
 
 - **`def` lines:** every write-a-function level gives its `def` line, with type hints from Chapter 9 on,
-  unless writing the `def` *is* the skill: 5.2 (`def-double`), 9.3 (`hints-is-teen`), and 10.7
-  (`test-function`). This includes the Chapter 20 review levels.
-- **Quotes in 16.5:** accept double quotes inside a printed list, with a note that Python itself prints
-  them with single quotes, since Predict items already treat the two alike.
+  unless writing the `def` *is* the skill: 5.2 (`def-double`), 9.3 (`hints-is-teen`), 9.4
+  (`count-negatives`, whose point is writing the type hints), and 10.7 (`test-function`). This includes the
+  Chapter 20 review levels.
+- **Quotes in 16.5:** double quotes inside a printed list are still wrong, but the feedback says that
+  Python prints them with single quotes (at first they were to be accepted with a note).
 - **Clearing answers keeps the credit.** Resetting the score is a separate thing, which Reset progress
   already does.
 
@@ -76,7 +83,7 @@ numbers below stay valid until then; commits also name each level by its id.
    - An optional `### Wrong` section holds targeted mistakes (such as the 9.3 `if`/`else` form), which
      `test_levels.py` and the browser check both confirm fail.
 7. **`def` lines in write levels.** Give a `### Starter` with type hints to every write-a-function level
-   except 5.2, 9.3, and 10.7 (see [Decisions](#decisions)), and add the rule to "Writing good levels" in
+   except 5.2, 9.3, 9.4, and 10.7 (see [Decisions](#decisions)), and add the rule to "Writing good levels" in
    [levels.md](levels.md).
 
 ## Phase 3: content, Chapters 9–20

@@ -85,6 +85,11 @@ Combine it with a counter to count characters that pass a test.
 ### Task
 Write a function named `count_vowels` that takes a string and returns how many of its characters are vowels (`a`, `e`, `i`, `o`, `u`, in lowercase or uppercase). Use a for loop.
 
+### Starter
+```python
+def count_vowels(text: str) -> int:
+```
+
 ### Solution
 ```python
 def count_vowels(text: str) -> int:
@@ -204,6 +209,11 @@ A common bug is to put `return False` in an `else` inside the loop, which gives 
 
 ### Task
 Write a function named `has_digit` that takes a string and returns `True` if any of its characters is a digit, and `False` otherwise. Use a for loop and the string method `isdigit()`.
+
+### Starter
+```python
+def has_digit(text: str) -> bool:
+```
 
 ### Solution
 ```python
@@ -374,6 +384,11 @@ The same idea works for the characters of a string.
 ### Task
 Write a function named `count_doubles` that takes a string and returns how many times a character is followed by the same character. For example, `"bookkeeper"` has `oo`, `kk`, and `ee`, so the function returns `3`.
 
+### Starter
+```python
+def count_doubles(word: str) -> int:
+```
+
 ### Solution
 ```python
 def count_doubles(word: str) -> int:
@@ -413,6 +428,11 @@ This level puts together two earlier ideas: test each character, and build a new
 
 ### Task
 Write a function named `remove_vowels` that takes a string and returns a new string with all the vowels (lowercase and uppercase) removed. Everything else, including spaces and punctuation, stays in order.
+
+### Starter
+```python
+def remove_vowels(text: str) -> str:
+```
 
 ### Solution
 ```python
