@@ -3952,6 +3952,9 @@ const CHAPTERS = [
     "checks": [
      "expect(\"names\", names, [\"Ada\", \"Alan\", \"Grace\"])\nexpect(\"total\", total, 283)"
     ],
+    "wrong": [
+     "names = []\ntotal = 0\nwith open(\"scores.txt\") as file:\n    for line in file:\n        fields = line.strip().split(\",\")\n        names.append(fields[0])\n        total += fields[1]"
+    ],
     "files": {
      "scores.txt": "Ada,95\nAlan,88\nGrace,100\n"
     }
@@ -3960,7 +3963,7 @@ const CHAPTERS = [
     "id": "with-fill",
     "type": "fill",
     "title": "Fill in a with statement",
-    "lesson": "<p>Every file program has the same shape: <code>open</code> the file with a <strong>mode</strong>, name the file object in a <code>with</code> statement, and call its methods inside the block.\nThe mode <code>\"r\"</code> reads the file; it's what <code>open</code> uses when you leave the mode out.</p>",
+    "lesson": "<p>Reading or writing a file always takes the same steps: <code>open</code> it with a <strong>mode</strong>, give the file object a name in a <code>with</code> statement, and use the file object inside the block.\nThe mode <code>\"r\"</code> reads the file; it's what <code>open</code> uses when you leave the mode out.</p>",
     "task": "<p>Fill in the blanks so that the program makes a list named <code>colors</code> of the lines in <code>colors.txt</code>, without their newlines.</p>",
     "hint": "<p>Which function opens a file? The loop shows what the file object must be called. Which string method removes the newline at the end of a line?</p>",
     "toolbox": "<pre><code class=\"language-python\">with open(&quot;colors.txt&quot;, &quot;r&quot;) as file:\n    for line in file:\n</code></pre>\n<p>The parts of a with statement.</p>",
@@ -3976,6 +3979,9 @@ const CHAPTERS = [
     "solution": "colors = []\nwith open(\"colors.txt\", \"r\") as file:\n    for line in file:\n        colors.append(line.strip())",
     "checks": [
      "expect(\"colors\", colors, [\"red\", \"green\", \"blue\"])"
+    ],
+    "wrong": [
+     "colors = []\nwith open(\"colors.txt\", \"r\") as file:\n    for line in file:\n        colors.append(line.split())"
     ],
     "files": {
      "colors.txt": "red\ngreen\nblue\n"
@@ -4016,13 +4022,16 @@ const CHAPTERS = [
     "checks": [
      "with open(\"colors.txt\") as file:\n    text = file.read()\nexpect(\"the text of colors.txt\", text, \"red\\ngreen\\nblue\\n\")",
      "colors = [\"gold\"]\n...\nwith open(\"colors.txt\") as file:\n    text = file.read()\nexpect('the text of colors.txt when colors is [\"gold\"]', text, \"gold\\n\")"
+    ],
+    "wrong": [
+     "with open(\"colors.txt\", \"w\") as file:\n    for color in colors:\n        file.write(color)"
     ]
    },
    {
     "id": "append-file",
     "type": "predict",
     "title": "Append to a file",
-    "lesson": "<p>Opening a file in write mode <code>\"w\"</code> erases whatever was in it.\nOpening it in <em>append mode</em> <code>\"a\"</code> keeps what is there and adds to the end.\nAppend mode is how a program adds to a log, or saves results from several runs.</p>",
+    "lesson": "<p>Opening a file in write mode <code>\"w\"</code> erases whatever was in it.\nOpening it in <em>append mode</em> <code>\"a\"</code> keeps what is there and adds to the end.\nAppend mode is how a program adds to a log, or saves results from several runs.</p>\n<p>To check what a file holds, you don't always need its lines one at a time.\n<code>file.read()</code> returns the whole file as one string, newlines and all, which is handy for counting its characters or searching all of it at once:</p>\n<pre><code class=\"language-python\">with open(&quot;notes.txt&quot;) as file:\n    text = file.read()\nprint(len(text))         # how many characters\nprint(&quot;todo&quot; in text)    # whether &quot;todo&quot; appears anywhere\n</code></pre>\n<p>And <code>text.split()</code>, with no argument, splits a string at every space <em>and</em> newline, so it gives the words of the whole file.</p>",
     "task": "<p>What does this program print?</p>",
     "hint": "<p>The second <code>\"w\"</code> erases the file before it writes.</p>",
     "toolbox": "<pre><code class=\"language-python\">with open(&quot;log.txt&quot;, &quot;a&quot;) as file:\n    file.write(&quot;more\\n&quot;)\n</code></pre>\n<p>Add to the end of a file.</p>",
@@ -4100,6 +4109,9 @@ const CHAPTERS = [
     "checks": [
      "expect('total(\"numbers.txt\")', total(\"numbers.txt\"), 35)"
     ],
+    "wrong": [
+     "def total(path: str) -> int:\n    result = 0\n    with open(path) as file:\n        try:\n            for line in file:\n                result += int(line)\n        except ValueError:\n            pass\n    return result"
+    ],
     "files": {
      "numbers.txt": "10\n20\ntwelve\n\n5\n"
     }
@@ -4122,6 +4134,9 @@ const CHAPTERS = [
     "solution": "def count_long_words(path: str) -> int:\n    count = 0\n    with open(path) as file:\n        for line in file:\n            for word in line.split():\n                if len(word) > 3:\n                    count += 1\n    return count",
     "checks": [
      "expect('count_long_words(\"fox.txt\")', count_long_words(\"fox.txt\"), 5)\nexpect('count_long_words(\"empty.txt\")', count_long_words(\"empty.txt\"), 0)"
+    ],
+    "wrong": [
+     "def count_long_words(path: str) -> int:\n    count = 0\n    with open(path) as file:\n        for line in file:\n            for word in line.split():\n                if len(word) >= 3:\n                    count += 1\n    return count"
     ],
     "files": {
      "fox.txt": "the quick brown fox\njumps over the lazy dog\n",

@@ -96,6 +96,17 @@ expect("names", names, ["Ada", "Alan", "Grace"])
 expect("total", total, 283)
 ```
 
+### Wrong
+```python
+names = []
+total = 0
+with open("scores.txt") as file:
+    for line in file:
+        fields = line.strip().split(",")
+        names.append(fields[0])
+        total += fields[1]
+```
+
 ### Hint
 Strip each line and split it at the comma. The first field is the name, and the second is the score, which still needs converting to a number.
 
@@ -112,7 +123,7 @@ Split each line into fields.
 id: with-fill
 type: fill
 
-Every file program has the same shape: `open` the file with a **mode**, name the file object in a `with` statement, and call its methods inside the block.
+Reading or writing a file always takes the same steps: `open` it with a **mode**, give the file object a name in a `with` statement, and use the file object inside the block.
 The mode `"r"` reads the file; it's what `open` uses when you leave the mode out.
 
 ### Task
@@ -145,6 +156,14 @@ with open("colors.txt", "r") as file:
 ### Check
 ```python
 expect("colors", colors, ["red", "green", "blue"])
+```
+
+### Wrong
+```python
+colors = []
+with open("colors.txt", "r") as file:
+    for line in file:
+        colors.append(line.split())
 ```
 
 ### Hint
@@ -201,6 +220,13 @@ with open("colors.txt") as file:
 expect('the text of colors.txt when colors is ["gold"]', text, "gold\n")
 ```
 
+### Wrong
+```python
+with open("colors.txt", "w") as file:
+    for color in colors:
+        file.write(color)
+```
+
 ### Hint
 Open the file with `"w"`, loop over the colors, and write each one followed by `"\n"`.
 
@@ -222,6 +248,18 @@ type: predict
 Opening a file in write mode `"w"` erases whatever was in it.
 Opening it in *append mode* `"a"` keeps what is there and adds to the end.
 Append mode is how a program adds to a log, or saves results from several runs.
+
+To check what a file holds, you don't always need its lines one at a time.
+`file.read()` returns the whole file as one string, newlines and all, which is handy for counting its characters or searching all of it at once:
+
+```python
+with open("notes.txt") as file:
+    text = file.read()
+print(len(text))         # how many characters
+print("todo" in text)    # whether "todo" appears anywhere
+```
+
+And `text.split()`, with no argument, splits a string at every space *and* newline, so it gives the words of the whole file.
 
 ### Task
 What does this program print?
@@ -412,6 +450,19 @@ def total(path: str) -> int:
 expect('total("numbers.txt")', total("numbers.txt"), 35)
 ```
 
+### Wrong
+```python
+def total(path: str) -> int:
+    result = 0
+    with open(path) as file:
+        try:
+            for line in file:
+                result += int(line)
+        except ValueError:
+            pass
+    return result
+```
+
 ### Hint
 Only the conversion can fail, so put just that line in a `try` block. In the `except`, there's nothing to do.
 
@@ -470,6 +521,18 @@ def count_long_words(path: str) -> int:
 ```python
 expect('count_long_words("fox.txt")', count_long_words("fox.txt"), 5)
 expect('count_long_words("empty.txt")', count_long_words("empty.txt"), 0)
+```
+
+### Wrong
+```python
+def count_long_words(path: str) -> int:
+    count = 0
+    with open(path) as file:
+        for line in file:
+            for word in line.split():
+                if len(word) >= 3:
+                    count += 1
+    return count
 ```
 
 ### Hint
