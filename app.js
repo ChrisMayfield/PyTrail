@@ -23,7 +23,7 @@ CHAPTERS.forEach((chapter, ci) => chapter.levels.forEach((level, li) => {
 const BY_ID = Object.fromEntries(LEVELS.map(level => [level.id, level]));
 // Renamed levels list their old ids, so saved progress and progress files can follow them
 const RENAMED = Object.fromEntries(LEVELS.flatMap(level => (level.formerly || []).map(old => [old, level.id])));
-const FORMAT = 1;   // of the saved progress; migrate() brings older saves up to date
+const FORMAT = 2;   // of the saved progress; migrate() brings older saves up to date
 
 const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true">
   <g fill="none" stroke-linecap="round">
@@ -68,11 +68,26 @@ function freshState() {
 }
 
 /**
+ * Undo a rewrite made before format 2, which saved the source of a loaded file with @jmu.edu changed to
+ * @dukes.jmu.edu. A source x@dukes.jmu.edu goes back to x@jmu.edu when the student's own emails include
+ * x@jmu.edu and never x@dukes.jmu.edu, which can't happen for a student who always used @dukes.jmu.edu.
+ */
+function unaliasLoads(loads, emails) {
+  const own = new Set(emails.map(e => String(e || "").trim().toLowerCase()));
+  for (const source of loads) {
+    const m = /^(.+)@dukes\.jmu\.edu$/.exec(String(source && source.email || ""));
+    if (m && own.has(`${m[1]}@jmu.edu`) && !own.has(source.email)) source.email = `${m[1]}@jmu.edu`;
+  }
+}
+
+/**
  * Bring saved progress up to date: fill in any missing fields, and move the records of renamed levels
  * to their new ids. A future change to the saved format adds a step here and raises FORMAT.
  */
 function migrate(saved) {
+  const from = Number.isInteger(saved.format) ? saved.format : 1;
   saved = Object.assign(freshState(), saved);
+  if (from < 2) unaliasLoads(saved.loads, [saved.student && saved.student.email, ...saved.emails.map(e => e.email)]);
   saved.student = Object.assign({ name: "", email: "" }, saved.student);
   for (const [old, id] of Object.entries(RENAMED)) {
     if (saved.levels[old] && !saved.levels[id]) saved.levels[id] = saved.levels[old];
@@ -178,6 +193,34 @@ function distinctMisses(attempts) {
   const wrong = [];
   for (const a of attempts) if (!a.ok && !wrong.some(w => sameAnswer(w, a.answer))) wrong.push(a.answer);
   return wrong.length;
+}
+
+/**
+ * A level's draft (the answer on its screen) from a progress file, for the level as it is now: the file's
+ * own draft if it fits, or else one rebuilt from the last attempt, whose answer has the same shape for
+ * most types of level. Click levels keep no draft.
+ */
+function fileDraft(level, lv, attempts) {
+  const fits = d => (level.type === "write" || (level.type === "predict" && !level.items) ? typeof d === "string"
+    : level.type === "choose" ? Array.isArray(d) && d.length === level.questions.length
+      : level.type === "fill" || level.type === "predict" ? Array.isArray(d) && d.every(v => typeof v === "string") : false);
+  if (fits(lv.draft)) return lv.draft;
+  const last = attempts[attempts.length - 1];
+  if (!last || typeof last.answer !== "string") return null;
+  if (level.type === "write" || (level.type === "predict" && !level.items)) return last.answer;
+  try {
+    const values = JSON.parse(last.answer);
+    if (level.type === "choose") {   // the attempt has the text of each choice, and the draft its index
+      const draft = level.questions.map((q, qi) => {
+        const i = q.options.findIndex(o => plain(o) === (values || [])[qi]);
+        return i < 0 ? null : i;
+      });
+      return fits(draft) ? draft : null;
+    }
+    return fits(values) ? values : null;
+  } catch (e) {
+    return null;
+  }
 }
 
 const KEYWORDS = new Set(("False None True and as assert break class continue def del elif else except finally for from " +
@@ -424,11 +467,56 @@ function studentFields() {
     <div class="field"><label for="f-email">Email <span class="saved-mark" hidden>✓ Saved</span></label>
       <input id="f-email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(state.student.email)}">
       <span class="help">JMU students: use your @dukes.jmu.edu address, the one Gradescope uses.</span></div>
+    <p class="email-warning" id="email-warning" aria-live="polite" hidden></p>
   </div>`;
 }
 
-/** An email address in the form used for comparing: lowercase, with @jmu.edu treated as @dukes.jmu.edu. */
-const sameEmail = email => String(email || "").trim().toLowerCase().replace(/@jmu\.edu$/, "@dukes.jmu.edu");
+/**
+ * How many finished levels belong to this email, as the autograder sees them: a level loaded from a file
+ * belongs to that file's email, and a level finished in this browser to the email set when it was
+ * finished (the last change at or before then), so an email that was changed and changed back still
+ * counts the levels from before.
+ */
+function finishedAs(email) {
+  if (!email) return 0;
+  const history = state.emails.filter(e => e.at).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+  let n = 0;
+  for (const r of Object.values(state.levels)) {
+    if (!r.finished) continue;
+    if (Number.isInteger(r.load)) {
+      if (state.loads[r.load] && sameEmail(state.loads[r.load].email) === sameEmail(email)) n++;
+      continue;
+    }
+    let then = "";
+    for (const change of history) if (change.at <= r.finished) then = change.email;
+    if (then === email) n++;
+  }
+  return n;
+}
+
+/** Warn before an email that already has finished levels is changed, since the change can't be hidden. */
+function warnEmail(root) {
+  if (!shownStudent) return;
+  const old = shownStudent.email;
+  const typed = $("#f-email", root).value.trim().toLowerCase();
+  const n = typed !== old ? shownStudent.finished : 0;
+  const warning = $("#email-warning", root);
+  warning.hidden = !n;
+  if (!n) return;
+  // The change is saved when the field is left, so the warning says what it does and how to undo it
+  const done = `You finished ${n} ${n === 1 ? "level" : "levels"} as ${old}.`;
+  warning.textContent = typed
+    ? `${done} With a new email, your instructor will see that it changed, and only progress files saved with the new one ` +
+      `can be loaded here. To undo it, enter ${old} again.`
+    : `${done} Without an email, your progress can't be downloaded for credit until you enter one again. ` +
+      "This browser still remembers the emails you have entered. To erase everything, click the Reset progress button below.";
+}
+
+/**
+ * An email address in the form used for comparing: trimmed and lowercase. (@jmu.edu and @dukes.jmu.edu
+ * stay different, since faculty have one and students the other.)
+ */
+const sameEmail = email => String(email || "").trim().toLowerCase();
 
 const studentMissing = () => !state.student.name || !state.student.email;
 
@@ -439,18 +527,29 @@ function readStudent(required, root = document) {
   const bad = (email || required) && !EMAIL.test(email);
   $("#f-email", root).setAttribute("aria-invalid", bad ? "true" : "false");
   $("#f-name", root).setAttribute("aria-invalid", required && !name ? "true" : "false");
-  if (bad || (required && !name)) return false;
+  if (bad || (required && !name)) {
+    // Not required (a field was left, or the dialog closed): keep the name, and the email as it was
+    if (!required) {
+      setStudent(name, state.student.email);
+      save();
+    }
+    return false;
+  }
   setStudent(name, email);
   save();
   return true;
 }
 
 /** Mark each name and email field that holds what is saved, so the student knows they can close the dialog. */
+let shownStudent = null;   // the name and email when the Progress dialog opened
+
+/** Mark a field "✓ Saved" once it is entered or changed and then saved, but not just for being there. */
 function markSaved(root) {
-  const fields = [["#f-name", state.student.name], ["#f-email", state.student.email]];
-  for (const [id, value] of fields) {
+  const fields = [["#f-name", state.student.name, "name"], ["#f-email", state.student.email, "email"]];
+  for (const [id, value, key] of fields) {
     const input = $(id, root);
-    const saved = !!value && input.value.trim().toLowerCase() === value.toLowerCase();
+    const changed = !shownStudent || value.toLowerCase() !== shownStudent[key].toLowerCase();
+    const saved = changed && !!value && input.value.trim().toLowerCase() === value.toLowerCase();
     input.closest(".field").classList.toggle("saved", saved);
     $(".saved-mark", input.closest(".field")).hidden = !saved;
   }
@@ -1225,6 +1324,10 @@ async function exportData() {
       pasted: r.pasted || 0,
       attempts: r.attempts,
     };
+    // The answer on the level's screen, so loading the file on another computer brings it back
+    if (r.draft !== null && r.draft !== undefined && r.draftType === level.type) {
+      levels[level.id].draft = typeof r.draft === "string" ? r.draft.slice(0, MAX_ANSWER) : r.draft;
+    }
     if (Number.isInteger(r.load)) levels[level.id].load = r.load;
   }
   const data = {
@@ -1253,7 +1356,9 @@ async function checkFile(data) {
   if (!data || data.app !== APP || typeof data.levels !== "object") throw new Error("This isn't a PyTrail progress file.");
   const theirs = sameEmail(data.student && data.student.email);
   if (state.student.email && theirs !== sameEmail(state.student.email)) {
-    throw new Error(`This progress file belongs to ${theirs || "someone else"}. You can only load your own.`);
+    if (!theirs) throw new Error("This progress file has no email, so it can't be loaded. You can only load your own.");
+    throw new Error(`This progress file belongs to ${theirs}, but this browser has ${state.student.email}. ` +
+      "If the file's email is yours, change the email above, then load the file again.");
   }
   if (window.crypto && crypto.subtle) {   // without it (a page served over plain http), the check is skipped
     const { checksum: claimed, ...rest } = data;
@@ -1272,6 +1377,10 @@ function loadIndex(source) {
   return i;
 }
 
+/** Whether a record has an answer worth showing (not blank, and for the level's current type). */
+const hasDraft = (r, type) => r.draftType === type && (typeof r.draft === "string" ? r.draft.trim() !== ""
+  : Array.isArray(r.draft) && r.draft.some(v => v !== null && v !== ""));
+
 /**
  * Merge a progress file into the saved progress: for each level, keep whichever record is further along.
  * A record taken from the file is marked with where it came from (an index into state.loads): the file
@@ -1279,7 +1388,9 @@ function loadIndex(source) {
  */
 function importData(data) {
   const self = { email: data.student && data.student.email, install: data.install };
-  const sources = Array.isArray(data.loads) ? data.loads : [];
+  const sources = Array.isArray(data.loads) ? JSON.parse(JSON.stringify(data.loads)) : [];
+  // A file saved before format 2 may have its sources' @jmu.edu rewritten (see unaliasLoads)
+  unaliasLoads(sources, [data.student && data.student.email, ...(Array.isArray(data.emails) ? data.emails.map(e => e && e.email) : [])]);
   let taken = 0;
   for (const [saved, lv] of Object.entries(data.levels)) {
     const id = RENAMED[saved] || saved;
@@ -1289,12 +1400,16 @@ function importData(data) {
     const theirs = {
       first_seen: lv.first_seen, finished: lv.finished || null, result: lv.result === "unfinished" ? null : lv.result,
       hint: !!lv.hint, shown: !!lv.shown, active_ms: (lv.active_seconds || 0) * 1000, tries: lv.tries || attempts.length,
-      misses: distinctMisses(attempts), attempts, draft: null, pasted: lv.pasted || 0,
+      misses: distinctMisses(attempts), attempts, draft: fileDraft(BY_ID[id], lv, attempts), draftType: BY_ID[id].type,
+      pasted: lv.pasted || 0,
     };
     if (!mine || (!mine.finished && (theirs.finished || theirs.tries > mine.tries))) {
       theirs.load = loadIndex(Number.isInteger(lv.load) && sources[lv.load] ? sources[lv.load] : self);
       state.levels[id] = theirs;
       taken++;
+    } else if (!hasDraft(mine, BY_ID[id].type) && hasDraft(theirs, BY_ID[id].type)) {   // keep this browser's record, but show the file's answer
+      mine.draft = theirs.draft;
+      mine.draftType = theirs.draftType;
     }
   }
   for (const day of data.days || []) if (!state.days.includes(day)) state.days.push(day);
@@ -1318,8 +1433,18 @@ function download(name, text) {
 
 const dialog = $("#dialog");
 
-function openProgress() {
+/** The six boxes of totals in the Progress dialog. */
+function statsHtml() {
   const c = counts();
+  return `<div class="stat"><b>${c.solved}</b><span>solved${c.hinted ? ` (${c.hinted} with a hint)` : ""}</span></div>
+      <div class="stat"><b>${c.shown}</b><span>finished with Show me</span></div>
+      <div class="stat"><b>${c.unfinished}</b><span>still to do</span></div>
+      <div class="stat"><b>${c.attempts}</b><span>attempts</span></div>
+      <div class="stat"><b>${minutes(state.active_ms)}</b><span>active time</span></div>
+      <div class="stat"><b>${state.days.length}</b><span>${state.days.length === 1 ? "day" : "days"}</span></div>`;
+}
+
+function openProgress() {
   dialog.innerHTML = `<form method="dialog" class="dialog-body">
     <div class="panel-title"><h2>Your progress</h2>
       <button class="close-x" value="close" aria-label="Close" title="Close">${CLOSE_X}</button></div>
@@ -1328,14 +1453,8 @@ function openProgress() {
       Not taking a course? No problem; everything works without it.</p>
     </div>
     ${studentFields()}
-    <div class="stats">
-      <div class="stat"><b>${c.solved}</b><span>solved${c.hinted ? ` (${c.hinted} with a hint)` : ""}</span></div>
-      <div class="stat"><b>${c.shown}</b><span>finished with Show me</span></div>
-      <div class="stat"><b>${c.unfinished}</b><span>still to do</span></div>
-      <div class="stat"><b>${c.attempts}</b><span>attempts</span></div>
-      <div class="stat"><b>${minutes(state.active_ms)}</b><span>active time</span></div>
-      <div class="stat"><b>${state.days.length}</b><span>${state.days.length === 1 ? "day" : "days"}</span></div>
-    </div>
+    <p class="load-note" id="load-note" aria-live="polite" hidden></p>
+    <div class="stats">${statsHtml()}</div>
     <p class="note-small">Active time counts only while you are typing or clicking here. The progress file records each level's result,
     your attempts, and the time you spent, which your instructor uses for participation credit.</p>
     <div>
@@ -1347,7 +1466,6 @@ function openProgress() {
       <p class="note-small" style="margin-top:6px">To move to another computer, download your file here and load it there.
       Loading a file merges it with the progress already in this browser: for each level, whichever record is further along is kept.</p>
       <p class="note-small" id="download-note" aria-live="polite"></p>
-      <p class="note-small" id="load-note" aria-live="polite"></p>
     </div>
     <div>
       <div class="label">Start over?</div>
@@ -1413,37 +1531,43 @@ function openProgress() {
   });
   $("#load-file", dialog).addEventListener("change", async e => {
     const file = e.target.files[0];
+    e.target.value = "";   // so loading the same file again still counts as a change
     if (!file) return;
+    // The result goes above the totals, where it's seen, rather than under the buttons
+    const note = (text, ok) => {
+      const p = $("#load-note", dialog);
+      p.textContent = text;
+      p.className = `load-note ${ok ? "ok" : "bad"}`;
+      p.hidden = false;
+    };
     try {
       const data = JSON.parse(await file.text());
       await checkFile(data);
       const taken = importData(data);
-      $("#load-note", dialog).textContent = `Merged. ${taken} ${taken === 1 ? "level was" : "levels were"} updated from the file.`;
+      note(`✓ Merged. ${taken} ${taken === 1 ? "level was" : "levels were"} updated from the file.`, true);
+      $(".stats", dialog).innerHTML = statsHtml();
+      // A file loaded into a browser without a name and email brings them along
+      $("#f-name", dialog).value = state.student.name;
+      $("#f-email", dialog).value = state.student.email;
+      $("#student-ask", dialog).hidden = !studentMissing();
+      markSaved(dialog);
       route();
     } catch (err) {
-      $("#load-note", dialog).textContent = err.message || "That file couldn't be read.";
+      note(err instanceof SyntaxError ? "That file couldn't be read." : err.message || "That file couldn't be read.", false);
     }
   });
-  // The name and email are saved as they are typed (an email once it looks valid), when a field is left,
-  // and when the dialog closes
-  let typing = null;
+  // The name and email are saved when a field is left and when the dialog closes, not as they are typed,
+  // so the email's history doesn't fill up with half-typed addresses
   for (const field of dialog.querySelectorAll("#f-name, #f-email")) {
-    field.addEventListener("input", () => {
-      clearTimeout(typing);
-      typing = setTimeout(() => {
-        const email = $("#f-email", dialog).value.trim().toLowerCase();
-        setStudent($("#f-name", dialog).value.trim(), !email || EMAIL.test(email) ? email : state.student.email);
-        save();
-        markSaved(dialog);
-      }, 600);
-    });
+    field.addEventListener("input", () => warnEmail(dialog));
     field.addEventListener("change", () => {
-      clearTimeout(typing);
       readStudent(false, dialog);
       markSaved(dialog);
       $("#student-ask", dialog).hidden = !studentMissing();
     });
   }
+  // Counted once, since leaving the email field saves it (and changes its history)
+  shownStudent = { ...state.student, finished: finishedAs(state.student.email) };
   markSaved(dialog);
   dialog.showModal();
   if (studentMissing()) $(state.student.name ? "#f-email" : "#f-name", dialog).focus();
@@ -1451,6 +1575,8 @@ function openProgress() {
 
 $("#progress-button").addEventListener("click", openProgress);
 dialog.addEventListener("close", () => { if ($("#f-name", dialog)) readStudent(false, dialog); });
+// Closing the page (or leaving it on a phone) with the dialog open saves what was typed, too
+window.addEventListener("pagehide", () => { if (dialog.open && $("#f-name", dialog)) readStudent(false, dialog); });
 // A click on the backdrop lands on the dialog itself; its content fills it everywhere else
 let pressedOutside = false;
 dialog.addEventListener("pointerdown", e => { pressedOutside = e.target === dialog; });

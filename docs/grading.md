@@ -19,7 +19,8 @@ autograder requires it, and the student's email is inside the file. It has:
 - `emails`: each email the student has entered, with when (`at`), so a level done in this browser (without
   a `load`) can be credited to the email that was set when it was finished.
 - `levels`: one entry per level opened, with `result` (`solved`, `shown`, or `unfinished`), `hint`,
-  `shown`, `first_seen`, `finished`, `active_seconds`, `tries`, `pasted`, and the last 20 `attempts`.
+  `shown`, `first_seen`, `finished`, `active_seconds`, `tries`, `pasted`, the last 20 `attempts`, and
+  `draft`, the answer on the level's screen (up to 2,000 characters), if there is one.
   `pasted` counts the characters (not spaces, tabs, or newlines) pasted or dropped into the level's answer
   before it was finished. Each attempt has `t` (the level's active seconds at the time), `answer`
   (up to 2,000 characters), `ok`, and `error` (the error's name, or `Wrong`) if it was wrong.
@@ -60,7 +61,8 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
   - levels finished while the email was someone else's (for example, two students sharing a browser; a
     fixed typo in an email shows up here too).
 
-  Emails are compared ignoring case, with @jmu.edu treated as @dukes.jmu.edu.
+  Emails are compared ignoring case. @jmu.edu and @dukes.jmu.edu are different, since faculty have one and
+  students the other.
 
 The points and thresholds are constants at the top of the file. Neither typing check is hard to get
 around (type the answer in slowly, or wait before checking), so like the checksum they are for

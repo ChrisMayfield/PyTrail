@@ -55,7 +55,7 @@ saves progress in the browser's `localStorage`, so use a private window for a fr
 | `test_levels.py`, `check_levels.js` | Every solution passes in real Python and in Skulpt, and an empty answer fails. |
 | `test_grader.py` | The autograder's scoring, on variations of the sample. |
 | `test_contrast.py` | Color contrast in both themes. |
-| `check_browser.mjs` | Solves every level through the app in headless Chrome. |
+| `check_browser.mjs` | Solves every level through the app in headless Chrome, checks that loading the progress file restores the answers, and checks when the email-change warning shows. |
 
 ## Documentation
 

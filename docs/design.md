@@ -12,8 +12,15 @@ How the app works for students, and the decisions behind it.
   answer. After that, the message shows only when Progress is opened with a field blank, and the Progress
   button has a small dot until both are filled in. An email address works for anyone; JMU students are
   asked for their @dukes.jmu.edu address, which the autograder compares with their Gradescope account.
-  Both are saved as they are typed (the email once it looks valid), and a green "✓ Saved" next to each
-  field shows that the dialog can simply be closed. Downloading the progress file requires both.
+  Both are saved when a field is left or the dialog is closed (the email only once it looks valid, or once it
+  is emptied), not as they are typed, so the email's history has no half-typed addresses. A green "✓ Saved" next to each
+  field shows that the dialog can simply be closed (only for a field entered or changed since the dialog
+  opened, so the mark means something just happened). Changing an email that already has finished levels
+  shows a warning: the instructor will see the change, and only progress files saved with the new email
+  can be loaded in this browser. Emptying the field removes the email (for anyone who doesn't want it
+  saved), with a warning that the progress file can't be downloaded without one, and that Reset progress
+  erases the emails the browser remembers. If a file is refused because its email is different, the message says to
+  change the email first if the file's email is the right one. Downloading the progress file requires both.
 - **Levels:** the lesson and its vocabulary are on the left; the task is on the right. There are five
   types of levels:
 
@@ -46,12 +53,14 @@ How the app works for students, and the decisions behind it.
   in gold with a ✓. Printing opens every chapter.
 - **Progress** shows the student's totals and active time, downloads the progress file, and loads a
   progress file on another computer, merging it with what is there (for each level, whichever record is
-  further along is kept). It loads only the student's own, unedited file (the same email, and a checksum
-  that matches). Levels taken from a loaded file stay marked with their source, and the app keeps a history
-  of the email, so the autograder can point out work that came from someone else even if the email was
-  changed (see [grading.md](grading.md)). **Reset progress** erases everything the app has saved in the
-  browser, after a confirmation that suggests downloading the progress file first and asks the student to
-  type `erase`, so that a stray click or tap can't erase it.
+  further along is kept). The result shows in green above the totals, which update right away, and each
+  level's answer comes along too (from the file's `draft`, or for an older file its last attempt), so the
+  levels look the same on the new computer. It loads only the student's own, unedited file (the same
+  email, and a checksum that matches). Levels taken from a loaded file stay marked with their source, and
+  the app keeps a history of the email, so the autograder can point out work that came from someone else
+  even if the email was changed (see [grading.md](grading.md)). **Reset progress** erases everything the
+  app has saved in the browser, after a confirmation that suggests downloading the progress file first and
+  asks the student to type `erase`, so that a stray click or tap can't erase it.
 - **Search:** the Levels panel has a search box, which has the focus when the panel opens (except on
   touch screens, where it would open the keyboard), and `/` opens it (`Alt+/` while typing). It looks
   through each level's title, vocabulary, chapter, toolbox example, task, and lesson, and ranks a match in

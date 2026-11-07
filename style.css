@@ -331,6 +331,8 @@ mark { background: var(--gold-soft); color: var(--ink); border-radius: 2px; padd
 }
 .field input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px var(--accent-soft); }
 .field .help { font-size: 0.82rem; color: var(--muted); }
+.email-warning { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem;
+  background: var(--gold-soft); border: 1px solid var(--gold); }
 .field input[aria-invalid="true"] { border-color: var(--bad); }
 .field.saved input { border-color: var(--ok); }
 .field .saved-mark { margin-left: 6px; font-weight: 700; font-size: 0.82rem; color: var(--ok); }
@@ -388,6 +390,9 @@ dialog::backdrop { background: rgba(20, 10, 30, 0.45); }
   border: none; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
 .close-x:hover { background: var(--surface-2); color: var(--ink); }
 .close-x svg { width: 20px; height: 20px; }
+.load-note { margin: 0; font-weight: 700; }
+.load-note.ok { color: var(--ok); }
+.load-note.bad { color: var(--bad); }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stat { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; }
 .stat b { display: block; font-size: 1.3rem; font-variant-numeric: tabular-nums; }

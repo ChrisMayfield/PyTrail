@@ -12,8 +12,9 @@ How the app's code is organized, and how it runs Python.
   random id for the browser), `student`, `current` (the level last opened), `days` (dates with activity),
   `active_ms`, and `levels`: one record per level opened, with `first_seen`, `finished`, `result`
   (`"solved"`, `"shown"`, or null), `hint`, `shown`, `active_ms`, `tries`, `misses` (different wrong
-  answers, for Show me), the last 20 `attempts`, a `draft` of the student's unfinished answer, and `load`
-  if the record came from a loaded file. `loads` lists those files' sources, `emails` the history of the
+  answers, for Show me), the last 20 `attempts`, a `draft` of the answer on the level's screen (which the
+  progress file carries, so loading it restores the answers), and `load` if the record came from a
+  loaded file. `loads` lists those files' sources, `emails` the history of the
   email (`setStudent()` records each change), and `asked` whether the Progress dialog has asked for a name
   and email (it does once, after `ASK_AFTER` finished levels). See [grading.md](grading.md#the-progress-file).
 - **Active time** grows by a second whenever the tab is visible and focused and the student has typed,
@@ -25,7 +26,9 @@ How the app's code is organized, and how it runs Python.
 - Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `IDLE_MS`,
   `MAX_ATTEMPTS`, `MAX_ANSWER`, and `FORMAT`, the version of the saved progress (1 at the first release).
   `migrate()` brings saved progress up to date when it is loaded: it fills in any missing fields and moves
-  the records of renamed levels to their new ids (from each level's `formerly`). A future change to the
+  the records of renamed levels to their new ids (from each level's `formerly`). Format 2 (November 2026)
+  undoes an old rewrite of `@jmu.edu` to `@dukes.jmu.edu` in the sources of loaded files (`unaliasLoads()`,
+  which also repairs older progress files when they are loaded). A future change to the
   saved format adds a step there and raises `FORMAT`. A saved draft is
   discarded if its level has changed type, and ignored where it no longer fits (Ex: fewer blanks).
 - **Versions:** `build.py` gives the levels a version, a hash of their content, as `LEVELS_VERSION` in

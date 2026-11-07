@@ -44,10 +44,10 @@ def same_email(email):
         email (object): An email address, or something missing.
 
     Returns:
-        str: The address in lowercase, with @jmu.edu treated as @dukes.jmu.edu.
+        str: The address, trimmed and in lowercase. @jmu.edu and @dukes.jmu.edu stay
+        different, since faculty have one and students the other.
     """
-    email = str(email or "").strip().lower()
-    return email[:-len("@jmu.edu")] + "@dukes.jmu.edu" if email.endswith("@jmu.edu") else email
+    return str(email or "").strip().lower()
 
 
 def submitter_email():

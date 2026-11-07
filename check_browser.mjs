@@ -99,6 +99,94 @@ try {
   console.log(`Solved ${ids.length - fails.length} of ${ids.length} levels in the browser.`);
   for (const f of fails) console.log("  FAILED", f);
 
+  // Loading a progress file into a fresh browser brings back each level's answer, from the file's drafts
+  // or, for a file made before drafts were saved, from the last attempts
+  const lost = await js(`(async () => {
+    const saved = state, data = await exportData(), lost = [];
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    for (const old of [false, true]) {
+      const file = JSON.parse(JSON.stringify(data));
+      if (old) for (const lv of Object.values(file.levels)) delete lv.draft;
+      state = freshState();
+      importData(file);
+      for (const level of LEVELS) {
+        if (level.type === "click" || !saved.levels[level.id]) continue;
+        if (!same(state.levels[level.id].draft, saved.levels[level.id].draft)) lost.push((old ? "old file: " : "") + level.id);
+      }
+    }
+    state = saved;
+    if (LEVELS.filter(l => l.type !== "click" && hasDraft(saved.levels[l.id], l.type)).length < 100) lost.push("(too few answers to check)");
+    return lost;
+  })()`);
+  console.log(lost.length ? `Answers not restored by loading the progress file: ${lost.join(", ")}` : "Loading the progress file restored every answer.");
+  if (lost.length) fails.push("loading a progress file");
+
+  // The email-change warning, in the cases students run into (the email is saved when the field is left)
+  const warnings = await js(`(async () => {
+    const saved = state, wrong = [];
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const finish = (k, at, extra = {}) => LEVELS.slice(0, k).forEach(l => Object.assign(rec(l.id), { finished: at, result: "solved" }, extra));
+    const warned = async (value, leave = false) => {
+      const e = document.querySelector("#f-email");
+      e.value = value;
+      e.dispatchEvent(new Event("input"));
+      const shown = !document.querySelector("#email-warning").hidden;
+      if (leave) e.dispatchEvent(new Event("change"));
+      return shown;
+    };
+    const close = async () => { if (dialog.open) { dialog.close(); await wait(20); } };   // saves the fields
+    const reopen = async () => { await close(); openProgress(); };
+    const expect = (name, got, want) => { if (got !== want) wrong.push(name + (want ? ": no warning" : ": unexpected warning")); };
+    const A = "ada@dukes.jmu.edu", T0 = "2026-11-01T10:00:00Z", T1 = "2026-11-02T10:00:00Z";
+
+    await close();
+    state = freshState();
+    await reopen();
+    expect("first email", await warned(A, true), false);
+
+    await close();
+    state = freshState();
+    state.student = { name: "Ada", email: A };
+    state.emails = [{ email: A, at: T0 }];
+    finish(5, T1);
+    await reopen();
+    expect("levels finished in this browser", await warned(A + "f"), true);
+    expect("back to the same email", await warned(A), false);
+    expect("emptied field", await warned(""), true);
+    await warned("", true);
+    if (state.student.email !== "") wrong.push("emptied field: the email wasn't removed");
+    await reopen();
+    await warned(A, true);   // entered again
+    await reopen();
+    await warned(A + "f", true);
+    await reopen();
+    await warned(A, true);   // changed and changed back
+    await reopen();
+    expect("changed and changed back", await warned(A + "f"), true);
+
+    await close();
+    state = freshState();
+    state.student = { name: "Ada", email: A };
+    state.loads = [{ email: A, install: "phone", at: T0 }];
+    finish(5, T1, { load: 0 });
+    await reopen();
+    expect("levels loaded from a file", await warned(A + "f"), true);
+
+    // Progress saved before format 2, when a loaded file's @jmu.edu was saved as @dukes.jmu.edu
+    await close();
+    state = migrate({ format: 1, student: { name: "Chris", email: "chris@jmu.edu" }, emails: [{ email: "chris@jmu.edu", at: T0 }],
+      loads: [{ email: "chris@dukes.jmu.edu", install: "phone", at: T0 }], levels: {} });
+    finish(5, T1, { load: 0 });
+    await reopen();
+    expect("levels loaded before format 2", await warned("chris@jmu.edu" + "f"), true);
+
+    await close();
+    state = saved;
+    return wrong;
+  })()`);
+  console.log(warnings.length ? `Email-change warning wrong for: ${warnings.join(", ")}` : "The email-change warning shows when it should.");
+  if (warnings.length) fails.push("the email-change warning");
+
   if (SAMPLE) {
     const data = await js(`(async () => {
       state.student = { name: "Ada Lovelace", email: "lovelaam@dukes.jmu.edu" };
