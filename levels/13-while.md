@@ -11,13 +11,20 @@ id: while-parts
 type: click
 
 A **while loop** runs its body again and again, as long as its condition is `True`.
+This one adds 3 to `total` until it reaches at least 10, and then prints `12`:
+
+```python
+total = 0
+while total < 10:
+    total += 3
+print(total)
+```
+
 Every while loop needs three parts:
 
-1. **Initialization**: give the loop variable its first value, before the loop.
-2. **Condition**: the test at the top, checked before each iteration.
-3. **Update**: change the loop variable in the body, so the condition eventually becomes `False`.
-
-If you forget the update, the condition never changes, and you get an **infinite loop**.
+1. **Initialization**: give the loop variable its first value, before the loop (`total = 0`).
+2. **Condition**: the test at the top, checked before each iteration (`total < 10`).
+3. **Update**: change the loop variable in the body, so the condition eventually becomes `False` (`total += 3`).
 
 ### Task
 Look at this loop.
@@ -56,7 +63,6 @@ The three parts of a while loop.
 - **while loop**: a loop that repeats its body as long as its condition is `True`.
 - **initialization**: setting a loop variable's first value, before the loop.
 - **update**: changing the loop variable in the body, so the loop can end.
-- **infinite loop**: a loop whose condition never becomes `False`, so it never stops.
 
 ## Trace a while loop
 id: trace-while
@@ -120,74 +126,6 @@ Repeat until a condition is met, and trace it with a table.
 ### Terms
 - **trace table**: a table of the values of each variable, row by row, as a program runs.
 
-## A while loop over indexes
-id: while-indexes
-type: fill
-
-A while loop can step through a list by index, as `for i in range(len(nums))` does.
-It needs the three parts of every while loop: initialize the index before the loop, test it in the condition, and update it at the end of the body.
-Forget the update, and the loop never ends.
-
-### Task
-Fill in the blanks so that `doubled` is a new list of every positive number in `nums`, doubled, in order.
-
-### Given
-```python
-nums = [3, -1, 0, 5]
-```
-
-### Code
-```python
-doubled = []
-i = ___
-while ___:
-    if nums[i] > 0:
-        doubled.append(nums[i] * 2)
-    ___
-```
-
-### Solution
-```python
-doubled = []
-i = 0
-while i < len(nums):
-    if nums[i] > 0:
-        doubled.append(nums[i] * 2)
-    i += 1
-```
-
-### Check
-```python
-expect("doubled", doubled, [6, 10])
-expect("nums", nums, [3, -1, 0, 5])
-```
-
-### Check
-```python
-nums = []
-...
-expect("doubled when nums is []", doubled, [])
-```
-
-### Check
-```python
-nums = [-2, 7]
-...
-expect("doubled when nums is [-2, 7]", doubled, [14])
-```
-
-### Hint
-Where does the first index start? Which indexes are valid? How does `i` get to the next index?
-
-### Toolbox
-```python
-i = 0
-while i < len(nums):
-    ...
-    i += 1
-```
-Loop over indexes with while.
-
 ## Until the goal
 id: while-goal
 type: write
@@ -195,6 +133,9 @@ require: while
 
 Another use of a while loop: keep *accumulating* until a total reaches a goal, counting how many steps it took.
 You know the goal, but not how many steps it will take to get there.
+
+The body must move toward the goal.
+If nothing in it changes what the condition tests, the condition stays `True`, and the loop never stops: an **infinite loop**.
 
 ### Task
 A savings account starts with `balance` dollars and earns 5% each year (multiply by `1.05`). Use a while loop to count the number of years until the balance reaches at least `goal`, and store the count in a variable named `years`.
@@ -234,6 +175,14 @@ goal = 500.0
 expect("years when the balance already meets the goal", years, 0)
 ```
 
+### Wrong
+```python
+years = 0
+while balance <= goal:
+    balance = balance * 1.05
+    years += 1
+```
+
 ### Hint
 Start counting at 0 years. The loop continues while the balance is still below the goal, and each pass is one year.
 
@@ -246,22 +195,25 @@ while balance < goal:
 ```
 Accumulate until you reach a goal.
 
+### Terms
+- **infinite loop**: a loop whose condition never becomes `False`, so it never stops.
+
 ## Ask until valid
 id: validate-input
 type: write
 require: while, input
 
-A common use of a while loop is **input validation**: keep asking until the user types something acceptable.
-Read once before the loop (initialization), test the input in the condition, and read again in the body (update):
+A common use of a while loop is **input validation**: keep asking until the user enters something acceptable.
+Start the variable at a value that fails the test (initialization), so the loop runs at least once, and read the input in just one place, the body (update):
 
 ```python
-answer = input("yes or no? ")
+answer = ""
 while answer != "yes" and answer != "no":
     answer = input("yes or no? ")
 ```
 
 ### Task
-Read an integer from the user with `input()`. While the number isn't positive (greater than 0), read another one. When the loop ends, the positive number should be in a variable named `n`.
+Read integers from the user with `input()` until one is positive (greater than 0), and leave that number in a variable named `n`. Read the input in just one place, inside the loop.
 
 ### Input
 ```text
@@ -272,7 +224,7 @@ Read an integer from the user with `input()`. While the number isn't positive (g
 
 ### Solution
 ```python
-n = int(input())
+n = 0
 while n <= 0:
     n = int(input())
 ```
@@ -299,12 +251,19 @@ expect("n when the user types 3", n, 3)
 expect("n when the user types -1, -1, -1, 12", n, 12)
 ```
 
+### Wrong
+```python
+n = 0
+while n < 0:
+    n = int(input())
+```
+
 ### Hint
-You need a number before the loop can test it, so read one before the loop. Inside the loop, read again.
+What starting value of `n` makes the loop run the first time? Read the number inside the loop.
 
 ### Toolbox
 ```python
-n = int(input())
+n = 0
 while n <= 0:
     n = int(input())
 ```
@@ -317,12 +276,13 @@ Ask until the input is valid.
 id: random-basics
 type: fill
 
-The [`random` module](https://docs.python.org/3/library/random.html) makes random choices:
+Games and simulations need values that can't be known in advance: the roll of a die, the order of a shuffled deck of cards, or which player goes first.
+The [`random` module](https://docs.python.org/3/library/random.html) makes them:
 
 - `random.random()` returns a random float from 0 up to (but not including) 1.
+- `random.randint(a, b)` returns a random integer from `a` to `b`, *including* both `a` and `b` (unlike `range`).
 - `random.choice(items)` returns a random element of a list.
 - `random.shuffle(items)` puts a list's elements in a random order.
-- `random.randint(a, b)` returns a random integer from `a` to `b`, *including* both `a` and `b` (unlike `range`).
 - `random.seed(42)` makes the "random" numbers come out the same every run, which helps when testing.
 
 ### Task
@@ -385,9 +345,13 @@ require: while, randint
 
 A random event is a classic reason for a while loop: you can't know how many tries it will take.
 
-The loop's condition needs a value to test before the loop starts.
-So, as when you asked until the input was valid, make the first try before the loop, and each later try in the body.
-When you count the tries, remember the one before the loop.
+As when you asked until the input was valid, start the variable at a value that fails the condition, so the loop runs at least once, and make every try in the body:
+
+```python
+card = ""
+while card != "ace":
+    card = random.choice(deck)
+```
 
 ### Task
 Import `random` and roll a die with `random.randint(1, 6)`, storing the result in `die`. Keep rolling until the die shows a 6, and count every roll (including the first and the last) in a variable named `rolls`.
@@ -396,8 +360,8 @@ Import `random` and roll a die with `random.randint(1, 6)`, storing the result i
 ```python
 import random
 
-die = random.randint(1, 6)
-rolls = 1
+die = 0
+rolls = 0
 while die != 6:
     die = random.randint(1, 6)
     rolls += 1
@@ -428,12 +392,23 @@ while random.randint(1, 6) != 6:
 expect("rolls", rolls, count)
 ```
 
+### Wrong
+```python
+import random
+
+die = 0
+rolls = 1
+while die != 6:
+    die = random.randint(1, 6)
+    rolls += 1
+```
+
 ### Hint
-Roll once before the loop, and count that roll. The loop continues while the die isn't a 6, and each pass is another roll.
+Start `die` at a number that isn't 6, so the loop rolls at least once. Each pass of the loop is one roll.
 
 ### Toolbox
 ```python
-die = random.randint(1, 6)
+die = 0
 while die != 6:
     die = random.randint(1, 6)
 ```
@@ -490,6 +465,16 @@ expect("words", words, ["apple", "kiwi"])
 expect("words when the user types done right away", words, [])
 ```
 
+### Wrong
+```python
+words = []
+while True:
+    word = input()
+    words.append(word)
+    if word == "done":
+        break
+```
+
 ### Hint
 Read a word at the top of the loop. Check for `"done"` before you add the word to the list.
 
@@ -511,8 +496,7 @@ id: break-continue
 type: predict
 formerly: break-for
 
-`break` works in a for loop too: it stops the loop early, even though there are elements left.
-The loop variable keeps the value it had when the loop stopped.
+`break` ends a loop early, in a while loop or a for loop, and the loop's variables keep the values they had when it stopped.
 In nested loops, `break` leaves only the innermost loop it is in.
 
 A **continue statement** skips the rest of the loop's body for this iteration, and goes straight on to the next one.
@@ -524,17 +508,19 @@ What does this program print?
 
 ### Code
 ```python
-for word in ["red", "", "#green", "blue", "stop", "gold"]:
-    if word == "" or word.startswith("#"):
+n = 50
+while n > 0:
+    n = n - 7
+    if n % 2 == 0:
         continue
-    if word == "stop":
+    if n < 10:
         break
-    print(word.upper())
-print("last word:", word)
+    print(n)
+print("last:", n)
 ```
 
 ### Hint
-`continue` goes straight on to the next word, and `break` ends the loop. Which words get as far as the `print`?
+Trace `n`: 43, 36, 29, and so on. `continue` skips the even ones, and `break` ends the loop at the first odd number below 10.
 
 ### Toolbox
 ```python

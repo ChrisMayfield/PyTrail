@@ -10,6 +10,83 @@ The levels to look at first the next time one has to go are in [TODO.md](../TODO
 
 ## Retired levels
 
+### `while-indexes` (While loops)
+
+Retired because a while loop that steps through a list by index does the job of a for loop, the
+anti-pattern that `for-or-while` teaches students to avoid ("Recognize when a `while` loop is the wrong tool
+for a job a `for` loop should do," in the Week 9 objectives). It was added for the gaps found in the
+homework and quizzes ([plan2.md](plan2.md)), after a Fall 2024 practice quiz used that pattern.
+
+````markdown
+## A while loop over indexes
+id: while-indexes
+type: fill
+
+A while loop can step through a list by index, as `for i in range(len(nums))` does.
+It needs the three parts of every while loop: initialize the index before the loop, test it in the condition, and update it at the end of the body.
+Forget the update, and the loop never ends.
+
+### Task
+Fill in the blanks so that `doubled` is a new list of every positive number in `nums`, doubled, in order.
+
+### Given
+```python
+nums = [3, -1, 0, 5]
+```
+
+### Code
+```python
+doubled = []
+i = ___
+while ___:
+    if nums[i] > 0:
+        doubled.append(nums[i] * 2)
+    ___
+```
+
+### Solution
+```python
+doubled = []
+i = 0
+while i < len(nums):
+    if nums[i] > 0:
+        doubled.append(nums[i] * 2)
+    i += 1
+```
+
+### Check
+```python
+expect("doubled", doubled, [6, 10])
+expect("nums", nums, [3, -1, 0, 5])
+```
+
+### Check
+```python
+nums = []
+...
+expect("doubled when nums is []", doubled, [])
+```
+
+### Check
+```python
+nums = [-2, 7]
+...
+expect("doubled when nums is [-2, 7]", doubled, [14])
+```
+
+### Hint
+Where does the first index start? Which indexes are valid? How does `i` get to the next index?
+
+### Toolbox
+```python
+i = 0
+while i < len(nums):
+    ...
+    i += 1
+```
+Loop over indexes with while.
+````
+
 ### `copy-list` (Changing lists)
 
 Retired to make room for splitting `range-enumerate` into `range-basics` and `enumerate-pairs`. Its main

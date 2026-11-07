@@ -82,9 +82,9 @@ each quiz:
 | --- | --- | --- | --- | --- |
 | Quiz 1 | 2–3 | 23 | 23 | 31 |
 | Quiz 2 | 4–5 | 21 | 44 | 59 |
-| Quiz 3 | 6–8 | 40 | 84 | 112 |
-| Quiz 4 | 9–10 | 34 | 118 | 157 |
-| Quiz 5 | 11–12 | 32 | 150 | 200 |
+| Quiz 3 | 6–8 | 40 | 84 | 113 |
+| Quiz 4 | 9–10 | 33 | 117 | 157 |
+| Quiz 5 | 11–12 | 32 | 149 | 200 |
 
 The assignment page (`website/docs/review/pytrail.md`) shows students a table like this as guidance, not
 as required minimums. In Fall 2026, PyTrail was released in Week 10, so that page instead spreads the

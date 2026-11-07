@@ -146,7 +146,7 @@ import-module
 test-function
 flag-variable
 use-up-counts
-while-indexes
+while-indexes retired
 compare-containers
 loop-pairs
 totals-by-group

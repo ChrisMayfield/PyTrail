@@ -1,5 +1,5 @@
 {
- "version": "067008fe",
+ "version": "d751e5ca",
  "levels": [
   {
    "id": "assign-variable",
@@ -613,13 +613,6 @@
    "chapter": "While loops and random",
    "week": 9,
    "type": "predict"
-  },
-  {
-   "id": "while-indexes",
-   "title": "A while loop over indexes",
-   "chapter": "While loops and random",
-   "week": 9,
-   "type": "fill"
   },
   {
    "id": "while-goal",
