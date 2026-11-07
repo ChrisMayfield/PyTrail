@@ -165,7 +165,7 @@ A function that answers a yes-or-no question returns a `bool`, and its name ofte
 def has_vowel(word: str) -> bool:
 ```
 
-The body can return a condition directly, since a condition is already `True` or `False`.
+The body can [return a condition directly](level:return-boolean), since a condition is already `True` or `False`.
 
 ### Task
 Write a function named `is_teen` with type hints. It takes an `int` parameter named `age`, and returns `True` if `age` is from 13 through 19, and `False` otherwise.
@@ -205,7 +205,7 @@ id: count-negatives
 type: write
 require: : list[int], -> int, for
 
-A **counter** is an accumulator that adds 1 each time something happens.
+A **counter** is an [accumulator](level:accumulate-sum) that adds 1 each time something happens.
 Put an if statement inside the loop to count only the elements that pass a test:
 
 ```python

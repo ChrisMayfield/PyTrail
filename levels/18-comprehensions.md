@@ -62,7 +62,7 @@ lines: 1
 require: for
 forbid: append
 
-Back in the lists chapter, you filtered a list with a loop and `append`.
+Back in the lists chapter, you [filtered a list](level:filter-odds) with a loop and `append`.
 A comprehension with an `if` does the same in one line.
 
 ### Task

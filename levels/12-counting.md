@@ -180,7 +180,7 @@ Tally with a dictionary.
 id: missing-keys
 type: predict
 
-Looking up a key that isn't in a dictionary raises a **`KeyError`**, which is why the tally pattern checks with `in` first.
+Looking up a key that isn't in a dictionary raises a **`KeyError`**, which is why the [tally pattern](level:tally-letters) checks with `in` first.
 Remember that `in` checks only the keys.
 Like an empty list, an empty dictionary, `{}`, is falsy.
 

@@ -269,7 +269,7 @@ id: filter-records
 type: write
 require: for
 
-The most common job with a list of records: go through them, keep the ones that pass a test (*filter*), and *collect* one field from each of those into a new list, such as just the titles of the books.
+The most common job with a list of records: go through them, keep the ones that pass a test ([*filter*](level:filter-odds)), and *collect* one field from each of those into a new list, such as just the titles of the books.
 
 ### Task
 Write a function named `old_titles` that takes a list of book records (dictionaries with the keys `"title"`, `"author"`, and `"year"`) and a year, and returns a list of the titles of the books published before that year, in order. For example:

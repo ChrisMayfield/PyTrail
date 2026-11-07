@@ -2332,7 +2332,7 @@ const CHAPTERS = [
     "id": "hints-is-teen",
     "type": "write",
     "title": "Write a function with hints",
-    "lesson": "<p>From now on, the functions you write in this app should have type hints.</p>\n<p>To write a header from a description, read it one piece at a time: the function's name, each parameter's name and type, and then the type of the value that comes back.\nA function that answers a yes-or-no question returns a <code>bool</code>, and its name often starts with <code>is_</code> or <code>has_</code>:</p>\n<pre><code class=\"language-python\">def has_vowel(word: str) -&gt; bool:\n</code></pre>\n<p>The body can return a condition directly, since a condition is already <code>True</code> or <code>False</code>.</p>",
+    "lesson": "<p>From now on, the functions you write in this app should have type hints.</p>\n<p>To write a header from a description, read it one piece at a time: the function's name, each parameter's name and type, and then the type of the value that comes back.\nA function that answers a yes-or-no question returns a <code>bool</code>, and its name often starts with <code>is_</code> or <code>has_</code>:</p>\n<pre><code class=\"language-python\">def has_vowel(word: str) -&gt; bool:\n</code></pre>\n<p>The body can <a class=\"level-link\" href=\"#/level/return-boolean\" title=\"Chapter 5: Return a Boolean\">return a condition directly</a>, since a condition is already <code>True</code> or <code>False</code>.</p>",
     "require": [
      ": int",
      "-> bool"
@@ -2355,7 +2355,7 @@ const CHAPTERS = [
     "id": "count-negatives",
     "type": "write",
     "title": "Count the matches",
-    "lesson": "<p>A <strong>counter</strong> is an accumulator that adds 1 each time something happens.\nPut an if statement inside the loop to count only the elements that pass a test:</p>\n<pre><code class=\"language-python\">count = 0\nfor score in scores:\n    if score &gt;= 90:\n        count += 1\n</code></pre>",
+    "lesson": "<p>A <strong>counter</strong> is an <a class=\"level-link\" href=\"#/level/accumulate-sum\" title=\"Chapter 7: Add them up\">accumulator</a> that adds 1 each time something happens.\nPut an if statement inside the loop to count only the elements that pass a test:</p>\n<pre><code class=\"language-python\">count = 0\nfor score in scores:\n    if score &gt;= 90:\n        count += 1\n</code></pre>",
     "require": [
      ": list[int]",
      "-> int",
@@ -2869,7 +2869,7 @@ const CHAPTERS = [
     "id": "remove-vowels",
     "type": "write",
     "title": "Remove the vowels",
-    "lesson": "<p>This level puts together two earlier ideas: test each character, and build a new string from the ones you keep.</p>",
+    "lesson": "<p>This level puts together two earlier ideas: <a class=\"level-link\" href=\"#/level/char-tests\" title=\"Chapter 11: Testing characters\">test each character</a>, and <a class=\"level-link\" href=\"#/level/reverse-string\" title=\"Chapter 11: Build a string\">build a new string</a> from the ones you keep.</p>",
     "require": [
      "for"
     ],
@@ -2990,7 +2990,7 @@ const CHAPTERS = [
     "id": "missing-keys",
     "type": "predict",
     "title": "Missing keys",
-    "lesson": "<p>Looking up a key that isn't in a dictionary raises a <strong><code>KeyError</code></strong>, which is why the tally pattern checks with <code>in</code> first.\nRemember that <code>in</code> checks only the keys.\nLike an empty list, an empty dictionary, <code>{}</code>, is falsy.</p>",
+    "lesson": "<p>Looking up a key that isn't in a dictionary raises a <strong><code>KeyError</code></strong>, which is why the <a class=\"level-link\" href=\"#/level/tally-letters\" title=\"Chapter 12: Tally the letters\">tally pattern</a> checks with <code>in</code> first.\nRemember that <code>in</code> checks only the keys.\nLike an empty list, an empty dictionary, <code>{}</code>, is falsy.</p>",
     "task": "<p>After this code runs, what is the value of each expression? If it causes an error, enter the name of the error.</p>",
     "hint": "<p><code>36</code> is a value, not a key. <code>\"Grace\"</code> was never added. <code>= 1</code> replaces a value, but <code>+= 1</code> adds to it.</p>",
     "toolbox": "<pre><code class=\"language-python\">if key in ages:\n    print(ages[key])\n</code></pre>\n<p>Check for a key before looking it up.</p>",
@@ -3168,7 +3168,7 @@ const CHAPTERS = [
     "id": "while-goal",
     "type": "write",
     "title": "Until the goal",
-    "lesson": "<p>Another use of a while loop: keep <em>accumulating</em> until a total reaches a goal, counting how many steps it took.\nYou know the goal, but not how many steps it will take to get there.</p>\n<p>The body must move toward the goal.\nIf nothing in it changes what the condition tests, the condition stays <code>True</code>, and the loop never stops: an <strong>infinite loop</strong>.</p>",
+    "lesson": "<p>Another use of a while loop: keep <a class=\"level-link\" href=\"#/level/accumulate-sum\" title=\"Chapter 7: Add them up\"><em>accumulating</em></a> until a total reaches a goal, counting how many steps it took.\nYou know the goal, but not how many steps it will take to get there.</p>\n<p>The body must move toward the goal.\nIf nothing in it changes what the condition tests, the condition stays <code>True</code>, and the loop never stops: an <strong>infinite loop</strong>.</p>",
     "require": [
      "while"
     ],
@@ -3256,7 +3256,7 @@ const CHAPTERS = [
     "id": "roll-until-six",
     "type": "write",
     "title": "Roll until six",
-    "lesson": "<p>A random event is a classic reason for a while loop: you can't know how many tries it will take.</p>\n<p>As when you asked until the input was valid, start the variable at a value that fails the condition, so the loop runs at least once, and make every try in the body:</p>\n<pre><code class=\"language-python\">card = &quot;&quot;\nwhile card != &quot;ace&quot;:\n    card = random.choice(deck)\n</code></pre>",
+    "lesson": "<p>A random event is a classic reason for a while loop: you can't know how many tries it will take.</p>\n<p>As when you <a class=\"level-link\" href=\"#/level/validate-input\" title=\"Chapter 13: Ask until valid\">asked until the input was valid</a>, start the variable at a value that fails the condition, so the loop runs at least once, and make every try in the body:</p>\n<pre><code class=\"language-python\">card = &quot;&quot;\nwhile card != &quot;ace&quot;:\n    card = random.choice(deck)\n</code></pre>",
     "require": [
      "while",
      "randint"
@@ -3940,7 +3940,7 @@ const CHAPTERS = [
     "id": "parse-fields",
     "type": "write",
     "title": "Read the fields",
-    "lesson": "<p>Each line of a data file usually holds several fields.\nStrip the newline off the line, split it at the delimiter, and convert any numbers with <code>int()</code> or <code>float()</code>.</p>",
+    "lesson": "<p>Each line of a data file usually holds several fields.\nStrip the newline off the line, <a class=\"level-link\" href=\"#/level/split-fields\" title=\"Chapter 15: Split a line into fields\">split it at the delimiter</a>, and convert any numbers with <code>int()</code> or <code>float()</code>.</p>",
     "require": [
      "open",
      "strip",
@@ -4452,7 +4452,7 @@ const CHAPTERS = [
     "id": "comprehension-filter",
     "type": "write",
     "title": "Keep the odds again",
-    "lesson": "<p>Back in the lists chapter, you filtered a list with a loop and <code>append</code>.\nA comprehension with an <code>if</code> does the same in one line.</p>",
+    "lesson": "<p>Back in the lists chapter, you <a class=\"level-link\" href=\"#/level/filter-odds\" title=\"Chapter 8: Keep only the odds\">filtered a list</a> with a loop and <code>append</code>.\nA comprehension with an <code>if</code> does the same in one line.</p>",
     "require": [
      "for"
     ],
@@ -4816,7 +4816,7 @@ const CHAPTERS = [
     "id": "filter-records",
     "type": "write",
     "title": "Filter and collect",
-    "lesson": "<p>The most common job with a list of records: go through them, keep the ones that pass a test (<em>filter</em>), and <em>collect</em> one field from each of those into a new list, such as just the titles of the books.</p>",
+    "lesson": "<p>The most common job with a list of records: go through them, keep the ones that pass a test (<a class=\"level-link\" href=\"#/level/filter-odds\" title=\"Chapter 8: Keep only the odds\"><em>filter</em></a>), and <em>collect</em> one field from each of those into a new list, such as just the titles of the books.</p>",
     "require": [
      "for"
     ],

@@ -488,7 +488,7 @@ id: remove-vowels
 type: write
 require: for
 
-This level puts together two earlier ideas: test each character, and build a new string from the ones you keep.
+This level puts together two earlier ideas: [test each character](level:char-tests), and [build a new string](level:reverse-string) from the ones you keep.
 
 ### Task
 Write a function named `remove_vowels` that takes a string and returns a new string with all the vowels (lowercase and uppercase) removed. Everything else, including spaces and punctuation, stays in order.

@@ -66,7 +66,7 @@ type: write
 require: open, strip, split
 
 Each line of a data file usually holds several fields.
-Strip the newline off the line, split it at the delimiter, and convert any numbers with `int()` or `float()`.
+Strip the newline off the line, [split it at the delimiter](level:split-fields), and convert any numbers with `int()` or `float()`.
 
 ### Task
 Each line of `scores.txt` holds a name and a score. Make a list named `names` of the names, in order, and add up the scores in a variable named `total`.

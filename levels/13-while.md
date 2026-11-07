@@ -131,7 +131,7 @@ id: while-goal
 type: write
 require: while
 
-Another use of a while loop: keep *accumulating* until a total reaches a goal, counting how many steps it took.
+Another use of a while loop: keep [*accumulating*](level:accumulate-sum) until a total reaches a goal, counting how many steps it took.
 You know the goal, but not how many steps it will take to get there.
 
 The body must move toward the goal.
@@ -345,7 +345,7 @@ require: while, randint
 
 A random event is a classic reason for a while loop: you can't know how many tries it will take.
 
-As when you asked until the input was valid, start the variable at a value that fails the condition, so the loop runs at least once, and make every try in the body:
+As when you [asked until the input was valid](level:validate-input), start the variable at a value that fails the condition, so the loop runs at least once, and make every try in the body:
 
 ```python
 card = ""
