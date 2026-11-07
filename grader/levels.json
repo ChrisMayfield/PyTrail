@@ -1,5 +1,5 @@
 {
- "version": "d751e5ca",
+ "version": "e50ff21a",
  "levels": [
   {
    "id": "assign-variable",
@@ -880,15 +880,14 @@
    "chapter": "Dictionaries in depth",
    "week": 11,
    "type": "write",
-   "starter": "def totals_by_category(purchases: list[tuple]) -> dict[str, int]:"
+   "starter": "def totals_by_category(purchases: list[tuple[str, int]]) -> dict[str, int]:"
   },
   {
    "id": "most-common",
    "title": "The most common",
    "chapter": "Dictionaries in depth",
    "week": 11,
-   "type": "write",
-   "starter": "def most_common(counts: dict[str, int]) -> str:"
+   "type": "predict"
   },
   {
    "id": "group-lists",

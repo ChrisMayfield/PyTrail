@@ -55,7 +55,8 @@ id: loop-dict
 type: predict
 
 A for loop over a dictionary gives you its *keys*.
-To get the values too, loop over one of these views:
+To get the values or the pairs, loop over one of its **views**.
+A view is an object that looks into the dictionary, rather than a copy of what's in it, so it always shows the current contents of the dictionary:
 
 - `d.keys()`: the keys (the same as looping over `d` itself)
 - `d.values()`: the values
@@ -88,6 +89,7 @@ for key, value in d.items():
 Loop over a dictionary's keys, values, or items.
 
 ### Terms
+- **view**: an object that looks into a dictionary's keys, values, or pairs (without copying them), as returned by `keys()`, `values()`, or `items()`.
 - **item**: a key-value pair from a dictionary, as a tuple.
 
 ## Loop over pairs
@@ -142,6 +144,8 @@ Some useful [dictionary methods](https://docs.python.org/3/builtins/stdtypes.htm
 | `d.keys()`, `d.values()`, `d.items()` | views of the keys, values, and pairs |
 
 Functions like `sum`, `max`, `len`, and `sorted` work on those views, too.
+On the dictionary itself, they work on its keys, since looping over a dictionary gives its keys.
+So `sorted(d)` returns a *list* of the keys in order, not a sorted dictionary.
 
 ### Task
 What does each expression evaluate to? The expressions are evaluated in order, so `pop` changes `prices` for the expressions after it.
@@ -179,7 +183,16 @@ type: write
 require: get, for
 forbid: Counter
 
-`get` with a default shortens the tally pattern to a single line.
+When you [tallied the letters](level:tally-letters) of a word, each new key needed an if statement:
+
+```python
+if color in tally:
+    tally[color] += 1
+else:
+    tally[color] = 1
+```
+
+`get` with a default shortens that pattern to a single line.
 If the color isn't a key yet, `tally.get(color, 0)` is 0, so the count starts at 1:
 
 ```python
@@ -210,6 +223,15 @@ expect('count_words(["hi"])', count_words(["hi"]), {"hi": 1})
 expect("count_words([])", count_words([]), {})
 ```
 
+### Wrong
+```python
+def count_words(words: list[str]) -> dict[str, int]:
+    counts = {}
+    for word in words:
+        counts[word] = counts.get(word) + 1
+    return counts
+```
+
 ### Hint
 Start with an empty dictionary. `get` with a default of 0 gives the count so far, even for a new word.
 
@@ -224,7 +246,8 @@ id: totals-by-group
 type: write
 require: get
 
-A tally adds 1 each time a key appears.
+To **group** data is to collect the pieces that share a key, such as all the purchases in the same category.
+A tally counts the pieces with each key, adding 1 each time a key appears.
 To total amounts by group instead, add each amount to its group's total: the key is the group, and the value is the total so far.
 
 ### Task
@@ -232,12 +255,12 @@ Write a function named `totals_by_category` that takes a list of purchases, each
 
 ### Starter
 ```python
-def totals_by_category(purchases: list[tuple]) -> dict[str, int]:
+def totals_by_category(purchases: list[tuple[str, int]]) -> dict[str, int]:
 ```
 
 ### Solution
 ```python
-def totals_by_category(purchases: list[tuple]) -> dict[str, int]:
+def totals_by_category(purchases: list[tuple[str, int]]) -> dict[str, int]:
     totals = {}
     for category, amount in purchases:
         totals[category] = totals.get(category, 0) + amount
@@ -252,6 +275,15 @@ expect("totals_by_category([])", totals_by_category([]), {})
 expect('totals_by_category([("gas", 40)])', totals_by_category([("gas", 40)]), {"gas": 40})
 ```
 
+### Wrong
+```python
+def totals_by_category(purchases: list[tuple[str, int]]) -> dict[str, int]:
+    totals = {}
+    for category, amount in purchases:
+        totals[category] = totals.get(category, 0) + 1
+    return totals
+```
+
 ### Hint
 Unpack each purchase into its category and amount. `get` with a default of 0 gives the total so far, even for a new category.
 
@@ -261,47 +293,41 @@ totals[key] = totals.get(key, 0) + amount
 ```
 Add up amounts by group.
 
+### Terms
+- **group**: collect the pieces of data that share a key, such as all the purchases in the same category.
+
 ## The most common
 id: most-common
-type: write
-require: items
+type: predict
 
-To find the key with the largest value, loop over the items and keep the best so far, as you did with lists.
+To find the key with the largest value, loop over the items and keep the best so far, as you did to [find the largest](level:find-largest) element of a list.
 Keep two variables: the best key so far, and its value.
 
 When two keys tie, the comparison decides which one wins.
 With `>`, a later key must be strictly larger to replace the best, so the earlier key stays; with `>=`, the later key wins.
 
 ### Task
-Write a function named `most_common` that takes a dictionary of counts (with at least one key) and returns the key with the largest count. If there is a tie, return the key that comes first.
+This code finds the most common key in `counts`. Fill in the trace table, and watch what happens when two keys tie.
 
-### Starter
+### Code
 ```python
-def most_common(counts: dict[str, int]) -> str:
+counts = {"tea": 3, "pie": 7, "jam": 7}
+best = ""
+best_count = -1
+for key, count in counts.items():
+    if count > best_count:
+        best = key
+        best_count = count
+print(best)
 ```
 
-### Solution
-```python
-def most_common(counts: dict[str, int]) -> str:
-    best = ""
-    best_count = -1
-    for key, count in counts.items():
-        if count > best_count:
-            best = key
-            best_count = count
-    return best
-```
-
-### Check
-```python
-expect('most_common({"a": 3, "b": 7, "c": 2})', most_common({"a": 3, "b": 7, "c": 2}), "b")
-expect('most_common({"x": 1})', most_common({"x": 1}), "x")
-expect('most_common({"p": 4, "q": 4})', most_common({"p": 4, "q": 4}), "p")
-expect('most_common({"n": 0, "m": 0})', most_common({"n": 0, "m": 0}), "n")
+### Table
+```text
+key, best, best_count
 ```
 
 ### Hint
-Loop over `counts.items()`, unpacking each key and its count. Replace the best only when `count` is strictly greater, so the first key wins a tie.
+Each step looks at one key. `best` changes only when that key's count is *strictly greater* than `best_count`.
 
 ### Toolbox
 ```python
@@ -317,7 +343,7 @@ type: write
 require: for, append
 
 A dictionary's values can be lists.
-To **group** things, use the group's name as the key, and append each thing to its group's list.
+To *group* data into lists, make each shared key a key of the dictionary, and append each piece of data to the list for its key.
 Make the empty list the first time you see the key:
 
 ```python
@@ -353,6 +379,15 @@ expect('group_by_letter(["one"])', group_by_letter(["one"]), {"o": ["one"]})
 expect("group_by_letter([])", group_by_letter([]), {})
 ```
 
+### Wrong
+```python
+def group_by_letter(words: list[str]) -> dict[str, list[str]]:
+    groups = {}
+    for word in words:
+        groups[word[0]].append(word)
+    return groups
+```
+
 ### Hint
 For each word, the key is `word[0]`. If that letter is not in `groups`, set `groups[letter] = []` first; then append the word.
 
@@ -362,7 +397,4 @@ if key not in groups:
     groups[key] = []
 groups[key].append(item)
 ```
-Group things into lists.
-
-### Terms
-- **group**: collect things into lists by some key, such as words by their first letter.
+Group data into lists by a key.
