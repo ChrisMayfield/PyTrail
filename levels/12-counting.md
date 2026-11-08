@@ -121,8 +121,15 @@ else:
 
 `key in totals` checks the keys of a dictionary, not its values.
 
+The type hint for a dictionary names the type of its keys and then the type of its values, so `dict[str, int]` maps strings to integers.
+
 ### Task
 Write a function named `count_letters` that takes a string and returns a dictionary that maps each character in the string to the number of times that character appears.
+
+### Starter
+```python
+def count_letters(word: str) -> dict[str, int]:
+```
 
 ### Solution
 ```python
@@ -141,6 +148,15 @@ def count_letters(word: str) -> dict[str, int]:
 expect('count_letters("banana")', count_letters("banana"), {"b": 1, "a": 3, "n": 2})
 expect('count_letters("aaa")', count_letters("aaa"), {"a": 3})
 expect('count_letters("")', count_letters(""), {})
+```
+
+### Wrong
+```python
+def count_letters(word: str) -> dict[str, int]:
+    counts = {}
+    for ch in word:
+        counts[ch] = 1
+    return counts
 ```
 
 ### Hint
@@ -164,7 +180,7 @@ Tally with a dictionary.
 id: missing-keys
 type: predict
 
-Looking up a key that isn't in a dictionary raises a **`KeyError`**, which is why the tally pattern checks with `in` first.
+Looking up a key that isn't in a dictionary raises a **`KeyError`**, which is why the [tally pattern](level:tally-letters) checks with `in` first.
 Remember that `in` checks only the keys.
 Like an empty list, an empty dictionary, `{}`, is falsy.
 
@@ -252,6 +268,17 @@ expect('can_spell("book", "bok")', can_spell("book", "bok"), False)
 expect('can_spell("dog", "cat")', can_spell("dog", "cat"), False)
 expect('can_spell("aa", "aab")', can_spell("aa", "aab"), True)
 expect('can_spell("", "abc")', can_spell("", "abc"), True)
+```
+
+### Wrong
+```python
+def can_spell(word: str, tiles: str) -> bool:
+    counts = count_letters(tiles)
+    for ch in word:
+        if ch not in counts:
+            return False
+        counts[ch] -= 1
+    return True
 ```
 
 ### Hint

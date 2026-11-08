@@ -1,5 +1,5 @@
 {
- "version": "ba32e693",
+ "version": "794cb442",
  "levels": [
   {
    "id": "assign-variable",
@@ -258,7 +258,8 @@
    "title": "Return a Boolean",
    "chapter": "Functions",
    "week": 5,
-   "type": "write"
+   "type": "write",
+   "starter": "def is_even(n):"
   },
   {
    "id": "local-global",
@@ -307,7 +308,8 @@
    "title": "Return two values",
    "chapter": "Tuples",
    "week": 5,
-   "type": "write"
+   "type": "write",
+   "starter": "def split_time(seconds):"
   },
   {
    "id": "list-indexes",
@@ -446,6 +448,13 @@
    "type": "write"
   },
   {
+   "id": "is-none",
+   "title": "Nothing to return",
+   "chapter": "Type hints",
+   "week": 7,
+   "type": "predict"
+  },
+  {
    "id": "assert-basics",
    "title": "What assert does",
    "chapter": "Testing with assert",
@@ -453,18 +462,18 @@
    "type": "choose"
   },
   {
-   "id": "write-assert",
-   "title": "Write an assert",
-   "chapter": "Testing with assert",
-   "week": 7,
-   "type": "write"
-  },
-  {
    "id": "failing-asserts",
    "title": "Which tests fail?",
    "chapter": "Testing with assert",
    "week": 7,
    "type": "click"
+  },
+  {
+   "id": "write-assert",
+   "title": "Write an assert",
+   "chapter": "Testing with assert",
+   "week": 7,
+   "type": "write"
   },
   {
    "id": "reach-this-line",
@@ -513,7 +522,8 @@
    "title": "Count the vowels",
    "chapter": "Strings and characters",
    "week": 8,
-   "type": "write"
+   "type": "write",
+   "starter": "def count_vowels(text: str) -> int:"
   },
   {
    "id": "helper-function",
@@ -527,7 +537,8 @@
    "title": "Search a string",
    "chapter": "Strings and characters",
    "week": 8,
-   "type": "write"
+   "type": "write",
+   "starter": "def has_digit(text: str) -> bool:"
   },
   {
    "id": "flag-variable",
@@ -548,14 +559,16 @@
    "title": "Compare neighbors",
    "chapter": "Strings and characters",
    "week": 8,
-   "type": "write"
+   "type": "write",
+   "starter": "def count_doubles(word: str) -> int:"
   },
   {
-   "id": "remove-vowels",
-   "title": "Remove the vowels",
+   "id": "letter-codes",
+   "title": "Letters as numbers",
    "chapter": "Strings and characters",
    "week": 8,
-   "type": "write"
+   "type": "write",
+   "starter": "def shift(ch: str, n: int) -> str:"
   },
   {
    "id": "dict-lookup",
@@ -576,7 +589,8 @@
    "title": "Tally the letters",
    "chapter": "Counting with dictionaries",
    "week": 8,
-   "type": "write"
+   "type": "write",
+   "starter": "def count_letters(word: str) -> dict[str, int]:"
   },
   {
    "id": "missing-keys",
@@ -608,11 +622,11 @@
    "type": "predict"
   },
   {
-   "id": "while-indexes",
-   "title": "A while loop over indexes",
+   "id": "for-or-while",
+   "title": "For or while?",
    "chapter": "While loops and random",
    "week": 9,
-   "type": "fill"
+   "type": "choose"
   },
   {
    "id": "while-goal",
@@ -643,13 +657,6 @@
    "type": "write"
   },
   {
-   "id": "while-true-break",
-   "title": "Loop until done",
-   "chapter": "While loops and random",
-   "week": 9,
-   "type": "write"
-  },
-  {
    "id": "break-continue",
    "title": "Break and continue",
    "chapter": "While loops and random",
@@ -660,11 +667,11 @@
    ]
   },
   {
-   "id": "for-or-while",
-   "title": "For or while?",
+   "id": "while-true-break",
+   "title": "Loop until done",
    "chapter": "While loops and random",
    "week": 9,
-   "type": "choose"
+   "type": "write"
   },
   {
    "id": "set-basics",
@@ -692,7 +699,8 @@
    "title": "First repeated word",
    "chapter": "Sets and membership",
    "week": 9,
-   "type": "write"
+   "type": "write",
+   "starter": "def first_repeat(words: list[str]) -> str:"
   },
   {
    "id": "input-until-repeat",
@@ -723,11 +731,11 @@
    "type": "fill"
   },
   {
-   "id": "split-fields",
-   "title": "Split a line into fields",
+   "id": "function-vs-method",
+   "title": "Functions and methods",
    "chapter": "Slicing and string methods",
    "week": 10,
-   "type": "write"
+   "type": "click"
   },
   {
    "id": "string-methods",
@@ -737,11 +745,11 @@
    "type": "predict"
   },
   {
-   "id": "function-vs-method",
-   "title": "Functions and methods",
+   "id": "split-fields",
+   "title": "Split a line into fields",
    "chapter": "Slicing and string methods",
    "week": 10,
-   "type": "click"
+   "type": "write"
   },
   {
    "id": "join-strings",
@@ -755,7 +763,8 @@
    "title": "Initials",
    "chapter": "Slicing and string methods",
    "week": 10,
-   "type": "write"
+   "type": "write",
+   "starter": "def initials(full_name: str) -> str:"
   },
   {
    "id": "strings-immutable",
@@ -772,6 +781,13 @@
    "type": "predict"
   },
   {
+   "id": "with-fill",
+   "title": "Fill in a with statement",
+   "chapter": "File I/O",
+   "week": 10,
+   "type": "fill"
+  },
+  {
    "id": "read-file",
    "title": "Read a file",
    "chapter": "File I/O",
@@ -784,13 +800,6 @@
    "chapter": "File I/O",
    "week": 10,
    "type": "write"
-  },
-  {
-   "id": "with-fill",
-   "title": "Fill in a with statement",
-   "chapter": "File I/O",
-   "week": 10,
-   "type": "fill"
   },
   {
    "id": "write-file",
@@ -825,14 +834,16 @@
    "title": "Skip the bad data",
    "chapter": "File I/O",
    "week": 10,
-   "type": "write"
+   "type": "write",
+   "starter": "def total(path: str) -> int:"
   },
   {
    "id": "count-long-words",
    "title": "Count the long words",
    "chapter": "File I/O",
    "week": 10,
-   "type": "write"
+   "type": "write",
+   "starter": "def count_long_words(path: str) -> int:"
   },
   {
    "id": "set-or-dict",
@@ -867,21 +878,23 @@
    "title": "Tally with get",
    "chapter": "Dictionaries in depth",
    "week": 11,
-   "type": "write"
+   "type": "write",
+   "starter": "def count_words(words: list[str]) -> dict[str, int]:"
   },
   {
    "id": "totals-by-group",
    "title": "Totals by group",
    "chapter": "Dictionaries in depth",
    "week": 11,
-   "type": "write"
+   "type": "write",
+   "starter": "def totals_by_category(purchases: list[tuple[str, int]]) -> dict[str, int]:"
   },
   {
    "id": "most-common",
    "title": "The most common",
    "chapter": "Dictionaries in depth",
    "week": 11,
-   "type": "write"
+   "type": "predict"
   },
   {
    "id": "group-lists",
@@ -897,6 +910,13 @@
    "chapter": "Comprehensions",
    "week": 11,
    "type": "predict"
+  },
+  {
+   "id": "comprehension-fill",
+   "title": "Rewrite a loop",
+   "chapter": "Comprehensions",
+   "week": 11,
+   "type": "fill"
   },
   {
    "id": "comprehension-filter",
@@ -922,13 +942,6 @@
   {
    "id": "dict-comprehension",
    "title": "A dictionary comprehension",
-   "chapter": "Comprehensions",
-   "week": 11,
-   "type": "fill"
-  },
-  {
-   "id": "comprehension-fill",
-   "title": "Rewrite a loop",
    "chapter": "Comprehensions",
    "week": 11,
    "type": "fill"
@@ -966,7 +979,8 @@
    "title": "Row totals",
    "chapter": "Nested data",
    "week": 12,
-   "type": "write"
+   "type": "write",
+   "starter": "def row_totals(grid: list[list[int]]) -> list[int]:"
   },
   {
    "id": "list-of-dicts",
@@ -987,7 +1001,8 @@
    "title": "Filter and collect",
    "chapter": "Nested data",
    "week": 12,
-   "type": "write"
+   "type": "write",
+   "starter": "def old_titles(books: list[dict], year: int) -> list[str]:"
   },
   {
    "id": "json-load",
@@ -1001,7 +1016,8 @@
    "title": "Read a CSV file",
    "chapter": "Nested data",
    "week": 12,
-   "type": "write"
+   "type": "write",
+   "starter": "import csv\n\n\ndef read_scores(path: str) -> list[dict]:"
   },
   {
    "id": "warm-cities",
@@ -1030,35 +1046,40 @@
    "title": "Capitalize each word",
    "chapter": "Final review",
    "week": 12,
-   "type": "write"
+   "type": "write",
+   "starter": "def capitalize_words(text: str) -> str:"
   },
   {
    "id": "review-unique",
    "title": "Unique, in order",
    "chapter": "Final review",
    "week": 12,
-   "type": "write"
+   "type": "write",
+   "starter": "def unique(items: list[str]) -> list[str]:"
   },
   {
    "id": "review-days-to-goal",
    "title": "Days to the goal",
    "chapter": "Final review",
    "week": 12,
-   "type": "write"
+   "type": "write",
+   "starter": "def days_to_goal(steps: list[int], goal: int) -> int:"
   },
   {
    "id": "review-word-counts",
    "title": "Count the words in a file",
    "chapter": "Final review",
    "week": 12,
-   "type": "write"
+   "type": "write",
+   "starter": "def word_counts(path: str) -> dict[str, int]:"
   },
   {
    "id": "review-busiest-day",
    "title": "The busiest day",
    "chapter": "Final review",
    "week": 12,
-   "type": "write"
+   "type": "write",
+   "starter": "def busiest_day(records: list[dict]) -> str:"
   }
  ]
 }

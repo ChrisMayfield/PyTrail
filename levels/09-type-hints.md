@@ -94,15 +94,19 @@ Type hints for parameters and return values.
 id: hints-containers
 type: choose
 
-For a list, a set, or a dictionary, the hint also says what is inside it:
+For a list or a tuple, the hint also says what is inside it.
+A list's elements all have the same type, so its hint names one type.
+A tuple usually has a fixed number of elements, which may have different types, so its hint names the type of each element, in order:
 
-| Hint | Means |
-| --- | --- |
-| `list[int]` | a list of integers |
-| `list[str]` | a list of strings |
-| `set[str]` | a set of strings |
-| `dict[str, int]` | a dictionary from string keys to integer values |
-| `tuple` | a tuple |
+| Hint | Means | Example |
+| --- | --- | --- |
+| `list[int]` | a list of integers | `[3, 1, 2]` |
+| `list[str]` | a list of strings | `["hi", "yo"]` |
+| `tuple[str, float]` | a string and a float | `("pi", 3.14)` |
+| `tuple[int, int]` | two integers | `(3, 4)` |
+
+A bare hint such as `list` or `tuple` is correct too, but it says only that the value is a list or a tuple.
+The more specific hint also says what is inside it, so an editor can catch more mistakes, such as adding a number to one of the strings in a list of strings.
 
 ### Task
 Choose the function header that matches each description.
@@ -126,20 +130,26 @@ Choose the function header that matches each description.
 - [ ] `def show_report(scores: float) -> None:`
 
 ### Question
-`word_lengths(["hi", "hello"])` returns `{"hi": 2, "hello": 5}`.
-- [ ] `def word_lengths(words: list[str]) -> list[int]:`
-- [x] `def word_lengths(words: list[str]) -> dict[str, int]:`
-- [ ] `def word_lengths(words: dict[str, int]) -> list[str]:`
+`longest(["hi", "hello"])` returns `("hello", 5)`, the longest word and its length.
+- [x] `def longest(words: list[str]) -> tuple[str, int]:`
+- [ ] `def longest(words: list[str]) -> tuple[int, str]:`
+- [ ] `def longest(words: tuple[str, int]) -> list[str]:`
+
+### Question
+`initials(names)` returns a list of strings. Which return type hint says the most about it?
+- [ ] `-> list`
+- [x] `-> list[str]`
+- [ ] `-> str`
 
 ### Hint
-Look at the type of each argument, and the type of the value the function returns. In a `dict[...]` hint, the key type comes first.
+Look at the type of each argument, and the type of the value the function returns. A `tuple[...]` hint lists the types of the elements in order, and a specific hint says more than a bare one.
 
 ### Toolbox
 ```python
 def evens(nums: list[int]) -> list[int]:
-def word_lengths(words: list[str]) -> dict[str, int]:
+def longest(words: list[str]) -> tuple[str, int]:
 ```
-Type hints for containers.
+Type hints for lists and tuples.
 
 ## Write a function with hints
 id: hints-is-teen
@@ -155,7 +165,7 @@ A function that answers a yes-or-no question returns a `bool`, and its name ofte
 def has_vowel(word: str) -> bool:
 ```
 
-The body can return a condition directly, since a condition is already `True` or `False`.
+The body can [return a condition directly](level:return-boolean), since a condition is already `True` or `False`.
 
 ### Task
 Write a function named `is_teen` with type hints. It takes an `int` parameter named `age`, and returns `True` if `age` is from 13 through 19, and `False` otherwise.
@@ -174,6 +184,12 @@ expect("is_teen(12)", is_teen(12), False)
 expect("is_teen(20)", is_teen(20), False)
 ```
 
+### Wrong
+```python
+def is_teen(age: int) -> bool:
+    return 13 < age < 19
+```
+
 ### Hint
 Teens are 13 through 19. A parameter's type goes after its name and a colon, and the return type goes after `->`.
 
@@ -189,9 +205,15 @@ id: count-negatives
 type: write
 require: : list[int], -> int, for
 
-A **counter** is an accumulator that adds 1 each time something happens.
-Put an if statement inside the loop to count only the elements that pass a test.
-Here, write the counter inside a function with type hints.
+A **counter** is an [accumulator](level:accumulate-sum) that adds 1 each time something happens.
+Put an if statement inside the loop to count only the elements that pass a test:
+
+```python
+count = 0
+for score in scores:
+    if score >= 90:
+        count += 1
+```
 
 ### Task
 Write a function named `count_negatives` with type hints. It takes a list of integers named `temps`, and returns how many of them are less than 0. Use a for loop.
@@ -214,6 +236,16 @@ expect("count_negatives([-1])", count_negatives([-1]), 1)
 expect("count_negatives([])", count_negatives([]), 0)
 ```
 
+### Wrong
+```python
+def count_negatives(temps: list[int]) -> int:
+    count = 0
+    for t in temps:
+        if t <= 0:
+            count += 1
+    return count
+```
+
 ### Hint
 The parameter is a list of integers, and the function returns an integer. Count with a variable that starts at 0.
 
@@ -228,3 +260,61 @@ Count the elements that pass a test.
 
 ### Terms
 - **counter**: an accumulator that goes up by 1 each time something happens.
+
+## Nothing to return
+id: is-none
+type: predict
+
+Sometimes a function has no answer to give, such as the first vowel in `"sky"`.
+Then it can return `None`, Python's value for "nothing", and its type hint says so with `|`, which means "or": `-> str | None` returns a string *or* `None`.
+
+To check for `None`, use the **`is` operator** (or `is not`), which tells whether two values are the very same object:
+
+```python
+price = lookup_price("soup")
+if price is None:
+    print("Not on the menu")
+```
+
+There is only one `None`, so `is None` is the exact test (and the one style guides ask for); keep `==` for comparing values.
+
+### Task
+After this code runs, what is the value of each expression?
+
+### Code
+```python
+def first_vowel(word: str) -> str | None:
+    for ch in word:
+        if ch in "aeiou":
+            return ch
+    return None
+
+
+a = first_vowel("tree")
+b = first_vowel("sky")
+```
+
+### Items
+```python
+a
+b
+a is None
+b is None
+a is not None
+```
+
+### Hint
+`"tree"` has a vowel, and the loop returns the first one it finds. `"sky"` has none, so the loop ends, and the function returns `None`.
+
+### Toolbox
+```python
+def first_vowel(word: str) -> str | None:
+    ...
+
+if result is None:
+    ...
+```
+Return a value or `None`, and check for `None` with `is`.
+
+### Terms
+- **`is` operator**: an operator that tells whether two values are the very same object, as in `x is None`.

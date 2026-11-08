@@ -2,17 +2,21 @@
 
 The Write and Fill solutions are run twice: with real Python here, and with
 Skulpt in Node (as the app runs them) when Node is installed. The helpers below
-mirror python.js, so that a level is checked the same way in both.
+mirror python.js, so that a level is checked the same way in both. The file also
+tests build.py (links, trace tables, difficulty, the changelog, released ids, and
+index.html's links) and python.js (the rule against returning True or False from
+an if, and csv.reader).
 """
 
 import contextlib
-import hashlib
+import copy
 import io
 import json
 import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import urllib.request
 
@@ -110,8 +114,10 @@ def test_solution_passes(level):
 
 
 @pytest.mark.parametrize("level", RUNNABLE, ids=lambda level: level["id"])
-def test_checks_catch_empty_answer(level):
+def test_checks_catch_wrong_answers(level):
     assert passes(level, level["starter"] or "pass") is not None
+    for code in level.get("wrong", []):
+        assert passes(level, code) is not None, f"this ### Wrong answer passes:\n{code}"
 
 
 def skulpt_folder():
@@ -128,15 +134,24 @@ def skulpt_folder():
 
 
 @pytest.fixture(scope="module")
-def skulpt_results():
+def node():
     if not shutil.which("node"):
         pytest.skip("Node is not installed")
+
+
+@pytest.fixture(scope="module")
+def skulpt(node):
     folder = skulpt_folder()
     if folder is None:
         pytest.skip("couldn't download Skulpt")
-    build.main()
-    result = subprocess.run(["node", os.path.join(HERE, "check_levels.js"), folder],
-                            capture_output=True, text=True, check=True, cwd=HERE)
+    return folder
+
+
+@pytest.fixture(scope="module")
+def skulpt_results(skulpt):
+    result = subprocess.run(["node", os.path.join(HERE, "check_levels.js"), skulpt],
+                            input=json.dumps(RUNNABLE), capture_output=True, text=True, check=True,
+                            cwd=HERE)
     return json.loads(result.stdout)
 
 
@@ -145,12 +160,140 @@ def test_skulpt(level, skulpt_results):
     result = skulpt_results[level["id"]]
     assert result["solution"]["ok"], result["solution"]
     assert not result["empty"]["ok"], "the checks pass an empty answer in Skulpt"
+    for code, wrong in zip(level.get("wrong", []), result["wrong"]):
+        assert not wrong["ok"], f"this ### Wrong answer passes in Skulpt:\n{code}"
 
 
 def test_skulpt_error_line(skulpt_results):
     # The third line of the student's code is wrong, after a Given block
     probe = skulpt_results["_probe"]
     assert probe["error"] == "NameError" and probe["line"] == 3, probe
+
+
+# An if statement that only returns True or False (python.js rejects it in any level), with the line it's on
+BOOL_IFS = [
+    (2, "def f(n):\n    if n > 0:\n        return True\n    else:\n        return False"),
+    (2, "def f(n):\n    if n > 0:\n        return True\n    return False"),
+    (2, "def f(n):\n    if n < 0:\n        return False\n    else:\n        return True"),
+    (2, "def f(n):\n    if n > 0: return True\n    else: return False"),
+    (2, "def f(n):\n    if n > 0: return True\n    return False"),
+    (2, "def f(n):\n    return True if n > 0 else False"),
+    (3, "def f(n):\n    # check it\n    if n > 0:  # positive\n        return True\n\n    else:\n        return False"),
+    # Not that pattern:
+    (0, "def f(n):\n    return n > 0"),
+    (0, "def f(s):\n    for ch in s:\n        if ch.isdigit():\n            return True\n    return False"),
+    (0, "def f(n):\n    if n > 0:\n        print('yes')\n        return True\n    return False"),
+    (0, "def f(n):\n    if n > 0:\n        return True\n    return True"),
+    (0, "def f(n):\n    if n > 0:\n        return 1\n    else:\n        return 0"),
+    (0, "def f(n):\n    if n > 0:\n        return True\n    elif n < -5:\n        return True\n    return False"),
+    (0, "x = 'if a: return True'\nprint(x)"),
+    (0, "def f(items):\n    if not items:\n        return False\n    return items[0] > 0"),
+    # Inside a loop, returning early is the real mistake, which the level's checks explain better:
+    (0, "def f(s):\n    for ch in s:\n        if ch.isdigit():\n            return True\n        return False"),
+    (0, "def f(s):\n    for ch in s:\n        if ch.isdigit():\n            return True\n        else:\n"
+        "            return False"),
+    (0, "def f(n):\n    while n > 0:\n        if n == 3:\n            return True\n        else:\n            return False"),
+    # ...but a loop earlier in the function doesn't count:
+    (4, "def f(s):\n    for ch in s:\n        print(ch)\n    if s:\n        return True\n    return False"),
+]
+
+
+def test_returning_a_condition_with_if_is_caught(node):
+    script = ("const Py = require('./python.js');"
+              "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0, 'utf8')).map(Py.boolIf)));")
+    result = subprocess.run(["node", "-e", script], input=json.dumps([code for _, code in BOOL_IFS]),
+                            capture_output=True, text=True, check=True, cwd=HERE)
+    for (line, code), found in zip(BOOL_IFS, json.loads(result.stdout)):
+        assert found == line, code
+
+
+def test_level_links():
+    chapters = [
+        {"title": "One", "intro": "", "levels": [{"id": "a", "title": "Level A", "formerly": ["old-a"],
+                                                  "lesson": build.to_html("x")}]},
+        {"title": "Two", "intro": "", "levels": [{"id": "b", "title": "Level B",
+                                                  "lesson": build.to_html("See [A](level:a) and [it](level:old-a)."),
+                                                  "questions": [{"prompt": build.to_html("[A](level:a)?")}]}]},
+    ]
+    build.link_levels(chapters)
+    link = '<a class="level-link" href="#/level/a" title="Chapter 1: Level A">'
+    assert chapters[1]["levels"][0]["lesson"].count(link) == 2
+    assert link in chapters[1]["levels"][0]["questions"][0]["prompt"]
+    chapters[0]["levels"][0]["lesson"] = build.to_html("[gone](level:nowhere)")
+    with pytest.raises(SystemExit, match="no level nowhere"):
+        build.link_levels(chapters)
+
+
+def test_every_level_link_is_resolved():
+    with open(os.path.join(HERE, "levels.js"), encoding="utf-8") as file:
+        assert "level:" not in file.read(), "a [text](level:id) link was left unresolved"
+
+
+def test_autograder_ignores_lessons_and_solutions():
+    # The version (and the autograder's zip) changes only with what the autograder scores
+    chapters = copy.deepcopy(CHAPTERS)
+    before = build.grader_outline(chapters)
+    level = chapters[0]["levels"][0]   # a Write level, so it has a solution to change
+    level["lesson"] += "<p>More.</p>"
+    level["hint"] = level["solution"] = level["task"] = "changed"
+    assert build.grader_outline(chapters) == before
+    level["title"] += "!"
+    assert build.grader_outline(chapters) != before
+
+
+def test_wrong_sections_are_read():
+    level = build.parse_level(
+        "## Count them\nid: count-them\ntype: write\n\nA lesson.\n\n### Task\nCount.\n\n"
+        "### Solution\n```python\nn = 1\n```\n\n### Check\n```python\nexpect('n', n, 1)\n```\n\n"
+        "### Wrong\n```python\nn = 0\n```\n\n### Wrong\n```python\nn = 2\n```\n\n"
+        "### Hint\nOne.\n\n### Toolbox\n```python\nn = 1\n```\nCount.\n", "a test")
+    assert level["wrong"] == ["n = 0", "n = 2"]
+
+
+def test_trace_tables():
+    code = "n = 20\nhalvings = 0\nwhile n > 1:\n    n = n // 2\n    halvings += 1\nprint(halvings)"
+    rows = build.trace_loop(code, ["n", "halvings"], "a test")
+    assert [row["values"] for row in rows] == [["20", "0"], ["10", "1"], ["5", "2"], ["2", "3"], ["1", "4"]]
+    assert [row["label"] for row in rows][:2] == ["before the loop", "after step 1"]
+    # A for loop has no row before the loop, since its variable has no value yet
+    rows = build.trace_loop("total = 0\nfor x in [3, 4, 5]:\n    total += x", ["x", "total"], "a test")
+    assert [row["values"] for row in rows] == [["3", "3"], ["4", "7"], ["5", "12"]]
+    assert [row["label"] for row in rows] == ["after step 1", "after step 2", "after step 3"]
+    with pytest.raises(SystemExit, match="needs a while or for loop"):
+        build.trace_loop("print(1)", ["x"], "a test")
+    with pytest.raises(SystemExit, match="no value before the loop"):
+        build.trace_loop("n = 3\nwhile n > 0:\n    k = n\n    n -= 1", ["n", "k"], "a test")
+    with pytest.raises(SystemExit, match="rows"):
+        build.trace_loop("n = 0\nwhile n < 20:\n    n += 1", ["n"], "a test")
+
+
+CSV_PROGRAM = """import csv
+with open("t.csv") as file:
+    rows = csv.reader(file)
+    header = next(rows)
+    for row in rows:
+        print(row)
+print(header)
+print(list(csv.reader(["a;b;c"], delimiter=";")))
+"""
+CSV_FILE = 'name,city,note\nAda,"London, UK","said ""hi"""\n\nBo,Paris,\n'
+
+
+def test_csv_module_matches_python(skulpt):
+    # The app's csv.reader (in python.js) prints the same rows as Python's
+    script = ("global.window = global; require(process.argv[1] + '/skulpt.min.js');"
+              "require(process.argv[1] + '/skulpt-stdlib.js'); const Py = require('./python.js');"
+              "const [code, text] = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
+              "Py.run(code, [], {'t.csv': text}).then(r => process.stdout.write(r.error ? "
+              "JSON.stringify(r.error) : r.output));")
+    in_skulpt = subprocess.run(["node", "-e", script, skulpt], input=json.dumps([CSV_PROGRAM, CSV_FILE]),
+                               capture_output=True, text=True, check=True, cwd=HERE).stdout
+    with tempfile.TemporaryDirectory() as scratch:
+        with open(os.path.join(scratch, "t.csv"), "w", encoding="utf-8", newline="") as file:
+            file.write(CSV_FILE)
+        python = subprocess.run([sys.executable, "-c", CSV_PROGRAM], capture_output=True, text=True,
+                                check=True, cwd=scratch).stdout
+    assert in_skulpt == python
 
 
 def test_released_levels_still_exist():
@@ -166,8 +309,51 @@ def test_a_vanished_level_is_caught():
 def test_index_links_are_current():
     # Run build.py after changing app.js, python.js, or style.css, so browsers fetch the new version
     with open(os.path.join(HERE, "index.html"), encoding="utf-8") as file:
-        html = file.read()
-    for name in ("style.css", "levels.js", "python.js", "app.js"):
-        with open(os.path.join(HERE, name), "rb") as file:
-            digest = hashlib.sha256(file.read()).hexdigest()[:8]
-        assert f'"{name}?v={digest}"' in html, f"index.html links to an old {name}; run python build.py"
+        page = file.read()
+    assert build.stamped(page) == page, "index.html links to an old file; run python build.py"
+
+
+def test_difficulty_rules():
+    rate = build.rate
+    # Reading levels are beginner or intermediate
+    assert rate({"type": "choose"}) == 0
+    assert rate({"type": "click", "code": "{{x|1}} = {{5|2}}"}) == 0
+    assert rate({"type": "click", "code": "if {{x|1}}:\n    print(x)"}) == 1
+    assert rate({"type": "fill", "code": "x = ___", "solution": "x = 1"}) == 0
+    assert rate({"type": "fill", "code": "for ___ in ___:\n    t += ___", "solution": "for n in a:\n    t += n"}) == 1
+    assert rate({"type": "predict", "code": "", "items": [{"expr": "1 + 2", "answer": "3"}]}) == 0
+    assert rate({"type": "predict", "code": "", "items": [{"expr": "int('x')", "answer": "ValueError"}]}) == 1
+    assert rate({"type": "predict", "code": "print(1)\nprint(2)\nprint(3)", "output": "1\n2\n3"}) == 1
+    assert rate({"type": "predict", "code": "for i in a:\n    print(i)", "output": "1"}) == 1
+    # Write levels go up to expert
+    assert rate({"type": "write", "solution": "x = 123"}) == 0
+    assert rate({"type": "write", "solution": "for n in nums:\n    print(n)"}) == 1
+    elifs = "if x > 2:\n    y = 1\nelif x > 1:\n    y = 2\nelse:\n    y = 3"
+    assert rate({"type": "write", "solution": elifs}) == 2   # six lines, but an elif isn't nested
+    nested = "for n in nums:\n    if n > 0:\n        count += 1"
+    assert rate({"type": "write", "solution": nested}) == 2
+    long = "def f(numbers: list[int]) -> int:\n" + "\n".join(
+        f"    for value_{i} in numbers:\n        if value_{i} > {i}:\n            total += value_{i}" for i in range(3))
+    assert rate({"type": "write", "solution": long, "starter": "def f(numbers: list[int]) -> int:"}) == 3
+
+
+def test_difficulty_setting():
+    level = "## Store a value\nid: store\ntype: choose\ndifficulty: {}\n\n### Task\nT\n\n### Hint\nH\n\n### Toolbox\nB\n\n" \
+            "### Question\nQ?\n- [x] yes\n- [ ] no\n"
+    assert build.parse_level(level.format("advanced"), "test")["difficulty"] == 2
+    assert build.parse_level(level.replace("difficulty: {}\n", ""), "test")["difficulty"] == 0
+    with pytest.raises(SystemExit, match="difficulty must be one of"):
+        build.parse_level(level.format("hard"), "test")
+
+
+def test_changelog(tmp_path):
+    version, page = build.read_changelog()
+    assert re.fullmatch(r"\d+\.\d+\.\d+", version)
+    assert "Unreleased" not in page and "Keep a Changelog" not in page
+    assert f"<h2>{version} · " in page
+    with open(os.path.join(HERE, "levels.js"), encoding="utf-8") as file:
+        assert f'const APP_VERSION = "{version}";' in file.read(), "run python build.py"
+    wrong = tmp_path / "CHANGELOG.md"
+    wrong.write_text("# Changelog\n\n## [1.0.0] - 2026-10-31\n\n## [1.1.0] - 2026-11-01\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="newest to oldest"):
+        build.read_changelog(str(wrong))

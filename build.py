@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Build PyTrail's levels.js, and the autograder's levels.json, from the chapters in levels/.
+"""Build PyTrail's levels.js, and the autograder's levels.json, from levels/ and CHANGELOG.md.
 
-Each chapter is one Markdown file. Its front matter names the chapter, and
-each level is a "## Title" section. The answers to Predict levels are computed
-here by running the code with real Python, so they can't contain typos. The
-build also records new level ids in levels/released.txt and updates the links
-in index.html. Run "python build.py" after editing a chapter or the app, and
-"pytest" to check that every model solution passes its own checks.
+Each chapter is one Markdown file. Its front matter names the chapter, and each level is a
+"## Title" section. The build computes the answers to Predict levels and trace tables with real
+Python, so they can't contain typos, rates each level's difficulty, resolves links between levels,
+records new level ids in levels/released.txt, and stamps each file's hash into its link in
+index.html. Run "python build.py" after editing a chapter, the changelog, or the app, and "pytest"
+to check that every model solution passes its own checks.
 """
 
+import ast
 import contextlib
 import hashlib
+import html
 import io
 import json
 import os
@@ -26,18 +28,26 @@ OUTPUT = os.path.join(HERE, "levels.js")
 GRADER = os.path.join(HERE, "grader", "levels.json")   # the levels the autograder scores
 RELEASED = os.path.join(LEVELS, "released.txt")          # every level id ever built
 INDEX = os.path.join(HERE, "index.html")
+CHANGELOG = os.path.join(HERE, "CHANGELOG.md")
+# A release's heading in the changelog, such as ## [1.4.0] - 2026-11-07
+RELEASE = re.compile(r"^## \[(\d+\.\d+\.\d+)\] - (\d{4})-(\d{2})-(\d{2})$", re.M)
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
+          "October", "November", "December")
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 TYPES = ("write", "predict", "click", "choose", "fill")
 SECTIONS = (
     "Task", "Given", "Starter", "Input", "Output", "Check", "Solution", "Hint",
-    "Code", "Items", "Step", "Question", "Toolbox", "Terms", "Files",
+    "Code", "Items", "Table", "Step", "Question", "Toolbox", "Terms", "Files", "Wrong",
 )
-REPEATABLE = ("Check", "Step", "Question")  # sections a level may have more than once
+REPEATABLE = ("Check", "Step", "Question", "Wrong")  # sections a level may have more than once
 
 FENCE = re.compile(r"^```(\w*)[^\n]*\n(.*?)^```\s*$", re.M | re.S)
 MARK = re.compile(r"\{\{(.+?)\|([\d,]+)\}\}")  # {{text|1,2}} in a Click level's code
 BLANK = "___"  # a blank in a Fill level's code
+MAX_TRACE_ROWS = 8  # more than this is too much typing on a phone
+DIFFICULTY = ("beginner", "intermediate", "advanced", "expert")   # shown as 🟢, 🟦, ◆, and ◆◆
+LEVEL_LINK = re.compile(r'<a href="level:([\w-]+)">')  # [text](level:id) in Markdown, after to_html
 
 
 def to_html(text):
@@ -50,8 +60,8 @@ def to_html(text):
         str: The HTML, with fenced code blocks left for the app to highlight, and links to other
             sites opening in a new tab.
     """
-    html = markdown.markdown(text.strip(), extensions=["fenced_code", "tables"])
-    return html.replace('<a href="http', '<a target="_blank" rel="noopener" href="http')
+    page = markdown.markdown(text.strip(), extensions=["fenced_code", "tables"])
+    return page.replace('<a href="http', '<a target="_blank" rel="noopener" href="http')
 
 
 def split_outside_fences(text, prefix):
@@ -141,24 +151,73 @@ def parse_checklist(text, where):
     return {"prompt": to_html("\n".join(prompt)), "options": options, "answer": answer}
 
 
-def run_code(code, inputs=()):
+def run_code(code):
     """Run code with real Python and capture what it prints.
 
     Args:
-        code (str): The program to run.
-        inputs (tuple): Lines for input() to return, in order.
+        code (str): The program to run, as the file "<level>" (which trace_loop looks for).
 
     Returns:
         tuple: The printed output and the namespace the code ran in.
     """
-    feed = iter(inputs)
-    space = {"__name__": "__main__", "input": lambda prompt="": print(prompt, end="") or next(feed)}
+    space = {"__name__": "__main__"}
     out = io.StringIO()
     # In a scratch folder, in case the code writes files
     with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
         with contextlib.redirect_stdout(out):
-            exec(code, space)
+            exec(compile(code, "<level>", "exec"), space)
     return out.getvalue(), space
+
+
+def trace_loop(code, names, where):
+    """Trace the first while or for loop in some code (one that isn't indented), for a trace table.
+
+    Each time the loop's first line is reached, the values of the variables are recorded, the way
+    Python shows them. For a while loop, that is before the loop and after each step. For a for
+    loop, the first time is before the loop variable has a value, so the rows start after step 1.
+
+    Args:
+        code (str): The level's code.
+        names (list): The variables to trace.
+        where (str): The level, for error messages.
+
+    Returns:
+        list: One row per step, as {"label", "values"}.
+    """
+    lines = code.split("\n")
+    loop = next((i for i, line in enumerate(lines) if re.match(r"(while|for)\b", line)), None)
+    if loop is None:
+        sys.exit(f"{where}: a ### Table needs a while or for loop in the ### Code, not indented")
+    is_for = lines[loop].startswith("for")
+    rows = []
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != "<level>":
+            return None
+        if event == "line" and frame.f_lineno == loop + 1:
+            values = frame.f_locals
+            rows.append({name: repr(values[name]) for name in names if name in values})
+        return tracer
+
+    sys.settrace(tracer)
+    try:
+        run_code(code)
+    finally:
+        sys.settrace(None)
+    if is_for:
+        rows = rows[1:]   # the first time is before the loop variable has a value
+    for row in rows:
+        missing = [name for name in names if name not in row]
+        if missing:
+            sys.exit(f"{where}: {', '.join(missing)} has no value " +
+                     ("in the first step" if is_for else "before the loop"))
+    if len(rows) > MAX_TRACE_ROWS:
+        sys.exit(f"{where}: the trace table would have {len(rows)} rows (at most {MAX_TRACE_ROWS})")
+    labels = [f"after step {i}" for i in range(1, len(rows) + 1)]
+    if not is_for:
+        labels = ["before the loop", *labels[:-1]]
+    return [{"label": label, "values": [row[name] for name in names]}
+            for label, row in zip(labels, rows)]
 
 
 def predict_answer(expr, space):
@@ -244,6 +303,12 @@ def add_runnable(level, sec):
     level["checks"] = [code_block(c, f"{where}, ### Check") for c in sec.all("Check")]
     if level["type"] == "write" and not level["checks"] and "output" not in level:
         sys.exit(f"{where}: needs a ### Check or an ### Output")
+    # Mistakes that must not pass, for the tests (for a Fill level, completed code)
+    wrong = [code_block(w, f"{where}, ### Wrong") for w in sec.all("Wrong")]
+    if wrong:
+        if level["type"] == "fill" and not level["checks"] and "output" not in level:
+            sys.exit(f"{where}: ### Wrong needs a Fill level with a ### Check or an ### Output")
+        level["wrong"] = wrong
     if sec.one("Files"):
         level["files"] = {
             m.group(1): m.group(3) for m in re.finditer(
@@ -286,6 +351,9 @@ def add_predict(level, sec):
             {"expr": expr, "answer": predict_answer(expr, space)}
             for expr in code_block(sec.one("Items"), sec.where).split("\n") if expr.strip()
         ]
+    elif sec.one("Table"):
+        names = [name.strip() for name in code_block(sec.one("Table"), sec.where).split(",")]
+        level["table"] = {"names": names, "rows": trace_loop(code, names, sec.where)}
     else:
         level["output"] = output.rstrip("\n")
 
@@ -328,6 +396,149 @@ ADD = {"write": add_runnable, "fill": add_fill, "predict": add_predict, "click":
        "choose": add_choose}
 
 
+def parse_terms(text, where):
+    """Read a level's Terms, one "- **term**: meaning" per line.
+
+    Args:
+        text (str): The Terms section.
+        where (str): The level, for error messages.
+
+    Returns:
+        list: One {"term", "meaning"} dictionary per term, with the meaning as plain text.
+    """
+    if "](level:" in text:
+        sys.exit(f"{where}: a term's meaning can't link to a level (it's shown as plain text)")
+    return [{"term": m.group(1), "meaning": m.group(2).strip()}
+            for m in re.finditer(r"^- \*\*(.+?)\*\*:? (.+)$", text, re.M)]
+
+
+BLOCKS = (ast.For, ast.While, ast.If, ast.Try)     # statements that nest
+BRANCHES = (ast.For, ast.While, ast.If, ast.comprehension)
+OPERATIONS = (ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.Call, ast.Subscript,
+              ast.Attribute)   # what a reader has to evaluate
+
+
+def parse_python(code):
+    """Parse code for the difficulty rules.
+
+    Args:
+        code (str): Python code.
+
+    Returns:
+        ast.Module: The parsed code, or None if it isn't complete Python.
+    """
+    try:
+        return ast.parse(code)
+    except SyntaxError:
+        return None
+
+
+def uses(tree, kinds):
+    """Tell whether a parsed program contains any node of the given kinds.
+
+    Args:
+        tree (ast.Module): The parsed program, or None.
+        kinds (tuple): Classes of ast nodes.
+
+    Returns:
+        bool: True if a node of one of those kinds appears anywhere in the program.
+    """
+    return tree is not None and any(isinstance(node, kinds) for node in ast.walk(tree))
+
+
+def nesting(node, depth=0):
+    """Find how deeply loops, ifs, and trys are nested (an elif doesn't count).
+
+    Args:
+        node (ast.AST): The parsed program, or part of it.
+        depth (int): How many blocks enclose the node.
+
+    Returns:
+        int: The deepest nesting in the node (1 for a loop with no block inside it).
+    """
+    deepest = depth
+    for child in ast.iter_child_nodes(node):
+        is_elif = isinstance(node, ast.If) and node.orelse == [child] and isinstance(child, ast.If)
+        deepest = max(deepest, nesting(child, depth + (isinstance(child, BLOCKS) and not is_elif)))
+    return deepest
+
+
+def operations(code):
+    """Count the operators, calls, indexes, and attributes that a reader has to evaluate.
+
+    Args:
+        code (str): Python code.
+
+    Returns:
+        int: How many there are (0 if the code isn't complete Python).
+    """
+    tree = parse_python(code)
+    return sum(isinstance(node, OPERATIONS) for node in ast.walk(tree)) if tree else 0
+
+
+def rate(level):
+    """Rate how hard a level is for a beginner: 0 (beginner) to 3 (expert).
+
+    Reading levels (Choose, Click, Predict, Fill) are beginner or intermediate; only Write levels,
+    where the student writes code of their own, are advanced or expert. See "Difficulty" in
+    docs/levels.md.
+
+    Args:
+        level (dict): The level, with its type's sections added.
+
+    Returns:
+        int: The index of the rating in DIFFICULTY.
+    """
+    kind = level["type"]
+    if kind == "choose":
+        return 0
+    if kind == "click":   # deciding which branch runs, rather than naming parts
+        return int(uses(parse_python(MARK.sub(r"\1", level["code"])), ast.If))
+    if kind == "fill":
+        blanks = level["code"].count(BLANK)
+        loops = uses(parse_python(level["solution"]), (ast.For, ast.While, ast.If))
+        return int(blanks >= 4 or (blanks >= 3 and loops))
+    if kind == "predict":
+        items = level.get("items", [])
+        return int(len(items) >= 7
+                   or any(item["answer"].endswith("Error") for item in items)
+                   or len(level.get("output", "").splitlines()) >= 3
+                   or "table" in level
+                   or uses(parse_python(level["code"]), BRANCHES + (ast.FunctionDef,))
+                   or operations(level["code"]) + sum(operations(i["expr"]) for i in items) >= 13)
+    code = level["solution"]
+    starter = level.get("starter", "")
+    if starter and code.startswith(starter):   # the given def line isn't the student's work
+        code = code[len(starter):]
+    lines = len([line for line in code.split("\n") if line.strip()])
+    size = len(re.sub(r"\s+", " ", code).strip())   # each run of spaces counts as one character
+    tree = parse_python(level["solution"])
+    nested = nesting(tree) >= 2 if tree else False
+    if nested and size >= 115:
+        return 3
+    if nested or lines >= 6:
+        return 2
+    return int(uses(tree, BRANCHES) or lines >= 4 or size >= 60)
+
+
+def difficulty(level, setting, where):
+    """Rate a level, unless its difficulty: setting gives the rating.
+
+    Args:
+        level (dict): The level, with its type's sections added.
+        setting (str): The level's difficulty: setting, or None.
+        where (str): Description of the level, for error messages.
+
+    Returns:
+        int: The index of the rating in DIFFICULTY.
+    """
+    if setting is None:
+        return rate(level)
+    if setting not in DIFFICULTY:
+        sys.exit(f"{where}: difficulty must be one of {', '.join(DIFFICULTY)}")
+    return DIFFICULTY.index(setting)
+
+
 def parse_level(text, where):
     """Turn one "## Title" section into the dictionary the app uses.
 
@@ -363,11 +574,9 @@ def parse_level(text, where):
             sys.exit(f"{where}: missing ### {name}")
         level[name.lower()] = to_html(sec.one(name))
     if sec.one("Terms"):
-        level["terms"] = [
-            {"term": m.group(1), "meaning": m.group(2).strip()}
-            for m in re.finditer(r"^- \*\*(.+?)\*\*:? (.+)$", sec.one("Terms"), re.M)
-        ]
+        level["terms"] = parse_terms(sec.one("Terms"), where)
     ADD[kind](level, sec)
+    level["difficulty"] = difficulty(level, meta.get("difficulty"), where)
     return level
 
 
@@ -417,6 +626,61 @@ def load_chapters():
     return chapters
 
 
+def level_places(chapters):
+    """Map every level id, including former ids, to its current id and a tooltip for links to it.
+
+    Args:
+        chapters (list): The chapters from parse_chapter.
+
+    Returns:
+        dict: (id, "Chapter N: Title") for each id.
+    """
+    where = {}
+    for number, chapter in enumerate(chapters, 1):
+        for level in chapter["levels"]:
+            for level_id in [level["id"], *level.get("formerly", [])]:
+                where[level_id] = (level["id"], f"Chapter {number}: {level['title']}")
+    return where
+
+
+def resolve_links(value, where, place):
+    """Point the [text](level:id) links in HTML (or a list or dictionary of it) at their levels.
+
+    Args:
+        value (object): A string of HTML, or a list or dictionary holding them.
+        where (dict): From level_places.
+        place (str): Where the value came from, for error messages.
+
+    Returns:
+        object: The value with each link resolved.
+    """
+    def link(match):
+        if match.group(1) not in where:
+            sys.exit(f"{place}: there is no level {match.group(1)} to link to")
+        level_id, tip = where[match.group(1)]
+        return f'<a class="level-link" href="#/level/{level_id}" title="{html.escape(tip)}">'
+
+    if isinstance(value, str):
+        return LEVEL_LINK.sub(link, value)
+    if isinstance(value, list):
+        return [resolve_links(v, where, place) for v in value]
+    if isinstance(value, dict):
+        return {k: resolve_links(v, where, place) for k, v in value.items()}
+    return value
+
+
+def link_levels(chapters):
+    """Resolve the links between levels, with each one's chapter and title as a tooltip.
+
+    Args:
+        chapters (list): The chapters from parse_chapter, changed in place.
+    """
+    where = level_places(chapters)
+    for chapter in chapters:
+        chapter["intro"] = resolve_links(chapter.get("intro", ""), where, chapter["title"])
+        chapter["levels"] = [resolve_links(lv, where, lv["id"]) for lv in chapter["levels"]]
+
+
 def read_released():
     """Read levels/released.txt: one id per line, followed by "retired" if it was removed.
 
@@ -448,21 +712,80 @@ def missing_released(chapters, released):
     return [i for i, retired in released.items() if not retired and i not in known]
 
 
-def stamp_index():
-    """Add a hash of each file to its link in index.html, so browsers notice when it changes."""
-    with open(INDEX, encoding="utf-8") as file:
-        html = file.read()
+def stamped(page):
+    """Add a hash of each file to its link in a page, so browsers notice when the file changes.
+
+    Args:
+        page (str): The HTML of index.html.
+
+    Returns:
+        str: The HTML, with each link ending in ?v= and the file's current hash.
+    """
     for name in ("style.css", "levels.js", "python.js", "app.js"):
         with open(os.path.join(HERE, name), "rb") as file:
             digest = hashlib.sha256(file.read()).hexdigest()[:8]
-        html = re.sub(rf'"{re.escape(name)}(\?v=\w+)?"', f'"{name}?v={digest}"', html)
+        page = re.sub(rf'"{re.escape(name)}(\?v=\w+)?"', f'"{name}?v={digest}"', page)
+    return page
+
+
+def stamp_index():
+    """Update the hashes in index.html's links."""
+    with open(INDEX, encoding="utf-8") as file:
+        page = file.read()
     with open(INDEX, "w", encoding="utf-8") as file:
-        file.write(html)
+        file.write(stamped(page))
+
+
+def grader_outline(chapters):
+    """List what the autograder needs to know about each level, which is all it knows about them.
+
+    Args:
+        chapters (list): The chapters from parse_chapter.
+
+    Returns:
+        list: One dictionary per level, in order.
+    """
+    outline = []
+    for chapter in chapters:
+        for level in chapter["levels"]:
+            entry = {"id": level["id"], "title": level["title"], "chapter": chapter["title"],
+                     "week": int(chapter["week"]), "type": level["type"]}
+            if level["type"] == "write" and level["starter"]:
+                # not typed by the student, for the typing-speed check
+                entry["starter"] = level["starter"]
+            if "formerly" in level:
+                entry["formerly"] = level["formerly"]
+            outline.append(entry)
+    return outline
+
+
+def read_changelog(path=CHANGELOG):
+    """Read the changelog for the app's "What's new" page.
+
+    Args:
+        path (str): The changelog, in the format of Keep a Changelog.
+
+    Returns:
+        tuple: The current version (the newest release), and the releases as HTML, newest first,
+            without the title, the introduction, or the Unreleased section.
+    """
+    with open(path, encoding="utf-8") as file:
+        text = file.read()
+    releases = list(RELEASE.finditer(text))
+    if not releases:
+        sys.exit(f"{path}: no release headings like ## [1.4.0] - 2026-11-07")
+    versions = [tuple(map(int, m.group(1).split("."))) for m in releases]
+    if versions != sorted(versions, reverse=True) or len(set(versions)) < len(versions):
+        sys.exit(f"{path}: the releases must go from newest to oldest")
+    body = RELEASE.sub(lambda m: f"## {m.group(1)} · {MONTHS[int(m.group(3)) - 1]} "
+                                 f"{int(m.group(4))}, {m.group(2)}", text[releases[0].start():])
+    return releases[0].group(1), to_html(body)
 
 
 def main():
     """Write levels.js and the autograder's list of levels, and record any new level ids."""
     chapters = load_chapters()
+    link_levels(chapters)
     released = read_released()
     missing = missing_released(chapters, released)
     if missing:
@@ -474,22 +797,18 @@ def main():
         with open(RELEASED, "a", encoding="utf-8") as file:
             file.write("".join(f"{level_id}\n" for level_id in new))
 
+    outline = grader_outline(chapters)
+    # The version comes from that list only, so it changes (and the autograder needs rebuilding)
+    # when the levels that are scored change, but not for a lesson, hint, solution, or check
+    version = hashlib.sha256(json.dumps(outline, ensure_ascii=False).encode()).hexdigest()[:8]
     data = json.dumps(chapters, indent=1, ensure_ascii=False)
-    version = hashlib.sha256(data.encode()).hexdigest()[:8]   # changes whenever any level does
+    app_version, changes = read_changelog()   # first, so a bad changelog leaves levels.js whole
     with open(OUTPUT, "w", encoding="utf-8") as file:
-        file.write("// Generated by build.py from the files in levels/. Do not edit.\n")
+        file.write("// Generated by build.py from levels/ and CHANGELOG.md. Do not edit.\n")
         file.write(f'const LEVELS_VERSION = "{version}";\n')
+        file.write(f'const APP_VERSION = "{app_version}";\n')
+        file.write(f"const CHANGELOG = {json.dumps(changes, ensure_ascii=False)};\n")
         file.write(f"const CHAPTERS = {data};\n")
-    outline = []
-    for chapter in chapters:
-        for level in chapter["levels"]:
-            entry = {"id": level["id"], "title": level["title"], "chapter": chapter["title"],
-                     "week": int(chapter["week"]), "type": level["type"]}
-            if level["type"] == "write" and level["starter"]:
-                entry["starter"] = level["starter"]   # not typed by the student, for the typing-speed check
-            if "formerly" in level:
-                entry["formerly"] = level["formerly"]
-            outline.append(entry)
     with open(GRADER, "w", encoding="utf-8") as file:
         json.dump({"version": version, "levels": outline}, file, indent=1, ensure_ascii=False)
         file.write("\n")

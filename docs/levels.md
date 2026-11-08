@@ -60,21 +60,63 @@ on `type`:
 
 | `type` | Sections | How it is checked |
 | --- | --- | --- |
-| `write` | `Solution`, and `Check` and/or `Output`; optional `Given`, `Starter`, `Input`, `Files` | The student's code runs after `Given` (with `Input` fed to `input()`); its output must match `Output`, and each `Check` must pass. |
-| `fill` | `Code` with `___` blanks, `Solution` (the completed code); optional `Given`, `Files`, `Check`/`Output` | With checks, the completed code is run like a Write level. Without them, each blank must match the solution (ignoring spaces and quote style). Outside the blanks, `Solution` must match `Code` except in runs of spaces, so comments can line up in both, even though the app draws each blank wider than `___`. |
-| `predict` | `Code`, and optionally `Items` (one expression per line) | With `Items`, the student types each expression's value (its `repr`, or the name of the error it raises). Without, they type what `Code` prints; if that includes a tab, a **Copy a tab** button lets them paste one. |
+| `write` | `Solution`, and `Check` and/or `Output`; optional `Given`, `Starter`, `Input`, `Files`, `Wrong` | The student's code runs after `Given` (with `Input` fed to `input()`); its output must match `Output`, and each `Check` must pass. |
+| `fill` | `Code` with `___` blanks, `Solution` (the completed code); optional `Given`, `Files`, `Check`/`Output`, `Wrong` | With checks, the completed code is run like a Write level. Without them, each blank must match the solution (ignoring spaces and quote style). Outside the blanks, `Solution` must match `Code` except in runs of spaces, so comments can line up in both, even though the app draws each blank wider than `___`. |
+| `predict` | `Code`, and optionally `Items` (one expression per line) or `Table` (variable names, separated by commas) | With `Items`, the student types each expression's value (its `repr`, or the name of the error it raises). With `Table`, they fill in a trace table of those variables, with a row for each step of the first loop in `Code` that isn't indented: for a `while` loop, a row before the loop and one after each step; for a `for` loop, one after each step, since the loop variable has no value before it. The first row is filled in as a model, and there are at most 8 rows. `build.py` traces the code in real Python for the answers. Without either, they type what `Code` prints; if that includes a tab, a **Copy a tab** button lets them paste one. |
 | `click` | `Code` with `{{text|n}}` marks, and one `Step` per question | Step *n*'s answer is every mark whose list includes *n* (`{{x|1,3}}`). Mark distractors with `0`; only marked text is clickable. |
 | `choose` | One `Question` each, ending in `- [x]` / `- [ ]` options | Exactly one `[x]` per question. |
 
 Settings: `lines: 1` makes a one-line editor where Enter checks; `require:` and `forbid:` list things the
 code must or must not use (a word such as `for` matches whole words outside strings and comments; anything
-else, such as `.2f`, matches as text; `f"|f'` means either one).
+else, such as `.2f`, matches as text; `f"|f'` means either one). `difficulty:` overrides the level's rating (see
+[Difficulty](#difficulty)).
+
+Every Write and Fill level also rejects an if statement that only returns `True` or `False`, followed by a
+return of the other (in an `else` or right after the `if`), and `return True if ... else False`; the
+student is asked to return the condition itself. An `if` inside a loop is left to the level's checks,
+since there the usual mistake is returning `False` before the loop is done, which "return the condition"
+wouldn't fix.
+
+`### Wrong` (as many as needed) holds a likely mistake that the level's checks must catch, as code (a Fill
+level's is completed code, like its `Solution`, and the level must have a `Check` or `Output`). The app
+never uses it; `test_levels.py` checks that each one fails, in real Python and in Skulpt, so a check that would catch the mistake can't
+be removed by accident. Use it where one check, or the data in one, is what catches the mistake (Ex:
+`t <= 0` for `t < 0` is caught only by a list with a `0` in it). Leave out a mistake that every check
+catches (such as one that raises an error on any input), and what `require`, `forbid`, or the rule about
+returning `True` or `False` already reject. Every level also gets a generic wrong answer in
+`check_browser.mjs`.
 
 `### Files` lists files for the level, each as a `` `name`: `` line followed by a code block; they are
 shown to the student above the editor, and the code can read and write them.
 
 Predict answers are compared after removing spaces outside of quotes and treating `"..."` like `'...'`.
 A type may be typed as `int` instead of `<class 'int'>`, and a set or dictionary may be typed in any order.
+Printed output must match exactly. When the only difference is strings typed in double quotes on a line
+where Python printed a list, dictionary, set, or tuple, the feedback says that Python prints them in single
+quotes, instead of just which line is wrong.
+
+## Difficulty
+
+Each level shows a rating after its title, with the symbols of ski trails: 🟢 Beginner, 🟦 Intermediate,
+◆ Advanced, and ◆◆ Expert. `build.py` rates every level by these rules, from what the student has to read,
+evaluate, or write:
+
+| Type | Intermediate if... |
+| --- | --- |
+| Choose | never |
+| Click | the code has an `if` (a step asks which branch runs or which test fails) |
+| Fill | it has 4 or more blanks, or 3 in code with a loop or `if` |
+| Predict | it has 7 or more expressions, an answer that is an error, 3 or more lines of output, or a trace table; its code has a loop, `if`, function, or comprehension; or its code and expressions have 13 or more operators, calls, indexes, and attributes |
+| Write | the solution has a loop, `if`, or comprehension, 4 or more lines, or 60 or more characters |
+
+Only Write levels go higher, since writing the code is what makes a level hard: Advanced with nested
+blocks (a loop, `if`, or `try` inside another one, not counting an `elif` or a `with`) or 6 or more lines, and
+Expert with nested blocks and 115 or more characters. Lines and characters don't count a `### Starter`
+line, and a run of spaces counts as one character. Most levels should be Beginner or Intermediate.
+
+Where the rules miss what makes a level hard for a beginner, set the rating with `difficulty:` and one of
+`beginner`, `intermediate`, `advanced`, or `expert` (Ex: `boolean-expressions`, whose string comparisons
+surprise beginners). The rating doesn't affect scoring.
 
 ## Checks
 
@@ -94,8 +136,9 @@ expect("odds when nums is [2, 4]", odds, [])
 ```
 
 After changing levels, run `python build.py` and `pytest`; for a new kind of level or a change to
-`app.js`, also run `node check_browser.mjs`. Then rebuild the autograder (see
-[grading.md](grading.md#gradescope)); `pytest` fails until you do.
+`app.js`, also run `node check_browser.mjs`. If a level was added, removed, renamed, or moved, or its
+title or starter code changed, also rebuild the autograder (see [grading.md](grading.md#gradescope));
+`pytest` fails until you do.
 
 ## Writing good levels
 
@@ -122,6 +165,12 @@ Check every new or changed level against these rules before you build it:
   full table of precedence, or every string method). Put the link on words already in the sentence
   (a bold term can be one), and use `https://docs.python.org/3/` URLs, which always show the current version.
   `build.py` makes every link to another site open in a new tab, and the app marks it with ↗.
+- **Link to earlier levels** where a lesson builds on one, so a student can go back and review it:
+  `[round-off error](level:float-roundoff)`. Use the level's id, which doesn't change when levels move.
+  `build.py` makes it a link with the level's chapter and title as a tooltip, and stops if the id doesn't
+  exist. Links work anywhere but in Terms, whose meanings are plain text. Put the link on words already
+  in the sentence, as with the documentation, and say what the earlier level was about, since the app
+  doesn't show level numbers.
 - **Values in code font.** Write a Python value as code: the value of a condition is `True` or `False`
   (not "true" or "false"), and an index is `0`, not 0 or *0*. Ordinary counts and amounts can stay plain
   (Ex: "start the total at 0").
@@ -136,9 +185,11 @@ Check every new or changed level against these rules before you build it:
   list item (Ex: `**Before it runs:**`) or a button's name. Use italics to emphasize anything else (Ex: "runs
   only the *first* branch"), including a term from an earlier level. A Click level's steps use only italics,
   since the current step is already shown in bold.
-- **Keep the typing short,** especially for students on phones. Keep a Write level to about 150
-  characters and 8 lines of solution, a Predict level to about 50 characters of answers, and a Choose
-  level to 3–5 questions. When a long `def` line isn't the point of a level, give it as `### Starter`.
+- **Keep the typing short,** especially for students on phones. Keep a Write level to about 150 characters
+  and 8 lines of solution, a Predict level to about 50 characters of answers, and a Choose level to 3–5
+  questions. Give a Write level's `def` line as `### Starter` (with type hints from Week 7 on), so the
+  student can focus on the body, and the type hints show what the task asks for, unless writing the `def`
+  line is the skill (`def-double`, `hints-is-teen`, `count-negatives`, and `test-function`).
 - **Mind the order.** A level may use only what the levels before it teach, as well as the idioms of its
   week (see the next section).
 
@@ -153,7 +204,7 @@ Levels should use the idioms students saw in class, up to the week of their chap
   dictionary wait for Week 11. Sets use only `set()`, `add`, `in`, and `len`.
 - Files are opened in a `with` statement as `file` (never `f`), without `encoding=`.
 - From Week 7, functions have type hints (`int`, `float`, `str`, `bool`, `None`, `list[int]`,
-  `dict[str, int]`, `set[str]`, `tuple`); variables don't. Chapters 1–8 use no type hints.
+  `tuple[str, int]`, `str | None`, and from Week 8 `dict[str, int]`); variables don't. Chapters 1–8 use no type hints.
 - Tests use `assert f(x) == expected`, `assert f(x)`, and `assert not f(x)`, never `== True`.
 
 Checks themselves may use anything, since students never see them.
@@ -171,6 +222,9 @@ Saved progress and progress files refer to levels by id, so once students have s
   records of it are ignored. Unless it was merged into another level, move its Markdown to [archive.md](archive.md).
   [TODO.md](../TODO.md#topics-to-cut) lists the topics to cut when a new level needs room.
 - **Adding a level** needs nothing special, but it slightly lowers everyone's score until they finish it.
+
+A change that students would notice (a new, retired, or reordered level, or a lesson rewritten) also gets a
+line under `[Unreleased]` in [CHANGELOG.md](../CHANGELOG.md#unreleased).
 
 `levels/released.txt` lists every level id that `build.py` has ever built, and only grows. The build (and
 `pytest`) fails if one of those ids disappears without a `formerly:` or `retired`. A level that was never

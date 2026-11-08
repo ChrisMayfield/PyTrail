@@ -67,6 +67,47 @@ Check results with assert.
 - **test**: a function of asserts that checks another function's results.
 - **expected value**: the correct answer, worked out by hand, that a test compares against.
 
+## Which tests fail?
+id: failing-asserts
+type: click
+
+A failing test means the function has a bug, as long as the expected value is right.
+To decide whether an assert passes, trace the call by hand and compare the result with the expected value.
+
+### Task
+This function has a bug: its `return` is indented too far, so it is inside the loop.
+
+### Code
+```python
+def count_evens(nums: list[int]) -> int:
+    count = 0
+    for n in nums:
+        if n % 2 == 0:
+            count += 1
+        return count
+
+
+{{assert count_evens([]) == 0|1}}
+{{assert count_evens([2]) == 1|0}}
+{{assert count_evens([1, 2]) == 1|1}}
+{{assert count_evens([3]) == 0|0}}
+{{assert count_evens([4, 6]) == 2|1}}
+```
+
+### Step
+Click every assert that *fails*.
+
+### Hint
+The function returns at the end of the first time through the loop. If the loop never runs, the function reaches its end without a return. What does a function return then?
+
+### Toolbox
+```python
+for n in nums:
+    ...
+return count      # after the loop
+```
+Trace each test by hand.
+
 ## Write an assert
 id: write-assert
 type: write
@@ -77,7 +118,7 @@ Then write that as an assert, with the call on the left of `==` and the expected
 
 Don't run the function to find the expected value: a test that copies the function's answer can't catch its bugs.
 
-A function that returns a `float` can be off by a tiny round-off error, so don't compare its result with `==` alone.
+A function that returns a `float` can be off by a tiny [round-off error](level:float-roundoff), so don't compare its result with `==` alone.
 Instead, import `approx` from `pytest`, and compare with it, which allows a tiny difference:
 
 ```python
@@ -172,6 +213,14 @@ else:
     raise AssertionError("Your asserts pass when average(0.1, 0.2) is wrong. Check that call, as the task says.")
 ```
 
+### Wrong
+```python
+from pytest import approx
+
+assert double(5) == 10
+assert average(0.1, 0.2) == approx(0.15)
+```
+
 ### Hint
 Start with `from pytest import approx`. For the second check of `double`, pick another input and work out the answer by hand. Then put `approx(...)` around the expected average.
 
@@ -183,47 +232,6 @@ assert double(5) == 10
 assert ratio(1, 3) == approx(0.3333333)
 ```
 Assert that a call returns the expected value, or close to it for a float.
-
-## Which tests fail?
-id: failing-asserts
-type: click
-
-A failing test means the function has a bug, as long as the expected value is right.
-To decide whether an assert passes, trace the call by hand and compare the result with the expected value.
-
-### Task
-This function has a bug: its `return` is indented too far, so it is inside the loop.
-
-### Code
-```python
-def count_evens(nums: list[int]) -> int:
-    count = 0
-    for n in nums:
-        if n % 2 == 0:
-            count += 1
-        return count
-
-
-{{assert count_evens([]) == 0|1}}
-{{assert count_evens([2]) == 1|0}}
-{{assert count_evens([1, 2]) == 1|1}}
-{{assert count_evens([3]) == 0|0}}
-{{assert count_evens([4, 6]) == 2|1}}
-```
-
-### Step
-Click every assert that *fails*.
-
-### Hint
-The function returns at the end of the first time through the loop. If the loop never runs, the function reaches its end without a return. What does a function return then?
-
-### Toolbox
-```python
-for n in nums:
-    ...
-return count      # after the loop
-```
-Trace each test by hand.
 
 ## Reach every line
 id: reach-this-line
@@ -334,6 +342,11 @@ except AssertionError:
     pass
 else:
     raise AssertionError("Your asserts should catch a count_evens that counts every number. Did you test a list with no even numbers?")
+```
+
+### Wrong
+```python
+assert count_evens([2, 4]) == 2
 ```
 
 ### Hint
@@ -492,6 +505,13 @@ except AssertionError:
     pass
 else:
     raise AssertionError("Your test should catch a count_long that counts every word. Did you test a list with no long words?")
+```
+
+### Wrong
+```python
+def test_count_long() -> None:
+    assert count_long([], 3) == 0
+    assert count_long(["hi", "tree", "apple"], 3) == 2
 ```
 
 ### Hint

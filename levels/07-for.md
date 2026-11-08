@@ -161,6 +161,14 @@ nums = [3]
 expect("largest when nums is [3]", largest, 3)
 ```
 
+### Wrong
+```python
+largest = 0
+for n in nums:
+    if n > largest:
+        largest = n
+```
+
 ### Hint
 Start with the first element as the largest so far. In the loop, replace it whenever an element is bigger.
 
@@ -451,6 +459,7 @@ Loop over the indexes and elements together.
 ## The first time
 id: first-time
 type: fill
+difficulty: intermediate
 
 Sometimes a loop has to go through every element, but also remember *when* something first happened.
 Start a variable at a value that can't be a real answer, such as `-1`, and change it only the first time.
@@ -559,6 +568,13 @@ names = ["Bo", "Cy"]
 scores = [50, 100]
 ...
 expect("the output for scores [50, 100]", printed(), "Cy\n")
+```
+
+### Wrong
+```python
+for i in range(len(names)):
+    if scores[i] > 70:
+        print(names[i])
 ```
 
 ### Hint

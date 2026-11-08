@@ -58,9 +58,6 @@ def area(width: int) -> int:    # def is a keyword; width is a parameter
 ```
 Name the parts of a module.
 
-### Terms
-- **keyword**: a word that Python reserves for its own use, such as `def`, `if`, or `return`.
-
 ## Values and errors
 id: review-values
 type: predict
@@ -109,6 +106,11 @@ These last levels have no lesson. Each is a short exam-style problem, and choosi
 ### Task
 Without using the `title` or `capitalize` methods, write a function named `capitalize_words` that takes a string of words separated by spaces and returns a string of the same words, separated by single spaces, with the first letter of each word in uppercase and the rest unchanged.
 
+### Starter
+```python
+def capitalize_words(text: str) -> str:
+```
+
 ### Solution
 ```python
 def capitalize_words(text: str) -> str:
@@ -124,6 +126,15 @@ expect('capitalize_words("hello world")', capitalize_words("hello world"), "Hell
 expect('capitalize_words("go  JMU dukes")', capitalize_words("go  JMU dukes"), "Go JMU Dukes")
 expect('capitalize_words("a")', capitalize_words("a"), "A")
 expect('capitalize_words("")', capitalize_words(""), "")
+```
+
+### Wrong
+```python
+def capitalize_words(text: str) -> str:
+    words = []
+    for word in text.split(" "):
+        words.append(word[0].upper() + word[1:])
+    return " ".join(words)
 ```
 
 ### Hint
@@ -144,6 +155,11 @@ These last levels have no lesson. Each is a short exam-style problem, and choosi
 ### Task
 Write a function named `unique` that takes a list of strings and returns a new list with the duplicates removed, keeping the first copy of each string in its original position.
 
+### Starter
+```python
+def unique(items: list[str]) -> list[str]:
+```
+
 ### Solution
 ```python
 def unique(items: list[str]) -> list[str]:
@@ -161,6 +177,17 @@ def unique(items: list[str]) -> list[str]:
 expect('unique(["b", "a", "b", "c", "a"])', unique(["b", "a", "b", "c", "a"]), ["b", "a", "c"])
 expect('unique(["x", "x", "x"])', unique(["x", "x", "x"]), ["x"])
 expect("unique([])", unique([]), [])
+```
+
+### Wrong
+```python
+def unique(items: list[str]) -> list[str]:
+    seen = set()
+    result = []
+    for item in items:
+        if item not in seen:
+            result.append(item)
+    return result
 ```
 
 ### Hint
@@ -183,6 +210,11 @@ These last levels have no lesson. Each is a short exam-style problem, and choosi
 ### Task
 Write a function named `days_to_goal` that takes a list of daily step counts and a goal, and returns how many days it takes for the running total to reach at least the goal. If the total never reaches the goal, return `-1`.
 
+### Starter
+```python
+def days_to_goal(steps: list[int], goal: int) -> int:
+```
+
 ### Solution
 ```python
 def days_to_goal(steps: list[int], goal: int) -> int:
@@ -200,6 +232,17 @@ expect("days_to_goal([3000, 5000, 4000], 8000)", days_to_goal([3000, 5000, 4000]
 expect("days_to_goal([3000, 5000, 4000], 3000)", days_to_goal([3000, 5000, 4000], 3000), 1)
 expect("days_to_goal([3000, 5000, 4000], 20000)", days_to_goal([3000, 5000, 4000], 20000), -1)
 expect("days_to_goal([], 1)", days_to_goal([], 1), -1)
+```
+
+### Wrong
+```python
+def days_to_goal(steps: list[int], goal: int) -> int:
+    total = 0
+    for day in range(len(steps)):
+        total += steps[day]
+        if total >= goal:
+            return day
+    return -1
 ```
 
 ### Hint
@@ -232,6 +275,11 @@ The rain in Spain
 falls mainly on the plain
 ```
 
+### Starter
+```python
+def word_counts(path: str) -> dict[str, int]:
+```
+
 ### Solution
 ```python
 def word_counts(path: str) -> dict[str, int]:
@@ -246,6 +294,17 @@ def word_counts(path: str) -> dict[str, int]:
 ### Check
 ```python
 expect('word_counts("poem.txt")', word_counts("poem.txt"), {"the": 2, "rain": 1, "in": 1, "spain": 1, "falls": 1, "mainly": 1, "on": 1, "plain": 1})
+```
+
+### Wrong
+```python
+def word_counts(path: str) -> dict[str, int]:
+    counts = {}
+    with open(path) as file:
+        for line in file:
+            for word in line.split():
+                counts[word] = counts.get(word, 0) + 1
+    return counts
 ```
 
 ### Hint
@@ -267,6 +326,11 @@ These last levels have no lesson. Each is a short exam-style problem, and choosi
 ### Task
 Write a function named `busiest_day` that takes a list of records like `{"day": "Mon", "visits": 12}` (at least one) and returns the `"day"` with the most visits. If there is a tie, return the earliest one in the list.
 
+### Starter
+```python
+def busiest_day(records: list[dict]) -> str:
+```
+
 ### Solution
 ```python
 def busiest_day(records: list[dict]) -> str:
@@ -282,6 +346,16 @@ def busiest_day(records: list[dict]) -> str:
 week = [{"day": "Mon", "visits": 12}, {"day": "Tue", "visits": 30}, {"day": "Wed", "visits": 30}]
 expect("busiest_day(week)", busiest_day(week), "Tue")
 expect('busiest_day([{"day": "Sun", "visits": 0}])', busiest_day([{"day": "Sun", "visits": 0}]), "Sun")
+```
+
+### Wrong
+```python
+def busiest_day(records: list[dict]) -> str:
+    best = records[0]
+    for record in records:
+        if record["visits"] >= best["visits"]:
+            best = record
+    return best["day"]
 ```
 
 ### Hint

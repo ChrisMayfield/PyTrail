@@ -44,10 +44,10 @@ def same_email(email):
         email (object): An email address, or something missing.
 
     Returns:
-        str: The address in lowercase, with @jmu.edu treated as @dukes.jmu.edu.
+        str: The address, trimmed and in lowercase. @jmu.edu and @dukes.jmu.edu stay
+        different, since faculty have one and students the other.
     """
-    email = str(email or "").strip().lower()
-    return email[:-len("@jmu.edu")] + "@dukes.jmu.edu" if email.endswith("@jmu.edu") else email
+    return str(email or "").strip().lower()
 
 
 def submitter_email():
@@ -137,7 +137,6 @@ def achievement(data, levels):
     Returns:
         tuple: The score out of len(levels), and feedback to show.
     """
-    credit = 0
     solved = shown = 0
     chapters = {}
     for level, record in records(data, levels):
@@ -146,13 +145,11 @@ def achievement(data, levels):
         done[1] += 1
         if result == "solved":
             solved += 1
-            credit += 1
             done[0] += 1
         elif result == "shown":
             shown += 1
-            credit += SHOWN_CREDIT
             done[0] += 1
-    score = round(credit, 2)
+    score = round(solved + shown * SHOWN_CREDIT, 2)
     weeks = sorted({level["week"] for level in levels})
     lines = [f"This assignment counts the {len(levels)} levels from Weeks {weeks[0]}–{weeks[-1]}.",
              f"Solved {solved} of {len(levels)} levels, and finished {shown} more with Show me "
@@ -234,17 +231,29 @@ def concerns(data, levels, submitter):
 
     fast, pasted = typed_too_fast(data, levels), pasted_answers(data, levels)
     if fast:
-        found.append(f"{fast} finished {'level was' if fast == 1 else 'levels were'} answered faster than "
+        found.append(f"{fast} finished {were(fast)} answered faster than "
                      f"{TYPED_PER_SEC} characters per second of active time.")
     if pasted:
-        found.append(f"{pasted} finished {'level was' if pasted == 1 else 'levels were'} answered "
+        found.append(f"{pasted} finished {were(pasted)} answered "
                      f"mostly by pasting.")
     found += loaded_from_others(data, levels, email)
     found += finished_under_other_emails(data, levels, email)
     count = out_of_order(data, levels)
     if count:
-        found.append(f"{count} levels have times that are out of order.")
+        found.append(f"{count} {'level has' if count == 1 else 'levels have'} times that are out of order.")
     return found
+
+
+def were(n):
+    """Choose the words that follow a count of levels.
+
+    Args:
+        n (int): How many levels.
+
+    Returns:
+        str: "level was" or "levels were".
+    """
+    return "level was" if n == 1 else "levels were"
 
 
 def nonblank(text):
@@ -367,7 +376,7 @@ def loaded_from_others(data, levels, email):
             source = same_email(loads[index].get("email"))
             if source != email:
                 counts[source] = counts.get(source, 0) + 1
-    return [f"{n} {'level was' if n == 1 else 'levels were'} loaded from a file "
+    return [f"{n} {were(n)} loaded from a file "
             + (f"belonging to {source}." if source else "with no email.")
             for source, n in counts.items()]
 
@@ -400,7 +409,7 @@ def finished_under_other_emails(data, levels, email):
                 then = same_email(change.get("email"))
         if then and then != email:
             counts[then] = counts.get(then, 0) + 1
-    return [f"{n} {'level was' if n == 1 else 'levels were'} finished while the email was {other}."
+    return [f"{n} {were(n)} finished while the email was {other}."
             for other, n in counts.items()]
 
 

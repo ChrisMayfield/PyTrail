@@ -13,7 +13,7 @@ type: predict
 A string is a *sequence* of characters, so a for loop can go through it just like a list.
 Each time through the loop, the loop variable is the next **character**, which is itself a string of length 1.
 
-String methods such as `isalpha()` (is it a letter?) and `isspace()` (is it a space?) answer questions about a character.
+A string method can answer a question about a character: `isalpha()` tells whether it is a letter.
 
 ### Task
 What does this program print?
@@ -85,6 +85,11 @@ Combine it with a counter to count characters that pass a test.
 ### Task
 Write a function named `count_vowels` that takes a string and returns how many of its characters are vowels (`a`, `e`, `i`, `o`, `u`, in lowercase or uppercase). Use a for loop.
 
+### Starter
+```python
+def count_vowels(text: str) -> int:
+```
+
 ### Solution
 ```python
 def count_vowels(text: str) -> int:
@@ -101,6 +106,16 @@ expect('count_vowels("banana")', count_vowels("banana"), 3)
 expect('count_vowels("AEIOU")', count_vowels("AEIOU"), 5)
 expect('count_vowels("rhythm")', count_vowels("rhythm"), 0)
 expect('count_vowels("")', count_vowels(""), 0)
+```
+
+### Wrong
+```python
+def count_vowels(text: str) -> int:
+    count = 0
+    for ch in text:
+        if ch in "aeiou":
+            count += 1
+    return count
 ```
 
 ### Hint
@@ -127,11 +142,17 @@ Functions can call other functions.
 Splitting a problem into small **helper functions**, each with one job, makes each piece easy to write and test, and lets you reuse a piece instead of repeating code.
 Working this way is called **decomposition**.
 
-Here `is_vowel` does one small job, so a function that works with whole words can just call it:
+Here `is_leap` does one small job, so another function can call it instead of repeating the rule for leap years:
 
 ```python
-def is_vowel(ch: str) -> bool:
-    return ch.lower() in "aeiou"
+def is_leap(year: int) -> bool:
+    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+
+
+def days_in_year(year: int) -> int:
+    if is_leap(year):
+        return 366
+    return 365
 ```
 
 ### Task
@@ -170,6 +191,16 @@ expect('count_vowel_words(["Ice"])', count_vowel_words(["Ice"]), 1)
 expect("count_vowel_words([])", count_vowel_words([]), 0)
 ```
 
+### Wrong
+```python
+def count_vowel_words(words: list[str]) -> int:
+    count = 0
+    for word in words:
+        if is_vowel(word):
+            count += 1
+    return count
+```
+
 ### Hint
 Which function checks one character? Which character of `word` should it check?
 
@@ -205,6 +236,11 @@ A common bug is to put `return False` in an `else` inside the loop, which gives 
 ### Task
 Write a function named `has_digit` that takes a string and returns `True` if any of its characters is a digit, and `False` otherwise. Use a for loop and the string method `isdigit()`.
 
+### Starter
+```python
+def has_digit(text: str) -> bool:
+```
+
 ### Solution
 ```python
 def has_digit(text: str) -> bool:
@@ -220,6 +256,15 @@ expect('has_digit("abc1")', has_digit("abc1"), True)
 expect('has_digit("7up")', has_digit("7up"), True)
 expect('has_digit("abc")', has_digit("abc"), False)
 expect('has_digit("")', has_digit(""), False)
+```
+
+### Wrong
+```python
+def has_digit(text: str) -> bool:
+    for ch in text:
+        if ch.isdigit():
+            return True
+        return False
 ```
 
 ### Hint
@@ -288,6 +333,16 @@ text = "x026"
 expect("all_digits when text is \"x026\"", all_digits, False)
 ```
 
+### Wrong
+```python
+all_digits = True
+for ch in text:
+    if not ch.isdigit():
+        all_digits = False
+    else:
+        all_digits = True
+```
+
 ### Hint
 Before the loop, assume every character is a digit. Which test finds a character that isn't one?
 
@@ -345,6 +400,15 @@ expect('reverse("a")', reverse("a"), "a")
 expect('reverse("")', reverse(""), "")
 ```
 
+### Wrong
+```python
+def reverse(word: str) -> str:
+    result = ""
+    for ch in word:
+        result = result + ch
+    return result
+```
+
 ### Hint
 The result starts as an empty string. To reverse, which goes first: the new character, or what you have so far?
 
@@ -373,6 +437,11 @@ The same idea works for the characters of a string.
 
 ### Task
 Write a function named `count_doubles` that takes a string and returns how many times a character is followed by the same character. For example, `"bookkeeper"` has `oo`, `kk`, and `ee`, so the function returns `3`.
+
+### Starter
+```python
+def count_doubles(word: str) -> int:
+```
 
 ### Solution
 ```python
@@ -404,42 +473,63 @@ for i in range(len(word) - 1):
 ```
 Compare each element with the next one.
 
-## Remove the vowels
-id: remove-vowels
+## Letters as numbers
+id: letter-codes
 type: write
-require: for
+require: ord, chr
 
-This level puts together two earlier ideas: test each character, and build a new string from the ones you keep.
+Every character is stored as a number, its **character code**.
+`ord(ch)` returns the code of the character `ch`, and `chr(code)` returns the character with that code: `ord("A")` is `65`, and `chr(66)` is `"B"`.
+
+The letters have codes in order, so subtracting the code of the first letter gives a letter's position in the alphabet, counting from 0:
+
+```python
+ord("D") - ord("A")         # 3
+chr(ord("A") + 3)           # "D"
+```
+
+To wrap around past the end of the alphabet, take the position `% 26`.
+The codes also explain why [`"Zoo" < "apple"`](level:boolean-expressions) is `True`: strings compare by their characters' codes, and every uppercase letter has a smaller code than every lowercase one.
 
 ### Task
-Write a function named `remove_vowels` that takes a string and returns a new string with all the vowels (lowercase and uppercase) removed. Everything else, including spaces and punctuation, stays in order.
+Write a function named `shift` that takes a lowercase letter and a number of places, and returns the letter that many places later in the alphabet, wrapping around from `z` to `a`. For example, `shift("c", 2)` returns `"e"`, and `shift("y", 3)` returns `"b"`.
+
+### Starter
+```python
+def shift(ch: str, n: int) -> str:
+```
 
 ### Solution
 ```python
-def remove_vowels(text: str) -> str:
-    result = ""
-    for ch in text:
-        if ch not in "aeiouAEIOU":
-            result += ch
-    return result
+def shift(ch: str, n: int) -> str:
+    position = (ord(ch) - ord("a") + n) % 26
+    return chr(ord("a") + position)
 ```
 
 ### Check
 ```python
-expect('remove_vowels("banana")', remove_vowels("banana"), "bnn")
-expect('remove_vowels("Python")', remove_vowels("Python"), "Pythn")
-expect('remove_vowels("I love it!")', remove_vowels("I love it!"), " lv t!")
-expect('remove_vowels("")', remove_vowels(""), "")
+expect('shift("c", 2)', shift("c", 2), "e")
+expect('shift("y", 3)', shift("y", 3), "b")
+expect('shift("z", 1)', shift("z", 1), "a")
+expect('shift("a", 0)', shift("a", 0), "a")
+expect('shift("b", -3)', shift("b", -3), "y")
+```
+
+### Wrong
+```python
+def shift(ch: str, n: int) -> str:
+    return chr(ord(ch) + n)
 ```
 
 ### Hint
-Build a new string, adding only the characters that aren't vowels, in either case.
+Find the letter's position from 0 to 25, add `n`, wrap it around with `% 26`, and turn the position back into a letter.
 
 ### Toolbox
 ```python
-result = ""
-for ch in text:
-    if ch not in "aeiouAEIOU":
-        result += ch
+position = ord(ch) - ord("a")          # 0 to 25
+letter = chr(ord("a") + (position + n) % 26)
 ```
-Filter the characters of a string.
+Shift a letter, as in a shift cipher.
+
+### Terms
+- **character code**: the number that stands for a character, which `ord` returns and `chr` turns back into a character.

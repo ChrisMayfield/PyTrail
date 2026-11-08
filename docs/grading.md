@@ -19,9 +19,12 @@ autograder requires it, and the student's email is inside the file. It has:
 - `emails`: each email the student has entered, with when (`at`), so a level done in this browser (without
   a `load`) can be credited to the email that was set when it was finished.
 - `levels`: one entry per level opened, with `result` (`solved`, `shown`, or `unfinished`), `hint`,
-  `shown`, `first_seen`, `finished`, `active_seconds`, `tries`, `pasted`, and the last 20 `attempts`.
+  `shown`, `first_seen`, `finished`, `active_seconds`, `tries`, `pasted`, the last 20 `attempts`, and
+  `draft`, the answer on the level's screen (up to 2,000 characters), if there is one.
   `pasted` counts the characters (not spaces, tabs, or newlines) pasted or dropped into the level's answer
-  before it was finished. Each attempt has `t` (the level's active seconds at the time), `answer`
+  before it was finished, including any single edit that adds 20 or more at once, which is how a phone
+  keyboard's clipboard inserts text (without a paste event). Files saved before November 7, 2026 missed
+  pastes from a phone's keyboard. Each attempt has `t` (the level's active seconds at the time), `answer`
   (up to 2,000 characters), `ok`, and `error` (the error's name, or `Wrong`) if it was wrong.
 - `checksum`: the first 16 hex digits of the SHA-256 of `cs149:pytrail:v1` followed by the rest
   of the file as compact JSON. It shows whether the file was edited by hand; a student who reads
@@ -60,7 +63,8 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
   - levels finished while the email was someone else's (for example, two students sharing a browser; a
     fixed typo in an email shows up here too).
 
-  Emails are compared ignoring case, with @jmu.edu treated as @dukes.jmu.edu.
+  Emails are compared ignoring case. @jmu.edu and @dukes.jmu.edu are different, since faculty have one and
+  students the other.
 
 The points and thresholds are constants at the top of the file. Neither typing check is hard to get
 around (type the answer in slowly, or wait before checking), so like the checksum they are for
@@ -80,15 +84,12 @@ each quiz:
 | --- | --- | --- | --- | --- |
 | Quiz 1 | 2–3 | 23 | 23 | 31 |
 | Quiz 2 | 4–5 | 21 | 44 | 59 |
-| Quiz 3 | 6–8 | 40 | 84 | 112 |
-| Quiz 4 | 9–10 | 34 | 118 | 157 |
+| Quiz 3 | 6–8 | 41 | 85 | 113 |
+| Quiz 4 | 9–10 | 33 | 118 | 157 |
 | Quiz 5 | 11–12 | 32 | 150 | 200 |
 
-The assignment page (`website/docs/review/pytrail.md`) shows students a table like this as guidance, not
-as required minimums. In Fall 2026, PyTrail was released in Week 10, so that page instead spreads the
-chapters over the last five Fridays, starting with the chapters for Quiz 4 (13–15, without File I/O) and
-then Files and Quiz 5 (16–19), and leaving Review (20) for last. `test_grader.py` fails if either table
-no longer matches the levels.
+The assignment page (`website/docs/review/pytrail.md`) shows students a suggested pace by chapter, as
+guidance, not as required minimums. `test_grader.py` fails if either table no longer matches the levels.
 
 ### Gradescope
 
@@ -97,15 +98,17 @@ assignment a title that starts with `PyTrail ` (for example, "PyTrail Progress")
 downloads `website/docs/graders/autograder_pytrail.zip`. The submission must be named exactly
 `pytrail.json`; Gradescope rejects anything else, such as `pytrail (1).json`.
 
-After changing the levels or the grader, rebuild the zip from `apps/pytrail/`
-(`jmu_pytest_utils build` names it after its folder, hence the rename):
+After changing the grader, or the levels in a way the autograder sees (adding, removing, renaming, or
+moving a level, or changing a title or a Write level's starter code), rebuild the zip from
+`apps/pytrail/` (`jmu_pytest_utils build` names it after its folder, hence the rename). Changing a lesson,
+hint, solution, or check doesn't change `grader/levels.json`, so it doesn't need a rebuild:
 
     python build.py
     cd grader && jmu_pytest_utils build && mv autograder_grader.zip ../../../website/docs/graders/autograder_pytrail.zip
 
-If a student's file has an older `version` than the autograder's levels, the feedback asks them to reload
-the app and download the file again. `test_grader.py` fails if the published zip is older than the files in
-`grader/`, so a forgotten rebuild is caught.
+If a student's file has a different `version` from the autograder's levels, the feedback asks them to
+reload the app and download the file again. `test_grader.py` fails if the published zip's `test_pytrail.py` or
+`levels.json` differs from the one in `grader/`, so a forgotten rebuild is caught.
 
 `grader/pytrail.json` is a sample made by the app itself (`node check_browser.mjs --sample`), so
 its checksum is real. `test_grader.py` scores only the levels in it, so it needn't be remade for every new

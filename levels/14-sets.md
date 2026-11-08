@@ -10,7 +10,7 @@ A set holds values without duplicates, and answers "have I seen this?" quickly.
 id: set-basics
 type: predict
 
-A **set** is a collection with no **duplicates** and no order.
+A **set** is a collection with no **duplicates** and no order, written in curly braces: `{3, 1, 2}`.
 `set(...)` makes a set from a list or a string, dropping the repeats, and `len` tells how many different values there are.
 Test *membership* with `in`, and add a value with `add`.
 
@@ -32,11 +32,12 @@ len(letters)
 "z" in letters
 len(nums)
 len(set(nums))
+{4, 2, 4}
 type({})
 ```
 
 ### Hint
-"banana" has only three different letters. A set keeps one copy of each value.
+"banana" has only three different letters. A set keeps one copy of each value, and its values may be written in any order.
 
 ### Toolbox
 ```python
@@ -129,6 +130,12 @@ words = []
 expect("count when words is empty", count, 0)
 ```
 
+### Wrong
+```python
+unique = set(words)
+count = len(words)
+```
+
 ### Hint
 `set(words)` makes the set, and `len` counts it.
 
@@ -151,6 +158,11 @@ A `return` inside a loop ends the function right away, so you can stop as soon a
 ### Task
 Write a function named `first_repeat` that takes a list of words and returns the first word that appears for a second time. If no word repeats, return the empty string `""`.
 
+### Starter
+```python
+def first_repeat(words: list[str]) -> str:
+```
+
 ### Solution
 ```python
 def first_repeat(words: list[str]) -> str:
@@ -168,6 +180,17 @@ expect('first_repeat(["a", "b", "c", "b", "a"])', first_repeat(["a", "b", "c", "
 expect('first_repeat(["x", "x"])', first_repeat(["x", "x"]), "x")
 expect('first_repeat(["a", "b", "c"])', first_repeat(["a", "b", "c"]), "")
 expect("first_repeat([])", first_repeat([]), "")
+```
+
+### Wrong
+```python
+def first_repeat(words: list[str]) -> str:
+    seen = set()
+    for word in words:
+        seen.add(word)
+        if word in seen:
+            return word
+    return ""
 ```
 
 ### Hint
@@ -191,8 +214,8 @@ id: input-until-repeat
 type: write
 require: while, input, add
 
-A set and a while loop work well together when you repeat until something happens twice.
-The condition tests membership, and the body adds to the set.
+A set and a loop work well together when you repeat until something happens twice: test each new value for membership in the set, and add it if it's new.
+Since the test comes right after reading the value, `while True` with a `break` keeps the reading in one place.
 
 ### Task
 Read words with `input()` until the user types a word they have already typed. Keep the words in a set named `seen`, and when the loop ends, store the repeated word in a variable named `repeat`.
@@ -208,10 +231,11 @@ blue
 ### Solution
 ```python
 seen = set()
-word = input()
-while word not in seen:
-    seen.add(word)
+while True:
     word = input()
+    if word in seen:
+        break
+    seen.add(word)
 repeat = word
 ```
 
@@ -230,14 +254,27 @@ expect("seen when the user types hi twice", seen, {"hi"})
 expect("repeat when the user types hi twice", repeat, "hi")
 ```
 
+### Wrong
+```python
+seen = set()
+while True:
+    word = input()
+    seen.add(word)
+    if word in seen:
+        break
+repeat = word
+```
+
 ### Hint
-Read the first word before the loop. The loop continues while the word is new, so remember it and read the next one.
+Read a word at the top of the loop. If it's already in the set, leave the loop; if not, add it.
 
 ### Toolbox
 ```python
-while word not in seen:
-    seen.add(word)
+while True:
     word = input()
+    if word in seen:
+        break
+    seen.add(word)
 ```
 Repeat until a value comes up again.
 
@@ -273,6 +310,7 @@ For each pair, ask what the type keeps track of: the order, the repeats, or the 
 
 ### Toolbox
 ```python
-assert set(result) == {"a", "b"}    # when the order doesn't matter
+[1, 2] == [2, 1]    # False: a list keeps its order
+{1, 2} == {2, 1}    # True: a set has no order
 ```
-Compare containers in tests.
+Compare containers with `==`.

@@ -9,6 +9,7 @@ Boolean expressions and if statements let a program choose what to do.
 ## Comparison operators
 id: boolean-expressions
 type: predict
+difficulty: intermediate
 
 A **Boolean expression** evaluates to `True` or `False`.
 The **comparison operators** are `==`, `!=`, `<`, `<=`, `>`, and `>=`.
@@ -178,6 +179,7 @@ type: write
 require: elif
 
 When there are more than two cases, use `elif` ("else if").
+Like `if` and `else`, `elif` is a **keyword**: a word that Python reserves for its own use, so it can't be used as a variable's name.
 Python checks the conditions from top to bottom and runs only the *first* branch whose condition is `True`, so the branches are **mutually exclusive**.
 That is why the second condition below doesn't need to say `size < 10`:
 
@@ -243,6 +245,18 @@ score = 12
 expect("letter when score is 12", letter, "F")
 ```
 
+### Wrong
+```python
+if score > 90:
+    letter = "A"
+elif score > 80:
+    letter = "B"
+elif score > 70:
+    letter = "C"
+else:
+    letter = "F"
+```
+
 ### Hint
 Start with the highest grade, and use `>=` so that 90, 80, and 70 land in the right branch.
 
@@ -258,6 +272,7 @@ else:
 Choose one of several branches.
 
 ### Terms
+- **keyword**: a word that Python reserves for its own use, such as `if`, `elif`, or `else`.
 - **mutually exclusive**: only one of the branches can run.
 
 ## In range
@@ -319,6 +334,11 @@ expect("in_range when n is 0", in_range, False)
 n = 11
 ...
 expect("in_range when n is 11", in_range, False)
+```
+
+### Wrong
+```python
+in_range = 1 < n < 10
 ```
 
 ### Hint

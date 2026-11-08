@@ -47,6 +47,14 @@ expect("nums when it starts as [1, -5]", nums, [2, -10])
 expect("nums is still the same list (changed in place)", nums is original, True)
 ```
 
+### Wrong
+```python
+doubled = []
+for i in range(len(nums)):
+    doubled.append(nums[i] * 2)
+nums = doubled
+```
+
 ### Hint
 Assigning to the loop variable doesn't change the list. Loop over the indexes instead, and assign to the element at each index.
 
@@ -260,6 +268,8 @@ Many common list tasks already have a [built-in function](https://docs.python.or
 | `x in nums` | whether `x` is an element |
 | `nums.index(x)` | the index of the first `x` |
 | `nums.count(x)` | how many times `x` appears |
+
+`nums.index(x)` raises a `ValueError` if `x` isn't in the list, so check with `in` first.
 
 ### Task
 After this code runs, what is the value of each expression?

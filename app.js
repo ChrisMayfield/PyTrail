@@ -4,7 +4,7 @@
 const APP = "pytrail";
 const STORE = "pytrail";
 const SALT = "cs149:pytrail:v1";   // must match the autograder
-const SHOW_AFTER = 3;        // wrong attempts before "Show me" appears
+const SHOW_AFTER = 3;        // different wrong answers before "Show me" appears
 const IDLE_MS = 60000;       // the clock stops after this long without typing or clicking
 const MAX_ATTEMPTS = 20;     // attempts kept per level
 const MAX_ANSWER = 2000;     // characters kept per answer
@@ -23,9 +23,9 @@ CHAPTERS.forEach((chapter, ci) => chapter.levels.forEach((level, li) => {
 const BY_ID = Object.fromEntries(LEVELS.map(level => [level.id, level]));
 // Renamed levels list their old ids, so saved progress and progress files can follow them
 const RENAMED = Object.fromEntries(LEVELS.flatMap(level => (level.formerly || []).map(old => [old, level.id])));
-const FORMAT = 1;   // of the saved progress; migrate() brings older saves up to date
+const FORMAT = 2;   // of the saved progress; migrate() brings older saves up to date
 
-const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true">
+const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true"><title>Indy, your trail guide</title>
   <g fill="none" stroke-linecap="round">
     <path d="M8 40 C8 35.5 40 35.5 40 39" stroke="var(--snake-dark)" stroke-width="5.5"/>
     <path d="M8 40 C8 35.5 40 35.5 40 39" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-dashoffset="2"/>
@@ -68,11 +68,32 @@ function freshState() {
 }
 
 /**
+ * An email address in the form used for comparing: trimmed and lowercase. (@jmu.edu and @dukes.jmu.edu
+ * stay different, since faculty have one and students the other.)
+ */
+const sameEmail = email => String(email || "").trim().toLowerCase();
+
+/**
+ * Undo a rewrite made before format 2, which saved the source of a loaded file with @jmu.edu changed to
+ * @dukes.jmu.edu. A source x@dukes.jmu.edu goes back to x@jmu.edu when the student's own emails include
+ * x@jmu.edu and never x@dukes.jmu.edu, which can't happen for a student who always used @dukes.jmu.edu.
+ */
+function unaliasLoads(loads, emails) {
+  const own = new Set(emails.map(sameEmail));
+  for (const source of loads) {
+    const m = /^(.+)@dukes\.jmu\.edu$/.exec(String(source && source.email || ""));
+    if (m && own.has(`${m[1]}@jmu.edu`) && !own.has(source.email)) source.email = `${m[1]}@jmu.edu`;
+  }
+}
+
+/**
  * Bring saved progress up to date: fill in any missing fields, and move the records of renamed levels
  * to their new ids. A future change to the saved format adds a step here and raises FORMAT.
  */
 function migrate(saved) {
+  const from = Number.isInteger(saved.format) ? saved.format : 1;
   saved = Object.assign(freshState(), saved);
+  if (from < 2) unaliasLoads(saved.loads, [saved.student && saved.student.email, ...saved.emails.map(e => e.email)]);
   saved.student = Object.assign({ name: "", email: "" }, saved.student);
   for (const [old, id] of Object.entries(RENAMED)) {
     if (saved.levels[old] && !saved.levels[id]) saved.levels[id] = saved.levels[old];
@@ -120,6 +141,9 @@ function rec(id) {
   return state.levels[id];
 }
 
+// A level's difficulty (0–3, from build.py) is shown with the symbols of ski trails
+const RATINGS = ["Beginner", "Intermediate", "Advanced", "Expert"];
+const ratingIcon = (n, labeled = true) => `<span class="rating r${n}" ${labeled ? `role="img" aria-label="${RATINGS[n]}" title="${RATINGS[n]}"` : 'aria-hidden="true"'}>${"<i></i>".repeat(n === 3 ? 2 : 1)}</span>`;
 const resultOf = id => (state.levels[id] && state.levels[id].result) || null;
 
 function counts() {
@@ -152,19 +176,43 @@ addEventListener("pagehide", save);
 
 // Characters (not counting spaces, tabs, and newlines) pasted or dropped into a level's answer before it was
 // finished, for the autograder's file checks. Spaces don't count, so the Copy a tab button doesn't either.
+function countPasted(target, text) {
+  const level = current.level;
+  if (!level || !target.closest || !target.closest("#workspace")) return;
+  const r = rec(level.id);
+  if (r.finished) return;
+  r.pasted = (r.pasted || 0) + text.replace(/\s/g, "").length;
+  save();
+}
 for (const type of ["paste", "drop"]) {
   addEventListener(type, e => {
-    const level = current.level, data = e.clipboardData || e.dataTransfer;
-    if (!level || !data || !e.target.closest || !e.target.closest("#workspace")) return;
-    const r = rec(level.id);
-    if (r.finished) return;
-    r.pasted = (r.pasted || 0) + data.getData("text/plain").replace(/\s/g, "").length;
-    save();
+    const data = e.clipboardData || e.dataTransfer;
+    if (data) countPasted(e.target, data.getData("text/plain"));
   }, { capture: true });
 }
+// A phone keyboard's clipboard (Ex: Gboard's) inserts its text as if it were typed, with no paste event, so
+// an edit that adds TYPED_AT_ONCE or more characters at once counts as pasted too. Typing adds a character,
+// or a word from the keyboard's suggestions; while a word is being composed, each event carries the whole
+// word so far, so only what it adds counts.
+const TYPED_AT_ONCE = 20;
+let composed = "";
+addEventListener("compositionstart", () => { composed = ""; }, { capture: true });
+addEventListener("input", e => {
+  if (!e.inputType || !e.inputType.startsWith("insert") || /FromPaste|FromDrop/.test(e.inputType)) return;
+  let added = (e.data || "").replace(/\s/g, "");
+  if (e.inputType === "insertCompositionText") {
+    const before = composed;
+    composed = added;
+    added = added.startsWith(before) ? added.slice(before.length) : added;
+  }
+  if (added.length >= TYPED_AT_ONCE) countPasted(e.target, added);
+}, { capture: true });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
 
 /* ---------- small helpers ---------- */
+
+/** Whether a key event comes from a place the student types in, where keys like / and . are text. */
+const isTyping = e => !!(e.target.closest && e.target.closest("input, textarea, .CodeMirror"));
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -178,6 +226,35 @@ function distinctMisses(attempts) {
   const wrong = [];
   for (const a of attempts) if (!a.ok && !wrong.some(w => sameAnswer(w, a.answer))) wrong.push(a.answer);
   return wrong.length;
+}
+
+/**
+ * A level's draft (the answer on its screen) from a progress file, for the level as it is now: the file's
+ * own draft if it fits, or else one rebuilt from the last attempt, whose answer has the same shape for
+ * most types of level. Click levels keep no draft.
+ */
+function fileDraft(level, lv, attempts) {
+  const text = level.type === "write" || (level.type === "predict" && !level.items && !level.table);
+  const fits = d => (text ? typeof d === "string"
+    : level.type === "choose" ? Array.isArray(d) && d.length === level.questions.length
+      : level.type === "fill" || level.type === "predict" ? Array.isArray(d) && d.every(v => typeof v === "string") : false);
+  if (fits(lv.draft)) return lv.draft;
+  const last = attempts[attempts.length - 1];
+  if (!last || typeof last.answer !== "string") return null;
+  if (text) return last.answer;
+  try {
+    const values = JSON.parse(last.answer);
+    if (level.type === "choose") {   // the attempt has the text of each choice, and the draft its index
+      const draft = level.questions.map((q, qi) => {
+        const i = q.options.findIndex(o => plain(o) === (values || [])[qi]);
+        return i < 0 ? null : i;
+      });
+      return fits(draft) ? draft : null;
+    }
+    return fits(values) ? values : null;
+  } catch (e) {
+    return null;
+  }
 }
 
 const KEYWORDS = new Set(("False None True and as assert break class continue def del elif else except finally for from " +
@@ -221,7 +298,12 @@ function minutes(ms) {
 /* ---------- routing ---------- */
 
 const view = $("#view");
-const current = { level: null, space: null };
+const current = { level: null, space: null, edited: null };
+
+/** Tell the level's Clear button that the student changed the answer (so it's Clear again, not Undo clear). */
+function edited() {
+  if (current.edited) current.edited();
+}
 
 function firstUnfinished() {
   return LEVELS.find(level => !resultOf(level.id)) || LEVELS[0];
@@ -234,8 +316,10 @@ function route() {
   current.level = null;
   current.space = null;
   closeList();
+  document.body.classList.remove("on-start");   // the start page's footer has the credit, not the version
   if (page === "level" && BY_ID[id]) renderLevel(BY_ID[id], from);
   else if (page === "toolbox") renderToolbox();
+  else if (page === "changelog") renderChangelog();
   else if (page === "start" || (!state.current && !Object.keys(state.levels).length)) renderStart();
   else location.replace("#/level/" + (BY_ID[state.current] ? state.current : firstUnfinished().id));
   renderMeter();
@@ -262,7 +346,7 @@ function renderMeter() {
 function dots(chapter, active) {
   return chapter.levels.map((level, i) => {
     const r = resultOf(level.id);
-    const label = `${level.title}${r ? ` (${r})` : ""}`;
+    const label = `${level.title} (${RATINGS[level.difficulty]}${r ? `, ${r}` : ""})`;
     return `<a class="dot ${r || ""}" href="#/level/${level.id}" title="${esc(label)}" aria-label="${esc(label)}"
       ${level === active ? 'aria-current="page"' : ""}>${i + 1}</a>`;
   }).join("");
@@ -283,10 +367,42 @@ function chapterRows() {
   }).join("");
 }
 
+const MAX_DEFINITIONS = 3;   // more would push the levels below the fold on a phone
+
+/**
+ * The vocabulary terms that match a query, best first: the whole term; a whole word of it, first or later
+ * ("if" finds "if statement"); and, once the query has 3 letters, the start of a word, first or later
+ * ("hint" finds "type hint", "accum" finds "accumulator"). Ties go in the order of the levels.
+ */
+function definitions(query) {
+  const q = query.toLowerCase().replace(/\s+/g, " ");
+  const all = LEVELS.flatMap(level => (level.terms || []).map(t => ({ ...t, level })));
+  const rank = t => {
+    const term = t.term.toLowerCase(), words = term.split(/\W+/);
+    if (term === q) return 0;
+    if (term.startsWith(q + " ") || words[0] === q) return 1;
+    if (new RegExp(`\\W${escapeRegExp(q)}(\\W|$)`).test(term)) return 2;
+    if (q.length < 3) return -1;
+    if (term.startsWith(q)) return 3;
+    return new RegExp(`\\W${escapeRegExp(q)}`).test(term) ? 4 : -1;
+  };
+  return all.map(t => ({ t, r: rank(t) })).filter(x => x.r >= 0)
+    .sort((a, b) => a.r - b.r || a.t.level.n - b.t.level.n).map(x => x.t);
+}
+
 function resultRows(query) {
   const found = search(query);
-  if (!found.length) return `<p class="note-small">No levels match “${esc(query)}”.</p>`;
-  return `<ol class="results">${found.map(({ level, snippet }) => `<li><a class="result" href="#/level/${level.id}">
+  // A vocabulary term comes first, with its meaning and where it's defined
+  const terms = definitions(query);
+  const more = terms.length - MAX_DEFINITIONS;
+  const defined = terms.slice(0, MAX_DEFINITIONS).map(t => `<li><a class="result definition" href="#/level/${t.level.id}">
+      <span class="eyebrow">Vocabulary</span>
+      <span><strong>${esc(t.term)}</strong>: ${inline(t.meaning)}</span>
+      <span class="where">Defined in Chapter ${t.level.ci + 1}: ${esc(t.level.title)}</span></a></li>`).join("");
+  if (!found.length && !defined) return `<p class="note-small">No levels match “${esc(query)}”.</p>`;
+  return `${defined ? `<ol class="results definitions">${defined}</ol>` : ""}
+    ${more > 0 ? `<p class="note-small more-terms">${more} more ${more === 1 ? "term contains" : "terms contain"} “${esc(query)}”; add a word to narrow it down.</p>` : ""}
+    <ol class="results">${found.map(({ level, snippet }) => `<li><a class="result" href="#/level/${level.id}">
       <span class="result-title">${resultOf(level.id) ? '<span class="check" aria-label="finished">✓</span> ' : ""}${highlightWords(level.title, query)}</span>
       <span class="where">${level.ci + 1}. ${esc(level.chapter.title)} · Week&nbsp;${esc(level.chapter.week)}</span>
       ${snippet ? `<span class="snippet">${snippet}</span>` : ""}</a></li>`).join("")}</ol>`;
@@ -407,14 +523,13 @@ function search(query) {
 // / opens the search, or Alt+/ while typing (by key position, since Alt changes the character on a Mac)
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || dialog.open) return;
-  const typing = e.target.closest && e.target.closest("input, textarea, .CodeMirror");
-  if (e.altKey ? e.code === "Slash" : e.key === "/" && !typing) {
+  if (e.altKey ? e.code === "Slash" : e.key === "/" && !isTyping(e)) {
     e.preventDefault();
     if (list.hidden) openList(true); else $("#level-search", list).focus();
   }
 });
 
-/* ---------- start page ---------- */
+/* ---------- name and email (in the Progress dialog) ---------- */
 
 function studentFields() {
   return `<div class="fields">
@@ -424,33 +539,82 @@ function studentFields() {
     <div class="field"><label for="f-email">Email <span class="saved-mark" hidden>✓ Saved</span></label>
       <input id="f-email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(state.student.email)}">
       <span class="help">JMU students: use your @dukes.jmu.edu address, the one Gradescope uses.</span></div>
+    <p class="email-warning" id="email-warning" aria-live="polite" hidden></p>
   </div>`;
 }
 
-/** An email address in the form used for comparing: lowercase, with @jmu.edu treated as @dukes.jmu.edu. */
-const sameEmail = email => String(email || "").trim().toLowerCase().replace(/@jmu\.edu$/, "@dukes.jmu.edu");
+/**
+ * How many finished levels belong to this email, as the autograder sees them: a level loaded from a file
+ * belongs to that file's email, and a level finished in this browser to the email set when it was
+ * finished (the last change at or before then), so an email that was changed and changed back still
+ * counts the levels from before.
+ */
+function finishedAs(email) {
+  if (!email) return 0;
+  const history = state.emails.filter(e => e.at).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+  let n = 0;
+  for (const r of Object.values(state.levels)) {
+    if (!r.finished) continue;
+    if (Number.isInteger(r.load)) {
+      if (state.loads[r.load] && sameEmail(state.loads[r.load].email) === sameEmail(email)) n++;
+      continue;
+    }
+    let then = "";
+    for (const change of history) if (change.at <= r.finished) then = change.email;
+    if (then === email) n++;
+  }
+  return n;
+}
+
+/** Warn before an email that already has finished levels is changed, since the change can't be hidden. */
+function warnEmail(root) {
+  if (!shownStudent) return;
+  const old = shownStudent.email;
+  const typed = sameEmail($("#f-email", root).value);
+  const n = typed !== old ? shownStudent.finished : 0;
+  const warning = $("#email-warning", root);
+  warning.hidden = !n;
+  if (!n) return;
+  // The change is saved when the field is left, so the warning says what it does and how to undo it
+  const done = `You finished ${n} ${n === 1 ? "level" : "levels"} as ${old}.`;
+  warning.textContent = typed
+    ? `${done} With a new email, your instructor will see that it changed, and only progress files saved with the new one ` +
+      `can be loaded here. To undo it, enter ${old} again.`
+    : `${done} Without an email, your progress can't be downloaded for credit until you enter one again. ` +
+      "This browser still remembers the emails you have entered. To erase everything, click the Reset progress button below.";
+}
 
 const studentMissing = () => !state.student.name || !state.student.email;
 
 /** Save the name and email fields; returns false (and marks the field) if the email isn't valid. */
 function readStudent(required, root = document) {
   const name = $("#f-name", root).value.trim();
-  const email = $("#f-email", root).value.trim().toLowerCase();
+  const email = sameEmail($("#f-email", root).value);
   const bad = (email || required) && !EMAIL.test(email);
   $("#f-email", root).setAttribute("aria-invalid", bad ? "true" : "false");
   $("#f-name", root).setAttribute("aria-invalid", required && !name ? "true" : "false");
-  if (bad || (required && !name)) return false;
+  if (bad || (required && !name)) {
+    // Not required (a field was left, or the dialog closed): keep the name, and the email as it was
+    if (!required) {
+      setStudent(name, state.student.email);
+      save();
+    }
+    return false;
+  }
   setStudent(name, email);
   save();
   return true;
 }
 
-/** Mark each name and email field that holds what is saved, so the student knows they can close the dialog. */
+let shownStudent = null;   // the name and email when the Progress dialog opened
+
+/** Mark a field "✓ Saved" once it is entered or changed and then saved, but not just for being there. */
 function markSaved(root) {
-  const fields = [["#f-name", state.student.name], ["#f-email", state.student.email]];
-  for (const [id, value] of fields) {
+  const fields = [["#f-name", state.student.name, "name"], ["#f-email", state.student.email, "email"]];
+  for (const [id, value, key] of fields) {
     const input = $(id, root);
-    const saved = !!value && input.value.trim().toLowerCase() === value.toLowerCase();
+    const changed = !shownStudent || value.toLowerCase() !== shownStudent[key].toLowerCase();
+    const saved = changed && !!value && input.value.trim().toLowerCase() === value.toLowerCase();
     input.closest(".field").classList.toggle("saved", saved);
     $(".saved-mark", input.closest(".field")).hidden = !saved;
   }
@@ -469,38 +633,92 @@ function setStudent(name, email) {
   $("#progress-button").classList.toggle("needs-info", studentMissing());
 }
 
+/* ---------- start page ---------- */
+
 function renderStart() {
+  document.body.classList.add("on-start");
   const started = Object.keys(state.levels).length > 0;
-  const next = firstUnfinished();
+  // Continue where the student was, if that level is unfinished, or else at the first unfinished level
+  const next = started && BY_ID[state.current] && !resultOf(state.current) ? BY_ID[state.current] : firstUnfinished();
+  const signs = [[176, 186], [272, 152], [344, 116], [398, 82]].map(([x, y], n) =>
+    `<g transform="translate(${x} ${y})"><path d="M0 0 V18" stroke="var(--peak-low)" stroke-width="2"/>
+      <rect x="-11" y="-20" width="22" height="20" rx="4" fill="var(--snow)" stroke="var(--peak-low)" stroke-width="1.5"/>
+      ${["<circle cx='0' cy='-10' r='5.5' fill='var(--ok)'/>",
+         "<rect x='-5' y='-15' width='10' height='10' fill='var(--blue-run)'/>",
+         "<rect x='-4' y='-14' width='8' height='8' fill='#1F1B24' transform='rotate(45 0 -10)'/>",
+         "<rect x='-7.5' y='-12.5' width='5' height='5' fill='#1F1B24' transform='rotate(45 -5 -10)'/><rect x='2.5' y='-12.5' width='5' height='5' fill='#1F1B24' transform='rotate(45 5 -10)'/>"][n]}</g>`).join("");
   view.innerHTML = `<div class="start">
-    <section class="card">
-      <div class="hero">${INDY}<div><h1>PyTrail</h1>
-        <p class="tagline">Build your Python skills, one level at a time.</p></div></div>
+    <section class="card hero-card">
+      <svg class="scene" viewBox="0 0 720 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <rect width="720" height="220" fill="var(--sky)"/>
+        <circle cx="612" cy="58" r="24" fill="var(--gold)"/>
+        <path d="M0 150 L70 95 L130 125 L200 70 L280 120 L350 85 L420 130 L500 90 L580 125 L650 80 L720 115 V220 H0 Z" fill="var(--peak-far)"/>
+        <path d="M150 220 L300 120 L360 95 L420 40 L470 85 L520 110 L620 160 L720 180 V220 Z" fill="var(--peak-near)"/>
+        <path d="M420 40 L448 65 L438 61 L429 70 L418 62 L406 69 L393 65 Z" fill="var(--snow)"/>
+        <path d="M0 220 V170 L90 140 L170 165 L240 150 L330 220 Z" fill="var(--peak-low)"/>
+        <path d="M0 202 C150 188 300 198 420 192 C540 186 640 197 720 189 V220 H0 Z" fill="var(--snow)"/>
+        <path d="M96 208 C170 204 214 196 250 182 S322 168 312 150 S360 128 380 112 S382 90 404 72 L419 46"
+          fill="none" stroke="var(--gold-strong)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 8"/>
+        <path d="M420 41 V16" stroke="var(--peak-low)" stroke-width="2"/><path d="M421 16 L438 22 L421 28 Z" fill="var(--gold)"/>
+        ${signs}
+      </svg>
+      <div class="hero">${INDY}<div class="hero-text"><h1>PyTrail</h1>
+        <p class="tagline">Build your Python skills, one level at a time.</p>
+        <p class="version-line">Version ${APP_VERSION} · <a href="#/changelog">What's new</a></p></div>
+        <button class="btn primary" id="start-button">${started ? `Continue: ${esc(next.title)}` : "Get started"}</button></div>
     </section>
     <section class="card prose">
-      <p><strong>PyTrail</strong> is a self-paced tutorial and practice site for the building blocks of Python, from your first variable to nested data structures.
-      Follow it week by week in a course or on your own, and come back to it whenever you need a refresher.</p>
-      <p>A level covers one idea: a short explanation, then a small task.
-      Some tasks ask you to <strong>write</strong> a line or two of code, and others ask you to <strong>read</strong> code and predict what it does.
-      Pay attention to the <strong>vocabulary</strong>, too: it's the language that quiz and exam questions use.</p>
-      <p>Finishing a level adds a tool to your <strong>Toolbox</strong>, a reference page of everything you've practiced.
-      Go in order or jump around, and come back as often as you like.</p>
-      <p>If you get stuck, ask for a <strong>Hint</strong>. After a few tries, <strong>Show me</strong> reveals an answer for you to enter yourself.</p>
-      <p class="note-small">Your progress is saved in this browser only. If you're taking a course, use <strong>Progress</strong> to enter your name and email,
-      then download your progress file and submit it.
-      To move to another computer, load that file there.</p>
-      <p class="note-small">Keyboard shortcuts: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks your answer. Use <kbd>,</kbd> and <kbd>.</kbd> to go to the previous and next level
-      (or <kbd>Alt</kbd>+<kbd>,</kbd> and <kbd>Alt</kbd>+<kbd>.</kbd> while you're typing). Press <kbd>/</kbd> to search for a level (<kbd>Alt</kbd>+<kbd>/</kbd> while typing).</p>
+      <p><strong>PyTrail</strong> is a self-paced tutorial and practice site for the basic building blocks of Python, from your first variable to nested data structures.
+      Follow PyTrail week by week in <a href="https://w3.cs.jmu.edu/cs149" target="_blank" rel="noopener">CS&nbsp;149</a> or on your own, and come back whenever you need a refresher.
+      <strong class="indy-name">Indy</strong> (named for <em>indentation</em>) will be your guide along the trail.</p>
     </section>
     <section class="card">
-      <div class="row start-actions">
-        <button class="btn primary" id="start-button">${started ? `Continue: ${esc(next.title)}` : "Get started"}</button>
+      <h2>How PyTrail works</h2>
+      <ol class="steps">
+        <li><b>Learn</b> Each level covers one idea, in a short explanation. Pay attention to the <strong>vocabulary</strong>, the language that quiz and exam questions use.</li>
+        <li><b>Practice</b> Then comes a small task: <strong>read</strong> code and predict the result, or <strong>write</strong> a line or two of code. Try again as often as you like.</li>
+        <li><b>Collect</b> Finishing a level adds a tool to your <strong>Toolbox</strong>, a reference page of everything you've practiced. Go in order or jump around.</li>
+      </ol>
+    </section>
+    <section class="card">
+      <h2>Trail ratings</h2>
+      <p class="section-lead">Like a hiking trail or ski run, each level is marked with a difficulty rating.</p>
+      <ul class="ratings">
+        ${["Read code, or write a line or two.", "Trace branches, or write a short loop.",
+           "Write longer code, with blocks inside blocks.", "Put several ideas together in one program."]
+          .map((what, n) => `<li>${ratingIcon(n, false)}<b>${RATINGS[n]}</b><span>${what}</span></li>`).join("")}
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Good to know</h2>
+      <div class="notes">
+        <div><h3>Getting help</h3><p>When you're stuck on a task, ask for a <strong>Hint</strong>. After a few tries, <strong>Show me</strong> reveals an answer,
+          and the level counts as half credit. To look up a word or a topic, search in <strong>Levels</strong>, or browse the reference pages in your <strong>Toolbox</strong>.</p></div>
+        <div><h3>Your progress</h3><p>Your progress is saved in this browser only. If you're taking CS&nbsp;149, enter your name and email in <strong>Progress</strong>,
+          then download and submit your progress file. To keep working on another computer, load the file there.</p></div>
+        <div><h3>Keyboard shortcuts</h3><ul class="keys-list">
+          <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks your answer</li>
+          <li><kbd>,</kbd> and <kbd>.</kbd> go to the previous and next level</li>
+          <li><kbd>/</kbd> opens the levels search panel</li>
+          <li>While you're typing, add <kbd>Alt</kbd> (Ex: <kbd>Alt</kbd>+<kbd>/</kbd>)</li></ul></div>
       </div>
     </section>
   </div>`;
-  $("#start-button").addEventListener("click", () => {
-    go(started && BY_ID[state.current] && !resultOf(state.current) ? BY_ID[state.current] : next);
-  });
+  $("#start-button").addEventListener("click", () => go(next));
+}
+
+/* ---------- what's new ---------- */
+
+function renderChangelog() {
+  // The changelog's rating symbols are drawn as on the levels, not as emoji, and kept with their names
+  const symbols = { "🟢": 0, "🟦": 1, "◆◆": 3, "◆": 2 };
+  view.innerHTML = `<div class="start changelog">
+    <section class="card prose">
+      <h1>What's new</h1>
+      <p class="section-lead">You're using PyTrail ${APP_VERSION}. Here's what changed in each version, newest first.</p>
+      ${CHANGELOG.replace(/(🟢|🟦|◆◆|◆)\s+(\w+)/g, (_, s, word) => `<span class="nowrap">${ratingIcon(symbols[s], false)} ${word}</span>`)}
+    </section>
+  </div>`;
 }
 
 /* ---------- a level ---------- */
@@ -545,7 +763,8 @@ function renderLevel(level, from = null) {
       ${chapterBanner(level, from)}
       <div class="eyebrow">Chapter ${level.ci + 1} · ${esc(chapter.title)} · Week&nbsp;${esc(chapter.week)}</div>
       <div class="chapter-dots">${dots(chapter, level)}</div>
-      <h1>${esc(level.title)}</h1>
+      <div class="title-row"><h1>${esc(level.title)}</h1>
+        <span class="difficulty">Difficulty: ${ratingIcon(level.difficulty)}</span></div>
       <div class="prose">${level.lesson}</div>
       ${terms}
     </section>
@@ -556,6 +775,7 @@ function renderLevel(level, from = null) {
         <button class="btn primary" id="check-button" type="button">Check</button>
         <button class="btn" id="hint-button" type="button">Hint</button>
         <button class="btn show" id="show-button" type="button" hidden>Show me</button>
+        <button class="btn quiet" id="clear-button" type="button">Clear</button>
         <span class="keys"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> to check</span>
       </div>
       <div id="feedback" aria-live="polite"></div>
@@ -565,12 +785,36 @@ function renderLevel(level, from = null) {
       <div class="record" id="record"></div>
       <nav class="pager">
         ${prev ? `<a class="btn quiet" href="#/level/${prev.id}" title="Previous level ( , )" aria-keyshortcuts=",">← Previous</a>` : "<span></span>"}
-        ${next ? `<a class="btn" id="next-link" href="#/level/${next.id}" title="Next level ( . )" aria-keyshortcuts=".">Next →</a>` : `<a class="btn" href="#/toolbox">Toolbox →</a>`}
+        ${next ? `<a class="btn" href="#/level/${next.id}" title="Next level ( . )" aria-keyshortcuts=".">Next →</a>` : `<a class="btn" href="#/toolbox">Toolbox →</a>`}
       </nav>
     </section>
   </div>`;
   colorCode(view);
   const space = SPACES[level.type](level, r, $("#workspace"));
+  // Clear empties the answer (a Write level goes back to its starter code), and then offers Undo clear until
+  // the answer is changed again. It's also the way to empty the code editor on Android phones, where
+  // Chrome's "Select all" doesn't select the code (see docs/internals.md).
+  const clear = $("#clear-button");
+  let cleared = null, restoring = false;
+  const label = () => { clear.textContent = cleared === null ? "Clear" : "Undo clear"; };
+  clear.addEventListener("click", () => {
+    restoring = true;
+    if (cleared !== null) {
+      space.restore(cleared);
+      cleared = null;
+    } else if (JSON.stringify(space.state()) !== JSON.stringify(space.blank)) {
+      cleared = space.state();
+      space.restore(space.blank);
+    }
+    restoring = false;
+    label();
+    space.focus();
+  });
+  current.edited = () => {
+    if (restoring || cleared === null) return;
+    cleared = null;
+    label();
+  };
   current.space = space;
   $("#check-button").addEventListener("click", doCheck);
   $("#hint-button").addEventListener("click", () => {
@@ -579,18 +823,32 @@ function renderLevel(level, from = null) {
     if (!box.hidden && !r.finished && !r.hint) { r.hint = true; save(); }
     renderRecord(level);
   });
+  // Show me opens the answer, and a second click closes it (and the answers outlined in the workspace)
   $("#show-button").addEventListener("click", () => {
-    if (!r.finished && !r.shown) { r.shown = true; save(); }
     const box = $("#reveal");
+    if (!box.hidden) {
+      box.hidden = true;
+      $("#workspace").querySelectorAll(".tok.target, .option.answer").forEach(t => t.classList.remove("target", "answer"));
+      return;
+    }
     box.innerHTML = `<div class="eyebrow">Show me</div>${space.reveal()}`;
     colorCode(box);
     box.hidden = false;
+    // Showing the answer finishes the level, as shown, so the student needn't copy it in for credit
+    if (!r.finished) {
+      r.shown = true;
+      r.finished = iso();
+      r.result = "shown";
+      save();
+      showFeedback(level, { ok: true, shown: true }, false, true, false);
+      showProgress(level);
+    }
     renderRecord(level);
   });
   renderRecord(level);
-  if (space.focus) space.focus();
+  space.focus();
   // Once a student has finished a few levels, ask once for a name and email; closing the dialog is an answer
-  if (!state.asked && studentMissing() && counts().solved + counts().shown >= ASK_AFTER) {
+  if (!state.asked && studentMissing() && LEVELS.length - counts().unfinished >= ASK_AFTER) {
     state.asked = true;
     save();
     openProgress();
@@ -602,11 +860,12 @@ function renderRecord(level) {
   $("#show-button").hidden = !(r.finished || r.misses >= SHOW_AFTER);
   const parts = [];
   if (r.finished) {
-    const how = r.result === "shown" ? "finished with Show me" : r.hint ? "solved with a hint" : "solved";
-    parts.push(`You ${how} this level. Practicing it again won't change that.`);
+    const how = r.result === "shown" ? "finished this level with Show me" : r.hint ? "solved this level with a hint" : "solved this level";
+    parts.push(`You ${how}. Practicing it again won't change that.`);
   } else {
     if (r.tries) parts.push(`${r.tries} ${r.tries === 1 ? "attempt" : "attempts"} so far`);
-    if (r.shown) parts.push("this level will count as shown");
+    // Only in records from before 1.4.0, when Show me didn't finish the level
+    if (r.shown) parts.push("this level will count as half credit");
     else if (r.hint) parts.push("hint used");
   }
   $("#record").textContent = parts.length ? parts.join(" · ").replace(/^./, c => c.toUpperCase()) + (r.finished ? "" : ".") : "";
@@ -631,20 +890,23 @@ async function doCheck() {
     button.textContent = "Check";
   }
   if (current.level !== level) return;   // moved on while checking
+  edited();   // a check, like an edit, ends the chance to undo a Clear
   const wasFinished = !!r.finished;
   let finishedNow = false;
   const answer = space.answer().slice(0, MAX_ANSWER);
   const last = r.attempts[r.attempts.length - 1];
   // Checking the same answer again right away (an accidental double submit) isn't another attempt
   const repeat = !!last && last.ok === !!result.ok && sameAnswer(last.answer, answer);
-  if (!result.skip && !wasFinished && !repeat) {
+  // A Click level counts attempts for the whole task: a correct step isn't one, but a wrong step is, and so
+  // is the check that finishes the last step
+  if (!result.skip && !result.partial && !wasFinished && !repeat) {
     r.tries++;
     if (!result.ok && !r.attempts.some(a => !a.ok && sameAnswer(a.answer, answer))) r.misses++;
     const attempt = { t: Math.round(r.active_ms / 1000), answer, ok: !!result.ok };
     if (!result.ok) attempt.error = result.error || "Wrong";
     r.attempts.push(attempt);
     if (r.attempts.length > MAX_ATTEMPTS) r.attempts.shift();
-    if (result.ok && !result.partial) {
+    if (result.ok) {
       r.finished = iso();
       r.result = r.shown ? "shown" : "solved";
       finishedNow = true;
@@ -653,6 +915,11 @@ async function doCheck() {
   }
   showFeedback(level, result, wasFinished, finishedNow, repeat && !wasFinished);
   renderRecord(level);
+  showProgress(level);
+}
+
+/** Update the progress bar and the level's chapter dots after it is finished. */
+function showProgress(level) {
   renderMeter();
   $(".lesson .chapter-dots").innerHTML = dots(level.chapter, level);
 }
@@ -681,10 +948,11 @@ function showFeedback(level, result, wasFinished, finishedNow, repeat) {
   const chapterDone = finishedNow && level.chapter.levels.every(l => resultOf(l.id));
   let note = "";
   if (wasFinished) note = "<p>Correct again. Your record for this level stays the same.</p>";
-  else if (resultOf(level.id) === "shown") note = "<p>Done. Because you used Show me, this level counts as shown. Come back later and try it from memory.</p>";
+  else if (result.shown) note = "<p>This level is finished, and counts as half credit. Read the answer below, and come back later to try it from memory.</p>";
+  else if (resultOf(level.id) === "shown") note = "<p>Done. Because you used Show me, this level counts as half credit. Come back later and try it from memory.</p>";
   box.className = "feedback ok pop";
   box.innerHTML = `${INDY}<div class="msg">
-    <p><strong class="ok-title">${pick(PRAISE)}</strong></p>${note}
+    <p><strong class="ok-title">${result.shown ? "Shown" : pick(PRAISE)}</strong></p>${note}
     ${finishedNow ? `<div class="tool-added"><div class="label">Added to your toolbox</div><div class="prose">${level.toolbox}</div></div>` : ""}
     ${chapterDone ? `<p><strong>You filled the “${esc(level.chapter.title)}” drawer.</strong> <a href="#/toolbox">See your toolbox</a>.</p>` : ""}
     <p>${next ? `<a class="btn primary" href="#/level/${next.id}">${next.chapter === level.chapter ? "Next level" : "Next chapter"}: ${esc(next.title)} →</a>`
@@ -727,8 +995,7 @@ addEventListener("keydown", e => {
 // , and . go to the previous and next level (as on the course website), or Alt+, and Alt+. while typing
 addEventListener("keydown", e => {
   if (!current.level || e.ctrlKey || e.metaKey || dialog.open) return;
-  const typing = e.target.closest && e.target.closest("input, textarea, .CodeMirror");
-  if (typing && !e.altKey) return;
+  if (isTyping(e) && !e.altKey) return;
   const step = e.code === "Comma" ? -1 : e.code === "Period" ? 1 : 0;
   const level = step && LEVELS[current.level.n + step];
   if (level) {
@@ -779,6 +1046,10 @@ function makeEditor(host, value, oneLine, onChange) {
   return cm;
 }
 
+/** The output a Write or Fill level's code must print, if it has one. */
+const expectedHtml = level => (level.output === undefined ? "" : `<div class="expected"><div class="label">Expected output</div>
+  <pre><code class="language-text">${esc(level.output)}</code></pre></div>`);
+
 /** The level's files, shown above the code (for Write and Fill levels). */
 const filesHtml = level => Object.entries(level.files || {}).map(([name, text]) => `<div><div class="label">The file <code>${esc(name)}</code>${text ? "" : " (empty)"}</div>
   <pre><code class="language-text">${esc(text.replace(/\n$/, ""))}</code></pre></div>`).join("");
@@ -800,11 +1071,12 @@ function writeSpace(level, r, el) {
     ${level.given ? `<div><div class="label">Given: this runs before your code</div>${codeBlock(level.given)}</div>` : ""}
     ${filesHtml(level)}
     ${level.input.length ? `<div><div class="label">Input: what the user types when your code calls input()</div><pre><code class="language-text">${esc(level.input.join("\n"))}</code></pre></div>` : ""}
-    ${level.output !== undefined ? `<div class="expected"><div class="label">Expected output</div><pre><code class="language-text">${esc(level.output)}</code></pre></div>` : ""}
+    ${expectedHtml(level)}
     <div><div class="label">Your code${oneLine ? " (one line; press Enter to check)" : ""}</div><div class="editor${oneLine ? " one-line" : ""}" id="editor"></div></div>`;
   // A blank draft (Ex: the starter code was deleted) brings the starter code back
   const draft = typeof r.draft === "string" && r.draft.trim() ? r.draft : null;
   const cm = makeEditor($("#editor", el), draft ?? startCode(level.starter), oneLine, value => {
+    edited();
     r.draft = value;
     clearTimeout(writeSpace.timer);
     writeSpace.timer = setTimeout(save, 500);
@@ -823,6 +1095,12 @@ function writeSpace(level, r, el) {
   cm.on("update", widen);
   requestAnimationFrame(widen);   // a saved draft or starter code may be wide already
   return {
+    state: () => cm.getValue(),
+    restore: value => {
+      cm.setValue(value);
+      cm.setCursor(cm.lastLine(), cm.getLine(cm.lastLine()).length);
+    },
+    blank: startCode(level.starter),
     focus: () => autoFocus(cm.getWrapperElement(), () => cm.focus()),
     answer: () => cm.getValue(),
     async check() {
@@ -833,7 +1111,7 @@ function writeSpace(level, r, el) {
       return result;
     },
     reveal: () => `<div class="label">One correct answer</div>${codeBlock(level.solution)}
-      <p>Type it in yourself (don't just paste it), and make sure you understand each part. Then check.</p>`,
+      <p>Make sure you understand each part.</p>`,
   };
 }
 
@@ -849,8 +1127,8 @@ function fillSpace(level, r, el) {
   });
   el.innerHTML = `${level.given ? `<div><div class="label">Given: this runs first</div>${codeBlock(level.given)}</div>` : ""}
     ${filesHtml(level)}
-    ${level.output !== undefined ? `<div class="expected"><div class="label">Expected output</div><pre><code class="language-text">${esc(level.output)}</code></pre></div>` : ""}
-    <div><div class="label">Fill in the blanks</div><pre class="fill"><code>${html}</code></pre></div>`;
+    ${expectedHtml(level)}
+    <div><div class="label">Fill in the blanks</div><pre><code>${html}</code></pre></div>`;
   const inputs = Array.from(el.querySelectorAll(".blank"));
   inputs.forEach(input => {
     input.addEventListener("input", () => {
@@ -858,12 +1136,23 @@ function fillSpace(level, r, el) {
       input.classList.remove("ok", "bad");
       r.draft = values.slice();
       save();
+      edited();
     });
     input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); doCheck(); } });
   });
   const norm = s => s.trim().replace(/\s+/g, " ").replace(/'/g, '"');
   const runs = level.checks.length > 0 || level.output !== undefined;
   return {
+    state: () => values.slice(),
+    restore: list => {
+      inputs.forEach((input, i) => {
+        values[i] = input.value = list[i];
+        input.classList.remove("ok", "bad");
+      });
+      r.draft = values.slice();
+      save();
+    },
+    blank: values.map(() => ""),
     focus: () => autoFocus(inputs.find(i => !i.value) || inputs[0]),
     answer: () => JSON.stringify(values),
     async check() {
@@ -883,8 +1172,83 @@ function fillSpace(level, r, el) {
       if (right === inputs.length) return { ok: true };
       return { ok: false, error: "Wrong", message: `${right} of ${inputs.length} blanks are right. The wrong ones are marked in red.` };
     },
-    reveal: () => `<div class="label">The completed code</div>${codeBlock(level.solution)}<p>Fill in the blanks yourself, then check.</p>`,
+    reveal: () => `<div class="label">The completed code</div>${codeBlock(level.solution)}<p>Make sure you see why each blank is right.</p>`,
   };
+}
+
+/**
+ * A Predict level with a trace table: a row for each time the loop's line is reached (the first filled in,
+ * as a model) and a column for each variable. The draft is the cells, row by row.
+ */
+function traceSpace(level, r, el) {
+  const { names, rows } = level.table;
+  const answers = rows.slice(1).flatMap(row => row.values);
+  const values = answers.map((_, i) => (Array.isArray(r.draft) && typeof r.draft[i] === "string" ? r.draft[i] : ""));
+  const head = `<thead><tr><th scope="col">Step</th>${names.map(n => `<th scope="col"><code>${esc(n)}</code></th>`).join("")}</tr></thead>`;
+  let k = 0;
+  el.innerHTML = `<div><div class="label">Code</div>${codeBlock(level.code)}</div>
+    <div><div class="label">Trace table</div><div class="trace-wrap"><table class="trace">
+      ${head}
+      <tbody>${rows.map((row, ri) => `<tr><th scope="row">${esc(row.label)}</th>${row.values.map((v, ci) => (ri === 0
+        ? `<td><code>${esc(v)}</code></td>`
+        : `<td><input class="cell" data-i="${k++}" autocomplete="off" autocapitalize="none" spellcheck="false"
+            aria-label="${esc(names[ci])} ${esc(row.label)}" value="${esc(values[k - 1])}"></td>`)).join("")}</tr>`).join("")}</tbody>
+    </table></div></div>`;
+  const cells = Array.from(el.querySelectorAll(".cell"));
+  cells.forEach((cell, i) => {
+    cell.addEventListener("input", () => {
+      values[i] = cell.value;
+      cell.classList.remove("ok", "bad");
+      r.draft = values.slice();
+      save();
+      edited();
+    });
+    cell.addEventListener("keydown", e => {   // Enter moves to the next empty cell, or checks
+      if (e.key !== "Enter" || e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      const next = cells.slice(i + 1).find(c => !c.value);
+      if (next) next.focus(); else doCheck();
+    });
+  });
+  return {
+    state: () => values.slice(),
+    restore: list => {
+      cells.forEach((cell, i) => { values[i] = cell.value = list[i]; cell.classList.remove("ok", "bad"); });
+      r.draft = values.slice();
+      save();
+    },
+    blank: values.map(() => ""),
+    focus: () => autoFocus(cells.find(c => !c.value) || cells[0]),
+    answer: () => JSON.stringify(values),
+    async check() {
+      if (values.some(v => !v.trim())) return { ok: false, skip: true, message: "Fill in every cell first." };
+      let right = 0;
+      cells.forEach((cell, i) => {
+        const ok = judgeItem(values[i], answers[i]).ok;
+        cell.classList.toggle("ok", ok);
+        cell.classList.toggle("bad", !ok);
+        if (ok) right++;
+      });
+      if (right === cells.length) return { ok: true };
+      return { ok: false, error: "Wrong", message: `${right} of ${cells.length} cells are right. The wrong ones are marked in red.` };
+    },
+    reveal: () => `<div class="label">The trace table</div><div class="trace-wrap"><table class="trace">
+      ${head}
+      <tbody>${rows.map(row => `<tr><th scope="row">${esc(row.label)}</th>${row.values.map(v => `<td><code>${esc(v)}</code></td>`).join("")}</tr>`).join("")}</tbody>
+      </table></div><p>Make sure you see why each value is right.</p>`,
+  };
+}
+
+/**
+ * Typed output with "double" quotes changed to 'single' quotes, but only on lines where Python printed a
+ * list, dictionary, set, or tuple, whose strings it always shows in single quotes (as long as they have no
+ * single quote in them). Elsewhere a double quote is real text, as in print('She said "yes"'). Output that
+ * matches only this way is still wrong, but the feedback says why.
+ */
+function singleQuoted(typed, expected) {
+  const want = expected.split("\n");
+  return typed.split("\n").map((line, i) => (/^[[{(]/.test((want[i] || "").trim())
+    ? line.replace(/"([^"'\\]*)"/g, "'$1'") : line)).join("\n");
 }
 
 /** An answer with the spaces outside of quotes removed, and strings in single quotes. */
@@ -941,10 +1305,10 @@ function judgeItem(given, answer) {
 }
 
 function predictSpace(level, r, el) {
+  if (level.table) return traceSpace(level, r, el);
   const items = level.items;
-  const draft = r.draft && typeof r.draft === "object" ? r.draft : null;
   if (items) {
-    const values = items.map((_, i) => (Array.isArray(draft) && typeof draft[i] === "string" ? draft[i] : ""));
+    const values = items.map((_, i) => (Array.isArray(r.draft) && typeof r.draft[i] === "string" ? r.draft[i] : ""));
     el.innerHTML = `${level.code ? `<div><div class="label">Code</div>${codeBlock(level.code)}</div>` : ""}
       <div><div class="label">${level.code ? "After this code runs, what is the value of each expression?" : "Expression and value"}</div>
       <div class="items">${items.map((item, i) => `<div class="item">
@@ -962,6 +1326,7 @@ function predictSpace(level, r, el) {
         $(".note", row).hidden = true;
         r.draft = values.slice();
         save();
+        edited();
       });
       input.addEventListener("keydown", e => {
         if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
@@ -972,7 +1337,18 @@ function predictSpace(level, r, el) {
       });
     });
     return {
-      focus: () => autoFocus(rows.map(row => $("input", row)).find(i => !i.value)),
+      state: () => values.slice(),
+      restore: list => {
+        rows.forEach((row, i) => {
+          values[i] = $("input", row).value = list[i];
+          $(".mark", row).textContent = "";
+          $(".note", row).hidden = true;
+        });
+        r.draft = values.slice();
+        save();
+      },
+      blank: values.map(() => ""),
+      focus: () => autoFocus(rows.map(row => $("input", row)).find(i => !i.value) || $("input", rows[0])),
       answer: () => JSON.stringify(values),
       async check() {
         if (values.some(v => !v.trim())) return { ok: false, skip: true, message: "Answer every item first." };
@@ -990,7 +1366,7 @@ function predictSpace(level, r, el) {
         return { ok: false, error: "Wrong", message: `${right} of ${rows.length} are right.` };
       },
       reveal: () => `<div class="label">The answers</div><pre><code class="language-text">${items.map(item =>
-        esc(`${item.expr}  →  ${item.answer}`)).join("\n")}</code></pre><p>Enter them yourself, and make sure you see why each one is right. Then check.</p>`,
+        esc(`${item.expr}  →  ${item.answer}`)).join("\n")}</code></pre><p>Make sure you see why each one is right.</p>`,
     };
   }
   let text = typeof r.draft === "string" ? r.draft : "";
@@ -1017,13 +1393,19 @@ function predictSpace(level, r, el) {
     box.focus();
   });
   box.value = text;
-  box.addEventListener("input", () => { text = box.value; r.draft = text; save(); });
+  box.addEventListener("input", () => { text = box.value; r.draft = text; save(); edited(); });
   return {
+    state: () => text,
+    restore: value => { text = box.value = value; r.draft = text; save(); },
+    blank: "",
     focus: () => autoFocus(box),
     answer: () => text,
     async check() {
       if (!text.trim()) return { ok: false, skip: true, message: "Type the output first." };
       if (Py.sameOutput(text, level.output)) return { ok: true };
+      if (Py.sameOutput(singleQuoted(text, level.output), level.output)) {
+        return { ok: false, error: "Wrong", message: "Python prints the strings in a list (or a dictionary, set, or tuple) with single quotes." };
+      }
       const want = level.output.split("\n"), got = text.replace(/\n+$/, "").split("\n");
       let line = 0;
       while (line < want.length && line < got.length && got[line].trimEnd() === want[line].trimEnd()) line++;
@@ -1033,7 +1415,7 @@ function predictSpace(level, r, el) {
       return { ok: false, error: "Wrong", message: where };
     },
     reveal: () => `<div class="label">The output</div><pre><code class="language-text">${esc(level.output)}</code></pre>
-      <p>Trace the code again to see why, then type the output in yourself and check.</p>`,
+      <p>Trace the code again to see why it prints this.</p>`,
   };
 }
 
@@ -1065,15 +1447,24 @@ function clickSpace(level, r, el) {
     });
   };
   tokens.forEach((t, k) => t.addEventListener("click", () => {
-    // The last step's answer stays green until the student starts on the next step
+    // The previous step's answer stays green until the next click (and for good once every step is done)
     if (step < level.steps.length) tokens.forEach(tok => tok.classList.remove("found"));
     if (picked.has(k)) picked.delete(k); else picked.add(k);
     t.classList.remove("target");
     paint();
+    edited();
   }));
   paint();
   const targets = () => new Set(marks.map((mk, k) => (mk.steps.includes(step + 1) ? k : -1)).filter(k => k >= 0));
   return {
+    // Clear unclicks the current step's picks; finished steps stay finished
+    state: () => Array.from(picked).sort((a, b) => a - b),
+    restore: list => {
+      picked.clear();
+      list.forEach(k => picked.add(k));
+      paint();
+    },
+    blank: [],
     focus: () => {},
     answer: () => `step ${step + 1}: ` + Array.from(picked).sort((a, b) => a - b).map(k => marks[k].text).join(", "),
     async check() {
@@ -1087,18 +1478,19 @@ function clickSpace(level, r, el) {
         step++;
         paint();
         if (step < level.steps.length) return { ok: true, partial: true, message: "On to the next step." };
-        step = level.steps.length;
         return { ok: true };
       }
       const all = `there ${want.size === 1 ? "is" : "are"} ${want.size} to find`;
       return { ok: false, error: "Wrong", message: `You picked ${right} right and ${wrong} wrong, and ${all}.` };
     },
+    // Every step's answer, with the current step's also outlined in gold in the code
     reveal: () => {
       const want = targets();
       tokens.forEach((t, k) => t.classList.toggle("target", want.has(k)));
-      return step < level.steps.length
-        ? "<p>The answer for this step is outlined in gold. Click those parts yourself, then check.</p>"
-        : "<p>You have finished every step.</p>";
+      const answers = level.steps.map((s, i) => `<li>${s.replace(/^<p>|<\/p>$/g, "")} ${marks
+        .filter(mk => mk.steps.includes(i + 1)).map(mk => `<code>${esc(mk.text)}</code>`).join(", ")}</li>`).join("");
+      return `<ol class="step-answers">${answers}</ol>` + (step < level.steps.length
+        ? "<p>The current step's answer is also outlined in gold.</p>" : "");
     },
   };
 }
@@ -1120,8 +1512,22 @@ function chooseSpace(level, r, el) {
     g.querySelectorAll(".option").forEach(b => { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); b.classList.remove("ok", "bad"); });
     r.draft = chosen.slice();
     save();
+    edited();
   })));
   return {
+    state: () => chosen.slice(),
+    restore: list => {
+      groups.forEach((g, qi) => {
+        chosen[qi] = list[qi];
+        g.querySelectorAll(".option").forEach(b => {
+          b.setAttribute("aria-pressed", +b.dataset.o === chosen[qi] ? "true" : "false");
+          b.classList.remove("ok", "bad");
+        });
+      });
+      r.draft = chosen.slice();
+      save();
+    },
+    blank: chosen.map(() => null),
     focus: () => {},
     answer: () => JSON.stringify(chosen.map((c, qi) => (c === null ? null : plain(level.questions[qi].options[c])))),
     async check() {
@@ -1141,7 +1547,7 @@ function chooseSpace(level, r, el) {
     reveal: () => {
       groups.forEach((g, qi) => g.querySelectorAll(".option").forEach(b =>
         b.classList.toggle("answer", +b.dataset.o === level.questions[qi].answer)));
-      return "<p>The right answers are outlined in gold. Choose them yourself, then check.</p>";
+      return "<p>The right answers are outlined in gold.</p>";
     },
   };
 }
@@ -1150,19 +1556,31 @@ const SPACES = { write: writeSpace, fill: fillSpace, predict: predictSpace, clic
 
 /* ---------- toolbox ---------- */
 
+/** The levels of a chapter with a saved answer, which Clear my answers can erase (their records stay). */
+function answered(chapter) {
+  return chapter.levels.filter(level => {
+    const r = state.levels[level.id];
+    if (!r || !hasDraft(r, level.type)) return false;
+    return !(level.type === "write" && r.draft.trim() === startCode(level.starter).trim());   // only the starter code
+  });
+}
+
 function renderToolbox() {
   const c = counts();
   view.innerHTML = `<div class="toolbox-head">
       <div><h1>Your toolbox</h1>
       <p>Every level you finish adds a tool here. Use this page as a reference when you're solving problems,
       and to see what you still have left to practice. Click a chapter to open it.</p></div>
-      <div class="row"><button class="btn" id="print-button" type="button">Print</button>
+      <div class="row"><button class="btn" id="expand-all" type="button">Expand all</button>
+      <button class="btn" id="collapse-all" type="button">Collapse all</button>
+      <button class="btn" id="print-button" type="button">Print</button>
       <a class="btn primary" href="#/level/${firstUnfinished().id}">${c.unfinished ? "Keep going" : "Review a level"} →</a></div>
     </div>
     <div class="drawers">${CHAPTERS.map((chapter, ci) => {
       const done = chapter.levels.filter(level => resultOf(level.id));
       const full = done.length === chapter.levels.length;
-      const terms = done.flatMap(level => level.terms || []);
+      const clearable = answered(chapter).length;
+      const terms = done.flatMap(level => (level.terms || []).map(t => ({ ...t, level })));
       return `<section class="card drawer-card${full ? " full" : ""}">
         <h2 class="drawer-heading"><button class="drawer-toggle" type="button" aria-expanded="false" aria-controls="drawer-${ci}">
           <span class="chevron" aria-hidden="true"></span>
@@ -1183,20 +1601,42 @@ function renderToolbox() {
               <div class="prose">${level.toolbox}</div></div>`
           : `<div class="tool locked"><a class="tool-name" href="#/level/${level.id}">${esc(level.title)}</a>
               <span>Not finished yet</span></div>`).join("")}</div>
-        ${terms.length ? `<dl class="glossary">${terms.map(t => `<div><dt>${esc(t.term)}</dt>: <dd>${inline(t.meaning)}</dd></div>`).join("")}</dl>` : ""}
+        ${terms.length ? `<dl class="glossary">${terms.map(t => `<div><dt><a href="#/level/${t.level.id}" title="Defined in ${esc(t.level.title)}">${esc(t.term)}</a></dt>: <dd>${inline(t.meaning)}</dd></div>`).join("")}</dl>` : ""}
+        ${clearable ? `<div class="drawer-clear" data-ci="${ci}">
+          <button class="btn danger-outline small clear-ask" type="button">Clear my answers…</button>
+          <div class="confirm" hidden><p>Clear your answers in the ${clearable}
+            ${clearable === 1 ? "level" : "levels"} of this chapter that have one? Your credit for finished levels stays.</p>
+            <div class="row"><button class="btn small clear-yes" type="button">Clear them</button>
+            <button class="btn quiet small clear-no" type="button">Cancel</button></div></div>
+        </div>` : ""}
         </div>
       </section>`;
     }).join("")}</div>`;
   colorCode(view);
   $("#print-button").addEventListener("click", () => window.print());
-  // Each chapter opens and closes; style.css shows them all when printing
-  for (const button of view.querySelectorAll(".drawer-toggle")) {
-    button.addEventListener("click", () => {
-      const open = button.getAttribute("aria-expanded") !== "true";
-      button.setAttribute("aria-expanded", String(open));
-      button.closest(".drawer-card").classList.toggle("open", open);
+  // Clearing a chapter's answers asks first, since it affects levels the student isn't looking at
+  for (const box of view.querySelectorAll(".drawer-clear")) {
+    const ask = $(".clear-ask", box), confirm = $(".confirm", box);
+    ask.addEventListener("click", () => { confirm.hidden = false; ask.hidden = true; $(".clear-no", box).focus(); });
+    $(".clear-no", box).addEventListener("click", () => { confirm.hidden = true; ask.hidden = false; ask.focus(); });
+    $(".clear-yes", box).addEventListener("click", () => {
+      const levels = answered(CHAPTERS[+box.dataset.ci]);
+      for (const level of levels) state.levels[level.id].draft = null;
+      save();
+      box.innerHTML = `<p class="cleared" role="status">✓ Cleared your answers in ${levels.length} ${levels.length === 1 ? "level" : "levels"}.</p>`;
     });
   }
+  // Each chapter opens and closes, one at a time or all at once; style.css shows them all when printing
+  const toggles = Array.from(view.querySelectorAll(".drawer-toggle"));
+  const setOpen = (button, open) => {
+    button.setAttribute("aria-expanded", String(open));
+    button.closest(".drawer-card").classList.toggle("open", open);
+  };
+  for (const button of toggles) {
+    button.addEventListener("click", () => setOpen(button, button.getAttribute("aria-expanded") !== "true"));
+  }
+  $("#expand-all").addEventListener("click", () => toggles.forEach(b => setOpen(b, true)));
+  $("#collapse-all").addEventListener("click", () => toggles.forEach(b => setOpen(b, false)));
 }
 
 /* ---------- progress file ---------- */
@@ -1225,6 +1665,10 @@ async function exportData() {
       pasted: r.pasted || 0,
       attempts: r.attempts,
     };
+    // The answer on the level's screen, so loading the file on another computer brings it back
+    if (r.draft !== null && r.draft !== undefined && r.draftType === level.type) {
+      levels[level.id].draft = typeof r.draft === "string" ? r.draft.slice(0, MAX_ANSWER) : r.draft;
+    }
     if (Number.isInteger(r.load)) levels[level.id].load = r.load;
   }
   const data = {
@@ -1253,7 +1697,9 @@ async function checkFile(data) {
   if (!data || data.app !== APP || typeof data.levels !== "object") throw new Error("This isn't a PyTrail progress file.");
   const theirs = sameEmail(data.student && data.student.email);
   if (state.student.email && theirs !== sameEmail(state.student.email)) {
-    throw new Error(`This progress file belongs to ${theirs || "someone else"}. You can only load your own.`);
+    if (!theirs) throw new Error("This progress file has no email, so it can't be loaded. You can only load your own.");
+    throw new Error(`This progress file belongs to ${theirs}, but this browser has ${state.student.email}. ` +
+      "If the file's email is yours, change the email above, then load the file again.");
   }
   if (window.crypto && crypto.subtle) {   // without it (a page served over plain http), the check is skipped
     const { checksum: claimed, ...rest } = data;
@@ -1272,6 +1718,10 @@ function loadIndex(source) {
   return i;
 }
 
+/** Whether a record has an answer worth showing (not blank, and for the level's current type). */
+const hasDraft = (r, type) => r.draftType === type && (typeof r.draft === "string" ? r.draft.trim() !== ""
+  : Array.isArray(r.draft) && r.draft.some(v => v !== null && v !== ""));
+
 /**
  * Merge a progress file into the saved progress: for each level, keep whichever record is further along.
  * A record taken from the file is marked with where it came from (an index into state.loads): the file
@@ -1279,7 +1729,9 @@ function loadIndex(source) {
  */
 function importData(data) {
   const self = { email: data.student && data.student.email, install: data.install };
-  const sources = Array.isArray(data.loads) ? data.loads : [];
+  const sources = Array.isArray(data.loads) ? JSON.parse(JSON.stringify(data.loads)) : [];
+  // A file saved before format 2 may have its sources' @jmu.edu rewritten (see unaliasLoads)
+  unaliasLoads(sources, [data.student && data.student.email, ...(Array.isArray(data.emails) ? data.emails.map(e => e && e.email) : [])]);
   let taken = 0;
   for (const [saved, lv] of Object.entries(data.levels)) {
     const id = RENAMED[saved] || saved;
@@ -1289,18 +1741,22 @@ function importData(data) {
     const theirs = {
       first_seen: lv.first_seen, finished: lv.finished || null, result: lv.result === "unfinished" ? null : lv.result,
       hint: !!lv.hint, shown: !!lv.shown, active_ms: (lv.active_seconds || 0) * 1000, tries: lv.tries || attempts.length,
-      misses: distinctMisses(attempts), attempts, draft: null, pasted: lv.pasted || 0,
+      misses: distinctMisses(attempts), attempts, draft: fileDraft(BY_ID[id], lv, attempts), draftType: BY_ID[id].type,
+      pasted: lv.pasted || 0,
     };
     if (!mine || (!mine.finished && (theirs.finished || theirs.tries > mine.tries))) {
       theirs.load = loadIndex(Number.isInteger(lv.load) && sources[lv.load] ? sources[lv.load] : self);
       state.levels[id] = theirs;
       taken++;
+    } else if (!hasDraft(mine, BY_ID[id].type) && hasDraft(theirs, BY_ID[id].type)) {   // keep this browser's record, but show the file's answer
+      mine.draft = theirs.draft;
+      mine.draftType = theirs.draftType;
     }
   }
   for (const day of data.days || []) if (!state.days.includes(day)) state.days.push(day);
   state.days.sort();
   if (data.summary) state.active_ms = Math.max(state.active_ms, (data.summary.active_minutes || 0) * 60000);
-  if (data.student && !state.student.email) setStudent(data.student.name || "", String(data.student.email || "").toLowerCase());
+  if (data.student && !state.student.email) setStudent(data.student.name || "", sameEmail(data.student.email));
   save();
   return taken;
 }
@@ -1318,8 +1774,18 @@ function download(name, text) {
 
 const dialog = $("#dialog");
 
-function openProgress() {
+/** The six boxes of totals in the Progress dialog. */
+function statsHtml() {
   const c = counts();
+  return `<div class="stat"><b>${c.solved}</b><span>solved${c.hinted ? ` (${c.hinted} with a hint)` : ""}</span></div>
+      <div class="stat"><b>${c.shown}</b><span>finished with Show me</span></div>
+      <div class="stat"><b>${c.unfinished}</b><span>still to do</span></div>
+      <div class="stat"><b>${c.attempts}</b><span>attempts</span></div>
+      <div class="stat"><b>${minutes(state.active_ms)}</b><span>active time</span></div>
+      <div class="stat"><b>${state.days.length}</b><span>${state.days.length === 1 ? "day" : "days"}</span></div>`;
+}
+
+function openProgress() {
   dialog.innerHTML = `<form method="dialog" class="dialog-body">
     <div class="panel-title"><h2>Your progress</h2>
       <button class="close-x" value="close" aria-label="Close" title="Close">${CLOSE_X}</button></div>
@@ -1328,14 +1794,8 @@ function openProgress() {
       Not taking a course? No problem; everything works without it.</p>
     </div>
     ${studentFields()}
-    <div class="stats">
-      <div class="stat"><b>${c.solved}</b><span>solved${c.hinted ? ` (${c.hinted} with a hint)` : ""}</span></div>
-      <div class="stat"><b>${c.shown}</b><span>finished with Show me</span></div>
-      <div class="stat"><b>${c.unfinished}</b><span>still to do</span></div>
-      <div class="stat"><b>${c.attempts}</b><span>attempts</span></div>
-      <div class="stat"><b>${minutes(state.active_ms)}</b><span>active time</span></div>
-      <div class="stat"><b>${state.days.length}</b><span>${state.days.length === 1 ? "day" : "days"}</span></div>
-    </div>
+    <p class="load-note" id="load-note" aria-live="polite" hidden></p>
+    <div class="stats">${statsHtml()}</div>
     <p class="note-small">Active time counts only while you are typing or clicking here. The progress file records each level's result,
     your attempts, and the time you spent, which your instructor uses for participation credit.</p>
     <div>
@@ -1347,7 +1807,6 @@ function openProgress() {
       <p class="note-small" style="margin-top:6px">To move to another computer, download your file here and load it there.
       Loading a file merges it with the progress already in this browser: for each level, whichever record is further along is kept.</p>
       <p class="note-small" id="download-note" aria-live="polite"></p>
-      <p class="note-small" id="load-note" aria-live="polite"></p>
     </div>
     <div>
       <div class="label">Start over?</div>
@@ -1413,37 +1872,43 @@ function openProgress() {
   });
   $("#load-file", dialog).addEventListener("change", async e => {
     const file = e.target.files[0];
+    e.target.value = "";   // so loading the same file again still counts as a change
     if (!file) return;
+    // The result goes above the totals, where it's seen, rather than under the buttons
+    const note = (text, ok) => {
+      const p = $("#load-note", dialog);
+      p.textContent = text;
+      p.className = `load-note ${ok ? "ok" : "bad"}`;
+      p.hidden = false;
+    };
     try {
       const data = JSON.parse(await file.text());
       await checkFile(data);
       const taken = importData(data);
-      $("#load-note", dialog).textContent = `Merged. ${taken} ${taken === 1 ? "level was" : "levels were"} updated from the file.`;
+      note(`✓ Merged. ${taken} ${taken === 1 ? "level was" : "levels were"} updated from the file.`, true);
+      $(".stats", dialog).innerHTML = statsHtml();
+      // A file loaded into a browser without a name and email brings them along
+      $("#f-name", dialog).value = state.student.name;
+      $("#f-email", dialog).value = state.student.email;
+      $("#student-ask", dialog).hidden = !studentMissing();
+      markSaved(dialog);
       route();
     } catch (err) {
-      $("#load-note", dialog).textContent = err.message || "That file couldn't be read.";
+      note(err instanceof SyntaxError ? "That file couldn't be read." : err.message || "That file couldn't be read.", false);
     }
   });
-  // The name and email are saved as they are typed (an email once it looks valid), when a field is left,
-  // and when the dialog closes
-  let typing = null;
+  // The name and email are saved when a field is left and when the dialog closes, not as they are typed,
+  // so the email's history doesn't fill up with half-typed addresses
   for (const field of dialog.querySelectorAll("#f-name, #f-email")) {
-    field.addEventListener("input", () => {
-      clearTimeout(typing);
-      typing = setTimeout(() => {
-        const email = $("#f-email", dialog).value.trim().toLowerCase();
-        setStudent($("#f-name", dialog).value.trim(), !email || EMAIL.test(email) ? email : state.student.email);
-        save();
-        markSaved(dialog);
-      }, 600);
-    });
+    field.addEventListener("input", () => warnEmail(dialog));
     field.addEventListener("change", () => {
-      clearTimeout(typing);
       readStudent(false, dialog);
       markSaved(dialog);
       $("#student-ask", dialog).hidden = !studentMissing();
     });
   }
+  // Counted once, since leaving the email field saves it (and changes its history)
+  shownStudent = { ...state.student, finished: finishedAs(state.student.email) };
   markSaved(dialog);
   dialog.showModal();
   if (studentMissing()) $(state.student.name ? "#f-email" : "#f-name", dialog).focus();
@@ -1451,6 +1916,8 @@ function openProgress() {
 
 $("#progress-button").addEventListener("click", openProgress);
 dialog.addEventListener("close", () => { if ($("#f-name", dialog)) readStudent(false, dialog); });
+// Closing the page (or leaving it on a phone) with the dialog open saves what was typed, too
+window.addEventListener("pagehide", () => { if (dialog.open && $("#f-name", dialog)) readStudent(false, dialog); });
 // A click on the backdrop lands on the dialog itself; its content fills it everywhere else
 let pressedOutside = false;
 dialog.addEventListener("pointerdown", e => { pressedOutside = e.target === dialog; });
@@ -1491,6 +1958,7 @@ paintThemeButton();
 /* ---------- start ---------- */
 
 for (const svg of document.querySelectorAll("[data-indy]")) svg.outerHTML = INDY;
+for (const el of document.querySelectorAll("[data-version]")) el.textContent = APP_VERSION;
 addEventListener("hashchange", () => { if (dialog.open) dialog.close(); route(); });
 route();
 Py.load().catch(() => { /* reported when the student first checks */ });

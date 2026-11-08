@@ -12,27 +12,45 @@ How the app's code is organized, and how it runs Python.
   random id for the browser), `student`, `current` (the level last opened), `days` (dates with activity),
   `active_ms`, and `levels`: one record per level opened, with `first_seen`, `finished`, `result`
   (`"solved"`, `"shown"`, or null), `hint`, `shown`, `active_ms`, `tries`, `misses` (different wrong
-  answers, for Show me), the last 20 `attempts`, a `draft` of the student's unfinished answer, and `load`
-  if the record came from a loaded file. `loads` lists those files' sources, `emails` the history of the
+  answers, for Show me), `pasted` (see Pastes below), the last 20 `attempts`, a `draft` of the answer on
+  the level's screen with `draftType`, the type of level it was saved for (the progress file carries the
+  draft, so loading it restores the answers), and `load` if the record came from a loaded file. `loads` lists those files' sources, `emails` the history of the
   email (`setStudent()` records each change), and `asked` whether the Progress dialog has asked for a name
   and email (it does once, after `ASK_AFTER` finished levels). See [grading.md](grading.md#the-progress-file).
 - **Active time** grows by a second whenever the tab is visible and focused and the student has typed,
   clicked, or scrolled in the last 60 seconds.
-- **Routes** are hashes: `#/start`, `#/toolbox`, and `#/level/<id>`.
+- **Routes** are hashes: `#/start`, `#/toolbox`, `#/changelog` (What's new), and `#/level/<id>`.
 - Each type of level has a "workspace" function (`writeSpace`, `fillSpace`, `predictSpace`, `clickSpace`,
-  `chooseSpace`) that draws it and returns `check()`, `answer()` (the text recorded in an attempt), and
-  `reveal()` (for Show me). `doCheck()` records attempts and results, and `showFeedback()` shows them.
-- Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `IDLE_MS`,
-  `MAX_ATTEMPTS`, `MAX_ANSWER`, and `FORMAT`, the version of the saved progress (1 at the first release).
-  `migrate()` brings saved progress up to date when it is loaded: it fills in any missing fields and moves
-  the records of renamed levels to their new ids (from each level's `formerly`). A future change to the
-  saved format adds a step there and raises `FORMAT`. A saved draft is
+  `chooseSpace`; a Predict level with a trace table uses `traceSpace`) that draws it and returns `check()`, `answer()` (the text recorded in an attempt), and
+  `reveal()` (for Show me), plus `state()`, `restore()`, and `blank` for the Clear button; each calls
+  `edited()` when the student changes the answer. `doCheck()` records attempts and results, and
+  `showFeedback()` shows them.
+- Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `ASK_AFTER`,
+  `IDLE_MS`, `MAX_ATTEMPTS`, `MAX_ANSWER`, `WIDE_CHARS`, and `FORMAT`, the version of the saved progress
+  (now 2; see `unaliasLoads()`). `migrate()` brings saved progress up to date when it is loaded: it fills
+  in any missing fields and moves the records of renamed levels to their new ids (from each level's
+  `formerly`). A change to the saved format adds a step there and raises `FORMAT`. A saved draft is
   discarded if its level has changed type, and ignored where it no longer fits (Ex: fewer blanks).
-- **Versions:** `build.py` gives the levels a version, a hash of their content, as `LEVELS_VERSION` in
-  `levels.js` and `version` in `grader/levels.json`, so it changes whenever a level does. It also adds a hash
+- **Pastes:** `countPasted()` adds up the characters (not spaces) pasted or dropped into an unfinished
+  level's answer, and any single edit that adds `TYPED_AT_ONCE` (20) or more at once, which is how a phone
+  keyboard's clipboard inserts text, with no paste event. The autograder flags levels answered mostly by
+  pasting ([grading.md](grading.md#the-autograder)).
+- **Versions:** the app has three, which change for different reasons. `APP_VERSION` (Ex: `1.4.0`) is
+  the newest release in `CHANGELOG.md`, which `build.py` copies into `levels.js` along with the changelog
+  as HTML (`CHANGELOG`) for the "What's new" page; it's for people. `FORMAT` (above) is the version of the
+  saved progress, and changes only when `migrate()` needs a new step. And `build.py` gives the levels a
+  version, as `LEVELS_VERSION` in `levels.js` and `version` in `grader/levels.json`. It's a hash of the autograder's list of levels (each one's id, title, chapter,
+  week, type, starter code, and former ids), so it changes when what is scored changes, but not for a
+  change to a lesson, hint, solution, or check. It also adds a hash
   of each file to its link in `index.html` (`app.js?v=...`), so that browsers load the new version after a
   change instead of a cached one; run `python build.py` after changing `app.js`, `python.js`, or
   `style.css` (`pytest` checks).
+- **CodeMirror on phones** uses its default input for phones, which edits a `contenteditable` element
+  instead of a hidden textarea. On Android, Chrome's "Select all" (from the long-press menu) shows the code
+  highlighted but doesn't change the page's selection, so CodeMirror never sees it: Backspace deletes one
+  character, and typing adds to the end. Nothing in the page can see that selection, so the Clear button is
+  the way around it. CodeMirror's textarea input does handle "Select all", but on a phone it weakens the
+  keyboard's suggestions and loses long-press selection of a word, so the app keeps the default.
 - External libraries, pinned: CodeMirror 5.65.16 from cdnjs (in `index.html`), and Skulpt 1.2.0 from
   jsDelivr (loaded by `python.js` on first use).
 
@@ -46,12 +64,19 @@ code), and the app adds these modules to Skulpt's library:
 - `_open`: in-memory files. Skulpt can't write files, and in a browser its own `open()` reads from the
   web page, so all reading and writing (modes `r`, `w`, and `a`) goes through the app.
 - `json`: `loads` and `load`, using the browser's `JSON.parse`. Skulpt has no `json` module.
+- `csv`: only `reader` (with `delimiter`), written in Python, for files with one line per row (a quoted
+  field can hold commas and `""`, but not a newline). `test_levels.py` checks that it prints the same rows
+  as Python's.
 - `pytest`: only `approx` (with `rel` and `abs`), for tests that compare floats. Skulpt has no `pytest`,
   and the levels run asserts directly rather than through a test runner.
 
+Before running the code, `check()` applies the level's `require` and `forbid`, and `boolIf()` rejects an if
+statement that returns `True` or `False` where the condition itself could be returned (see
+[levels.md](levels.md)).
+
 Skulpt's other gaps, which levels avoid:
 
-- No `help()`, `eval()`, `csv` module, `OSError`, or `f"{x=}"`.
+- No `help()`, `eval()`, `OSError`, `csv.DictReader`, or `f"{x=}"`.
 - A variable annotation with a subscript, such as `counts: dict[str, int] = {}`, fails. Annotations on
   function parameters work.
 - Some floats print differently from CPython: `0.1 + 0.2` shows `0.3`, and `round(2.675, 2)` gives

@@ -172,6 +172,11 @@ start, end = first_last("Dukes")   # start is "D", end is "s"
 ### Task
 Write a function named `split_time` that takes a number of seconds and returns a tuple of the whole minutes and the leftover seconds. Then call it with `200`, and unpack the result into variables named `m` and `s`.
 
+### Starter
+```python
+def split_time(seconds):
+```
+
 ### Solution
 ```python
 def split_time(seconds):

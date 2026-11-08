@@ -22,7 +22,7 @@ TEXT = {
     "shown": ["surface", "gold-soft"],
     "ok": ["surface", "ok-soft"],
     "bad": ["surface", "bad-soft"],
-    "danger-ink": ["danger"],
+    "danger-ink": ["bad"],
     "tok-kw": ["code-bg", "surface-2", "surface"],
     "tok-fn": ["code-bg", "surface-2", "surface"],
     "tok-str": ["code-bg", "surface-2", "surface"],
@@ -36,6 +36,7 @@ OTHER = {
     "gold-strong": ["surface-2", "surface", "gold-soft"],   # progress bar, outlines
     "line-strong": ["surface", "code-bg", "surface-2"],     # form fields
     "ok": ["surface"],                # edge of the success message
+    "blue-run": ["surface"],          # difficulty: the blue square
 }
 
 

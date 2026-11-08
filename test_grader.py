@@ -166,10 +166,16 @@ def test_levels_before_any_email_are_fine(data):
     assert grader.finished_under_other_emails(signed(data), LEVELS, ADA) == []
 
 
-def test_jmu_addresses_are_the_same():
-    # @jmu.edu and @dukes.jmu.edu are the same mailbox, and case doesn't matter
-    assert grader.same_email("LoveLaAm@JMU.edu") == ADA
-    assert grader.concerns(SAMPLE, LEVELS, "lovelaam@jmu.edu") == []
+def test_case_doesnt_matter():
+    assert grader.same_email(" LoveLaAm@Dukes.JMU.edu ") == ADA
+    assert grader.concerns(SAMPLE, LEVELS, "LoveLaAm@Dukes.JMU.edu") == []
+
+
+def test_faculty_and_student_domains_differ():
+    # Faculty have @jmu.edu addresses and students @dukes.jmu.edu, so they are different people
+    assert grader.same_email("lovelaam@jmu.edu") != ADA
+    assert f"The file belongs to {ADA}, but it was submitted by lovelaam@jmu.edu." in grader.concerns(
+        SAMPLE, LEVELS, "lovelaam@jmu.edu")
 
 
 def test_times_out_of_order(data):

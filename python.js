@@ -50,6 +50,48 @@ def load(file):
     return loads(file.read())
 `;
 
+  // Skulpt has no csv module; this is csv.reader, for one line per row (no newlines inside quotes)
+  const CSV_PY = `
+def _fields(line, delimiter):
+    fields = []
+    field = ""
+    quoted = False
+    i = 0
+    while i < len(line):
+        ch = line[i]
+        if quoted:
+            if ch == '"' and i + 1 < len(line) and line[i + 1] == '"':
+                field += '"'
+                i += 1
+            elif ch == '"':
+                quoted = False
+            else:
+                field += ch
+        elif ch == '"':
+            quoted = True
+        elif ch == delimiter:
+            fields.append(field)
+            field = ""
+        elif ch != "\\n" and ch != "\\r":
+            field += ch
+        i += 1
+    fields.append(field)
+    return fields
+
+
+def _rows(lines, delimiter):
+    for line in lines:
+        if line.strip("\\r\\n") == "":
+            yield []
+        else:
+            yield _fields(line, delimiter)
+
+
+def reader(lines, delimiter=","):
+    # Not a generator itself, since Skulpt's generators can't take keyword arguments
+    return _rows(lines, delimiter)
+`;
+
   // Skulpt has no pytest; this gives tests the one piece the levels use
   const PYTEST_PY = `
 class approx:
@@ -197,6 +239,7 @@ def open(name, mode="r", encoding=None):
       lib["src/lib/_check.py"] = CHECK_PY;
       lib["src/lib/_open.py"] = OPEN_PY;
       lib["src/lib/pytest.py"] = PYTEST_PY;   // just pytest.approx
+      lib["src/lib/csv.py"] = CSV_PY;         // just csv.reader, replacing Skulpt's stub
       Sk.pytrail = { files: {}, output: "" };
     });
     return ready;
@@ -244,7 +287,7 @@ def open(name, mode="r", encoding=None):
     const shift = 3;   // lines added in front
     try {
       await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody("<stdin>", false, program, true));
-      return { output: Sk.pytrail.output, error: null, files: Sk.pytrail.files };
+      return { output: Sk.pytrail.output, error: null };
     } catch (e) {
       const output = Sk.pytrail.output;
       if (Sk.pytrail.tooMuch) {
@@ -255,7 +298,7 @@ def open(name, mode="r", encoding=None):
       try { message = e.args ? Sk.ffi.remapToJs(e.args).join(", ") : String(e); } catch (x) { message = String(e); }
       const frame = (e.traceback || []).find(f => f.filename === MAIN);
       const line = frame && frame.lineno > shift ? frame.lineno - shift : null;
-      return { output, error: { name, message, line }, files: Sk.pytrail.files };
+      return { output, error: { name, message, line } };
     }
   }
 
@@ -305,6 +348,52 @@ def open(name, mode="r", encoding=None):
   }
 
   /**
+   * The line (counting from 1) of an if statement that only returns True or False, followed by a return
+   * of the other one (in an else, or right after the if), or of `return True if ... else False`; 0 if
+   * there is none. Returning the condition itself says the same thing directly. An if inside a loop is
+   * left to the level's checks, since there the usual mistake is returning before the loop is done.
+   */
+  function boolIf(code) {
+    const lines = stripCode(code).split("\n").map((text, i) => ({ indent: text.search(/\S/), text: text.trim(), line: i + 1 }))
+      .filter(l => l.text);
+    const ret = /^return\s+(True|False)$/;
+    const opposite = (a, b) => a && b && a !== b;
+    // A block's single statement, either on the same line as its header or as the only line indented under it
+    const only = (i, inline) => {
+      if (inline) return { value: (inline.match(ret) || [])[1], next: i + 1 };
+      const body = lines[i + 1];
+      if (!body || body.indent <= lines[i].indent) return null;
+      const after = lines[i + 2];
+      if (after && after.indent > lines[i].indent) return null;   // more than one statement
+      return { value: (body.text.match(ret) || [])[1], next: i + 2 };
+    };
+    // Whether a line is inside a for or while loop (within its function)
+    const inLoop = i => {
+      let indent = lines[i].indent;
+      for (let j = i - 1; j >= 0 && indent > 0; j--) {
+        if (lines[j].indent >= indent) continue;
+        indent = lines[j].indent;
+        if (/^(for|while)\b/.test(lines[j].text)) return true;
+        if (/^def\b/.test(lines[j].text)) return false;
+      }
+      return false;
+    };
+    for (let i = 0; i < lines.length; i++) {
+      if (/^return\s+(True|False)\s+if\b.*\belse\s+(True|False)$/.test(lines[i].text)) return lines[i].line;
+      const head = lines[i].text.match(/^if\b.*?:\s*(.*)$/);
+      if (!head || inLoop(i)) continue;
+      const then = only(i, head[1]);
+      if (!then || !then.value) continue;
+      const next = lines[then.next];
+      if (!next || next.indent !== lines[i].indent) continue;
+      const otherwise = next.text.match(/^else\s*:\s*(.*)$/);
+      const value = otherwise ? (only(then.next, otherwise[1]) || {}).value : (next.text.match(ret) || [])[1];
+      if (opposite(then.value, value)) return lines[i].line;
+    }
+    return 0;
+  }
+
+  /**
    * Explain an error the way Python names it, followed by a hint in plain language.
    * Skulpt's own wording is kept only where it matches CPython's; its syntax error
    * messages ("bad input") don't, so those get a hint instead.
@@ -328,7 +417,7 @@ def open(name, mode="r", encoding=None):
           : `Your code didn't create \`${n}\`; the name must be spelled exactly as in the task.`) };
       }
       case "TimeLimitError":
-        return { line: null, text: "Your code ran for more than 3 seconds, so it was stopped. Is there a loop that never ends?" };
+        return { line: null, text: `Your code ran for more than ${TIME_LIMIT / 1000} seconds, so it was stopped. Is there a loop that never ends?` };
       case "TooMuchOutput":
         return { line: null, text: `Your code printed more than ${MAX_LINES} lines, so it was stopped. Is there a loop that never ends?` };
       case "AssertionError":
@@ -356,6 +445,12 @@ def open(name, mode="r", encoding=None):
     for (const p of level.forbid || []) {
       if (uses(code, p)) return { ok: false, message: `Solve this one without \`${p}\`.`, error: "Requirement" };
     }
+    const boolLine = boolIf(code);
+    if (boolLine) {
+      return { ok: false, line: boolLine, error: "Requirement",
+        message: `Line ${boolLine} uses an if statement to return \`True\` or \`False\`. A condition is already ` +
+          "`True` or `False`. Return the condition itself (Ex: `return n > 0`)." };
+    }
     const given = level.given ? level.given + "\n" : "";
     const length = lineCount(code);
     const first = await run(given + code, level.input || [], level.files || {});
@@ -380,7 +475,7 @@ def open(name, mode="r", encoding=None):
     return { ok: true, output: first.output };
   }
 
-  const Py = { load, run, check, compose, uses, sameOutput };
+  const Py = { load, run, check, sameOutput, boolIf };
   root.Py = Py;
   if (typeof module !== "undefined" && module.exports) module.exports = Py;
 })(typeof window !== "undefined" ? window : globalThis);

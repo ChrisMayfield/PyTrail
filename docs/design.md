@@ -4,26 +4,37 @@ How the app works for students, and the decisions behind it.
 
 ## How it works for students
 
-- **Start page:** an explanation and one button, "Get started" (or "Continue: *level*" once there is
-  progress). It asks for nothing, so no one skips past a form.
+- **Start page:** a banner of a mountain whose trail climbs past the four difficulty signs, with one
+  button, "Get started" (or "Continue: *level*" once there is progress). Below it come a sentence about
+  PyTrail and three sections: how a level works (learn, practice, collect), the trail ratings, and notes on
+  hints, saving progress, and keyboard shortcuts. It asks for nothing, so no one skips past a form.
 - **Name and email:** after a student finishes three levels, the next level they open brings up the
   Progress dialog once, asking for a name and email "so your progress can count toward your course" (and
   telling anyone not taking a course that everything works without them). Closing the dialog counts as an
   answer. After that, the message shows only when Progress is opened with a field blank, and the Progress
   button has a small dot until both are filled in. An email address works for anyone; JMU students are
   asked for their @dukes.jmu.edu address, which the autograder compares with their Gradescope account.
-  Both are saved as they are typed (the email once it looks valid), and a green "✓ Saved" next to each
-  field shows that the dialog can simply be closed. Downloading the progress file requires both.
+  Both are saved when a field is left or the dialog is closed (the email only once it looks valid or is
+  emptied), so the email's history has no half-typed addresses, and a green "✓ Saved" confirms it. Changing an email that already has finished levels
+  shows a warning: the instructor will see the change, and only progress files saved with the new email
+  can be loaded in this browser. Emptying the field removes the email (for anyone who doesn't want it
+  saved), with a warning that the progress file can't be downloaded without one, and that Reset progress
+  erases the emails the browser remembers. If a file is refused because its email is different, the message says to
+  change the email first if the file's email is the right one. Downloading the progress file requires both.
 - **Levels:** the lesson and its vocabulary are on the left; the task is on the right. There are five
   types of levels:
 
   | Type | The student... |
   | --- | --- |
   | Write | writes a line or a few lines of code, which is run and checked |
-  | Predict | reads code and types its output, or the value of each of several expressions |
+  | Predict | reads code and types its output, the value of each of several expressions, or the values in a trace table of a loop |
   | Choose | picks one answer to each of several multiple-choice questions |
   | Click | clicks the parts of some code that match a term (Ex: every *argument*) |
   | Fill | fills in the blanks in some code |
+
+  Each level shows its difficulty on the right of its title ("Difficulty: ◆"), with the symbols of ski
+  trails (🟢 Beginner, 🟦 Intermediate, ◆ Advanced, ◆◆ Expert), which the start page explains; the name is
+  the symbol's tooltip, and the Levels panel shows it in each level's tooltip. See [levels.md](levels.md#difficulty) for how levels are rated.
 
 - **Focus:** a new level puts the cursor in its answer box, so the student can start typing, unless the
   box is below the screen (on a phone, where the lesson comes first); focusing it there would scroll past
@@ -35,36 +46,57 @@ How the app works for students, and the decisions behind it.
 - **Feedback:** wrong answers get specific messages, such as the name and line of a Python error followed
   by a plain-language hint, the result of a failed check ("`double(4)` should be 8, but it is 6"), which
   Predict items are wrong, or which blanks are wrong.
-- **Hint** is always available. **Show me** appears after three *different* wrong answers; it reveals an
-  answer, which the student must still enter themselves, and the level is then recorded as *shown* rather
-  than *solved*. Once a level is finished, Show me can be used freely without changing the record.
+- **Clear:** every level has a Clear button, which empties the answer (a Write level goes back to its
+  starter code; a Click level unclicks only the current step) and then becomes Undo clear until the answer
+  is changed or checked. It's also the way to empty the code editor on Android phones, where Chrome's
+  "Select all" doesn't select the code (see [internals.md](internals.md#inside-the-app)).
+- **Hint** is always available. **Show me** appears after three *different* wrong answers. It reveals an
+  answer (a Click level's for every step), and a second click hides it. The first time, it also finishes
+  the level, recorded as *shown* rather than *solved*, so the student needn't copy the answer in for
+  credit; the feedback suggests coming back later to try it from memory. Once a level is finished, Show
+  me can be used freely without changing the record.
 - **Attempts:** each Check counts as an attempt, except checking the same answer as the attempt just
-  before it (an accidental double submit).
+  before it (an accidental double submit). A Click level counts attempts for the whole task: a correct
+  step isn't an attempt, but a wrong step is, and so is the check that finishes the last step.
 - **Toolbox:** finished levels add their code example and vocabulary to the toolbox page. Each chapter is
   a "drawer", collapsed by default so the page reads like a table of contents (with each chapter's intro,
-  progress bar, and a badge when it's complete); clicking a chapter opens it. Finished levels are marked
-  in gold with a ✓. Printing opens every chapter.
+  progress bar, and a badge when it's complete); clicking a chapter opens it, and Expand all and Collapse
+  all open or close every chapter. Finished levels are marked in gold with a ✓. Printing opens every
+  chapter. Each term in a drawer's glossary links to the level that defines it. A drawer whose levels have
+  saved answers ends with **Clear my answers…**, which asks first, and then erases those answers (so the
+  chapter can be worked through again) but keeps the levels' records and credit.
 - **Progress** shows the student's totals and active time, downloads the progress file, and loads a
   progress file on another computer, merging it with what is there (for each level, whichever record is
-  further along is kept). It loads only the student's own, unedited file (the same email, and a checksum
-  that matches). Levels taken from a loaded file stay marked with their source, and the app keeps a history
-  of the email, so the autograder can point out work that came from someone else even if the email was
-  changed (see [grading.md](grading.md)). **Reset progress** erases everything the app has saved in the
-  browser, after a confirmation that suggests downloading the progress file first and asks the student to
-  type `erase`, so that a stray click or tap can't erase it.
-- **Search:** the Levels panel has a search box, which has the focus when the panel opens (except on
-  touch screens, where it would open the keyboard), and `/` opens it (`Alt+/` while typing). It looks
-  through each level's title, vocabulary, chapter, toolbox example, task, and lesson, and ranks a match in
-  a title or vocabulary term above one in a lesson, so `enumerate` or `KeyError` finds the level that
-  teaches it. Results show the chapter and an excerpt with the matching words marked.
+  further along is kept). The result shows in green above the totals, which update right away, and each
+  level's answer comes along too (from the file's `draft`, or for an older file its last attempt), so the
+  levels look the same on the new computer. It loads only the student's own, unedited file (the same
+  email, and a checksum that matches). Levels taken from a loaded file stay marked with their source, and
+  the app keeps a history of the email, so the autograder can point out work that came from someone else
+  even if the email was changed (see [grading.md](grading.md)). **Reset progress** erases everything the
+  app has saved in the browser, after a confirmation that suggests downloading the progress file first and
+  asks the student to type `erase`, so that a stray click or tap can't erase it.
+- **Search:** the Levels panel has a search box, which has the focus when the panel opens (except on touch
+  screens, where it would open the keyboard). It looks through each level's title, vocabulary, chapter,
+  toolbox example, task, vocabulary meanings, and lesson, and ranks a match in a title
+  or vocabulary term above one in a lesson, so `enumerate` or `KeyError` finds the level that teaches it.
+  Results show the chapter and an excerpt with the matching words marked. A search that matches a
+  vocabulary term shows the term first, with its meaning and a link to the level that defines it: the
+  whole term, a whole word of it ("if" finds *if statement*), or once the search has 3 letters, the start
+  of any word ("hint" finds *type hint*). It shows at most 3, best first, and says how many more there
+  are.
 - **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level, as on the course
-  website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing). `Enter` checks in a one-line editor or a blank, and moves to the next empty box (or checks) in a
-  list of Predict items.
-- **Indy**, a small green snake (named for indentation), appears in the success messages and the logo.
+  website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing). `Enter` checks
+  in a one-line editor or a blank, and moves to the next empty box (or checks) in a list of Predict items.
+- **Footer:** the version and a link to "What's new", except on the start page, which shows those under its
+  title; its footer has the author's name instead, linked to the author's web page, so visitors know whom
+  to contact.
+- **Indy**, a small green snake (named for indentation), appears in the success messages, the logo, and the
+  start page, which introduces Indy as the student's guide; every picture of Indy has the tooltip "Indy, your
+  trail guide".
 
 ## Design decisions
 
-These were settled with the course coordinator during development:
+These were settled by the author (Chris Mayfield) during development:
 
 - **Name:** PyTrail (called Python Refresher while it was built). The levels form a trail through the
   course: students follow it week by week, and come back along it before quizzes and the final. The tagline
@@ -72,7 +104,8 @@ These were settled with the course coordinator during development:
   file, and the autograder. (A small, unrelated `pytrail` package for movie trailers exists on PyPI; this is
   a web app, not a package, so the two don't collide.)
 - **Scope:** the levels review the whole course (Weeks 2–12), so the app is useful all semester and before
-  the final, at about 10 levels per week. Week 1 (tools) has no chapter. The number of levels isn't fixed.
+  the final, at about 14 levels per week. Week 1 (tools) has no chapter. PyTrail is kept at 150 levels, so
+  a new level replaces one (see [Topics to cut](../TODO.md#topics-to-cut)).
 - **Course objectives first:** levels follow
   [`claude/learning-objectives.md`](../../../claude/learning-objectives.md) and general CS1 practice, not
   only the materials in this repository, since other instructors keep materials elsewhere. Each chapter uses only the constructs taught by its week (see
