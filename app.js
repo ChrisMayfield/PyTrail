@@ -135,6 +135,9 @@ function rec(id) {
   return state.levels[id];
 }
 
+// A level's difficulty (0–3, from build.py) is shown with the symbols of ski trails
+const RATINGS = ["Beginner", "Intermediate", "Advanced", "Expert"];
+const ratingIcon = (n, labeled = true) => `<span class="rating r${n}" ${labeled ? `role="img" aria-label="${RATINGS[n]}" title="${RATINGS[n]}"` : 'aria-hidden="true"'}>${"<i></i>".repeat(n === 3 ? 2 : 1)}</span>`;
 const resultOf = id => (state.levels[id] && state.levels[id].result) || null;
 
 function counts() {
@@ -311,7 +314,7 @@ function renderMeter() {
 function dots(chapter, active) {
   return chapter.levels.map((level, i) => {
     const r = resultOf(level.id);
-    const label = `${level.title}${r ? ` (${r})` : ""}`;
+    const label = `${level.title} (${RATINGS[level.difficulty]}${r ? `, ${r}` : ""})`;
     return `<a class="dot ${r || ""}" href="#/level/${level.id}" title="${esc(label)}" aria-label="${esc(label)}"
       ${level === active ? 'aria-current="page"' : ""}>${i + 1}</a>`;
   }).join("");
@@ -620,6 +623,9 @@ function renderStart() {
       <p>A level covers one idea: a short explanation, then a small task.
       Some tasks ask you to <strong>write</strong> a line or two of code, and others ask you to <strong>read</strong> code and predict what it does.
       Pay attention to the <strong>vocabulary</strong>, too: it's the language that quiz and exam questions use.</p>
+      <p>Like a ski trail, each level is marked with how hard it is:
+      <span class="rating-key">${RATINGS.map((name, n) => `<span>${ratingIcon(n, false)} ${name}</span>`).join(", ")}</span>.
+      The Advanced and Expert levels ask you to write longer code.</p>
       <p>Finishing a level adds a tool to your <strong>Toolbox</strong>, a reference page of everything you've practiced.
       Go in order or jump around, and come back as often as you like.</p>
       <p>If you get stuck, ask for a <strong>Hint</strong>. After a few tries, <strong>Show me</strong> reveals an answer, and the level counts as shown.</p>
@@ -682,7 +688,7 @@ function renderLevel(level, from = null) {
       ${chapterBanner(level, from)}
       <div class="eyebrow">Chapter ${level.ci + 1} · ${esc(chapter.title)} · Week&nbsp;${esc(chapter.week)}</div>
       <div class="chapter-dots">${dots(chapter, level)}</div>
-      <h1>${esc(level.title)}</h1>
+      <h1>${esc(level.title)}&nbsp;${ratingIcon(level.difficulty)}</h1>
       <div class="prose">${level.lesson}</div>
       ${terms}
     </section>

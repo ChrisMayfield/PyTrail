@@ -32,6 +32,10 @@ How the app works for students, and the decisions behind it.
   | Click | clicks the parts of some code that match a term (Ex: every *argument*) |
   | Fill | fills in the blanks in some code |
 
+  Each level's title is followed by its difficulty, with the symbols of ski trails (🟢 Beginner,
+  🟦 Intermediate, ◆ Advanced, ◆◆ Expert), which the start page explains; the Levels panel shows it in
+  each level's tooltip. See [levels.md](levels.md#difficulty) for how levels are rated.
+
 - **Focus:** a new level puts the cursor in its answer box, so the student can start typing, unless the
   box is below the screen (on a phone, where the lesson comes first); focusing it there would scroll past
   the lesson and open the keyboard.

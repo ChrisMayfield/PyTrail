@@ -36,6 +36,7 @@ OTHER = {
     "gold-strong": ["surface-2", "surface", "gold-soft"],   # progress bar, outlines
     "line-strong": ["surface", "code-bg", "surface-2"],     # form fields
     "ok": ["surface"],                # edge of the success message
+    "blue-run": ["surface"],          # difficulty: the blue square
 }
 
 

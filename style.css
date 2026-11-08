@@ -18,6 +18,7 @@
   --shown: #6B4D00;
   --ok: #1B6E3E;
   --ok-soft: #E3F3EA;
+  --blue-run: #1F5FAD;
   --bad: #A61F15;
   --bad-soft: #FCE9E7;
   --danger: #A61F15;
@@ -42,7 +43,7 @@
     --bg: #151418; --surface: #1E1C22; --surface-2: #2A2730; --code-inline: #3D3947; --ink: #EEEBF2; --muted: #B4AEBD;
     --line: #3B3742; --line-strong: #7D7787; --accent: #C4A5F7; --accent-ink: #1A1026; --accent-soft: #2F2541;
     --gold: #D9C78E; --gold-soft: #2F2A1C; --gold-strong: #D9C78E; --shown: #E8CF8A;
-    --ok: #6BD49A; --ok-soft: #173325; --bad: #FF9483; --bad-soft: #3A1C1A; --danger: #FF9483; --danger-ink: #1F1B24;
+    --ok: #6BD49A; --ok-soft: #173325; --blue-run: #7FB2F0; --bad: #FF9483; --bad-soft: #3A1C1A; --danger: #FF9483; --danger-ink: #1F1B24;
     --snake: #5DB866; --snake-dark: #45914D;
     --tok-kw: #CDAEFF; --tok-fn: #E8C882; --tok-str: #8FD9A8; --tok-num: #FFB27F; --tok-com: #A39DAD;
     --code-bg: #19171D; --term-bg: #0E0D10; --term-ink: #ECE7F5;
@@ -54,7 +55,7 @@
   --bg: #151418; --surface: #1E1C22; --surface-2: #2A2730; --code-inline: #3D3947; --ink: #EEEBF2; --muted: #B4AEBD;
   --line: #3B3742; --line-strong: #7D7787; --accent: #C4A5F7; --accent-ink: #1A1026; --accent-soft: #2F2541;
   --gold: #D9C78E; --gold-soft: #2F2A1C; --gold-strong: #D9C78E; --shown: #E8CF8A;
-  --ok: #6BD49A; --ok-soft: #173325; --bad: #FF9483; --bad-soft: #3A1C1A; --danger: #FF9483; --danger-ink: #1F1B24;
+  --ok: #6BD49A; --ok-soft: #173325; --blue-run: #7FB2F0; --bad: #FF9483; --bad-soft: #3A1C1A; --danger: #FF9483; --danger-ink: #1F1B24;
   --snake: #5DB866; --snake-dark: #45914D;
   --tok-kw: #CDAEFF; --tok-fn: #E8C882; --tok-str: #8FD9A8; --tok-num: #FFB27F; --tok-com: #A39DAD;
   --code-bg: #19171D; --term-bg: #0E0D10; --term-ink: #ECE7F5;
@@ -163,6 +164,13 @@ main { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
 .play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
 .play.wide { grid-template-columns: minmax(0, 1fr); }   /* code too wide for two columns: the task goes under the lesson */
 .lesson h1 { margin: 6px 0 12px; font-size: 1.6rem; line-height: 1.2; text-wrap: balance; }
+/* Difficulty, as on ski trails: a green circle, a blue square, and one or two black diamonds */
+.rating { display: inline-flex; gap: 0.12em; vertical-align: 0.05em; margin-left: 0.1em; }
+.rating i { display: block; width: 0.55em; height: 0.55em; }
+.rating.r0 i { border-radius: 50%; background: var(--ok); }
+.rating.r1 i { background: var(--blue-run); }
+.rating.r2 i, .rating.r3 i { background: var(--ink); transform: rotate(45deg) scale(0.82); }
+.rating-key > span { white-space: nowrap; }
 .chapter-dots { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
 .dot {
   width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface);

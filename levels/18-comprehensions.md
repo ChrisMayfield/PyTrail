@@ -9,6 +9,7 @@ A comprehension builds a list, set, or dictionary in a single line.
 ## Read a comprehension
 id: read-comprehension
 type: predict
+difficulty: intermediate
 
 A **list comprehension** is a short way to write the "build a new list in a loop" pattern:
 

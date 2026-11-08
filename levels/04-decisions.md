@@ -9,6 +9,7 @@ Boolean expressions and if statements let a program choose what to do.
 ## Comparison operators
 id: boolean-expressions
 type: predict
+difficulty: intermediate
 
 A **Boolean expression** evaluates to `True` or `False`.
 The **comparison operators** are `==`, `!=`, `<`, `<=`, `>`, and `>=`.

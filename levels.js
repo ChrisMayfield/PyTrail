@@ -36,7 +36,8 @@ const CHAPTERS = [
     "solution": "x = 123",
     "checks": [
      "expect(\"x\", x, 123)"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "value-types",
@@ -82,7 +83,8 @@ const CHAPTERS = [
       "expr": "type(-12)",
       "answer": "<class 'int'>"
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "augmented-assignment",
@@ -109,7 +111,8 @@ const CHAPTERS = [
     "checks": [
      "expect(\"score\", score, 30)",
      "score = 0\n...\nexpect(\"score when it starts at 0\", score, 10)"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "name-the-parts",
@@ -144,7 +147,8 @@ const CHAPTERS = [
      "<p>Click the <em>expression</em> that uses operators.</p>",
      "<p>Click every <em>variable</em> that is assigned a value.</p>",
      "<p>Click the <em>comment</em>.</p>"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "pep8-style",
@@ -222,7 +226,8 @@ const CHAPTERS = [
       ],
       "answer": 0
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "error-kinds",
@@ -305,7 +310,8 @@ const CHAPTERS = [
       ],
       "answer": 3
      }
-    ]
+    ],
+    "difficulty": 0
    }
   ]
  },
@@ -350,7 +356,8 @@ const CHAPTERS = [
     "solution": "age = int(input())",
     "checks": [
      "expect(\"age\", age, 42)"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "fstring-hello",
@@ -381,7 +388,8 @@ const CHAPTERS = [
     "output": "Hello, Ada!",
     "checks": [
      "name = \"Grace\"\n...\nexpect(\"the output\", printed(), \"Hello, Grace!\\n\")"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "print-sep-end",
@@ -398,7 +406,8 @@ const CHAPTERS = [
      }
     ],
     "code": "name = \"Ada\"\nage = 36\nprint(name, age)\nprint(name, age, sep=\", \")\nprint(\"Hello\", end=\"\")\nprint(\"!\")\nprint(\"a\" + \"b\", \"c\")",
-    "output": "Ada 36\nAda, 36\nHello!\nab c"
+    "output": "Ada 36\nAda, 36\nHello!\nab c",
+    "difficulty": 1
    },
    {
     "id": "escape-sequences",
@@ -419,7 +428,8 @@ const CHAPTERS = [
      }
     ],
     "code": "print(\"Line 1\\nLine 2\")\nprint(\"She said \\\"yes\\\"\")\nprint('It\\'s here')\nprint(\"C:\\\\new\")\nprint(\"Ada\\t95\")\nprint(len(\"\\n\"))",
-    "output": "Line 1\nLine 2\nShe said \"yes\"\nIt's here\nC:\\new\nAda\t95\n1"
+    "output": "Line 1\nLine 2\nShe said \"yes\"\nIt's here\nC:\\new\nAda\t95\n1",
+    "difficulty": 1
    },
    {
     "id": "format-price",
@@ -447,7 +457,8 @@ const CHAPTERS = [
     "output": "Total: $3.50",
     "checks": [
      "price = 19.999\n...\nexpect(\"the output\", printed(), \"Total: $20.00\\n\")"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "format-specifiers",
@@ -503,7 +514,8 @@ const CHAPTERS = [
       ],
       "answer": 2
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "import-math",
@@ -542,7 +554,8 @@ const CHAPTERS = [
     "checks": [
      "expect(\"root\", root, 7.0)",
      "n = 2.25\n...\nexpect(\"root\", root, 1.5)"
-    ]
+    ],
+    "difficulty": 0
    }
   ]
  },
@@ -604,7 +617,8 @@ const CHAPTERS = [
       "expr": "5 + 2.0",
       "answer": "7.0"
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "operator-precedence",
@@ -650,7 +664,8 @@ const CHAPTERS = [
       "expr": "1234 // 10 % 10",
       "answer": "3"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "minutes-seconds",
@@ -672,7 +687,8 @@ const CHAPTERS = [
      "expect(\"minutes\", minutes, 2)\nexpect(\"seconds\", seconds, 5)",
      "total_seconds = 3600\n...\nexpect(\"minutes\", minutes, 60)\nexpect(\"seconds\", seconds, 0)",
      "total_seconds = 59\n...\nexpect(\"minutes\", minutes, 0)\nexpect(\"seconds\", seconds, 59)"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "string-operators",
@@ -722,7 +738,8 @@ const CHAPTERS = [
       "expr": "len(word)",
       "answer": "5"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "name-the-error",
@@ -783,7 +800,8 @@ const CHAPTERS = [
       ],
       "answer": 1
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "type-conversion",
@@ -837,7 +855,8 @@ const CHAPTERS = [
       "expr": "max(3, 9, 4)",
       "answer": "9"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "help-docs",
@@ -881,7 +900,8 @@ const CHAPTERS = [
       ],
       "answer": 1
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "float-roundoff",
@@ -915,7 +935,8 @@ const CHAPTERS = [
       "expr": "abs(0.1 + 0.2 - 0.3) < 0.000001",
       "answer": "True"
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "mixed-types",
@@ -959,7 +980,8 @@ const CHAPTERS = [
       "expr": "m / 3",
       "answer": "2.0"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "whole-program",
@@ -983,7 +1005,8 @@ const CHAPTERS = [
     "checks": [
      "# input: 45\n...\nexpect(\"the output for 45 books\", printed(), \"Full boxes: 3\\nLeft over: 0\\nBoxed: 100.00%\\n\")",
      "# input: 7\n...\nexpect(\"the output for 7 books\", printed(), \"Full boxes: 0\\nLeft over: 7\\nBoxed: 0.00%\\n\")"
-    ]
+    ],
+    "difficulty": 2
    }
   ]
  },
@@ -1037,7 +1060,8 @@ const CHAPTERS = [
       "expr": "\"Art\" == \"art\"",
       "answer": "False"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "logical-operators",
@@ -1087,7 +1111,8 @@ const CHAPTERS = [
       "expr": "False and 1 / 0",
       "answer": "False"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "if-even-odd",
@@ -1127,7 +1152,8 @@ const CHAPTERS = [
      "expect(\"kind\", kind, \"odd\")",
      "n = 10\n...\nexpect(\"kind\", kind, \"even\")",
      "n = 0\n...\nexpect(\"kind\", kind, \"even\")"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "elif-letter-grade",
@@ -1160,7 +1186,8 @@ const CHAPTERS = [
      "score = 79\n...\nexpect(\"letter when score is 79\", letter, \"C\")",
      "score = 70\n...\nexpect(\"letter when score is 70\", letter, \"C\")",
      "score = 12\n...\nexpect(\"letter when score is 12\", letter, \"F\")"
-    ]
+    ],
+    "difficulty": 2
    },
    {
     "id": "chained-comparison",
@@ -1194,7 +1221,8 @@ const CHAPTERS = [
      "n = 10\n...\nexpect(\"in_range when n is 10\", in_range, True)",
      "n = 0\n...\nexpect(\"in_range when n is 0\", in_range, False)",
      "n = 11\n...\nexpect(\"in_range when n is 11\", in_range, False)"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "rule-to-condition",
@@ -1247,7 +1275,8 @@ const CHAPTERS = [
       ],
       "answer": 2
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "nested-if",
@@ -1264,7 +1293,8 @@ const CHAPTERS = [
      }
     ],
     "code": "temp = 75\nraining = True\nif temp > 80:\n    print(\"hot\")\nelif temp > 60:\n    if raining:\n        print(\"warm and wet\")\n    else:\n        print(\"warm and dry\")\nelse:\n    print(\"cool\")\nprint(\"done\")",
-    "output": "warm and wet\ndone"
+    "output": "warm and wet\ndone",
+    "difficulty": 1
    },
    {
     "id": "truthy-falsy",
@@ -1287,7 +1317,8 @@ const CHAPTERS = [
     "code": "space = \" \"\nzero = 0\nfalse_str = \"False\"\nnegative = -1\nempty = \"\"\nzero_str = \"0\"\nzero_float = 0.0\n\nif {{space|0}}:\n    print(space)\nif {{zero|1}}:\n    print(zero)\nif {{false_str|0}}:\n    print(false_str)\nif {{negative|0}}:\n    print(negative)\nif {{empty|1}}:\n    print(empty)\nif {{zero_str|0}}:\n    print(zero_str)\nif {{zero_float|1}}:\n    print(zero_float)",
     "steps": [
      "<p>Click every variable that Python treats as <code>False</code>, so that its print statement never runs.</p>"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "condition-mistakes",
@@ -1343,7 +1374,8 @@ const CHAPTERS = [
       ],
       "answer": 1
      }
-    ]
+    ],
+    "difficulty": 0
    }
   ]
  },
@@ -1381,7 +1413,8 @@ const CHAPTERS = [
      "<p>Click every <em>parameter</em>.</p>",
      "<p>Click every <em>argument</em>.</p>",
      "<p>Click the variable whose value is <em>returned</em>.</p>"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "def-double",
@@ -1401,7 +1434,8 @@ const CHAPTERS = [
     "solution": "def double(n):\n    return n * 2",
     "checks": [
      "expect(\"double(4)\", double(4), 8)\nexpect(\"double(-1)\", double(-1), -2)\nexpect(\"double(2.5)\", double(2.5), 5.0)\nexpect(\"double(0)\", double(0), 0)"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "return-vs-print",
@@ -1431,7 +1465,8 @@ const CHAPTERS = [
       "expr": "twice(\"ab\") + \"!\"",
       "answer": "'abab!'"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "trace-calls",
@@ -1448,7 +1483,8 @@ const CHAPTERS = [
      }
     ],
     "code": "def greet(name):\n    print(\"Hello,\", name)\n    return len(name)\n\n\ndef main():\n    print(\"start\")\n    n = greet(\"Ada\")\n    print(\"greeted\", n, \"letters\")\n    greet(\"Bo\")\n    print(\"end\")\n\n\nmain()",
-    "output": "start\nHello, Ada\ngreeted 3 letters\nHello, Bo\nend"
+    "output": "start\nHello, Ada\ngreeted 3 letters\nHello, Bo\nend",
+    "difficulty": 1
    },
    {
     "id": "return-boolean",
@@ -1467,7 +1503,8 @@ const CHAPTERS = [
     "solution": "def is_even(n):\n    return n % 2 == 0",
     "checks": [
      "expect(\"is_even(4)\", is_even(4), True)\nexpect(\"is_even(7)\", is_even(7), False)\nexpect(\"is_even(0)\", is_even(0), True)\nexpect(\"is_even(-3)\", is_even(-3), False)"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "local-global",
@@ -1509,7 +1546,8 @@ const CHAPTERS = [
       "expr": "to_days(2)",
       "answer": "14"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "docstring-fill",
@@ -1534,7 +1572,8 @@ const CHAPTERS = [
     "blanks": [
      "width",
      "Returns"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "main-block",
@@ -1559,7 +1598,8 @@ const CHAPTERS = [
     "blanks": [
      "__name__",
      "\"__main__\""
-    ]
+    ],
+    "difficulty": 0
    }
   ]
  },
@@ -1609,7 +1649,8 @@ const CHAPTERS = [
       "expr": "type(point)",
       "answer": "<class 'tuple'>"
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "tuple-immutable",
@@ -1662,7 +1703,8 @@ const CHAPTERS = [
       ],
       "answer": 2
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "tuple-unpack",
@@ -1690,7 +1732,8 @@ const CHAPTERS = [
     "blanks": [
      "x, y",
      "y, x"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "return-tuple",
@@ -1709,7 +1752,8 @@ const CHAPTERS = [
     "solution": "def split_time(seconds):\n    return seconds // 60, seconds % 60\n\n\nm, s = split_time(200)",
     "checks": [
      "expect(\"split_time(125)\", split_time(125), (2, 5))\nexpect(\"split_time(60)\", split_time(60), (1, 0))\nexpect(\"m\", m, 3)\nexpect(\"s\", s, 20)"
-    ]
+    ],
+    "difficulty": 0
    }
   ]
  },
@@ -1771,7 +1815,8 @@ const CHAPTERS = [
       "expr": "not empty",
       "answer": "True"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "for-each",
@@ -1809,7 +1854,8 @@ const CHAPTERS = [
     "output": "apple\nkiwi\nfig",
     "checks": [
      "fruits = [\"pear\"]\n...\nexpect(\"the output\", printed(), \"pear\\n\")"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "find-largest",
@@ -1839,7 +1885,8 @@ const CHAPTERS = [
      "expect(\"largest\", largest, 9)",
      "nums = [-5, -2, -9]\n...\nexpect(\"largest when nums is [-5, -2, -9]\", largest, -2)",
      "nums = [3]\n...\nexpect(\"largest when nums is [3]\", largest, 3)"
-    ]
+    ],
+    "difficulty": 2
    },
    {
     "id": "accumulate-sum",
@@ -1873,7 +1920,8 @@ const CHAPTERS = [
      "expect(\"total\", total, 27)",
      "nums = [-2, 2, 5]\n...\nexpect(\"total when nums is [-2, 2, 5]\", total, 5)",
      "nums = []\n...\nexpect(\"total when nums is empty\", total, 0)"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "range-basics",
@@ -1914,7 +1962,8 @@ const CHAPTERS = [
       "expr": "len(range(20, 0, -5))",
       "answer": "4"
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "fill-range",
@@ -1938,7 +1987,8 @@ const CHAPTERS = [
      "20",
      "0",
      "-5"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "enumerate-pairs",
@@ -1964,7 +2014,8 @@ const CHAPTERS = [
       "expr": "list(enumerate(\"hi\", 1))",
       "answer": "[(1, 'h'), (2, 'i')]"
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "loop-indexes",
@@ -1987,7 +2038,8 @@ const CHAPTERS = [
     "output": "0: apple\n1: kiwi\n2: fig",
     "checks": [
      "fruits = [\"a\", \"b\"]\n...\nexpect(\"the output\", printed(), \"0: a\\n1: b\\n\")"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "first-time",
@@ -2010,7 +2062,8 @@ const CHAPTERS = [
     "blanks": [
      "first == -1",
      "turn"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "parallel-lists",
@@ -2037,7 +2090,8 @@ const CHAPTERS = [
     "output": "Ada\nGrace\nLinus",
     "checks": [
      "names = [\"Bo\", \"Cy\"]\nscores = [50, 100]\n...\nexpect(\"the output for scores [50, 100]\", printed(), \"Cy\\n\")"
-    ]
+    ],
+    "difficulty": 2
    }
   ]
  },
@@ -2072,7 +2126,8 @@ const CHAPTERS = [
     "checks": [
      "expect(\"nums\", nums, [6, 2, 8])",
      "nums = [1, -5]\noriginal = nums\n...\nexpect(\"nums when it starts as [1, -5]\", nums, [2, -10])\nexpect(\"nums is still the same list (changed in place)\", nums is original, True)"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "filter-odds",
@@ -2112,7 +2167,8 @@ const CHAPTERS = [
      "expect(\"odds\", odds, [3, 5, 7])\nexpect(\"nums\", nums, [3, 8, 5, 12, 7])",
      "nums = [2, 4]\n...\nexpect(\"odds when nums is [2, 4]\", odds, [])",
      "nums = [1, -3, 0]\n...\nexpect(\"odds when nums is [1, -3, 0]\", odds, [1, -3])"
-    ]
+    ],
+    "difficulty": 2
    },
    {
     "id": "in-place-or-new",
@@ -2175,7 +2231,8 @@ const CHAPTERS = [
       ],
       "answer": 1
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "trace-list-changes",
@@ -2186,7 +2243,8 @@ const CHAPTERS = [
     "hint": "<p>Write the list after every statement. <code>remove(8)</code> takes out only the first <code>8</code>, and <code>pop(1)</code> removes the element at index <code>1</code>.</p>",
     "toolbox": "<pre><code class=\"language-python\">items.insert(0, x)    # put x first\nitems.remove(x)       # the first x only\nlast = items.pop()    # remove and return the last\n</code></pre>\n<p>More ways to change a list in place.</p>",
     "code": "items = [5, 3, 8]\nitems.append(items[0] - 3)\nitems[1] = 8\nprint(items)\nitems.insert(0, 4)\nitems.remove(8)\nprint(items)\npopped = items.pop(1)\nitems.sort()\nprint(popped, items)",
-    "output": "[5, 8, 8, 2]\n[4, 5, 8, 2]\n5 [2, 4, 8]"
+    "output": "[5, 8, 8, 2]\n[4, 5, 8, 2]\n5 [2, 4, 8]",
+    "difficulty": 1
    },
    {
     "id": "list-functions",
@@ -2234,7 +2292,8 @@ const CHAPTERS = [
       "expr": "nums.count(9)",
       "answer": "2"
      }
-    ]
+    ],
+    "difficulty": 1
    }
   ]
  },
@@ -2270,7 +2329,8 @@ const CHAPTERS = [
      "float",
      "str",
      "None"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "hints-containers",
@@ -2326,7 +2386,8 @@ const CHAPTERS = [
       ],
       "answer": 1
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "hints-is-teen",
@@ -2349,7 +2410,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def is_teen(age: int) -> bool:\n    return 13 < age < 19"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "count-negatives",
@@ -2379,7 +2441,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def count_negatives(temps: list[int]) -> int:\n    count = 0\n    for t in temps:\n        if t <= 0:\n            count += 1\n    return count"
-    ]
+    ],
+    "difficulty": 2
    },
    {
     "id": "is-none",
@@ -2417,7 +2480,8 @@ const CHAPTERS = [
       "expr": "a is not None",
       "answer": "True"
      }
-    ]
+    ],
+    "difficulty": 1
    }
   ]
  },
@@ -2495,7 +2559,8 @@ const CHAPTERS = [
       ],
       "answer": 2
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "failing-asserts",
@@ -2508,7 +2573,8 @@ const CHAPTERS = [
     "code": "def count_evens(nums: list[int]) -> int:\n    count = 0\n    for n in nums:\n        if n % 2 == 0:\n            count += 1\n        return count\n\n\n{{assert count_evens([]) == 0|1}}\n{{assert count_evens([2]) == 1|0}}\n{{assert count_evens([1, 2]) == 1|1}}\n{{assert count_evens([3]) == 0|0}}\n{{assert count_evens([4, 6]) == 2|1}}",
     "steps": [
      "<p>Click every assert that <em>fails</em>.</p>"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "write-assert",
@@ -2535,7 +2601,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "from pytest import approx\n\nassert double(5) == 10\nassert average(0.1, 0.2) == approx(0.15)"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "reach-this-line",
@@ -2556,7 +2623,8 @@ const CHAPTERS = [
      "<p>Click every call that runs the line <code>return \"even\"</code>.</p>",
      "<p>Click every call that runs the line <code>elif n % 2 == 0:</code>.</p>",
      "<p>Click every call that could be removed on its own, and every line of <code>describe</code> would still run in one of the other calls.</p>"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "edge-cases",
@@ -2586,7 +2654,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "assert count_evens([2, 4]) == 2"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "import-module",
@@ -2633,7 +2702,8 @@ const CHAPTERS = [
       ],
       "answer": 2
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "test-function",
@@ -2665,7 +2735,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def test_count_long() -> None:\n    assert count_long([], 3) == 0\n    assert count_long([\"hi\", \"tree\", \"apple\"], 3) == 2"
-    ]
+    ],
+    "difficulty": 1
    }
   ]
  },
@@ -2690,7 +2761,8 @@ const CHAPTERS = [
      }
     ],
     "code": "for ch in \"hi!\":\n    print(ch, ch.isalpha())",
-    "output": "h True\ni True\n! False"
+    "output": "h True\ni True\n! False",
+    "difficulty": 1
    },
    {
     "id": "char-tests",
@@ -2726,7 +2798,8 @@ const CHAPTERS = [
       "expr": "\"one two\\nthree\".splitlines()",
       "answer": "['one two', 'three']"
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "count-vowels",
@@ -2754,7 +2827,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def count_vowels(text: str) -> int:\n    count = 0\n    for ch in text:\n        if ch in \"aeiou\":\n            count += 1\n    return count"
-    ]
+    ],
+    "difficulty": 2
    },
    {
     "id": "helper-function",
@@ -2791,7 +2865,8 @@ const CHAPTERS = [
     "blanks": [
      "is_vowel",
      "word[0]"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "search-digit",
@@ -2820,7 +2895,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def has_digit(text: str) -> bool:\n    for ch in text:\n        if ch.isdigit():\n            return True\n        return False"
-    ]
+    ],
+    "difficulty": 2
    },
    {
     "id": "flag-variable",
@@ -2853,7 +2929,8 @@ const CHAPTERS = [
      "True",
      "not ch.isdigit()",
      "False"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "reverse-string",
@@ -2878,7 +2955,8 @@ const CHAPTERS = [
      "\"\"",
      "ch",
      "result"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "compare-neighbors",
@@ -2901,7 +2979,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def count_doubles(word: str) -> int:\n    count = 0\n    for i in range(len(word)):\n        if word[i] == word[i + 1]:\n            count += 1\n    return count"
-    ]
+    ],
+    "difficulty": 2
    },
    {
     "id": "letter-codes",
@@ -2931,7 +3010,8 @@ const CHAPTERS = [
     "wrong": [
      "def shift(ch: str, n: int) -> str:\n    return chr(ord(ch) + n)",
      "def shift(ch: str, n: int) -> str:\n    position = (ord(ch) + n) % 26\n    return chr(ord(\"a\") + position)"
-    ]
+    ],
+    "difficulty": 1
    }
   ]
  },
@@ -2972,7 +3052,8 @@ const CHAPTERS = [
     "solution": "alan = ages[\"Alan\"]\nages[\"Ada\"] = 37\nages[\"Grace\"] = 85",
     "checks": [
      "expect(\"alan\", alan, 41)\nexpect(\"ages\", ages, {\"Ada\": 37, \"Alan\": 41, \"Grace\": 85})"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "keys-values",
@@ -2997,7 +3078,8 @@ const CHAPTERS = [
      "<p>Click every <em>key</em> that is added to the dictionary.</p>",
      "<p>Click every <em>value</em> that is added to the dictionary.</p>",
      "<p>Click the expression that <em>looks up</em> a value.</p>"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "tally-letters",
@@ -3030,7 +3112,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def count_letters(word: str) -> dict[str, int]:\n    counts = {}\n    for ch in word:\n        counts[ch] = 1\n    return counts"
-    ]
+    ],
+    "difficulty": 2
    },
    {
     "id": "missing-keys",
@@ -3080,7 +3163,8 @@ const CHAPTERS = [
       "expr": "not votes",
       "answer": "False"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "use-up-counts",
@@ -3105,7 +3189,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def can_spell(word: str, tiles: str) -> bool:\n    counts = count_letters(tiles)\n    for ch in word:\n        if ch not in counts:\n            return False\n        counts[ch] -= 1\n    return True"
-    ]
+    ],
+    "difficulty": 3
    }
   ]
  },
@@ -3142,7 +3227,8 @@ const CHAPTERS = [
      "<p>Click the <em>initialization</em>.</p>",
      "<p>Click the <em>condition</em>.</p>",
      "<p>Click the <em>update</em>.</p>"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "trace-while",
@@ -3208,7 +3294,8 @@ const CHAPTERS = [
        ]
       }
      ]
-    }
+    },
+    "difficulty": 1
    },
    {
     "id": "for-or-while",
@@ -3270,7 +3357,8 @@ const CHAPTERS = [
       ],
       "answer": 0
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "while-goal",
@@ -3300,7 +3388,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "years = 0\nwhile balance <= goal:\n    balance = balance * 1.05\n    years += 1"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "validate-input",
@@ -3335,7 +3424,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "n = 0\nwhile n < 0:\n    n = int(input())"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "random-basics",
@@ -3358,7 +3448,8 @@ const CHAPTERS = [
      "random",
      "randint",
      "choice"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "roll-until-six",
@@ -3382,7 +3473,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "import random\n\ndie = 0\nrolls = 1\nwhile die != 6:\n    die = random.randint(1, 6)\n    rolls += 1"
-    ]
+    ],
+    "difficulty": 2
    },
    {
     "id": "break-continue",
@@ -3406,7 +3498,8 @@ const CHAPTERS = [
      }
     ],
     "code": "n = 50\nwhile n > 0:\n    n = n - 7\n    if n % 2 == 0:\n        continue\n    if n < 10:\n        break\n    print(n)\nprint(\"last:\", n)",
-    "output": "43\n29\n15\nlast: 1"
+    "output": "43\n29\n15\nlast: 1",
+    "difficulty": 1
    },
    {
     "id": "while-true-break",
@@ -3435,7 +3528,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "words = []\nwhile True:\n    word = input()\n    words.append(word)\n    if word == \"done\":\n        break"
-    ]
+    ],
+    "difficulty": 2
    }
   ]
  },
@@ -3493,7 +3587,8 @@ const CHAPTERS = [
       "expr": "type({})",
       "answer": "<class 'dict'>"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "list-or-set",
@@ -3536,7 +3631,8 @@ const CHAPTERS = [
       ],
       "answer": 1
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "count-distinct",
@@ -3559,7 +3655,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "unique = set(words)\ncount = len(words)"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "first-repeat",
@@ -3589,7 +3686,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def first_repeat(words: list[str]) -> str:\n    seen = set()\n    for word in words:\n        seen.add(word)\n        if word in seen:\n            return word\n    return \"\""
-    ]
+    ],
+    "difficulty": 2
    },
    {
     "id": "input-until-repeat",
@@ -3619,7 +3717,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "seen = set()\nwhile True:\n    word = input()\n    seen.add(word)\n    if word in seen:\n        break\nrepeat = word"
-    ]
+    ],
+    "difficulty": 2
    },
    {
     "id": "compare-containers",
@@ -3659,7 +3758,8 @@ const CHAPTERS = [
       "expr": "sorted([3, 1, 2]) == [1, 2, 3]",
       "answer": "True"
      }
-    ]
+    ],
+    "difficulty": 1
    }
   ]
  },
@@ -3717,7 +3817,8 @@ const CHAPTERS = [
       "expr": "word[4:2]",
       "answer": "''"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "slice-fill",
@@ -3744,7 +3845,8 @@ const CHAPTERS = [
      ":3",
      "-2:",
      "::-1"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "function-vs-method",
@@ -3764,7 +3866,8 @@ const CHAPTERS = [
     "steps": [
      "<p>Click every <em>method</em> call.</p>",
      "<p>Click every <em>function</em> call.</p>"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "string-methods",
@@ -3808,7 +3911,8 @@ const CHAPTERS = [
       "expr": "text.lower() == \"hello, world\"",
       "answer": "True"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "split-fields",
@@ -3836,7 +3940,8 @@ const CHAPTERS = [
     "checks": [
      "expect(\"fields\", fields, [\"Ada Lovelace\", \"1815\", \"London\"])",
      "line = \"a,b\"\n...\nexpect('fields when line is \"a,b\"', fields, [\"a\", \"b\"])"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "join-strings",
@@ -3860,7 +3965,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "line = \",\".join(words)"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "initials",
@@ -3883,7 +3989,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def initials(full_name: str) -> str:\n    result = \"\"\n    for name in full_name.split(\" \"):\n        result += name[0]\n    return result.upper()"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "strings-immutable",
@@ -3907,7 +4014,8 @@ const CHAPTERS = [
       "expr": "len(name)",
       "answer": "7"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "list-aliasing",
@@ -3933,7 +4041,8 @@ const CHAPTERS = [
       "expr": "len(same)",
       "answer": "3"
      }
-    ]
+    ],
+    "difficulty": 1
    }
   ]
  },
@@ -3983,7 +4092,8 @@ const CHAPTERS = [
      "open",
      "file",
      "strip"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "read-file",
@@ -4010,7 +4120,8 @@ const CHAPTERS = [
     ],
     "files": {
      "scores.txt": "Ada,95\nAlan,88\nGrace,100\n"
-    }
+    },
+    "difficulty": 1
    },
    {
     "id": "parse-fields",
@@ -4037,7 +4148,8 @@ const CHAPTERS = [
     ],
     "files": {
      "scores.txt": "Ada,95\nAlan,88\nGrace,100\n"
-    }
+    },
+    "difficulty": 2
    },
    {
     "id": "write-file",
@@ -4071,7 +4183,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "with open(\"colors.txt\", \"w\") as file:\n    for color in colors:\n        file.write(color)"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "append-file",
@@ -4082,7 +4195,8 @@ const CHAPTERS = [
     "hint": "<p>The second <code>\"w\"</code> erases the file before it writes.</p>",
     "toolbox": "<pre><code class=\"language-python\">with open(&quot;log.txt&quot;, &quot;a&quot;) as file:\n    file.write(&quot;more\\n&quot;)\n</code></pre>\n<p>Add to the end of a file.</p>",
     "code": "with open(\"log.txt\", \"w\") as file:\n    file.write(\"one\\n\")\nwith open(\"log.txt\", \"a\") as file:\n    file.write(\"two\\n\")\nwith open(\"log.txt\") as file:\n    print(file.read().split())\nwith open(\"log.txt\", \"w\") as file:\n    file.write(\"three\\n\")\nwith open(\"log.txt\") as file:\n    print(file.read().split())",
-    "output": "['one', 'two']\n['three']"
+    "output": "['one', 'two']\n['three']",
+    "difficulty": 1
    },
    {
     "id": "try-except",
@@ -4099,7 +4213,8 @@ const CHAPTERS = [
      }
     ],
     "code": "for text in [\"12\", \"x\", \"3.5\", \"7\"]:\n    try:\n        n = int(text)\n        print(\"ok\", n)\n    except ValueError:\n        print(\"bad\", text)\nprint(\"done\")",
-    "output": "ok 12\nbad x\nbad 3.5\nok 7\ndone"
+    "output": "ok 12\nbad x\nbad 3.5\nok 7\ndone",
+    "difficulty": 1
    },
    {
     "id": "file-not-found",
@@ -4128,7 +4243,8 @@ const CHAPTERS = [
      "except",
      "FileNotFoundError",
      "-1"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "skip-bad-data",
@@ -4160,7 +4276,8 @@ const CHAPTERS = [
     ],
     "files": {
      "numbers.txt": "10\n20\ntwelve\n\n5\n"
-    }
+    },
+    "difficulty": 3
    },
    {
     "id": "count-long-words",
@@ -4187,7 +4304,8 @@ const CHAPTERS = [
     "files": {
      "fox.txt": "the quick brown fox\njumps over the lazy dog\n",
      "empty.txt": ""
-    }
+    },
+    "difficulty": 3
    }
   ]
  },
@@ -4238,7 +4356,8 @@ const CHAPTERS = [
       ],
       "answer": 0
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "loop-dict",
@@ -4259,7 +4378,8 @@ const CHAPTERS = [
      }
     ],
     "code": "stock = {\"apple\": 3, \"fig\": 5}\nfor fruit in stock:\n    print(fruit)\nfor count in stock.values():\n    print(count)\nfor fruit, count in stock.items():\n    print(fruit, count)",
-    "output": "apple\nfig\n3\n5\napple 3\nfig 5"
+    "output": "apple\nfig\n3\n5\napple 3\nfig 5",
+    "difficulty": 1
    },
    {
     "id": "loop-pairs",
@@ -4270,7 +4390,8 @@ const CHAPTERS = [
     "hint": "<p>Each tuple is unpacked into <code>row</code> and <code>col</code>. <code>(3, 2)</code> is a different pair from <code>(2, 3)</code>. The sorted pairs come out in order of their names.</p>",
     "toolbox": "<pre><code class=\"language-python\">for row, col in points:\n    ...\nfor key, value in sorted(d.items()):\n    ...\n</code></pre>\n<p>Unpack pairs in a loop.</p>",
     "code": "points = [(0, 1), (2, 3), (2, 0)]\nfor row, col in points:\n    print(row + col)\nprint((2, 3) in points)\nprint((3, 2) in points)\n\nages = {\"Cy\": 20, \"Ada\": 36, \"Bo\": 9}\nfor name, age in sorted(ages.items()):\n    print(name, age)",
-    "output": "1\n5\n2\nTrue\nFalse\nAda 36\nBo 9\nCy 20"
+    "output": "1\n5\n2\nTrue\nFalse\nAda 36\nBo 9\nCy 20",
+    "difficulty": 1
    },
    {
     "id": "dict-methods",
@@ -4310,7 +4431,8 @@ const CHAPTERS = [
       "expr": "prices",
       "answer": "{'cake': 5, 'pie': 4}"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "tally-get",
@@ -4336,7 +4458,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def count_words(words: list[str]) -> dict[str, int]:\n    counts = {}\n    for word in words:\n        counts[word] = counts.get(word) + 1\n    return counts"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "totals-by-group",
@@ -4364,7 +4487,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def totals_by_category(purchases: list[tuple[str, int]]) -> dict[str, int]:\n    totals = {}\n    for category, amount in purchases:\n        totals[category] = totals.get(category, 0) + 1\n    return totals"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "most-common",
@@ -4407,7 +4531,8 @@ const CHAPTERS = [
        ]
       }
      ]
-    }
+    },
+    "difficulty": 1
    },
    {
     "id": "group-lists",
@@ -4430,7 +4555,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def group_by_letter(words: list[str]) -> dict[str, list[str]]:\n    groups = {}\n    for word in words:\n        groups[word[0]].append(word)\n    return groups"
-    ]
+    ],
+    "difficulty": 3
    }
   ]
  },
@@ -4488,7 +4614,8 @@ const CHAPTERS = [
       "expr": "{w: len(w) for w in words}",
       "answer": "{'hi': 2, 'hey': 3, 'yo': 2}"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "comprehension-fill",
@@ -4510,7 +4637,8 @@ const CHAPTERS = [
     "blanks": [
      "n * n",
      "n % 2 == 0"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "comprehension-filter",
@@ -4534,7 +4662,8 @@ const CHAPTERS = [
     "checks": [
      "expect(\"odds\", odds, [3, 5, 7])",
      "nums = [2, 4]\n...\nexpect(\"odds when nums is [2, 4]\", odds, [])"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "comprehension-map",
@@ -4564,7 +4693,8 @@ const CHAPTERS = [
     "checks": [
      "expect(\"lengths\", lengths, [2, 2, 2, 3])",
      "words = []\n...\nexpect(\"lengths when words is empty\", lengths, [])"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "set-comprehension",
@@ -4584,7 +4714,8 @@ const CHAPTERS = [
     "solution": "firsts = {w[0] for w in words}",
     "checks": [
      "expect(\"firsts\", firsts, {\"a\", \"b\", \"c\"})"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "dict-comprehension",
@@ -4605,7 +4736,8 @@ const CHAPTERS = [
     "blanks": [
      "w",
      "len(w)"
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "loop-or-comprehension",
@@ -4648,7 +4780,8 @@ const CHAPTERS = [
       ],
       "answer": 1
      }
-    ]
+    ],
+    "difficulty": 0
    }
   ]
  },
@@ -4698,7 +4831,8 @@ const CHAPTERS = [
       "expr": "grid[1][0] + grid[0][1]",
       "answer": "6"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "nested-loops",
@@ -4723,7 +4857,8 @@ const CHAPTERS = [
      }
     ],
     "code": "for i in range(3):\n    for j in range(2):\n        print(i, j)\nprint(\"done\")",
-    "output": "0 0\n0 1\n1 0\n1 1\n2 0\n2 1\ndone"
+    "output": "0 0\n0 1\n1 0\n1 1\n2 0\n2 1\ndone",
+    "difficulty": 1
    },
    {
     "id": "every-pair",
@@ -4734,7 +4869,8 @@ const CHAPTERS = [
     "hint": "<p>When <code>i</code> is <code>0</code>, <code>j</code> goes from <code>1</code> to the end. When <code>i</code> is <code>1</code>, <code>j</code> starts at <code>2</code>. When <code>i</code> is the last index, the inner loop doesn't run.</p>",
     "toolbox": "<pre><code class=\"language-python\">for i in range(len(items)):\n    for j in range(i + 1, len(items)):\n        ...    # items[i] and items[j]\n</code></pre>\n<p>Visit every pair once.</p>",
     "code": "names = [\"Ada\", \"Bo\", \"Cy\", \"Di\"]\nfor i in range(len(names)):\n    for j in range(i + 1, len(names)):\n        print(names[i], names[j])",
-    "output": "Ada Bo\nAda Cy\nAda Di\nBo Cy\nBo Di\nCy Di"
+    "output": "Ada Bo\nAda Cy\nAda Di\nBo Cy\nBo Di\nCy Di",
+    "difficulty": 1
    },
    {
     "id": "row-totals",
@@ -4759,7 +4895,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def row_totals(grid: list[list[int]]) -> list[int]:\n    totals = []\n    total = 0\n    for row in grid:\n        for value in row:\n            total += value\n        totals.append(total)\n    return totals"
-    ]
+    ],
+    "difficulty": 2
    },
    {
     "id": "list-of-dicts",
@@ -4805,7 +4942,8 @@ const CHAPTERS = [
       "expr": "len(people)",
       "answer": "2"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "nested-paths",
@@ -4852,7 +4990,8 @@ const CHAPTERS = [
       ],
       "answer": 0
      }
-    ]
+    ],
+    "difficulty": 0
    },
    {
     "id": "filter-records",
@@ -4874,7 +5013,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def old_titles(books: list[dict], year: int) -> list[str]:\n    titles = []\n    for book in books:\n        if book[\"year\"] < year:\n            titles.append(book)\n    return titles"
-    ]
+    ],
+    "difficulty": 2
    },
    {
     "id": "json-load",
@@ -4911,7 +5051,8 @@ const CHAPTERS = [
      "0",
      "\"title\"",
      "\"results\""
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "csv-records",
@@ -4946,7 +5087,8 @@ const CHAPTERS = [
     ],
     "files": {
      "scores.csv": "name,score\nAda,95\nAlan,88\nGrace,100\n"
-    }
+    },
+    "difficulty": 2
    },
    {
     "id": "warm-cities",
@@ -4968,7 +5110,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def warm_cities(cities: dict[str, list[dict]], state: str) -> list[str]:\n    names = []\n    for city in cities[state]:\n        temps = city[\"temps\"]\n        if sum(temps) / len(temps) > 50:\n            names.append(city[\"name\"])\n    return names"
-    ]
+    ],
+    "difficulty": 3
    }
   ]
  },
@@ -4993,7 +5136,8 @@ const CHAPTERS = [
      "<p>Click every <em>argument</em>.</p>",
      "<p>Click the <em>method call</em>.</p>",
      "<p>Click every <em>keyword</em>.</p>"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "review-values",
@@ -5037,7 +5181,8 @@ const CHAPTERS = [
       "expr": "seen[0]",
       "answer": "TypeError"
      }
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "review-capitalize",
@@ -5060,7 +5205,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def capitalize_words(text: str) -> str:\n    words = []\n    for word in text.split(\" \"):\n        words.append(word[0].upper() + word[1:])\n    return \" \".join(words)"
-    ]
+    ],
+    "difficulty": 1
    },
    {
     "id": "review-unique",
@@ -5079,7 +5225,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def unique(items: list[str]) -> list[str]:\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            result.append(item)\n    return result"
-    ]
+    ],
+    "difficulty": 2
    },
    {
     "id": "review-days-to-goal",
@@ -5098,7 +5245,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def days_to_goal(steps: list[int], goal: int) -> int:\n    total = 0\n    for day in range(len(steps)):\n        total += steps[day]\n        if total >= goal:\n            return day\n    return -1"
-    ]
+    ],
+    "difficulty": 2
    },
    {
     "id": "review-word-counts",
@@ -5120,7 +5268,8 @@ const CHAPTERS = [
     ],
     "files": {
      "poem.txt": "The rain in Spain\nfalls mainly on the plain\n"
-    }
+    },
+    "difficulty": 3
    },
    {
     "id": "review-busiest-day",
@@ -5139,7 +5288,8 @@ const CHAPTERS = [
     ],
     "wrong": [
      "def busiest_day(records: list[dict]) -> str:\n    best = records[0]\n    for record in records:\n        if record[\"visits\"] >= best[\"visits\"]:\n            best = record\n    return best[\"day\"]"
-    ]
+    ],
+    "difficulty": 2
    }
   ]
  }

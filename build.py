@@ -9,6 +9,7 @@ in index.html. Run "python build.py" after editing a chapter or the app, and
 "pytest" to check that every model solution passes its own checks.
 """
 
+import ast
 import contextlib
 import hashlib
 import html
@@ -40,6 +41,7 @@ FENCE = re.compile(r"^```(\w*)[^\n]*\n(.*?)^```\s*$", re.M | re.S)
 MARK = re.compile(r"\{\{(.+?)\|([\d,]+)\}\}")  # {{text|1,2}} in a Click level's code
 BLANK = "___"  # a blank in a Fill level's code
 MAX_TRACE_ROWS = 8  # more than this is too much typing on a phone
+DIFFICULTY = ("beginner", "intermediate", "advanced", "expert")   # shown as 🟢, 🟦, ◆, and ◆◆
 LEVEL_LINK = re.compile(r'<a href="level:([\w-]+)">')  # [text](level:id) in Markdown, after to_html
 
 
@@ -410,6 +412,133 @@ def parse_terms(text, where):
             for m in re.finditer(r"^- \*\*(.+?)\*\*:? (.+)$", text, re.M)]
 
 
+BLOCKS = (ast.For, ast.While, ast.If, ast.Try)     # statements that nest
+BRANCHES = (ast.For, ast.While, ast.If, ast.comprehension)
+OPERATIONS = (ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.Call, ast.Subscript,
+              ast.Attribute)   # what a reader has to evaluate
+
+
+def parse_python(code):
+    """Parse code for the difficulty rules.
+
+    Args:
+        code (str): Python code.
+
+    Returns:
+        ast.Module: The parsed code, or None if it isn't complete Python.
+    """
+    try:
+        return ast.parse(code)
+    except SyntaxError:
+        return None
+
+
+def uses(tree, kinds):
+    """Tell whether a parsed program contains any node of the given kinds.
+
+    Args:
+        tree (ast.Module): The parsed program, or None.
+        kinds (tuple): Classes of ast nodes.
+
+    Returns:
+        bool: True if a node of one of those kinds appears anywhere in the program.
+    """
+    return tree is not None and any(isinstance(node, kinds) for node in ast.walk(tree))
+
+
+def nesting(node, depth=0):
+    """Find how deeply loops, ifs, and trys are nested (an elif doesn't count).
+
+    Args:
+        node (ast.AST): The parsed program, or part of it.
+        depth (int): How many blocks enclose the node.
+
+    Returns:
+        int: The deepest nesting in the node (1 for a loop with no block inside it).
+    """
+    deepest = depth
+    for child in ast.iter_child_nodes(node):
+        is_elif = isinstance(node, ast.If) and node.orelse == [child] and isinstance(child, ast.If)
+        deepest = max(deepest, nesting(child, depth + (isinstance(child, BLOCKS) and not is_elif)))
+    return deepest
+
+
+def operations(code):
+    """Count the operators, calls, indexes, and attributes that a reader has to evaluate.
+
+    Args:
+        code (str): Python code.
+
+    Returns:
+        int: How many there are (0 if the code isn't complete Python).
+    """
+    tree = parse_python(code)
+    return sum(isinstance(node, OPERATIONS) for node in ast.walk(tree)) if tree else 0
+
+
+def rate(level):
+    """Rate how hard a level is for a beginner: 0 (beginner) to 3 (expert).
+
+    Reading levels (Choose, Click, Predict, Fill) are beginner or intermediate; only Write levels,
+    where the student writes code of their own, are advanced or expert. See "Difficulty" in
+    docs/levels.md.
+
+    Args:
+        level (dict): The level, with its type's sections added.
+
+    Returns:
+        int: The index of the rating in DIFFICULTY.
+    """
+    kind = level["type"]
+    if kind == "choose":
+        return 0
+    if kind == "click":   # deciding which branch runs, rather than naming parts
+        return int(uses(parse_python(MARK.sub(r"\1", level["code"])), ast.If))
+    if kind == "fill":
+        blanks = level["code"].count(BLANK)
+        loops = uses(parse_python(level["solution"]), (ast.For, ast.While, ast.If))
+        return int(blanks >= 4 or (blanks >= 3 and loops))
+    if kind == "predict":
+        items = level.get("items", [])
+        return int(len(items) >= 7
+                   or any(item["answer"].endswith("Error") for item in items)
+                   or len(level.get("output", "").splitlines()) >= 3
+                   or "table" in level
+                   or uses(parse_python(level["code"]), BRANCHES + (ast.FunctionDef,))
+                   or operations(level["code"]) + sum(operations(i["expr"]) for i in items) >= 13)
+    code = level["solution"]
+    starter = level.get("starter", "")
+    if starter and code.startswith(starter):   # the given def line isn't the student's work
+        code = code[len(starter):]
+    lines = len([line for line in code.split("\n") if line.strip()])
+    size = len(re.sub(r"\s+", " ", code).strip())   # each run of spaces counts as one character
+    tree = parse_python(level["solution"])
+    nested = nesting(tree) >= 2 if tree else False
+    if nested and size >= 115:
+        return 3
+    if nested or lines >= 6:
+        return 2
+    return int(uses(tree, BRANCHES) or lines >= 4 or size >= 60)
+
+
+def difficulty(level, setting, where):
+    """Rate a level, unless its difficulty: setting gives the rating.
+
+    Args:
+        level (dict): The level, with its type's sections added.
+        setting (str): The level's difficulty: setting, or None.
+        where (str): Description of the level, for error messages.
+
+    Returns:
+        int: The index of the rating in DIFFICULTY.
+    """
+    if setting is None:
+        return rate(level)
+    if setting not in DIFFICULTY:
+        sys.exit(f"{where}: difficulty must be one of {', '.join(DIFFICULTY)}")
+    return DIFFICULTY.index(setting)
+
+
 def parse_level(text, where):
     """Turn one "## Title" section into the dictionary the app uses.
 
@@ -447,6 +576,7 @@ def parse_level(text, where):
     if sec.one("Terms"):
         level["terms"] = parse_terms(sec.one("Terms"), where)
     ADD[kind](level, sec)
+    level["difficulty"] = difficulty(level, meta.get("difficulty"), where)
     return level
 
 

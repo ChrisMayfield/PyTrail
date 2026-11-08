@@ -307,3 +307,36 @@ def test_index_links_are_current():
         with open(os.path.join(HERE, name), "rb") as file:
             digest = hashlib.sha256(file.read()).hexdigest()[:8]
         assert f'"{name}?v={digest}"' in html, f"index.html links to an old {name}; run python build.py"
+
+
+def test_difficulty_rules():
+    rate = build.rate
+    # Reading levels are beginner or intermediate
+    assert rate({"type": "choose"}) == 0
+    assert rate({"type": "click", "code": "{{x|1}} = {{5|2}}"}) == 0
+    assert rate({"type": "click", "code": "if {{x|1}}:\n    print(x)"}) == 1
+    assert rate({"type": "fill", "code": "x = ___", "solution": "x = 1"}) == 0
+    assert rate({"type": "fill", "code": "for ___ in ___:\n    t += ___", "solution": "for n in a:\n    t += n"}) == 1
+    assert rate({"type": "predict", "code": "", "items": [{"expr": "1 + 2", "answer": "3"}]}) == 0
+    assert rate({"type": "predict", "code": "", "items": [{"expr": "int('x')", "answer": "ValueError"}]}) == 1
+    assert rate({"type": "predict", "code": "print(1)\nprint(2)\nprint(3)", "output": "1\n2\n3"}) == 1
+    assert rate({"type": "predict", "code": "for i in a:\n    print(i)", "output": "1"}) == 1
+    # Write levels go up to expert
+    assert rate({"type": "write", "solution": "x = 123"}) == 0
+    assert rate({"type": "write", "solution": "for n in nums:\n    print(n)"}) == 1
+    elifs = "if x > 2:\n    y = 1\nelif x > 1:\n    y = 2\nelse:\n    y = 3"
+    assert rate({"type": "write", "solution": elifs}) == 2   # six lines, but an elif isn't nested
+    nested = "for n in nums:\n    if n > 0:\n        count += 1"
+    assert rate({"type": "write", "solution": nested}) == 2
+    long = "def f(numbers: list[int]) -> int:\n" + "\n".join(
+        f"    for value_{i} in numbers:\n        if value_{i} > {i}:\n            total += value_{i}" for i in range(3))
+    assert rate({"type": "write", "solution": long, "starter": "def f(numbers: list[int]) -> int:"}) == 3
+
+
+def test_difficulty_setting():
+    level = "## Store a value\nid: store\ntype: choose\ndifficulty: {}\n\n### Task\nT\n\n### Hint\nH\n\n### Toolbox\nB\n\n" \
+            "### Question\nQ?\n- [x] yes\n- [ ] no\n"
+    assert build.parse_level(level.format("advanced"), "test")["difficulty"] == 2
+    assert build.parse_level(level.replace("difficulty: {}\n", ""), "test")["difficulty"] == 0
+    with pytest.raises(SystemExit, match="difficulty must be one of"):
+        build.parse_level(level.format("hard"), "test")

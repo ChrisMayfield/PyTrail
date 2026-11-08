@@ -68,7 +68,8 @@ on `type`:
 
 Settings: `lines: 1` makes a one-line editor where Enter checks; `require:` and `forbid:` list things the
 code must or must not use (a word such as `for` matches whole words outside strings and comments; anything
-else, such as `.2f`, matches as text; `f"|f'` means either one).
+else, such as `.2f`, matches as text; `f"|f'` means either one). `difficulty:` overrides the level's rating (see
+[Difficulty](#difficulty)).
 
 Every Write and Fill level also rejects an if statement that only returns `True` or `False`, followed by a
 return of the other (in an `else` or right after the `if`), and `return True if ... else False`; the
@@ -92,6 +93,29 @@ A type may be typed as `int` instead of `<class 'int'>`, and a set or dictionary
 Printed output must match exactly. When the only difference is strings typed in double quotes on a line
 where Python printed a list, dictionary, set, or tuple, the feedback says that Python prints them in single
 quotes, instead of just which line is wrong.
+
+## Difficulty
+
+Each level shows a rating after its title, with the symbols of ski trails: 🟢 Beginner, 🟦 Intermediate,
+◆ Advanced, and ◆◆ Expert. `build.py` rates every level by these rules, from what the student has to read,
+evaluate, or write:
+
+| Type | Intermediate if... |
+| --- | --- |
+| Choose | never |
+| Click | the code has an `if` (a step asks which branch runs or which test fails) |
+| Fill | it has 4 or more blanks, or 3 in code with a loop or `if` |
+| Predict | it has 7 or more expressions, an answer that is an error, 3 or more lines of output, or a trace table; its code has a loop, `if`, function, or comprehension; or its code and expressions have 13 or more operators, calls, and indexes |
+| Write | the solution has a loop or `if`, 4 or more lines, or 60 or more characters |
+
+Only Write levels go higher, since writing the code is what makes a level hard: Advanced with nested
+blocks (a loop or `if` inside another one, not counting an `elif` or a `with`) or 6 or more lines, and
+Expert with nested blocks and 115 or more characters. Lines and characters don't count a `### Starter`
+line, and a run of spaces counts as one character. Most levels should be Beginner or Intermediate.
+
+Where the rules miss what makes a level hard for a beginner, set the rating with `difficulty:` and one of
+`beginner`, `intermediate`, `advanced`, or `expert` (Ex: `boolean-expressions`, whose string comparisons
+surprise beginners). The rating doesn't affect scoring.
 
 ## Checks
 

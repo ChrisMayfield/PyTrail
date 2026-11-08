@@ -451,6 +451,7 @@ Loop over the indexes and elements together.
 ## The first time
 id: first-time
 type: fill
+difficulty: intermediate
 
 Sometimes a loop has to go through every element, but also remember *when* something first happened.
 Start a variable at a value that can't be a real answer, such as `-1`, and change it only the first time.

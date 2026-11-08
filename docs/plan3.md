@@ -1,7 +1,7 @@
 # PyTrail: plan for the phone review of Chapters 9–20
 
 **Status:** in progress on the `pytrail-plan3` branch, one commit per numbered item, each reviewed
-before it is committed. Items 1–24 are done, with these changes made along the way:
+before it is committed. Items 1–25 are done, with these changes made along the way:
 
 - Item 1 also changed how the name and email are saved (when a field is left, not as they are typed),
   added a warning for changing or removing an email with finished levels, and made @jmu.edu and
@@ -24,6 +24,10 @@ before it is committed. Items 1–24 are done, with these changes made along the
 - Item 24 reordered Chapters 10, 11, 13, 15, 16, and 18, so that reading and Fill levels come before the
   Write levels on the same idea, and moved the definitions of *break statement*, *with statement*, and
   *file object* to the levels that now come first.
+- Item 25's rules come from reading each level as a beginner would, not from the phone data, which was a
+  systematic test of the app rather than a real attempt. Only Write levels can be rated Advanced or Expert,
+  three levels set `difficulty:`, and the rating shows in the level header and the Levels panel's tooltips,
+  with a key on the start page.
 
 The author (Chris Mayfield) tested all 150 levels on a phone. Chapters 1–8 were revised earlier; this plan
 covers the content changes, bug fixes, and platform changes found in Chapters 9–20, followed by a final
@@ -168,9 +172,14 @@ numbers below stay valid until then; commits also name each level by its id.
     topic (Ex: 16.3 before 16.1 and 16.2). Propose the new order before changing anything.
 25. **Difficulty ratings.** Ski-run symbols fit the trail theme: 🟢, 🟦, ◆, and ◆◆. A heuristic over the level
     type, the solution's length, and the constructs it uses sets each rating, which a `difficulty:` setting
-    can override. The author's phone data can calibrate the heuristic. The rating shows in the level
+    can override. The rating shows in the level
     header and the Levels panel.
-26. **Changelog.** Write `CHANGELOG.md` in the format of
+26. **Paste from the keyboard.** The app counts a paste only from a `paste` or `drop` event, but an Android
+    keyboard's clipboard (Ex: Gboard's) inserts its text as typing, with no `paste` event. Across the phone
+    review, where most Write answers were pasted that way, only one level recorded a paste. Count any single
+    edit that adds many characters at once as pasted as well, since typing adds a character or a word at a
+    time.
+27. **Changelog.** Write `CHANGELOG.md` in the format of
     [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), from the git history of `apps/pytrail`
     (which starts on 2026-10-30, under the name Python Refresher; `git log --follow` reaches it).
     - **Versions:** group the history into a few versions that would have made sense in hindsight, about
@@ -187,7 +196,7 @@ numbers below stay valid until then; commits also name each level by its id.
 
 ## Versions
 
-The proposed versions for the changelog (item 26). Versions up to 1.2.0 group the history in hindsight;
+The proposed versions for the changelog (item 27). Versions up to 1.2.0 group the history in hindsight;
 none had a number when it was released. Version 2.0.0 is saved for a future expansion of the app
 beyond its 150 review levels.
 
