@@ -428,6 +428,32 @@ try {
     writeFileSync(join(HERE, "grader", "pytrail.json"), JSON.stringify(data, null, 1));
     console.log("Saved grader/pytrail.json");
   }
+
+  // Pasting from a phone keyboard's clipboard: an edit that adds many characters at once counts as pasted,
+  // while typing, even a long word composed a letter at a time, doesn't (after the sample, which it changes)
+  await js(`delete state.levels["count-long-words"]`);
+  await go("#/level/count-long-words");
+  const pasting = await js(`(async () => {
+    const box = document.querySelector(".CodeMirror textarea"), r = () => state.levels["count-long-words"];
+    box.focus();
+    document.execCommand("insertText", false, "x");
+    const typed = r().pasted;
+    box.dispatchEvent(new CompositionEvent("compositionstart"));
+    let word = "";
+    for (const ch of "a_very_long_variable_name") {
+      word += ch;
+      box.dispatchEvent(new InputEvent("input", { inputType: "insertCompositionText", data: word }));
+    }
+    box.dispatchEvent(new CompositionEvent("compositionend", { data: word }));
+    const composed = r().pasted;
+    const code = "with open(path) as file: return len(file.read().split())";
+    document.execCommand("insertText", false, code);
+    return { typed, composed, pasted: r().pasted };
+  })()`);
+  const pasteOk = pasting.typed === 0 && pasting.composed === 0 && pasting.pasted === 51;
+  console.log(pasteOk ? "Text from a keyboard's clipboard counts as pasted, and typing doesn't."
+    : `Pasting from a keyboard counted wrong: ${JSON.stringify(pasting)}`);
+  if (!pasteOk) fails.push("pasting from a keyboard");
   process.exitCode = fails.length ? 1 : 0;
 } catch (e) {
   console.log("ERROR:", e.message);

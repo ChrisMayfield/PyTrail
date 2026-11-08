@@ -22,7 +22,9 @@ autograder requires it, and the student's email is inside the file. It has:
   `shown`, `first_seen`, `finished`, `active_seconds`, `tries`, `pasted`, the last 20 `attempts`, and
   `draft`, the answer on the level's screen (up to 2,000 characters), if there is one.
   `pasted` counts the characters (not spaces, tabs, or newlines) pasted or dropped into the level's answer
-  before it was finished. Each attempt has `t` (the level's active seconds at the time), `answer`
+  before it was finished, including any single edit that adds 20 or more at once, which is how a phone
+  keyboard's clipboard inserts text (without a paste event). Files saved before November 7, 2026 missed
+  pastes from a phone's keyboard. Each attempt has `t` (the level's active seconds at the time), `answer`
   (up to 2,000 characters), `ok`, and `error` (the error's name, or `Wrong`) if it was wrong.
 - `checksum`: the first 16 hex digits of the SHA-256 of `cs149:pytrail:v1` followed by the rest
   of the file as compact JSON. It shows whether the file was edited by hand; a student who reads

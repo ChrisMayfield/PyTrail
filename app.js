@@ -170,16 +170,37 @@ addEventListener("pagehide", save);
 
 // Characters (not counting spaces, tabs, and newlines) pasted or dropped into a level's answer before it was
 // finished, for the autograder's file checks. Spaces don't count, so the Copy a tab button doesn't either.
+function countPasted(target, text) {
+  const level = current.level;
+  if (!level || !target.closest || !target.closest("#workspace")) return;
+  const r = rec(level.id);
+  if (r.finished) return;
+  r.pasted = (r.pasted || 0) + text.replace(/\s/g, "").length;
+  save();
+}
 for (const type of ["paste", "drop"]) {
   addEventListener(type, e => {
-    const level = current.level, data = e.clipboardData || e.dataTransfer;
-    if (!level || !data || !e.target.closest || !e.target.closest("#workspace")) return;
-    const r = rec(level.id);
-    if (r.finished) return;
-    r.pasted = (r.pasted || 0) + data.getData("text/plain").replace(/\s/g, "").length;
-    save();
+    const data = e.clipboardData || e.dataTransfer;
+    if (data) countPasted(e.target, data.getData("text/plain"));
   }, { capture: true });
 }
+// A phone keyboard's clipboard (Ex: Gboard's) inserts its text as if it were typed, with no paste event, so
+// an edit that adds TYPED_AT_ONCE or more characters at once counts as pasted too. Typing adds a character,
+// or a word from the keyboard's suggestions; while a word is being composed, each event carries the whole
+// word so far, so only what it adds counts.
+const TYPED_AT_ONCE = 20;
+let composed = "";
+addEventListener("compositionstart", () => { composed = ""; }, { capture: true });
+addEventListener("input", e => {
+  if (!e.inputType || !e.inputType.startsWith("insert") || /FromPaste|FromDrop/.test(e.inputType)) return;
+  let added = (e.data || "").replace(/\s/g, "");
+  if (e.inputType === "insertCompositionText") {
+    const before = composed;
+    composed = added;
+    added = added.startsWith(before) ? added.slice(before.length) : added;
+  }
+  if (added.length >= TYPED_AT_ONCE) countPasted(e.target, added);
+}, { capture: true });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
 
 /* ---------- small helpers ---------- */
