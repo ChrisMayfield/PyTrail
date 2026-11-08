@@ -55,6 +55,59 @@ List, set, and dictionary comprehensions.
 - **set comprehension**: like a list comprehension, but in curly braces, so it builds a set.
 - **dictionary comprehension**: `{key: value for ...}`, building a dictionary.
 
+## Rewrite a loop
+id: comprehension-fill
+type: fill
+
+Every comprehension can be written as a loop, and many short loops can be written as a comprehension.
+Match up the parts: the expression that is appended goes at the front, then the `for`, then the condition of the `if`.
+
+```python
+evens_squared = []
+for n in nums:
+    if n % 2 == 0:
+        evens_squared.append(n * n)
+```
+
+### Task
+Fill in the blanks so that the comprehension makes the same list as the loop above.
+
+### Given
+```python
+nums = [1, 2, 3, 4, 5, 6]
+```
+
+### Code
+```python
+evens_squared = [___ for n in nums if ___]
+```
+
+### Solution
+```python
+evens_squared = [n * n for n in nums if n % 2 == 0]
+```
+
+### Check
+```python
+expect("evens_squared", evens_squared, [4, 16, 36])
+```
+
+### Check
+```python
+nums = [3, 10]
+...
+expect("evens_squared when nums is [3, 10]", evens_squared, [100])
+```
+
+### Hint
+The first blank is what the loop appends. The second blank is the loop's if condition.
+
+### Toolbox
+```python
+[n * n for n in nums if n % 2 == 0]
+```
+Turn a filtering loop into a comprehension.
+
 ## Keep the odds again
 id: comprehension-filter
 type: write
@@ -234,59 +287,6 @@ The key goes before the colon, and the value after it. What is the key, and what
 sizes = {w: len(w) for w in words}
 ```
 Build a dictionary in one line.
-
-## Rewrite a loop
-id: comprehension-fill
-type: fill
-
-Every comprehension can be written as a loop, and many short loops can be written as a comprehension.
-Match up the parts: the expression that is appended goes at the front, then the `for`, then the condition of the `if`.
-
-```python
-evens_squared = []
-for n in nums:
-    if n % 2 == 0:
-        evens_squared.append(n * n)
-```
-
-### Task
-Fill in the blanks so that the comprehension makes the same list as the loop above.
-
-### Given
-```python
-nums = [1, 2, 3, 4, 5, 6]
-```
-
-### Code
-```python
-evens_squared = [___ for n in nums if ___]
-```
-
-### Solution
-```python
-evens_squared = [n * n for n in nums if n % 2 == 0]
-```
-
-### Check
-```python
-expect("evens_squared", evens_squared, [4, 16, 36])
-```
-
-### Check
-```python
-nums = [3, 10]
-...
-expect("evens_squared when nums is [3, 10]", evens_squared, [100])
-```
-
-### Hint
-The first blank is what the loop appends. The second blank is the loop's if condition.
-
-### Toolbox
-```python
-[n * n for n in nums if n % 2 == 0]
-```
-Turn a filtering loop into a comprehension.
 
 ## Loop or comprehension?
 id: loop-or-comprehension

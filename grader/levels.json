@@ -1,5 +1,5 @@
 {
- "version": "6bb07547",
+ "version": "794cb442",
  "levels": [
   {
    "id": "assign-variable",
@@ -462,18 +462,18 @@
    "type": "choose"
   },
   {
-   "id": "write-assert",
-   "title": "Write an assert",
-   "chapter": "Testing with assert",
-   "week": 7,
-   "type": "write"
-  },
-  {
    "id": "failing-asserts",
    "title": "Which tests fail?",
    "chapter": "Testing with assert",
    "week": 7,
    "type": "click"
+  },
+  {
+   "id": "write-assert",
+   "title": "Write an assert",
+   "chapter": "Testing with assert",
+   "week": 7,
+   "type": "write"
   },
   {
    "id": "reach-this-line",
@@ -516,14 +516,6 @@
    "chapter": "Strings and characters",
    "week": 8,
    "type": "predict"
-  },
-  {
-   "id": "letter-codes",
-   "title": "Letters as numbers",
-   "chapter": "Strings and characters",
-   "week": 8,
-   "type": "write",
-   "starter": "def shift(ch: str, n: int) -> str:"
   },
   {
    "id": "count-vowels",
@@ -569,6 +561,14 @@
    "week": 8,
    "type": "write",
    "starter": "def count_doubles(word: str) -> int:"
+  },
+  {
+   "id": "letter-codes",
+   "title": "Letters as numbers",
+   "chapter": "Strings and characters",
+   "week": 8,
+   "type": "write",
+   "starter": "def shift(ch: str, n: int) -> str:"
   },
   {
    "id": "dict-lookup",
@@ -622,6 +622,13 @@
    "type": "predict"
   },
   {
+   "id": "for-or-while",
+   "title": "For or while?",
+   "chapter": "While loops and random",
+   "week": 9,
+   "type": "choose"
+  },
+  {
    "id": "while-goal",
    "title": "Until the goal",
    "chapter": "While loops and random",
@@ -650,13 +657,6 @@
    "type": "write"
   },
   {
-   "id": "while-true-break",
-   "title": "Loop until done",
-   "chapter": "While loops and random",
-   "week": 9,
-   "type": "write"
-  },
-  {
    "id": "break-continue",
    "title": "Break and continue",
    "chapter": "While loops and random",
@@ -667,11 +667,11 @@
    ]
   },
   {
-   "id": "for-or-while",
-   "title": "For or while?",
+   "id": "while-true-break",
+   "title": "Loop until done",
    "chapter": "While loops and random",
    "week": 9,
-   "type": "choose"
+   "type": "write"
   },
   {
    "id": "set-basics",
@@ -731,11 +731,11 @@
    "type": "fill"
   },
   {
-   "id": "split-fields",
-   "title": "Split a line into fields",
+   "id": "function-vs-method",
+   "title": "Functions and methods",
    "chapter": "Slicing and string methods",
    "week": 10,
-   "type": "write"
+   "type": "click"
   },
   {
    "id": "string-methods",
@@ -745,11 +745,11 @@
    "type": "predict"
   },
   {
-   "id": "function-vs-method",
-   "title": "Functions and methods",
+   "id": "split-fields",
+   "title": "Split a line into fields",
    "chapter": "Slicing and string methods",
    "week": 10,
-   "type": "click"
+   "type": "write"
   },
   {
    "id": "join-strings",
@@ -781,6 +781,13 @@
    "type": "predict"
   },
   {
+   "id": "with-fill",
+   "title": "Fill in a with statement",
+   "chapter": "File I/O",
+   "week": 10,
+   "type": "fill"
+  },
+  {
    "id": "read-file",
    "title": "Read a file",
    "chapter": "File I/O",
@@ -793,13 +800,6 @@
    "chapter": "File I/O",
    "week": 10,
    "type": "write"
-  },
-  {
-   "id": "with-fill",
-   "title": "Fill in a with statement",
-   "chapter": "File I/O",
-   "week": 10,
-   "type": "fill"
   },
   {
    "id": "write-file",
@@ -912,6 +912,13 @@
    "type": "predict"
   },
   {
+   "id": "comprehension-fill",
+   "title": "Rewrite a loop",
+   "chapter": "Comprehensions",
+   "week": 11,
+   "type": "fill"
+  },
+  {
    "id": "comprehension-filter",
    "title": "Keep the odds again",
    "chapter": "Comprehensions",
@@ -935,13 +942,6 @@
   {
    "id": "dict-comprehension",
    "title": "A dictionary comprehension",
-   "chapter": "Comprehensions",
-   "week": 11,
-   "type": "fill"
-  },
-  {
-   "id": "comprehension-fill",
-   "title": "Rewrite a loop",
    "chapter": "Comprehensions",
    "week": 11,
    "type": "fill"

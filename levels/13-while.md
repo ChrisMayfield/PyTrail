@@ -68,8 +68,7 @@ The three parts of a while loop.
 id: trace-while
 type: predict
 
-A while loop is the right tool when you can't tell in advance how many times it will run.
-To follow one by hand, make a **trace table**: a column for each variable, and a row for each time the loop's condition is checked.
+To follow a while loop by hand, make a **trace table**: a column for each variable, and a row for each time the loop's condition is checked.
 Fill in the first row before the loop starts, and add a row after each step:
 
 ```python
@@ -125,6 +124,62 @@ Repeat until a condition is met, and trace it with a table.
 
 ### Terms
 - **trace table**: a table of the values of each variable, row by row, as a program runs.
+
+## For or while?
+id: for-or-while
+type: choose
+
+Use a *for loop*, a **definite loop**, when you know what to loop over: every element of a list, every character of a string, every number in a range.
+Use a *while loop*, an **indefinite loop**, when you repeat until something happens, and can't know in advance how many times.
+A while loop that just counts through a range is a for loop written the hard way, with more places to make a mistake.
+
+### Task
+Which kind of loop fits each job best?
+
+### Question
+Flip a coin until it comes up heads three times in a row.
+- [ ] for loop
+- [x] while loop
+
+### Question
+Keep asking for a password until the user types the right one.
+- [ ] for loop
+- [x] while loop
+
+### Question
+Print every name in a list of names.
+- [x] for loop
+- [ ] while loop
+
+### Question
+What happens when this code runs?
+
+```python
+count = 3
+while count > 0:
+    print(count)
+```
+- [ ] It prints 3, 2, 1
+- [x] It prints 3 forever, because nothing changes `count`
+- [ ] It prints 3 once
+
+### Question
+Add up the numbers from 1 to 100.
+- [x] for loop
+- [ ] while loop
+
+### Hint
+Ask: do you know, before the loop starts, how many times the loop will run?
+
+### Toolbox
+- **for**: once per element, character, or number in a range
+- **while**: until something happens
+
+Choose the right loop.
+
+### Terms
+- **definite loop**: a loop that runs a known number of times, usually a for loop.
+- **indefinite loop**: a loop that runs until a condition changes, usually a while loop.
 
 ## Until the goal
 id: while-goal
@@ -414,13 +469,58 @@ while die != 6:
 ```
 Repeat until a random event happens.
 
+## Break and continue
+id: break-continue
+type: predict
+formerly: break-for
+
+A **break statement** ends a loop early, in a while loop or a for loop, and the loop's variables keep the values they had when it stopped.
+In nested loops, `break` leaves only the innermost loop it is in.
+
+A **continue statement** skips the rest of the loop's body for this iteration, and goes straight on to the next one.
+It's useful for skipping values you don't want, such as blank lines.
+In a while loop, make sure the update happens before any `continue`; otherwise the loop variable never changes, and the loop never ends.
+
+### Task
+What does this program print?
+
+### Code
+```python
+n = 50
+while n > 0:
+    n = n - 7
+    if n % 2 == 0:
+        continue
+    if n < 10:
+        break
+    print(n)
+print("last:", n)
+```
+
+### Hint
+Trace `n`: 43, 36, 29, and so on. `continue` skips the even ones, and `break` ends the loop at the first odd number below 10.
+
+### Toolbox
+```python
+for line in lines:
+    if line == "":
+        continue    # skip to the next one
+    if line == "end":
+        break       # stop the loop
+```
+Skip an iteration, or stop the loop early.
+
+### Terms
+- **break statement**: a statement that ends the loop it is in immediately.
+- **continue statement**: a statement that skips the rest of the loop body and goes on to the next iteration.
+
 ## Loop until done
 id: while-true-break
 type: write
 require: while True, break, input
 
 Sometimes the natural place to stop is in the middle of the loop, right after reading the next value.
-Then you can write `while True:`, which loops forever, and leave the loop with a **break statement** when you're done:
+Then you can write `while True:`, which loops forever, and leave the loop with a *break statement* when you're done:
 
 ```python
 while True:
@@ -430,7 +530,6 @@ while True:
     print("You said", command)
 ```
 
-`break` ends the loop immediately, and the program continues after the loop.
 Every `while True` loop needs a `break` that will eventually run.
 
 ### Task
@@ -487,105 +586,3 @@ while True:
     ...
 ```
 Loop until a stop value, with break.
-
-### Terms
-- **break statement**: a statement that ends the loop it is in immediately.
-
-## Break and continue
-id: break-continue
-type: predict
-formerly: break-for
-
-`break` ends a loop early, in a while loop or a for loop, and the loop's variables keep the values they had when it stopped.
-In nested loops, `break` leaves only the innermost loop it is in.
-
-A **continue statement** skips the rest of the loop's body for this iteration, and goes straight on to the next one.
-It's useful for skipping values you don't want, such as blank lines.
-In a while loop, make sure the update happens before any `continue`; otherwise the loop variable never changes, and the loop never ends.
-
-### Task
-What does this program print?
-
-### Code
-```python
-n = 50
-while n > 0:
-    n = n - 7
-    if n % 2 == 0:
-        continue
-    if n < 10:
-        break
-    print(n)
-print("last:", n)
-```
-
-### Hint
-Trace `n`: 43, 36, 29, and so on. `continue` skips the even ones, and `break` ends the loop at the first odd number below 10.
-
-### Toolbox
-```python
-for line in lines:
-    if line == "":
-        continue    # skip to the next one
-    if line == "end":
-        break       # stop the loop
-```
-Skip an iteration, or stop the loop early.
-
-### Terms
-- **continue statement**: a statement that skips the rest of the loop body and goes on to the next iteration.
-## For or while?
-id: for-or-while
-type: choose
-
-Use a *for loop*, a **definite loop**, when you know what to loop over: every element of a list, every character of a string, every number in a range.
-Use a *while loop*, an **indefinite loop**, when you repeat until something happens, and can't know in advance how many times.
-A while loop that just counts through a range is a for loop written the hard way, with more places to make a mistake.
-
-### Task
-Which kind of loop fits each job best?
-
-### Question
-Flip a coin until it comes up heads three times in a row.
-- [ ] for loop
-- [x] while loop
-
-### Question
-Keep asking for a password until the user types the right one.
-- [ ] for loop
-- [x] while loop
-
-### Question
-Print every name in a list of names.
-- [x] for loop
-- [ ] while loop
-
-### Question
-What happens when this code runs?
-
-```python
-count = 3
-while count > 0:
-    print(count)
-```
-- [ ] It prints 3, 2, 1
-- [x] It prints 3 forever, because nothing changes `count`
-- [ ] It prints 3 once
-
-### Question
-Add up the numbers from 1 to 100.
-- [x] for loop
-- [ ] while loop
-
-### Hint
-Ask: do you know, before the loop starts, how many times the loop will run?
-
-### Toolbox
-- **for**: once per element, character, or number in a range
-- **while**: until something happens
-
-Choose the right loop.
-
-### Terms
-- **definite loop**: a loop that runs a known number of times, usually a for loop.
-- **indefinite loop**: a loop that runs until a condition changes, usually a while loop.

@@ -1,7 +1,7 @@
 # PyTrail: plan for the phone review of Chapters 9–20
 
 **Status:** in progress on the `pytrail-plan3` branch, one commit per numbered item, each reviewed
-before it is committed. Items 1–23 are done, with these changes made along the way:
+before it is committed. Items 1–24 are done, with these changes made along the way:
 
 - Item 1 also changed how the name and email are saved (when a field is left, not as they are typed),
   added a warning for changing or removing an email with finished levels, and made @jmu.edu and
@@ -19,6 +19,11 @@ before it is committed. Items 1–23 are done, with these changes made along the
 - Item 9 also left an if inside a loop to the level's checks, instead of the rule from item 3.
 - Item 10's trace tables work for while and for loops, and 13.2 was converted to one in the same
   commit, since it's the reason for the widget.
+- Item 23 added two levels instead of one, `letter-codes` (`ord` and `chr`, Chapter 11) and `is-none`
+  (`is None` and `str | None`, Chapter 9), and retired `remove-vowels` to make room.
+- Item 24 reordered Chapters 10, 11, 13, 15, 16, and 18, so that reading and Fill levels come before the
+  Write levels on the same idea, and moved the definitions of *break statement*, *with statement*, and
+  *file object* to the levels that now come first.
 
 The author (Chris Mayfield) tested all 150 levels on a phone. Chapters 1–8 were revised earlier; this plan
 covers the content changes, bug fixes, and platform changes found in Chapters 9–20, followed by a final

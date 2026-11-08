@@ -6,14 +6,77 @@ week: 10
 
 Programs read data from files and write their results to files.
 
+## Fill in a with statement
+id: with-fill
+type: fill
+
+Reading or writing a file always takes the same steps: `open` it with a **mode**, give the **file object** that `open` returns a name in a **`with` statement**, and use the file object inside the block.
+The `with` statement closes the file for you when the block ends.
+The mode `"r"` reads the file; it's what `open` uses when you leave the mode out.
+
+### Task
+Fill in the blanks so that the program makes a list named `colors` of the lines in `colors.txt`, without their newlines.
+
+### Files
+`colors.txt`:
+```text
+red
+green
+blue
+```
+
+### Code
+```python
+colors = []
+with ___("colors.txt", "r") as ___:
+    for line in file:
+        colors.append(line.___())
+```
+
+### Solution
+```python
+colors = []
+with open("colors.txt", "r") as file:
+    for line in file:
+        colors.append(line.strip())
+```
+
+### Check
+```python
+expect("colors", colors, ["red", "green", "blue"])
+```
+
+### Wrong
+```python
+colors = []
+with open("colors.txt", "r") as file:
+    for line in file:
+        colors.append(line.split())
+```
+
+### Hint
+Which function opens a file? The loop shows what the file object must be called. Which string method removes the newline at the end of a line?
+
+### Toolbox
+```python
+with open("colors.txt", "r") as file:
+    for line in file:
+```
+The parts of a with statement.
+
+### Terms
+- **mode**: how `open` opens a file, given as its second argument, such as `"r"` to read.
+- **file object**: what `open` returns; looping over it gives the lines of the file.
+- **with statement**: a block that closes the file automatically when it ends.
+
 ## Read a file
 id: read-file
 type: write
 require: with, open, for
 forbid: readlines
 
-To read a text file, open it in a **`with` statement**, which closes the file for you when the block ends.
-A for loop over the **file object** gives you one *line* at a time, as a string that ends with a newline `"\n"`:
+To read a text file, open it in a `with` statement.
+A for loop over the file object gives you one *line* at a time, as a string that ends with a newline `"\n"`:
 
 ```python
 with open("scores.txt") as file:
@@ -55,10 +118,6 @@ with open("scores.txt") as file:
         ...
 ```
 Read a file line by line.
-
-### Terms
-- **with statement**: a block that closes the file automatically when it ends.
-- **file object**: what `open` returns; looping over it gives the lines of the file.
 
 ## Read the fields
 id: parse-fields
@@ -118,66 +177,6 @@ for line in file:
     score = int(fields[1])
 ```
 Split each line into fields.
-
-## Fill in a with statement
-id: with-fill
-type: fill
-
-Reading or writing a file always takes the same steps: `open` it with a **mode**, give the file object a name in a `with` statement, and use the file object inside the block.
-The mode `"r"` reads the file; it's what `open` uses when you leave the mode out.
-
-### Task
-Fill in the blanks so that the program makes a list named `colors` of the lines in `colors.txt`, without their newlines.
-
-### Files
-`colors.txt`:
-```text
-red
-green
-blue
-```
-
-### Code
-```python
-colors = []
-with ___("colors.txt", "r") as ___:
-    for line in file:
-        colors.append(line.___())
-```
-
-### Solution
-```python
-colors = []
-with open("colors.txt", "r") as file:
-    for line in file:
-        colors.append(line.strip())
-```
-
-### Check
-```python
-expect("colors", colors, ["red", "green", "blue"])
-```
-
-### Wrong
-```python
-colors = []
-with open("colors.txt", "r") as file:
-    for line in file:
-        colors.append(line.split())
-```
-
-### Hint
-Which function opens a file? The loop shows what the file object must be called. Which string method removes the newline at the end of a line?
-
-### Toolbox
-```python
-with open("colors.txt", "r") as file:
-    for line in file:
-```
-The parts of a with statement.
-
-### Terms
-- **mode**: how `open` opens a file, given as its second argument, such as `"r"` to read.
 
 ## Write a file
 id: write-file
@@ -259,7 +258,7 @@ print(len(text))         # how many characters
 print("todo" in text)    # whether "todo" appears anywhere
 ```
 
-And `text.split()`, with no argument, splits a string at every space *and* newline, so it gives the words of the whole file.
+And since [`split()`](level:char-tests) splits at newlines as well as spaces, `text.split()` gives the words of the whole file.
 
 ### Task
 What does this program print?

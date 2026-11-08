@@ -121,57 +121,50 @@ word[::-1]    # backward
 ```
 Write indexes and slices.
 
-## Split a line into fields
-id: split-fields
-type: write
-require: split, strip, for
+## Functions and methods
+id: function-vs-method
+type: click
 
-Text from a file usually needs cleaning up. Three string methods do most of the work:
+There are two ways to call something in Python:
 
-- `text.strip()` returns a copy without the spaces (and newline) at each end.
-- `text.split(",")` returns a list of the pieces between the commas; the comma is the **delimiter**. With no argument, `split()` splits at any spaces.
-- `", ".join(items)` does the opposite: it glues a list of strings together with `", "` between them.
+- A *function call* puts every argument in the parentheses: `abs(x)`, `round(price, 2)`.
+- A **method call** names a value, then a dot, then the method: `text.strip()`. The method works on the value before the dot, and any other arguments go in the parentheses: `text.replace("a", "b")`.
+
+Methods belong to a type: `strip` and `lower` are string methods, and `sort` is a list method.
+Exam questions often say "call the method" or "use the function," so it helps to know which is which.
 
 ### Task
-`line` holds fields separated by commas, with extra spaces. Make a list named `fields` of the pieces, each one stripped of spaces. Use `split`, a for loop, and `strip`.
+Look at this program.
 
-### Given
+### Code
 ```python
-line = "  Ada Lovelace , 1815 ,London\n"
+line = {{input()|2}}
+words = {{line.split()|1}}
+count = {{len(words)|2}}
+first = {{words[0].upper()|1}}
+{{print(first, count)|2}}
+clean = {{line.replace(",", "")|1}}
+{{words.append("end")|1}}
 ```
 
-### Solution
-```python
-fields = []
-for piece in line.split(","):
-    fields.append(piece.strip())
-```
+### Step
+Click every *method* call.
 
-### Check
-```python
-expect("fields", fields, ["Ada Lovelace", "1815", "London"])
-```
-
-### Check
-```python
-line = "a,b"
-...
-expect('fields when line is "a,b"', fields, ["a", "b"])
-```
+### Step
+Click every *function* call.
 
 ### Hint
-Start with an empty list. `split` gives the pieces; strip each one before you append it.
+Method calls have a dot right before the method's name. Function calls start with the function's name.
 
 ### Toolbox
 ```python
-fields = []
-for piece in line.split(","):
-    fields.append(piece.strip())
+len(words)         # function call
+line.split()       # method call
 ```
-Split a line and clean up each piece.
+Function calls and method calls.
 
 ### Terms
-- **delimiter**: the character that separates fields, such as the comma in `"a,b,c"`.
+- **method call**: calling a method on a value with dot notation, such as `text.strip()`.
 
 ## More string methods
 id: string-methods
@@ -221,50 +214,56 @@ text.replace("old", "new")
 ```
 Search and change text with string methods.
 
-## Functions and methods
-id: function-vs-method
-type: click
+## Split a line into fields
+id: split-fields
+type: write
+require: split, strip, for
 
-There are two ways to call something in Python:
+Text from a file usually needs cleaning up. Two string methods do most of the work:
 
-- A *function call* puts every argument in the parentheses: `abs(x)`, `round(price, 2)`.
-- A **method call** names a value, then a dot, then the method: `text.strip()`. The method works on the value before the dot, and any other arguments go in the parentheses: `text.replace("a", "b")`.
-
-Methods belong to a type: `strip` and `lower` are string methods, and `sort` is a list method.
-Exam questions often say "call the method" or "use the function," so it helps to know which is which.
+- `text.strip()` returns a copy without the spaces (and newline) at each end.
+- `text.split(",")` returns a list of the pieces between the commas; the comma is the **delimiter**.
 
 ### Task
-Look at this program.
+`line` holds fields separated by commas, with extra spaces. Make a list named `fields` of the pieces, each one stripped of spaces. Use `split`, a for loop, and `strip`.
 
-### Code
+### Given
 ```python
-line = {{input()|2}}
-words = {{line.split()|1}}
-count = {{len(words)|2}}
-first = {{words[0].upper()|1}}
-{{print(first, count)|2}}
-clean = {{" ".join(words)|1}}
-{{words.append("end")|1}}
+line = "  Ada Lovelace , 1815 ,London\n"
 ```
 
-### Step
-Click every *method* call.
+### Solution
+```python
+fields = []
+for piece in line.split(","):
+    fields.append(piece.strip())
+```
 
-### Step
-Click every *function* call.
+### Check
+```python
+expect("fields", fields, ["Ada Lovelace", "1815", "London"])
+```
+
+### Check
+```python
+line = "a,b"
+...
+expect('fields when line is "a,b"', fields, ["a", "b"])
+```
 
 ### Hint
-Method calls have a dot right before the method's name. Function calls start with the function's name.
+Start with an empty list. `split` gives the pieces; strip each one before you append it.
 
 ### Toolbox
 ```python
-len(words)         # function call
-line.split()       # method call
+fields = []
+for piece in line.split(","):
+    fields.append(piece.strip())
 ```
-Function calls and method calls.
+Split a line and clean up each piece.
 
 ### Terms
-- **method call**: calling a method on a value with dot notation, such as `text.strip()`.
+- **delimiter**: the character that separates fields, such as the comma in `"a,b,c"`.
 
 ## Join a list into a string
 id: join-strings
@@ -324,10 +323,10 @@ id: initials
 type: write
 require: split, upper
 
-`split()` with no argument breaks text into words at every run of spaces, so extra spaces don't make empty words: `"  to   be ".split()` is `["to", "be"]`.
+[`split()` with no argument](level:char-tests) splits at every *run* of spaces, so extra spaces don't make empty words: `"  to   be ".split()` is `["to", "be"]`.
 Each word is a string, so you can index it like any other string.
 
-`upper()` returns an uppercase copy of a string. It works on a single letter, or on a whole string built up in a loop.
+`upper()` works on a single letter, or on a whole string built up in a loop.
 
 ### Task
 Write a function named `initials` that takes a full name and returns its initials in uppercase. For example, `initials("ada king lovelace")` returns `"AKL"`.

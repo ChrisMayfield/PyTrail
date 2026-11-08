@@ -67,6 +67,47 @@ Check results with assert.
 - **test**: a function of asserts that checks another function's results.
 - **expected value**: the correct answer, worked out by hand, that a test compares against.
 
+## Which tests fail?
+id: failing-asserts
+type: click
+
+A failing test means the function has a bug, as long as the expected value is right.
+To decide whether an assert passes, trace the call by hand and compare the result with the expected value.
+
+### Task
+This function has a bug: its `return` is indented too far, so it is inside the loop.
+
+### Code
+```python
+def count_evens(nums: list[int]) -> int:
+    count = 0
+    for n in nums:
+        if n % 2 == 0:
+            count += 1
+        return count
+
+
+{{assert count_evens([]) == 0|1}}
+{{assert count_evens([2]) == 1|0}}
+{{assert count_evens([1, 2]) == 1|1}}
+{{assert count_evens([3]) == 0|0}}
+{{assert count_evens([4, 6]) == 2|1}}
+```
+
+### Step
+Click every assert that *fails*.
+
+### Hint
+The function returns at the end of the first time through the loop. If the loop never runs, the function reaches its end without a return. What does a function return then?
+
+### Toolbox
+```python
+for n in nums:
+    ...
+return count      # after the loop
+```
+Trace each test by hand.
+
 ## Write an assert
 id: write-assert
 type: write
@@ -191,47 +232,6 @@ assert double(5) == 10
 assert ratio(1, 3) == approx(0.3333333)
 ```
 Assert that a call returns the expected value, or close to it for a float.
-
-## Which tests fail?
-id: failing-asserts
-type: click
-
-A failing test means the function has a bug, as long as the expected value is right.
-To decide whether an assert passes, trace the call by hand and compare the result with the expected value.
-
-### Task
-This function has a bug: its `return` is indented too far, so it is inside the loop.
-
-### Code
-```python
-def count_evens(nums: list[int]) -> int:
-    count = 0
-    for n in nums:
-        if n % 2 == 0:
-            count += 1
-        return count
-
-
-{{assert count_evens([]) == 0|1}}
-{{assert count_evens([2]) == 1|0}}
-{{assert count_evens([1, 2]) == 1|1}}
-{{assert count_evens([3]) == 0|0}}
-{{assert count_evens([4, 6]) == 2|1}}
-```
-
-### Step
-Click every assert that *fails*.
-
-### Hint
-The function returns at the end of the first time through the loop. If the loop never runs, the function reaches its end without a return. What does a function return then?
-
-### Toolbox
-```python
-for n in nums:
-    ...
-return count      # after the loop
-```
-Trace each test by hand.
 
 ## Reach every line
 id: reach-this-line
