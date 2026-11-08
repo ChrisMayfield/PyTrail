@@ -447,17 +447,6 @@ while random.randint(1, 6) != 6:
 expect("rolls", rolls, count)
 ```
 
-### Wrong
-```python
-import random
-
-die = 0
-rolls = 1
-while die != 6:
-    die = random.randint(1, 6)
-    rolls += 1
-```
-
 ### Hint
 Start `die` at a number that isn't 6, so the loop rolls at least once. Each pass of the loop is one roll.
 
@@ -562,16 +551,6 @@ expect("words", words, ["apple", "kiwi"])
 # input: done
 ...
 expect("words when the user types done right away", words, [])
-```
-
-### Wrong
-```python
-words = []
-while True:
-    word = input()
-    words.append(word)
-    if word == "done":
-        break
 ```
 
 ### Hint

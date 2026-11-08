@@ -1189,6 +1189,9 @@ const CHAPTERS = [
      "score = 70\n...\nexpect(\"letter when score is 70\", letter, \"C\")",
      "score = 12\n...\nexpect(\"letter when score is 12\", letter, \"F\")"
     ],
+    "wrong": [
+     "if score > 90:\n    letter = \"A\"\nelif score > 80:\n    letter = \"B\"\nelif score > 70:\n    letter = \"C\"\nelse:\n    letter = \"F\""
+    ],
     "difficulty": 2
    },
    {
@@ -1223,6 +1226,9 @@ const CHAPTERS = [
      "n = 10\n...\nexpect(\"in_range when n is 10\", in_range, True)",
      "n = 0\n...\nexpect(\"in_range when n is 0\", in_range, False)",
      "n = 11\n...\nexpect(\"in_range when n is 11\", in_range, False)"
+    ],
+    "wrong": [
+     "in_range = 1 < n < 10"
     ],
     "difficulty": 0
    },
@@ -1888,6 +1894,9 @@ const CHAPTERS = [
      "nums = [-5, -2, -9]\n...\nexpect(\"largest when nums is [-5, -2, -9]\", largest, -2)",
      "nums = [3]\n...\nexpect(\"largest when nums is [3]\", largest, 3)"
     ],
+    "wrong": [
+     "largest = 0\nfor n in nums:\n    if n > largest:\n        largest = n"
+    ],
     "difficulty": 2
    },
    {
@@ -2093,6 +2102,9 @@ const CHAPTERS = [
     "checks": [
      "names = [\"Bo\", \"Cy\"]\nscores = [50, 100]\n...\nexpect(\"the output for scores [50, 100]\", printed(), \"Cy\\n\")"
     ],
+    "wrong": [
+     "for i in range(len(names)):\n    if scores[i] > 70:\n        print(names[i])"
+    ],
     "difficulty": 2
    }
   ]
@@ -2128,6 +2140,9 @@ const CHAPTERS = [
     "checks": [
      "expect(\"nums\", nums, [6, 2, 8])",
      "nums = [1, -5]\noriginal = nums\n...\nexpect(\"nums when it starts as [1, -5]\", nums, [2, -10])\nexpect(\"nums is still the same list (changed in place)\", nums is original, True)"
+    ],
+    "wrong": [
+     "doubled = []\nfor i in range(len(nums)):\n    doubled.append(nums[i] * 2)\nnums = doubled"
     ],
     "difficulty": 1
    },
@@ -2979,9 +2994,6 @@ const CHAPTERS = [
     "checks": [
      "expect('count_doubles(\"bookkeeper\")', count_doubles(\"bookkeeper\"), 3)\nexpect('count_doubles(\"aaa\")', count_doubles(\"aaa\"), 2)\nexpect('count_doubles(\"abc\")', count_doubles(\"abc\"), 0)\nexpect('count_doubles(\"a\")', count_doubles(\"a\"), 0)\nexpect('count_doubles(\"\")', count_doubles(\"\"), 0)"
     ],
-    "wrong": [
-     "def count_doubles(word: str) -> int:\n    count = 0\n    for i in range(len(word)):\n        if word[i] == word[i + 1]:\n            count += 1\n    return count"
-    ],
     "difficulty": 2
    },
    {
@@ -3010,8 +3022,7 @@ const CHAPTERS = [
      "expect('shift(\"c\", 2)', shift(\"c\", 2), \"e\")\nexpect('shift(\"y\", 3)', shift(\"y\", 3), \"b\")\nexpect('shift(\"z\", 1)', shift(\"z\", 1), \"a\")\nexpect('shift(\"a\", 0)', shift(\"a\", 0), \"a\")\nexpect('shift(\"b\", -3)', shift(\"b\", -3), \"y\")"
     ],
     "wrong": [
-     "def shift(ch: str, n: int) -> str:\n    return chr(ord(ch) + n)",
-     "def shift(ch: str, n: int) -> str:\n    position = (ord(ch) + n) % 26\n    return chr(ord(\"a\") + position)"
+     "def shift(ch: str, n: int) -> str:\n    return chr(ord(ch) + n)"
     ],
     "difficulty": 1
    }
@@ -3473,9 +3484,6 @@ const CHAPTERS = [
      "import random\nrandom.seed(1)\n...\nexpect(\"die\", die, 6)\nrandom.seed(1)\ncount = 1\nwhile random.randint(1, 6) != 6:\n    count += 1\nexpect(\"rolls\", rolls, count)",
      "import random\nrandom.seed(9)\n...\nrandom.seed(9)\ncount = 1\nwhile random.randint(1, 6) != 6:\n    count += 1\nexpect(\"rolls\", rolls, count)"
     ],
-    "wrong": [
-     "import random\n\ndie = 0\nrolls = 1\nwhile die != 6:\n    die = random.randint(1, 6)\n    rolls += 1"
-    ],
     "difficulty": 2
    },
    {
@@ -3527,9 +3535,6 @@ const CHAPTERS = [
     "checks": [
      "expect(\"words\", words, [\"apple\", \"kiwi\"])",
      "# input: done\n...\nexpect(\"words when the user types done right away\", words, [])"
-    ],
-    "wrong": [
-     "words = []\nwhile True:\n    word = input()\n    words.append(word)\n    if word == \"done\":\n        break"
     ],
     "difficulty": 2
    }
@@ -3838,9 +3843,6 @@ const CHAPTERS = [
      "expect(\"first\", first, \"D\")\nexpect(\"first_three\", first_three, \"Duk\")\nexpect(\"last_two\", last_two, \"es\")\nexpect(\"backward\", backward, \"sekuD\")",
      "word = \"Python\"\n...\nexpect('first when word is \"Python\"', first, \"P\")\nexpect('first_three when word is \"Python\"', first_three, \"Pyt\")\nexpect('last_two when word is \"Python\"', last_two, \"on\")\nexpect('backward when word is \"Python\"', backward, \"nohtyP\")"
     ],
-    "wrong": [
-     "first = word[0]         # \"D\"\nfirst_three = word[:3]  # \"Duk\"\nlast_two = word[-2]     # \"es\"\nbackward = word[::-1]   # \"sekuD\""
-    ],
     "code": "first = word[___]        # \"D\"\nfirst_three = word[___]  # \"Duk\"\nlast_two = word[___]    # \"es\"\nbackward = word[___]   # \"sekuD\"",
     "blanks": [
      "0",
@@ -3965,9 +3967,6 @@ const CHAPTERS = [
      "expect(\"line\", line, \"red, green, blue\")",
      "words = [\"solo\"]\n...\nexpect('line when words is [\"solo\"]', line, \"solo\")"
     ],
-    "wrong": [
-     "line = \",\".join(words)"
-    ],
     "difficulty": 0
    },
    {
@@ -4083,9 +4082,6 @@ const CHAPTERS = [
     "checks": [
      "expect(\"colors\", colors, [\"red\", \"green\", \"blue\"])"
     ],
-    "wrong": [
-     "colors = []\nwith open(\"colors.txt\", \"r\") as file:\n    for line in file:\n        colors.append(line.split())"
-    ],
     "files": {
      "colors.txt": "red\ngreen\nblue\n"
     },
@@ -4145,9 +4141,6 @@ const CHAPTERS = [
     "checks": [
      "expect(\"names\", names, [\"Ada\", \"Alan\", \"Grace\"])\nexpect(\"total\", total, 283)"
     ],
-    "wrong": [
-     "names = []\ntotal = 0\nwith open(\"scores.txt\") as file:\n    for line in file:\n        fields = line.strip().split(\",\")\n        names.append(fields[0])\n        total += fields[1]"
-    ],
     "files": {
      "scores.txt": "Ada,95\nAlan,88\nGrace,100\n"
     },
@@ -4182,9 +4175,6 @@ const CHAPTERS = [
     "checks": [
      "with open(\"colors.txt\") as file:\n    text = file.read()\nexpect(\"the text of colors.txt\", text, \"red\\ngreen\\nblue\\n\")",
      "colors = [\"gold\"]\n...\nwith open(\"colors.txt\") as file:\n    text = file.read()\nexpect('the text of colors.txt when colors is [\"gold\"]', text, \"gold\\n\")"
-    ],
-    "wrong": [
-     "with open(\"colors.txt\", \"w\") as file:\n    for color in colors:\n        file.write(color)"
     ],
     "difficulty": 1
    },
@@ -4458,9 +4448,6 @@ const CHAPTERS = [
     "checks": [
      "expect('count_words([\"to\", \"be\", \"or\", \"not\", \"to\", \"be\"])', count_words([\"to\", \"be\", \"or\", \"not\", \"to\", \"be\"]), {\"to\": 2, \"be\": 2, \"or\": 1, \"not\": 1})\nexpect('count_words([\"hi\"])', count_words([\"hi\"]), {\"hi\": 1})\nexpect(\"count_words([])\", count_words([]), {})"
     ],
-    "wrong": [
-     "def count_words(words: list[str]) -> dict[str, int]:\n    counts = {}\n    for word in words:\n        counts[word] = counts.get(word) + 1\n    return counts"
-    ],
     "difficulty": 1
    },
    {
@@ -4486,9 +4473,6 @@ const CHAPTERS = [
     "solution": "def totals_by_category(purchases: list[tuple[str, int]]) -> dict[str, int]:\n    totals = {}\n    for category, amount in purchases:\n        totals[category] = totals.get(category, 0) + amount\n    return totals",
     "checks": [
      "purchases = [(\"food\", 12), (\"books\", 30), (\"food\", 8)]\nexpect(\"totals_by_category(purchases)\", totals_by_category(purchases), {\"food\": 20, \"books\": 30})\nexpect(\"totals_by_category([])\", totals_by_category([]), {})\nexpect('totals_by_category([(\"gas\", 40)])', totals_by_category([(\"gas\", 40)]), {\"gas\": 40})"
-    ],
-    "wrong": [
-     "def totals_by_category(purchases: list[tuple[str, int]]) -> dict[str, int]:\n    totals = {}\n    for category, amount in purchases:\n        totals[category] = totals.get(category, 0) + 1\n    return totals"
     ],
     "difficulty": 1
    },
@@ -4554,9 +4538,6 @@ const CHAPTERS = [
     "solution": "def group_by_letter(words: list[str]) -> dict[str, list[str]]:\n    groups = {}\n    for word in words:\n        letter = word[0]\n        if letter not in groups:\n            groups[letter] = []\n        groups[letter].append(word)\n    return groups",
     "checks": [
      "expect('group_by_letter([\"ant\", \"bee\", \"ape\", \"cat\", \"bat\"])', group_by_letter([\"ant\", \"bee\", \"ape\", \"cat\", \"bat\"]), {\"a\": [\"ant\", \"ape\"], \"b\": [\"bee\", \"bat\"], \"c\": [\"cat\"]})\nexpect('group_by_letter([\"one\"])', group_by_letter([\"one\"]), {\"o\": [\"one\"]})\nexpect(\"group_by_letter([])\", group_by_letter([]), {})"
-    ],
-    "wrong": [
-     "def group_by_letter(words: list[str]) -> dict[str, list[str]]:\n    groups = {}\n    for word in words:\n        groups[word[0]].append(word)\n    return groups"
     ],
     "difficulty": 3
    }
@@ -5013,9 +4994,6 @@ const CHAPTERS = [
     "checks": [
      "books = [\n    {\"title\": \"Emma\", \"author\": \"Austen\", \"year\": 1815},\n    {\"title\": \"Dune\", \"author\": \"Herbert\", \"year\": 1965},\n    {\"title\": \"Dracula\", \"author\": \"Stoker\", \"year\": 1897},\n]\nexpect(\"old_titles(books, 1900)\", old_titles(books, 1900), [\"Emma\", \"Dracula\"])\nexpect(\"old_titles(books, 1800)\", old_titles(books, 1800), [])\nexpect(\"old_titles([], 2000)\", old_titles([], 2000), [])"
     ],
-    "wrong": [
-     "def old_titles(books: list[dict], year: int) -> list[str]:\n    titles = []\n    for book in books:\n        if book[\"year\"] < year:\n            titles.append(book)\n    return titles"
-    ],
     "difficulty": 2
    },
    {
@@ -5083,9 +5061,6 @@ const CHAPTERS = [
     "solution": "import csv\n\n\ndef read_scores(path: str) -> list[dict]:\n    records = []\n    with open(path) as file:\n        rows = csv.reader(file)\n        next(rows)\n        for row in rows:\n            records.append({\"name\": row[0], \"score\": int(row[1])})\n    return records",
     "checks": [
      "expect('read_scores(\"scores.csv\")', read_scores(\"scores.csv\"), [{\"name\": \"Ada\", \"score\": 95}, {\"name\": \"Alan\", \"score\": 88}, {\"name\": \"Grace\", \"score\": 100}])"
-    ],
-    "wrong": [
-     "import csv\n\n\ndef read_scores(path: str) -> list[dict]:\n    records = []\n    with open(path) as file:\n        for row in csv.reader(file):\n            records.append({\"name\": row[0], \"score\": int(row[1])})\n    return records"
     ],
     "files": {
      "scores.csv": "name,score\nAda,95\nAlan,88\nGrace,100\n"

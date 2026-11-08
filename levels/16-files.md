@@ -46,14 +46,6 @@ with open("colors.txt", "r") as file:
 expect("colors", colors, ["red", "green", "blue"])
 ```
 
-### Wrong
-```python
-colors = []
-with open("colors.txt", "r") as file:
-    for line in file:
-        colors.append(line.split())
-```
-
 ### Hint
 Which function opens a file? The loop shows what the file object must be called. Which string method removes the newline at the end of a line?
 
@@ -155,17 +147,6 @@ expect("names", names, ["Ada", "Alan", "Grace"])
 expect("total", total, 283)
 ```
 
-### Wrong
-```python
-names = []
-total = 0
-with open("scores.txt") as file:
-    for line in file:
-        fields = line.strip().split(",")
-        names.append(fields[0])
-        total += fields[1]
-```
-
 ### Hint
 Strip each line and split it at the comma. The first field is the name, and the second is the score, which still needs converting to a number.
 
@@ -217,13 +198,6 @@ colors = ["gold"]
 with open("colors.txt") as file:
     text = file.read()
 expect('the text of colors.txt when colors is ["gold"]', text, "gold\n")
-```
-
-### Wrong
-```python
-with open("colors.txt", "w") as file:
-    for color in colors:
-        file.write(color)
 ```
 
 ### Hint

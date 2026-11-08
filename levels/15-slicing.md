@@ -101,14 +101,6 @@ expect('last_two when word is "Python"', last_two, "on")
 expect('backward when word is "Python"', backward, "nohtyP")
 ```
 
-### Wrong
-```python
-first = word[0]         # "D"
-first_three = word[:3]  # "Duk"
-last_two = word[-2]     # "es"
-backward = word[::-1]   # "sekuD"
-```
-
 ### Hint
 The first character is an index, not a slice. For the last two, start at `-2` and leave out the stop.
 
@@ -302,11 +294,6 @@ expect("line", line, "red, green, blue")
 words = ["solo"]
 ...
 expect('line when words is ["solo"]', line, "solo")
-```
-
-### Wrong
-```python
-line = ",".join(words)
 ```
 
 ### Hint

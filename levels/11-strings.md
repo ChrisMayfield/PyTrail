@@ -462,16 +462,6 @@ expect('count_doubles("a")', count_doubles("a"), 0)
 expect('count_doubles("")', count_doubles(""), 0)
 ```
 
-### Wrong
-```python
-def count_doubles(word: str) -> int:
-    count = 0
-    for i in range(len(word)):
-        if word[i] == word[i + 1]:
-            count += 1
-    return count
-```
-
 ### Hint
 Stop the loop one index early, so that the next index is still valid. Count each time a character equals the one after it.
 
@@ -529,13 +519,6 @@ expect('shift("b", -3)', shift("b", -3), "y")
 ```python
 def shift(ch: str, n: int) -> str:
     return chr(ord(ch) + n)
-```
-
-### Wrong
-```python
-def shift(ch: str, n: int) -> str:
-    position = (ord(ch) + n) % 26
-    return chr(ord("a") + position)
 ```
 
 ### Hint

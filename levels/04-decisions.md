@@ -245,6 +245,18 @@ score = 12
 expect("letter when score is 12", letter, "F")
 ```
 
+### Wrong
+```python
+if score > 90:
+    letter = "A"
+elif score > 80:
+    letter = "B"
+elif score > 70:
+    letter = "C"
+else:
+    letter = "F"
+```
+
 ### Hint
 Start with the highest grade, and use `>=` so that 90, 80, and 70 land in the right branch.
 
@@ -322,6 +334,11 @@ expect("in_range when n is 0", in_range, False)
 n = 11
 ...
 expect("in_range when n is 11", in_range, False)
+```
+
+### Wrong
+```python
+in_range = 1 < n < 10
 ```
 
 ### Hint

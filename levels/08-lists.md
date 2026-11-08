@@ -47,6 +47,14 @@ expect("nums when it starts as [1, -5]", nums, [2, -10])
 expect("nums is still the same list (changed in place)", nums is original, True)
 ```
 
+### Wrong
+```python
+doubled = []
+for i in range(len(nums)):
+    doubled.append(nums[i] * 2)
+nums = doubled
+```
+
 ### Hint
 Assigning to the loop variable doesn't change the list. Loop over the indexes instead, and assign to the element at each index.
 

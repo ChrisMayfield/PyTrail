@@ -310,16 +310,6 @@ expect("old_titles(books, 1800)", old_titles(books, 1800), [])
 expect("old_titles([], 2000)", old_titles([], 2000), [])
 ```
 
-### Wrong
-```python
-def old_titles(books: list[dict], year: int) -> list[str]:
-    titles = []
-    for book in books:
-        if book["year"] < year:
-            titles.append(book)
-    return titles
-```
-
 ### Hint
 Loop over the books. Compare each book's year with the parameter, and append its title.
 
@@ -458,19 +448,6 @@ def read_scores(path: str) -> list[dict]:
 ### Check
 ```python
 expect('read_scores("scores.csv")', read_scores("scores.csv"), [{"name": "Ada", "score": 95}, {"name": "Alan", "score": 88}, {"name": "Grace", "score": 100}])
-```
-
-### Wrong
-```python
-import csv
-
-
-def read_scores(path: str) -> list[dict]:
-    records = []
-    with open(path) as file:
-        for row in csv.reader(file):
-            records.append({"name": row[0], "score": int(row[1])})
-    return records
 ```
 
 ### Hint

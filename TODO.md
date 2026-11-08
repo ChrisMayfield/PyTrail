@@ -1,7 +1,8 @@
 # PyTrail: status and next steps
 
-Built during Week 10 of Fall 2026, and extended to cover the gaps found in the homework and quizzes (see
-[the plan](docs/plan2.md)). All 150 levels, in 20 chapters, are
+Built during Week 10 of Fall 2026, extended to cover the gaps found in the homework and quizzes (see
+[plan2.md](docs/plan2.md)), and revised after testing every level on a phone (see
+[plan3.md](docs/plan3.md)). All 150 levels, in 20 chapters, are
 written and tested, and the app is published on the course website, with the "PyTrail Progress"
 assignment on Gradescope (see the [README](README.md)). What remains:
 
@@ -19,8 +20,9 @@ added that way.
 
 1. **Default parameter values in your own functions.** Keyword arguments appear only for `print`. Used in
    `labs/99_review2/week13.py`, but not in the objectives.
-2. **Copying a list with `nums[:]` or `list(nums)`.** `copy-list` forbids both, to practice the loop; a
-   later slicing level could show them as the everyday way.
+2. **Copying a list with `nums[:]` or `list(nums)`.** No level shows a copy, since `copy-list` (which
+   practiced copying with a loop) was retired; `list-aliasing` shows why a copy matters, and a slicing
+   level could show these as the everyday way.
 3. **`zip()` for parallel lists.** Common in Python, but the course loops over the indexes
    (`parallel-lists`), so at most a mention.
 

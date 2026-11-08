@@ -1,7 +1,7 @@
 # PyTrail: plan for the phone review of Chapters 9–20
 
-**Status:** in progress on the `pytrail-plan3` branch, one commit per numbered item, each reviewed
-before it is committed. Items 1–27 are done, with these changes made along the way:
+**Status:** done, on the `pytrail-plan3` branch, one commit per numbered item, each reviewed before it
+was committed. All 27 items are done, with these changes made along the way:
 
 - Item 1 also changed how the name and email are saved (when a field is left, not as they are typed),
   added a warning for changing or removing an email with finished levels, and made @jmu.edu and

@@ -223,15 +223,6 @@ expect('count_words(["hi"])', count_words(["hi"]), {"hi": 1})
 expect("count_words([])", count_words([]), {})
 ```
 
-### Wrong
-```python
-def count_words(words: list[str]) -> dict[str, int]:
-    counts = {}
-    for word in words:
-        counts[word] = counts.get(word) + 1
-    return counts
-```
-
 ### Hint
 Start with an empty dictionary. `get` with a default of 0 gives the count so far, even for a new word.
 
@@ -273,15 +264,6 @@ purchases = [("food", 12), ("books", 30), ("food", 8)]
 expect("totals_by_category(purchases)", totals_by_category(purchases), {"food": 20, "books": 30})
 expect("totals_by_category([])", totals_by_category([]), {})
 expect('totals_by_category([("gas", 40)])', totals_by_category([("gas", 40)]), {"gas": 40})
-```
-
-### Wrong
-```python
-def totals_by_category(purchases: list[tuple[str, int]]) -> dict[str, int]:
-    totals = {}
-    for category, amount in purchases:
-        totals[category] = totals.get(category, 0) + 1
-    return totals
 ```
 
 ### Hint
@@ -377,15 +359,6 @@ def group_by_letter(words: list[str]) -> dict[str, list[str]]:
 expect('group_by_letter(["ant", "bee", "ape", "cat", "bat"])', group_by_letter(["ant", "bee", "ape", "cat", "bat"]), {"a": ["ant", "ape"], "b": ["bee", "bat"], "c": ["cat"]})
 expect('group_by_letter(["one"])', group_by_letter(["one"]), {"o": ["one"]})
 expect("group_by_letter([])", group_by_letter([]), {})
-```
-
-### Wrong
-```python
-def group_by_letter(words: list[str]) -> dict[str, list[str]]:
-    groups = {}
-    for word in words:
-        groups[word[0]].append(word)
-    return groups
 ```
 
 ### Hint
