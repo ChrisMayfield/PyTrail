@@ -1,8 +1,7 @@
 # Changelog
 
-What's new in PyTrail, for students. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-A new version number's first part changes for a big expansion, the middle part for new features or levels,
-and the last part for fixes.
+What's new in PyTrail, for students. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the README says how to add to it.
 
 ## [Unreleased]
 
@@ -34,6 +33,11 @@ and the last part for fixes.
 ### Removed
 
 - *Remove the vowels*, which repeated other levels in Chapter 11.
+
+### Fixed
+
+- Hiding the answer of a Choose level with **Show me** also removes the gold outlines.
+- The start page's **Continue** button names the level it opens.
 
 ## [1.3.0] - 2026-11-07
 

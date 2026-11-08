@@ -2,11 +2,14 @@
 
 The Write and Fill solutions are run twice: with real Python here, and with
 Skulpt in Node (as the app runs them) when Node is installed. The helpers below
-mirror python.js, so that a level is checked the same way in both.
+mirror python.js, so that a level is checked the same way in both. The file also
+tests build.py (links, trace tables, difficulty, the changelog, released ids, and
+index.html's links) and python.js (the rule against returning True or False from
+an if, and csv.reader).
 """
 
 import contextlib
-import hashlib
+import copy
 import io
 import json
 import os
@@ -111,8 +114,10 @@ def test_solution_passes(level):
 
 
 @pytest.mark.parametrize("level", RUNNABLE, ids=lambda level: level["id"])
-def test_checks_catch_empty_answer(level):
+def test_checks_catch_wrong_answers(level):
     assert passes(level, level["starter"] or "pass") is not None
+    for code in level.get("wrong", []):
+        assert passes(level, code) is not None, f"this ### Wrong answer passes:\n{code}"
 
 
 def skulpt_folder():
@@ -129,15 +134,24 @@ def skulpt_folder():
 
 
 @pytest.fixture(scope="module")
-def skulpt_results():
+def node():
     if not shutil.which("node"):
         pytest.skip("Node is not installed")
+
+
+@pytest.fixture(scope="module")
+def skulpt(node):
     folder = skulpt_folder()
     if folder is None:
         pytest.skip("couldn't download Skulpt")
-    build.main()
-    result = subprocess.run(["node", os.path.join(HERE, "check_levels.js"), folder],
-                            capture_output=True, text=True, check=True, cwd=HERE)
+    return folder
+
+
+@pytest.fixture(scope="module")
+def skulpt_results(skulpt):
+    result = subprocess.run(["node", os.path.join(HERE, "check_levels.js"), skulpt],
+                            input=json.dumps(RUNNABLE), capture_output=True, text=True, check=True,
+                            cwd=HERE)
     return json.loads(result.stdout)
 
 
@@ -184,9 +198,7 @@ BOOL_IFS = [
 ]
 
 
-def test_returning_a_condition_with_if_is_caught():
-    if not shutil.which("node"):
-        pytest.skip("Node is not installed")
+def test_returning_a_condition_with_if_is_caught(node):
     script = ("const Py = require('./python.js');"
               "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0, 'utf8')).map(Py.boolIf)));")
     result = subprocess.run(["node", "-e", script], input=json.dumps([code for _, code in BOOL_IFS]),
@@ -219,9 +231,9 @@ def test_every_level_link_is_resolved():
 
 def test_autograder_ignores_lessons_and_solutions():
     # The version (and the autograder's zip) changes only with what the autograder scores
-    chapters = build.load_chapters()
+    chapters = copy.deepcopy(CHAPTERS)
     before = build.grader_outline(chapters)
-    level = chapters[9]["levels"][1]
+    level = chapters[0]["levels"][0]   # a Write level, so it has a solution to change
     level["lesson"] += "<p>More.</p>"
     level["hint"] = level["solution"] = level["task"] = "changed"
     assert build.grader_outline(chapters) == before
@@ -267,26 +279,21 @@ print(list(csv.reader(["a;b;c"], delimiter=";")))
 CSV_FILE = 'name,city,note\nAda,"London, UK","said ""hi"""\n\nBo,Paris,\n'
 
 
-def test_csv_module_matches_python():
+def test_csv_module_matches_python(skulpt):
     # The app's csv.reader (in python.js) prints the same rows as Python's
-    if not shutil.which("node"):
-        pytest.skip("Node is not installed")
-    folder = skulpt_folder()
-    if folder is None:
-        pytest.skip("couldn't download Skulpt")
     script = ("global.window = global; require(process.argv[1] + '/skulpt.min.js');"
               "require(process.argv[1] + '/skulpt-stdlib.js'); const Py = require('./python.js');"
               "const [code, text] = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
               "Py.run(code, [], {'t.csv': text}).then(r => process.stdout.write(r.error ? "
               "JSON.stringify(r.error) : r.output));")
-    skulpt = subprocess.run(["node", "-e", script, folder], input=json.dumps([CSV_PROGRAM, CSV_FILE]),
-                            capture_output=True, text=True, check=True, cwd=HERE).stdout
+    in_skulpt = subprocess.run(["node", "-e", script, skulpt], input=json.dumps([CSV_PROGRAM, CSV_FILE]),
+                               capture_output=True, text=True, check=True, cwd=HERE).stdout
     with tempfile.TemporaryDirectory() as scratch:
         with open(os.path.join(scratch, "t.csv"), "w", encoding="utf-8", newline="") as file:
             file.write(CSV_FILE)
         python = subprocess.run([sys.executable, "-c", CSV_PROGRAM], capture_output=True, text=True,
                                 check=True, cwd=scratch).stdout
-    assert skulpt == python
+    assert in_skulpt == python
 
 
 def test_released_levels_still_exist():
@@ -302,11 +309,8 @@ def test_a_vanished_level_is_caught():
 def test_index_links_are_current():
     # Run build.py after changing app.js, python.js, or style.css, so browsers fetch the new version
     with open(os.path.join(HERE, "index.html"), encoding="utf-8") as file:
-        html = file.read()
-    for name in ("style.css", "levels.js", "python.js", "app.js"):
-        with open(os.path.join(HERE, name), "rb") as file:
-            digest = hashlib.sha256(file.read()).hexdigest()[:8]
-        assert f'"{name}?v={digest}"' in html, f"index.html links to an old {name}; run python build.py"
+        page = file.read()
+    assert build.stamped(page) == page, "index.html links to an old file; run python build.py"
 
 
 def test_difficulty_rules():

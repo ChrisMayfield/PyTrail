@@ -30,26 +30,27 @@ You need:
 
 ```sh
 python -m http.server                   # then open http://localhost:8000/ to try the app
-python build.py                         # after editing levels/*.md or app.js, python.js, style.css
+python build.py                         # after editing levels/*.md, CHANGELOG.md, or the app
 pytest                                  # from here or the repo root: levels, contrast, and autograder tests
 ruff check .                            # the Python files follow the repo's ruff.toml
 node check_browser.mjs                  # solve every level through the real app in headless Chrome
 node check_browser.mjs --sample         # the same, and remake grader/pytrail.json
 ```
 
-To review the levels quickly, open the app, go to any level, and press `.` and `,` to move forward and
-back (`Alt+.` and `Alt+,` while typing), as on the course website; press `/` to search for a level (`Alt+/` while typing). The app
-saves progress in the browser's `localStorage`, so use a private window for a fresh start.
+To review the levels quickly, open any level and press `.` and `,` to move forward and back (see
+[design.md](docs/design.md#how-it-works-for-students) for the other shortcuts). The app saves progress in
+the browser's `localStorage`, so use a private window for a fresh start.
 
 ## Releases
 
 [`CHANGELOG.md`](CHANGELOG.md) says what's new, for students, in the format of
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each commit that students would notice adds a
 line under `[Unreleased]`, written for students ("Show me now finishes the level"), with the details for
-faculty kept in the commit and the docs. A release moves those lines under a new version and the date
-(the middle number for new features or levels, the last for fixes; 2.0.0 is saved for a big expansion).
-`build.py` turns the changelog into the app's "What's new" page (`#/changelog`), linked from the start
-page and the footer, which show the newest version.
+faculty kept in the commit and the docs. A release moves those lines under a heading such as
+`## [1.4.0] - 2026-11-07`, newest first (the middle number for new features or levels, the last for
+fixes; 2.0.0 is saved for a big expansion). `build.py` turns the released versions into the app's
+"What's new" page (`#/changelog`), and the newest one becomes `APP_VERSION`; it stops if the headings are
+out of order.
 
 ## Files
 
@@ -63,10 +64,10 @@ page and the footer, which show the newest version.
 | `index.html`, `style.css`, `app.js` | The app. |
 | `python.js` | Runs and checks Python with Skulpt, in the browser and in Node. |
 | `grader/` | The Gradescope autograder, the list of levels it scores, and a sample progress file. |
-| `test_levels.py`, `check_levels.js` | Every solution passes in real Python and in Skulpt, and an empty answer and each `### Wrong` answer fail. |
+| `test_levels.py`, `check_levels.js` | Every solution passes in real Python and in Skulpt, and an empty answer and each `### Wrong` answer fail; also tests `build.py` and `python.js`'s own rules. |
 | `test_grader.py` | The autograder's scoring, on variations of the sample. |
 | `test_contrast.py` | Color contrast in both themes. |
-| `check_browser.mjs` | Checks that every level rejects a wrong answer and accepts its solution, through the app in headless Chrome, and checks loading a progress file, the email-change warning, the Clear and Show me buttons, and quotes in printed output. |
+| `check_browser.mjs` | Checks that every level rejects a wrong answer and accepts its solution, through the app in headless Chrome, and then checks the app's other features one at a time (each prints a line saying what it checked). |
 
 ## Documentation
 

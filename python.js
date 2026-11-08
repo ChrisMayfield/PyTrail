@@ -287,7 +287,7 @@ def open(name, mode="r", encoding=None):
     const shift = 3;   // lines added in front
     try {
       await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody("<stdin>", false, program, true));
-      return { output: Sk.pytrail.output, error: null, files: Sk.pytrail.files };
+      return { output: Sk.pytrail.output, error: null };
     } catch (e) {
       const output = Sk.pytrail.output;
       if (Sk.pytrail.tooMuch) {
@@ -298,7 +298,7 @@ def open(name, mode="r", encoding=None):
       try { message = e.args ? Sk.ffi.remapToJs(e.args).join(", ") : String(e); } catch (x) { message = String(e); }
       const frame = (e.traceback || []).find(f => f.filename === MAIN);
       const line = frame && frame.lineno > shift ? frame.lineno - shift : null;
-      return { output, error: { name, message, line }, files: Sk.pytrail.files };
+      return { output, error: { name, message, line } };
     }
   }
 
@@ -417,7 +417,7 @@ def open(name, mode="r", encoding=None):
           : `Your code didn't create \`${n}\`; the name must be spelled exactly as in the task.`) };
       }
       case "TimeLimitError":
-        return { line: null, text: "Your code ran for more than 3 seconds, so it was stopped. Is there a loop that never ends?" };
+        return { line: null, text: `Your code ran for more than ${TIME_LIMIT / 1000} seconds, so it was stopped. Is there a loop that never ends?` };
       case "TooMuchOutput":
         return { line: null, text: `Your code printed more than ${MAX_LINES} lines, so it was stopped. Is there a loop that never ends?` };
       case "AssertionError":
@@ -475,7 +475,7 @@ def open(name, mode="r", encoding=None):
     return { ok: true, output: first.output };
   }
 
-  const Py = { load, run, check, compose, uses, sameOutput, boolIf };
+  const Py = { load, run, check, sameOutput, boolIf };
   root.Py = Py;
   if (typeof module !== "undefined" && module.exports) module.exports = Py;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -14,10 +14,8 @@ How the app works for students, and the decisions behind it.
   answer. After that, the message shows only when Progress is opened with a field blank, and the Progress
   button has a small dot until both are filled in. An email address works for anyone; JMU students are
   asked for their @dukes.jmu.edu address, which the autograder compares with their Gradescope account.
-  Both are saved when a field is left or the dialog is closed (the email only once it looks valid, or once it
-  is emptied), not as they are typed, so the email's history has no half-typed addresses. A green "✓ Saved" next to each
-  field shows that the dialog can simply be closed (only for a field entered or changed since the dialog
-  opened, so the mark means something just happened). Changing an email that already has finished levels
+  Both are saved when a field is left or the dialog is closed (the email only once it looks valid or is
+  emptied), so the email's history has no half-typed addresses, and a green "✓ Saved" confirms it. Changing an email that already has finished levels
   shows a warning: the instructor will see the change, and only progress files saved with the new email
   can be loaded in this browser. Emptying the field removes the email (for anyone who doesn't want it
   saved), with a warning that the progress file can't be downloaded without one, and that Reset progress
@@ -78,8 +76,8 @@ How the app works for students, and the decisions behind it.
   app has saved in the browser, after a confirmation that suggests downloading the progress file first and
   asks the student to type `erase`, so that a stray click or tap can't erase it.
 - **Search:** the Levels panel has a search box, which has the focus when the panel opens (except on touch
-  screens, where it would open the keyboard), and `/` opens it (`Alt+/` while typing). It looks through
-  each level's title, vocabulary, chapter, toolbox example, task, and lesson, and ranks a match in a title
+  screens, where it would open the keyboard). It looks through each level's title, vocabulary, chapter,
+  toolbox example, task, vocabulary meanings, and lesson, and ranks a match in a title
   or vocabulary term above one in a lesson, so `enumerate` or `KeyError` finds the level that teaches it.
   Results show the chapter and an excerpt with the matching words marked. A search that matches a
   vocabulary term shows the term first, with its meaning and a link to the level that defines it: the
@@ -87,8 +85,8 @@ How the app works for students, and the decisions behind it.
   of any word ("hint" finds *type hint*). It shows at most 3, best first, and says how many more there
   are.
 - **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level, as on the course
-  website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing). `Enter` checks in a one-line editor or a blank, and moves to the next empty box (or checks) in a
-  list of Predict items.
+  website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing). `Enter` checks
+  in a one-line editor or a blank, and moves to the next empty box (or checks) in a list of Predict items.
 - **Footer:** the version and a link to "What's new", except on the start page, which shows those under its
   title; its footer has the author's name instead, linked to the author's web page, so visitors know whom
   to contact.
@@ -98,7 +96,7 @@ How the app works for students, and the decisions behind it.
 
 ## Design decisions
 
-These were settled with the course coordinator during development:
+These were settled by the author (Chris Mayfield) during development:
 
 - **Name:** PyTrail (called Python Refresher while it was built). The levels form a trail through the
   course: students follow it week by week, and come back along it before quizzes and the final. The tagline
@@ -106,7 +104,8 @@ These were settled with the course coordinator during development:
   file, and the autograder. (A small, unrelated `pytrail` package for movie trailers exists on PyPI; this is
   a web app, not a package, so the two don't collide.)
 - **Scope:** the levels review the whole course (Weeks 2–12), so the app is useful all semester and before
-  the final, at about 10 levels per week. Week 1 (tools) has no chapter. The number of levels isn't fixed.
+  the final, at about 14 levels per week. Week 1 (tools) has no chapter. PyTrail is kept at 150 levels, so
+  a new level replaces one (see [Topics to cut](../TODO.md#topics-to-cut)).
 - **Course objectives first:** levels follow
   [`claude/learning-objectives.md`](../../../claude/learning-objectives.md) and general CS1 practice, not
   only the materials in this repository, since other instructors keep materials elsewhere. Each chapter uses only the constructs taught by its week (see

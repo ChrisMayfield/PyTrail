@@ -1,5 +1,6 @@
 /* Solve every level through the real app in headless Chrome (after checking that a wrong answer to each
- * is rejected), and report any that fail.
+ * is rejected), and then check the app's other features one at a time; each check prints a line saying
+ * what it checked, and any that fail make the exit code 1.
  *
  * Usage: node check_browser.mjs [--sample]
  *
@@ -94,7 +95,7 @@ try {
       }
       if (L.type === "choose") L.questions.forEach((q, qi) => document.querySelectorAll(".question")[qi].querySelectorAll(".option")[q.answer === 0 ? 1 : 0].click());
       if (L.type === "click") {
-        const marks = [...L.code.matchAll(/\\{\\{(.+?)\\|([\\d,]+)\\}\\}/g)];
+        const marks = [...L.code.matchAll(MARK)];
         const k = marks.findIndex(m => !m[2].split(",").map(Number).includes(1));
         if (k < 0) return "no wrong part to click";
         document.querySelector('.tok[data-k="' + k + '"]').click();
@@ -119,7 +120,7 @@ try {
     if (type === "click") {
       const steps = await js(`${L}.steps.length`);
       for (let s = 1; s <= steps; s++) {
-        await js(`[...${L}.code.matchAll(/\\{\\{(.+?)\\|([\\d,]+)\\}\\}/g)].forEach((m, k) => {
+        await js(`[...${L}.code.matchAll(MARK)].forEach((m, k) => {
           if (m[2].split(",").map(Number).includes(${s})) document.querySelector('.tok[data-k="' + k + '"]').click(); })`);
         if (s < steps) { await js(`document.querySelector("#check-button").click()`); await sleep(150); }
       }
@@ -260,55 +261,41 @@ try {
   console.log(clearing.length ? `Clear wrong for: ${clearing.join(", ")}` : "Clear and Undo clear work for every type of level.");
   if (clearing.length) fails.push("the Clear button");
 
-  // Show me opens the answer, and a second click closes it (with a Click level's outlined answer)
+  // On an unfinished level, Show me finishes it as shown (and a Click level's lists every step's answer).
+  // A second click hides the answer, with any answers outlined in the workspace, and a third shows it again.
   const showing = [];
-  for (const levelId of ["find-largest", "function-parts"]) {
+  for (const levelId of ["find-largest", "function-parts", "pep8-style"]) {
     await go("#/level/" + levelId);
     showing.push(...await js(`(async () => {
-      const wrong = [], box = document.querySelector("#reveal"), button = document.querySelector("#show-button");
-      button.hidden = false;   // it appears only after three wrong answers or once the level is finished
-      const outlined = () => document.querySelectorAll("#workspace .tok.target").length;
-      button.click();
-      if (box.hidden) wrong.push("first click doesn't show the answer");
-      if (BY_ID[${JSON.stringify(levelId)}].type === "click" && !outlined()) wrong.push("no outlined answer");
-      button.click();
-      if (!box.hidden) wrong.push("second click doesn't hide the answer");
-      if (outlined()) wrong.push("the outline stays");
-      button.click();
-      if (box.hidden) wrong.push("third click doesn't show it again");
-      return wrong.map(w => ${JSON.stringify(levelId)} + ": " + w);
-    })()`));
-  }
-  console.log(showing.length ? `Show me wrong for: ${showing.join(", ")}` : "Show me opens and closes the answer.");
-  if (showing.length) fails.push("the Show me button");
-
-  // On an unfinished level, Show me finishes it as shown (and a Click level's lists every step's answer)
-  const finishing = [];
-  for (const levelId of ["find-largest", "function-parts"]) {
-    await go("#/level/" + levelId);
-    finishing.push(...await js(`(async () => {
       const wrong = [], id = ${JSON.stringify(levelId)}, saved = state;
       state = freshState();
       Object.assign(rec(id), { tries: 3, misses: 3 });   // as after three different wrong answers
       route();
       await new Promise(r => setTimeout(r, 100));
-      const button = document.querySelector("#show-button");
+      const box = document.querySelector("#reveal"), button = document.querySelector("#show-button");
+      const outlined = () => document.querySelectorAll("#workspace .tok.target, #workspace .option.answer").length;
       if (button.hidden) wrong.push("no Show me after three wrong answers");
       button.click();
+      if (box.hidden) wrong.push("first click doesn't show the answer");
       if (resultOf(id) !== "shown") wrong.push("not finished as shown");
       if (!/counts as half credit/.test(document.querySelector("#feedback").textContent)) wrong.push("no feedback");
+      if (BY_ID[id].type !== "write" && !outlined()) wrong.push("no outlined answer");
       if (BY_ID[id].type === "click" && document.querySelectorAll("#reveal .step-answers li").length !== BY_ID[id].steps.length) {
         wrong.push("not every step's answer");
       }
-      button.click();   // hiding it again changes nothing
+      button.click();
+      if (!box.hidden) wrong.push("second click doesn't hide the answer");
+      if (outlined()) wrong.push("the outline stays");
       if (resultOf(id) !== "shown") wrong.push("hiding the answer changed the record");
+      button.click();
+      if (box.hidden) wrong.push("third click doesn't show it again");
       state = saved;
       route();
       return wrong.map(w => id + ": " + w);
     })()`));
   }
-  console.log(finishing.length ? `Show me wrong for: ${finishing.join(", ")}` : "Show me finishes an unfinished level as shown.");
-  if (finishing.length) fails.push("finishing with Show me");
+  console.log(showing.length ? `Show me wrong for: ${showing.join(", ")}` : "Show me finishes the level as shown, and opens and closes the answer.");
+  if (showing.length) fails.push("the Show me button");
 
   // A Click level counts a wrong step as an attempt, and the whole task as one more
   await go("#/level/function-parts");
@@ -317,7 +304,7 @@ try {
     state = freshState();
     route();
     await new Promise(r => setTimeout(r, 100));
-    const marks = [...L.code.matchAll(/\\{\\{(.+?)\\|([\\d,]+)\\}\\}/g)].map(m => m[2].split(",").map(Number));
+    const marks = [...L.code.matchAll(MARK)].map(m => m[2].split(",").map(Number));
     const click = k => document.querySelector('.tok[data-k="' + k + '"]').click();
     click(marks.findIndex(steps => !steps.includes(1)));   // a wrong part for step 1
     await doCheck();

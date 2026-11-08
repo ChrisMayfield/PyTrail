@@ -12,32 +12,34 @@ How the app's code is organized, and how it runs Python.
   random id for the browser), `student`, `current` (the level last opened), `days` (dates with activity),
   `active_ms`, and `levels`: one record per level opened, with `first_seen`, `finished`, `result`
   (`"solved"`, `"shown"`, or null), `hint`, `shown`, `active_ms`, `tries`, `misses` (different wrong
-  answers, for Show me), the last 20 `attempts`, a `draft` of the answer on the level's screen (which the
-  progress file carries, so loading it restores the answers), and `load` if the record came from a
-  loaded file. `loads` lists those files' sources, `emails` the history of the
+  answers, for Show me), `pasted` (see Pastes below), the last 20 `attempts`, a `draft` of the answer on
+  the level's screen with `draftType`, the type of level it was saved for (the progress file carries the
+  draft, so loading it restores the answers), and `load` if the record came from a loaded file. `loads` lists those files' sources, `emails` the history of the
   email (`setStudent()` records each change), and `asked` whether the Progress dialog has asked for a name
   and email (it does once, after `ASK_AFTER` finished levels). See [grading.md](grading.md#the-progress-file).
 - **Active time** grows by a second whenever the tab is visible and focused and the student has typed,
   clicked, or scrolled in the last 60 seconds.
-- **Routes** are hashes: `#/start`, `#/toolbox`, and `#/level/<id>`.
+- **Routes** are hashes: `#/start`, `#/toolbox`, `#/changelog` (What's new), and `#/level/<id>`.
 - Each type of level has a "workspace" function (`writeSpace`, `fillSpace`, `predictSpace`, `clickSpace`,
   `chooseSpace`; a Predict level with a trace table uses `traceSpace`) that draws it and returns `check()`, `answer()` (the text recorded in an attempt), and
   `reveal()` (for Show me), plus `state()`, `restore()`, and `blank` for the Clear button; each calls
   `edited()` when the student changes the answer. `doCheck()` records attempts and results, and
   `showFeedback()` shows them.
-- Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `IDLE_MS`,
-  `MAX_ATTEMPTS`, `MAX_ANSWER`, and `FORMAT`, the version of the saved progress (1 at the first release).
-  `migrate()` brings saved progress up to date when it is loaded: it fills in any missing fields and moves
-  the records of renamed levels to their new ids (from each level's `formerly`). Format 2 (November 2026)
-  undoes an old rewrite of `@jmu.edu` to `@dukes.jmu.edu` in the sources of loaded files (`unaliasLoads()`,
-  which also repairs older progress files when they are loaded). A future change to the
-  saved format adds a step there and raises `FORMAT`. A saved draft is
+- Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `ASK_AFTER`,
+  `IDLE_MS`, `MAX_ATTEMPTS`, `MAX_ANSWER`, `WIDE_CHARS`, and `FORMAT`, the version of the saved progress
+  (now 2; see `unaliasLoads()`). `migrate()` brings saved progress up to date when it is loaded: it fills
+  in any missing fields and moves the records of renamed levels to their new ids (from each level's
+  `formerly`). A change to the saved format adds a step there and raises `FORMAT`. A saved draft is
   discarded if its level has changed type, and ignored where it no longer fits (Ex: fewer blanks).
+- **Pastes:** `countPasted()` adds up the characters (not spaces) pasted or dropped into an unfinished
+  level's answer, and any single edit that adds `TYPED_AT_ONCE` (20) or more at once, which is how a phone
+  keyboard's clipboard inserts text, with no paste event. The autograder flags levels answered mostly by
+  pasting ([grading.md](grading.md#the-autograder)).
 - **Versions:** the app has three, which change for different reasons. `APP_VERSION` (Ex: `1.4.0`) is
   the newest release in `CHANGELOG.md`, which `build.py` copies into `levels.js` along with the changelog
   as HTML (`CHANGELOG`) for the "What's new" page; it's for people. `FORMAT` (above) is the version of the
-  saved progress, and changes only when `migrate()` needs a new step. And `build.py` gives the levels a version, as `LEVELS_VERSION` in `levels.js` and `version`
-  in `grader/levels.json`. It's a hash of the autograder's list of levels (each one's id, title, chapter,
+  saved progress, and changes only when `migrate()` needs a new step. And `build.py` gives the levels a
+  version, as `LEVELS_VERSION` in `levels.js` and `version` in `grader/levels.json`. It's a hash of the autograder's list of levels (each one's id, title, chapter,
   week, type, starter code, and former ids), so it changes when what is scored changes, but not for a
   change to a lesson, hint, solution, or check. It also adds a hash
   of each file to its link in `index.html` (`app.js?v=...`), so that browsers load the new version after a

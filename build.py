@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build PyTrail's levels.js, and the autograder's levels.json, from the chapters in levels/.
+"""Build PyTrail's levels.js, and the autograder's levels.json, from levels/ and CHANGELOG.md.
 
-Each chapter is one Markdown file. Its front matter names the chapter, and
-each level is a "## Title" section. The answers to Predict levels are computed
-here by running the code with real Python, so they can't contain typos. The
-build also records new level ids in levels/released.txt and updates the links
-in index.html. Run "python build.py" after editing a chapter or the app, and
-"pytest" to check that every model solution passes its own checks.
+Each chapter is one Markdown file. Its front matter names the chapter, and each level is a
+"## Title" section. The build computes the answers to Predict levels and trace tables with real
+Python, so they can't contain typos, rates each level's difficulty, resolves links between levels,
+records new level ids in levels/released.txt, and stamps each file's hash into its link in
+index.html. Run "python build.py" after editing a chapter, the changelog, or the app, and "pytest"
+to check that every model solution passes its own checks.
 """
 
 import ast
@@ -60,8 +60,8 @@ def to_html(text):
         str: The HTML, with fenced code blocks left for the app to highlight, and links to other
             sites opening in a new tab.
     """
-    html = markdown.markdown(text.strip(), extensions=["fenced_code", "tables"])
-    return html.replace('<a href="http', '<a target="_blank" rel="noopener" href="http')
+    page = markdown.markdown(text.strip(), extensions=["fenced_code", "tables"])
+    return page.replace('<a href="http', '<a target="_blank" rel="noopener" href="http')
 
 
 def split_outside_fences(text, prefix):
@@ -151,23 +151,21 @@ def parse_checklist(text, where):
     return {"prompt": to_html("\n".join(prompt)), "options": options, "answer": answer}
 
 
-def run_code(code, inputs=()):
+def run_code(code):
     """Run code with real Python and capture what it prints.
 
     Args:
-        code (str): The program to run.
-        inputs (tuple): Lines for input() to return, in order.
+        code (str): The program to run, as the file "<level>" (which trace_loop looks for).
 
     Returns:
         tuple: The printed output and the namespace the code ran in.
     """
-    feed = iter(inputs)
-    space = {"__name__": "__main__", "input": lambda prompt="": print(prompt, end="") or next(feed)}
+    space = {"__name__": "__main__"}
     out = io.StringIO()
     # In a scratch folder, in case the code writes files
     with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
         with contextlib.redirect_stdout(out):
-            exec(code, space)
+            exec(compile(code, "<level>", "exec"), space)
     return out.getvalue(), space
 
 
@@ -201,14 +199,11 @@ def trace_loop(code, names, where):
             rows.append({name: repr(values[name]) for name in names if name in values})
         return tracer
 
-    space = {"__name__": "__main__"}
-    with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
-        with contextlib.redirect_stdout(io.StringIO()):
-            sys.settrace(tracer)
-            try:
-                exec(compile(code, "<level>", "exec"), space)
-            finally:
-                sys.settrace(None)
+    sys.settrace(tracer)
+    try:
+        run_code(code)
+    finally:
+        sys.settrace(None)
     if is_for:
         rows = rows[1:]   # the first time is before the loop variable has a value
     for row in rows:
@@ -717,16 +712,28 @@ def missing_released(chapters, released):
     return [i for i, retired in released.items() if not retired and i not in known]
 
 
-def stamp_index():
-    """Add a hash of each file to its link in index.html, so browsers notice when it changes."""
-    with open(INDEX, encoding="utf-8") as file:
-        html = file.read()
+def stamped(page):
+    """Add a hash of each file to its link in a page, so browsers notice when the file changes.
+
+    Args:
+        page (str): The HTML of index.html.
+
+    Returns:
+        str: The HTML, with each link ending in ?v= and the file's current hash.
+    """
     for name in ("style.css", "levels.js", "python.js", "app.js"):
         with open(os.path.join(HERE, name), "rb") as file:
             digest = hashlib.sha256(file.read()).hexdigest()[:8]
-        html = re.sub(rf'"{re.escape(name)}(\?v=\w+)?"', f'"{name}?v={digest}"', html)
+        page = re.sub(rf'"{re.escape(name)}(\?v=\w+)?"', f'"{name}?v={digest}"', page)
+    return page
+
+
+def stamp_index():
+    """Update the hashes in index.html's links."""
+    with open(INDEX, encoding="utf-8") as file:
+        page = file.read()
     with open(INDEX, "w", encoding="utf-8") as file:
-        file.write(html)
+        file.write(stamped(page))
 
 
 def grader_outline(chapters):
@@ -795,10 +802,10 @@ def main():
     # when the levels that are scored change, but not for a lesson, hint, solution, or check
     version = hashlib.sha256(json.dumps(outline, ensure_ascii=False).encode()).hexdigest()[:8]
     data = json.dumps(chapters, indent=1, ensure_ascii=False)
+    app_version, changes = read_changelog()   # first, so a bad changelog leaves levels.js whole
     with open(OUTPUT, "w", encoding="utf-8") as file:
         file.write("// Generated by build.py from levels/ and CHANGELOG.md. Do not edit.\n")
         file.write(f'const LEVELS_VERSION = "{version}";\n')
-        app_version, changes = read_changelog()
         file.write(f'const APP_VERSION = "{app_version}";\n')
         file.write(f"const CHANGELOG = {json.dumps(changes, ensure_ascii=False)};\n")
         file.write(f"const CHAPTERS = {data};\n")

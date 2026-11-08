@@ -26,9 +26,6 @@ added that way.
 3. **`zip()` for parallel lists.** Common in Python, but the course loops over the indexes
    (`parallel-lists`), so at most a mention.
 
-Added in the phone review of Chapters 9–20 ([plan3.md](docs/plan3.md)): `is None` and `str | None`
-(`is-none`), and `ord()` and `chr()` (`letter-codes`).
-
 **Probably leave out** (not in the objectives, or not something the app can practice):
 
 - Conditional expressions (`"even" if n % 2 == 0 else "odd"`).

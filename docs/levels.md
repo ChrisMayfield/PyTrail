@@ -79,7 +79,7 @@ wouldn't fix.
 
 `### Wrong` (as many as needed) holds a likely mistake that the level's checks must catch, as code (a Fill
 level's is completed code, like its `Solution`, and the level must have a `Check` or `Output`). The app
-never uses it; `test_levels.py` checks that each one fails, so a check that would catch the mistake can't
+never uses it; `test_levels.py` checks that each one fails, in real Python and in Skulpt, so a check that would catch the mistake can't
 be removed by accident. Use it where one check, or the data in one, is what catches the mistake (Ex:
 `t <= 0` for `t < 0` is caught only by a list with a `0` in it). Leave out a mistake that every check
 catches (such as one that raises an error on any input), and what `require`, `forbid`, or the rule about
@@ -106,11 +106,11 @@ evaluate, or write:
 | Choose | never |
 | Click | the code has an `if` (a step asks which branch runs or which test fails) |
 | Fill | it has 4 or more blanks, or 3 in code with a loop or `if` |
-| Predict | it has 7 or more expressions, an answer that is an error, 3 or more lines of output, or a trace table; its code has a loop, `if`, function, or comprehension; or its code and expressions have 13 or more operators, calls, and indexes |
-| Write | the solution has a loop or `if`, 4 or more lines, or 60 or more characters |
+| Predict | it has 7 or more expressions, an answer that is an error, 3 or more lines of output, or a trace table; its code has a loop, `if`, function, or comprehension; or its code and expressions have 13 or more operators, calls, indexes, and attributes |
+| Write | the solution has a loop, `if`, or comprehension, 4 or more lines, or 60 or more characters |
 
 Only Write levels go higher, since writing the code is what makes a level hard: Advanced with nested
-blocks (a loop or `if` inside another one, not counting an `elif` or a `with`) or 6 or more lines, and
+blocks (a loop, `if`, or `try` inside another one, not counting an `elif` or a `with`) or 6 or more lines, and
 Expert with nested blocks and 115 or more characters. Lines and characters don't count a `### Starter`
 line, and a run of spaces counts as one character. Most levels should be Beginner or Intermediate.
 
@@ -138,7 +138,7 @@ expect("odds when nums is [2, 4]", odds, [])
 After changing levels, run `python build.py` and `pytest`; for a new kind of level or a change to
 `app.js`, also run `node check_browser.mjs`. If a level was added, removed, renamed, or moved, or its
 title or starter code changed, also rebuild the autograder (see [grading.md](grading.md#gradescope));
-`pytest` fails until you do. Other changes to a level don't affect the autograder.
+`pytest` fails until you do.
 
 ## Writing good levels
 

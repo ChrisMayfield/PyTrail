@@ -88,11 +88,8 @@ each quiz:
 | Quiz 4 | 9–10 | 33 | 118 | 157 |
 | Quiz 5 | 11–12 | 32 | 150 | 200 |
 
-The assignment page (`website/docs/review/pytrail.md`) shows students a table like this as guidance, not
-as required minimums. In Fall 2026, PyTrail was released in Week 10, so that page instead spreads the
-chapters over the last five Fridays, starting with the chapters for Quiz 4 (13–15, without File I/O) and
-then Files and Quiz 5 (16–19), and leaving Review (20) for last. `test_grader.py` fails if either table
-no longer matches the levels.
+The assignment page (`website/docs/review/pytrail.md`) shows students a suggested pace by chapter, as
+guidance, not as required minimums. `test_grader.py` fails if either table no longer matches the levels.
 
 ### Gradescope
 
@@ -110,8 +107,8 @@ hint, solution, or check doesn't change `grader/levels.json`, so it doesn't need
     cd grader && jmu_pytest_utils build && mv autograder_grader.zip ../../../website/docs/graders/autograder_pytrail.zip
 
 If a student's file has a different `version` from the autograder's levels, the feedback asks them to
-reload the app and download the file again. `test_grader.py` fails if the published zip is older than the files in
-`grader/`, so a forgotten rebuild is caught.
+reload the app and download the file again. `test_grader.py` fails if the published zip's `test_pytrail.py` or
+`levels.json` differs from the one in `grader/`, so a forgotten rebuild is caught.
 
 `grader/pytrail.json` is a sample made by the app itself (`node check_browser.mjs --sample`), so
 its checksum is real. `test_grader.py` scores only the levels in it, so it needn't be remade for every new

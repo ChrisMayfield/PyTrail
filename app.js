@@ -4,7 +4,7 @@
 const APP = "pytrail";
 const STORE = "pytrail";
 const SALT = "cs149:pytrail:v1";   // must match the autograder
-const SHOW_AFTER = 3;        // wrong attempts before "Show me" appears
+const SHOW_AFTER = 3;        // different wrong answers before "Show me" appears
 const IDLE_MS = 60000;       // the clock stops after this long without typing or clicking
 const MAX_ATTEMPTS = 20;     // attempts kept per level
 const MAX_ANSWER = 2000;     // characters kept per answer
@@ -68,12 +68,18 @@ function freshState() {
 }
 
 /**
+ * An email address in the form used for comparing: trimmed and lowercase. (@jmu.edu and @dukes.jmu.edu
+ * stay different, since faculty have one and students the other.)
+ */
+const sameEmail = email => String(email || "").trim().toLowerCase();
+
+/**
  * Undo a rewrite made before format 2, which saved the source of a loaded file with @jmu.edu changed to
  * @dukes.jmu.edu. A source x@dukes.jmu.edu goes back to x@jmu.edu when the student's own emails include
  * x@jmu.edu and never x@dukes.jmu.edu, which can't happen for a student who always used @dukes.jmu.edu.
  */
 function unaliasLoads(loads, emails) {
-  const own = new Set(emails.map(e => String(e || "").trim().toLowerCase()));
+  const own = new Set(emails.map(sameEmail));
   for (const source of loads) {
     const m = /^(.+)@dukes\.jmu\.edu$/.exec(String(source && source.email || ""));
     if (m && own.has(`${m[1]}@jmu.edu`) && !own.has(source.email)) source.email = `${m[1]}@jmu.edu`;
@@ -204,6 +210,9 @@ addEventListener("input", e => {
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
 
 /* ---------- small helpers ---------- */
+
+/** Whether a key event comes from a place the student types in, where keys like / and . are text. */
+const isTyping = e => !!(e.target.closest && e.target.closest("input, textarea, .CodeMirror"));
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -514,14 +523,13 @@ function search(query) {
 // / opens the search, or Alt+/ while typing (by key position, since Alt changes the character on a Mac)
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || dialog.open) return;
-  const typing = e.target.closest && e.target.closest("input, textarea, .CodeMirror");
-  if (e.altKey ? e.code === "Slash" : e.key === "/" && !typing) {
+  if (e.altKey ? e.code === "Slash" : e.key === "/" && !isTyping(e)) {
     e.preventDefault();
     if (list.hidden) openList(true); else $("#level-search", list).focus();
   }
 });
 
-/* ---------- start page ---------- */
+/* ---------- name and email (in the Progress dialog) ---------- */
 
 function studentFields() {
   return `<div class="fields">
@@ -562,7 +570,7 @@ function finishedAs(email) {
 function warnEmail(root) {
   if (!shownStudent) return;
   const old = shownStudent.email;
-  const typed = $("#f-email", root).value.trim().toLowerCase();
+  const typed = sameEmail($("#f-email", root).value);
   const n = typed !== old ? shownStudent.finished : 0;
   const warning = $("#email-warning", root);
   warning.hidden = !n;
@@ -576,18 +584,12 @@ function warnEmail(root) {
       "This browser still remembers the emails you have entered. To erase everything, click the Reset progress button below.";
 }
 
-/**
- * An email address in the form used for comparing: trimmed and lowercase. (@jmu.edu and @dukes.jmu.edu
- * stay different, since faculty have one and students the other.)
- */
-const sameEmail = email => String(email || "").trim().toLowerCase();
-
 const studentMissing = () => !state.student.name || !state.student.email;
 
 /** Save the name and email fields; returns false (and marks the field) if the email isn't valid. */
 function readStudent(required, root = document) {
   const name = $("#f-name", root).value.trim();
-  const email = $("#f-email", root).value.trim().toLowerCase();
+  const email = sameEmail($("#f-email", root).value);
   const bad = (email || required) && !EMAIL.test(email);
   $("#f-email", root).setAttribute("aria-invalid", bad ? "true" : "false");
   $("#f-name", root).setAttribute("aria-invalid", required && !name ? "true" : "false");
@@ -604,7 +606,6 @@ function readStudent(required, root = document) {
   return true;
 }
 
-/** Mark each name and email field that holds what is saved, so the student knows they can close the dialog. */
 let shownStudent = null;   // the name and email when the Progress dialog opened
 
 /** Mark a field "✓ Saved" once it is entered or changed and then saved, but not just for being there. */
@@ -632,10 +633,13 @@ function setStudent(name, email) {
   $("#progress-button").classList.toggle("needs-info", studentMissing());
 }
 
+/* ---------- start page ---------- */
+
 function renderStart() {
   document.body.classList.add("on-start");
   const started = Object.keys(state.levels).length > 0;
-  const next = firstUnfinished();
+  // Continue where the student was, if that level is unfinished, or else at the first unfinished level
+  const next = started && BY_ID[state.current] && !resultOf(state.current) ? BY_ID[state.current] : firstUnfinished();
   const signs = [[176, 186], [272, 152], [344, 116], [398, 82]].map(([x, y], n) =>
     `<g transform="translate(${x} ${y})"><path d="M0 0 V18" stroke="var(--peak-low)" stroke-width="2"/>
       <rect x="-11" y="-20" width="22" height="20" rx="4" fill="var(--snow)" stroke="var(--peak-low)" stroke-width="1.5"/>
@@ -700,9 +704,7 @@ function renderStart() {
       </div>
     </section>
   </div>`;
-  $("#start-button").addEventListener("click", () => {
-    go(started && BY_ID[state.current] && !resultOf(state.current) ? BY_ID[state.current] : next);
-  });
+  $("#start-button").addEventListener("click", () => go(next));
 }
 
 /* ---------- what's new ---------- */
@@ -773,7 +775,7 @@ function renderLevel(level, from = null) {
         <button class="btn primary" id="check-button" type="button">Check</button>
         <button class="btn" id="hint-button" type="button">Hint</button>
         <button class="btn show" id="show-button" type="button" hidden>Show me</button>
-        <button class="btn quiet" id="clear-button" type="button" hidden>Clear</button>
+        <button class="btn quiet" id="clear-button" type="button">Clear</button>
         <span class="keys"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> to check</span>
       </div>
       <div id="feedback" aria-live="polite"></div>
@@ -783,7 +785,7 @@ function renderLevel(level, from = null) {
       <div class="record" id="record"></div>
       <nav class="pager">
         ${prev ? `<a class="btn quiet" href="#/level/${prev.id}" title="Previous level ( , )" aria-keyshortcuts=",">← Previous</a>` : "<span></span>"}
-        ${next ? `<a class="btn" id="next-link" href="#/level/${next.id}" title="Next level ( . )" aria-keyshortcuts=".">Next →</a>` : `<a class="btn" href="#/toolbox">Toolbox →</a>`}
+        ${next ? `<a class="btn" href="#/level/${next.id}" title="Next level ( . )" aria-keyshortcuts=".">Next →</a>` : `<a class="btn" href="#/toolbox">Toolbox →</a>`}
       </nav>
     </section>
   </div>`;
@@ -795,7 +797,6 @@ function renderLevel(level, from = null) {
   const clear = $("#clear-button");
   let cleared = null, restoring = false;
   const label = () => { clear.textContent = cleared === null ? "Clear" : "Undo clear"; };
-  clear.hidden = false;
   clear.addEventListener("click", () => {
     restoring = true;
     if (cleared !== null) {
@@ -822,12 +823,12 @@ function renderLevel(level, from = null) {
     if (!box.hidden && !r.finished && !r.hint) { r.hint = true; save(); }
     renderRecord(level);
   });
-  // Show me opens the answer, and a second click closes it (and a Click level's outlined answer)
+  // Show me opens the answer, and a second click closes it (and the answers outlined in the workspace)
   $("#show-button").addEventListener("click", () => {
     const box = $("#reveal");
     if (!box.hidden) {
       box.hidden = true;
-      $("#workspace").querySelectorAll(".tok.target").forEach(t => t.classList.remove("target"));
+      $("#workspace").querySelectorAll(".tok.target, .option.answer").forEach(t => t.classList.remove("target", "answer"));
       return;
     }
     box.innerHTML = `<div class="eyebrow">Show me</div>${space.reveal()}`;
@@ -840,15 +841,14 @@ function renderLevel(level, from = null) {
       r.result = "shown";
       save();
       showFeedback(level, { ok: true, shown: true }, false, true, false);
-      renderMeter();
-      $(".lesson .chapter-dots").innerHTML = dots(level.chapter, level);
+      showProgress(level);
     }
     renderRecord(level);
   });
   renderRecord(level);
-  if (space.focus) space.focus();
+  space.focus();
   // Once a student has finished a few levels, ask once for a name and email; closing the dialog is an answer
-  if (!state.asked && studentMissing() && counts().solved + counts().shown >= ASK_AFTER) {
+  if (!state.asked && studentMissing() && LEVELS.length - counts().unfinished >= ASK_AFTER) {
     state.asked = true;
     save();
     openProgress();
@@ -864,6 +864,7 @@ function renderRecord(level) {
     parts.push(`You ${how}. Practicing it again won't change that.`);
   } else {
     if (r.tries) parts.push(`${r.tries} ${r.tries === 1 ? "attempt" : "attempts"} so far`);
+    // Only in records from before 1.4.0, when Show me didn't finish the level
     if (r.shown) parts.push("this level will count as half credit");
     else if (r.hint) parts.push("hint used");
   }
@@ -914,6 +915,11 @@ async function doCheck() {
   }
   showFeedback(level, result, wasFinished, finishedNow, repeat && !wasFinished);
   renderRecord(level);
+  showProgress(level);
+}
+
+/** Update the progress bar and the level's chapter dots after it is finished. */
+function showProgress(level) {
   renderMeter();
   $(".lesson .chapter-dots").innerHTML = dots(level.chapter, level);
 }
@@ -989,8 +995,7 @@ addEventListener("keydown", e => {
 // , and . go to the previous and next level (as on the course website), or Alt+, and Alt+. while typing
 addEventListener("keydown", e => {
   if (!current.level || e.ctrlKey || e.metaKey || dialog.open) return;
-  const typing = e.target.closest && e.target.closest("input, textarea, .CodeMirror");
-  if (typing && !e.altKey) return;
+  if (isTyping(e) && !e.altKey) return;
   const step = e.code === "Comma" ? -1 : e.code === "Period" ? 1 : 0;
   const level = step && LEVELS[current.level.n + step];
   if (level) {
@@ -1041,6 +1046,10 @@ function makeEditor(host, value, oneLine, onChange) {
   return cm;
 }
 
+/** The output a Write or Fill level's code must print, if it has one. */
+const expectedHtml = level => (level.output === undefined ? "" : `<div class="expected"><div class="label">Expected output</div>
+  <pre><code class="language-text">${esc(level.output)}</code></pre></div>`);
+
 /** The level's files, shown above the code (for Write and Fill levels). */
 const filesHtml = level => Object.entries(level.files || {}).map(([name, text]) => `<div><div class="label">The file <code>${esc(name)}</code>${text ? "" : " (empty)"}</div>
   <pre><code class="language-text">${esc(text.replace(/\n$/, ""))}</code></pre></div>`).join("");
@@ -1062,7 +1071,7 @@ function writeSpace(level, r, el) {
     ${level.given ? `<div><div class="label">Given: this runs before your code</div>${codeBlock(level.given)}</div>` : ""}
     ${filesHtml(level)}
     ${level.input.length ? `<div><div class="label">Input: what the user types when your code calls input()</div><pre><code class="language-text">${esc(level.input.join("\n"))}</code></pre></div>` : ""}
-    ${level.output !== undefined ? `<div class="expected"><div class="label">Expected output</div><pre><code class="language-text">${esc(level.output)}</code></pre></div>` : ""}
+    ${expectedHtml(level)}
     <div><div class="label">Your code${oneLine ? " (one line; press Enter to check)" : ""}</div><div class="editor${oneLine ? " one-line" : ""}" id="editor"></div></div>`;
   // A blank draft (Ex: the starter code was deleted) brings the starter code back
   const draft = typeof r.draft === "string" && r.draft.trim() ? r.draft : null;
@@ -1102,7 +1111,7 @@ function writeSpace(level, r, el) {
       return result;
     },
     reveal: () => `<div class="label">One correct answer</div>${codeBlock(level.solution)}
-      <p>Type it in yourself (don't just paste it), and make sure you understand each part. Then check.</p>`,
+      <p>Make sure you understand each part.</p>`,
   };
 }
 
@@ -1118,8 +1127,8 @@ function fillSpace(level, r, el) {
   });
   el.innerHTML = `${level.given ? `<div><div class="label">Given: this runs first</div>${codeBlock(level.given)}</div>` : ""}
     ${filesHtml(level)}
-    ${level.output !== undefined ? `<div class="expected"><div class="label">Expected output</div><pre><code class="language-text">${esc(level.output)}</code></pre></div>` : ""}
-    <div><div class="label">Fill in the blanks</div><pre class="fill"><code>${html}</code></pre></div>`;
+    ${expectedHtml(level)}
+    <div><div class="label">Fill in the blanks</div><pre><code>${html}</code></pre></div>`;
   const inputs = Array.from(el.querySelectorAll(".blank"));
   inputs.forEach(input => {
     input.addEventListener("input", () => {
@@ -1163,7 +1172,7 @@ function fillSpace(level, r, el) {
       if (right === inputs.length) return { ok: true };
       return { ok: false, error: "Wrong", message: `${right} of ${inputs.length} blanks are right. The wrong ones are marked in red.` };
     },
-    reveal: () => `<div class="label">The completed code</div>${codeBlock(level.solution)}<p>Fill in the blanks yourself, then check.</p>`,
+    reveal: () => `<div class="label">The completed code</div>${codeBlock(level.solution)}<p>Make sure you see why each blank is right.</p>`,
   };
 }
 
@@ -1175,10 +1184,11 @@ function traceSpace(level, r, el) {
   const { names, rows } = level.table;
   const answers = rows.slice(1).flatMap(row => row.values);
   const values = answers.map((_, i) => (Array.isArray(r.draft) && typeof r.draft[i] === "string" ? r.draft[i] : ""));
+  const head = `<thead><tr><th scope="col">Step</th>${names.map(n => `<th scope="col"><code>${esc(n)}</code></th>`).join("")}</tr></thead>`;
   let k = 0;
   el.innerHTML = `<div><div class="label">Code</div>${codeBlock(level.code)}</div>
     <div><div class="label">Trace table</div><div class="trace-wrap"><table class="trace">
-      <thead><tr><th scope="col">Step</th>${names.map(n => `<th scope="col"><code>${esc(n)}</code></th>`).join("")}</tr></thead>
+      ${head}
       <tbody>${rows.map((row, ri) => `<tr><th scope="row">${esc(row.label)}</th>${row.values.map((v, ci) => (ri === 0
         ? `<td><code>${esc(v)}</code></td>`
         : `<td><input class="cell" data-i="${k++}" autocomplete="off" autocapitalize="none" spellcheck="false"
@@ -1223,9 +1233,9 @@ function traceSpace(level, r, el) {
       return { ok: false, error: "Wrong", message: `${right} of ${cells.length} cells are right. The wrong ones are marked in red.` };
     },
     reveal: () => `<div class="label">The trace table</div><div class="trace-wrap"><table class="trace">
-      <thead><tr><th scope="col">Step</th>${names.map(n => `<th scope="col"><code>${esc(n)}</code></th>`).join("")}</tr></thead>
+      ${head}
       <tbody>${rows.map(row => `<tr><th scope="row">${esc(row.label)}</th>${row.values.map(v => `<td><code>${esc(v)}</code></td>`).join("")}</tr>`).join("")}</tbody>
-      </table></div><p>Fill in the cells yourself, and make sure you see why each value is right. Then check.</p>`,
+      </table></div><p>Make sure you see why each value is right.</p>`,
   };
 }
 
@@ -1297,9 +1307,8 @@ function judgeItem(given, answer) {
 function predictSpace(level, r, el) {
   if (level.table) return traceSpace(level, r, el);
   const items = level.items;
-  const draft = r.draft && typeof r.draft === "object" ? r.draft : null;
   if (items) {
-    const values = items.map((_, i) => (Array.isArray(draft) && typeof draft[i] === "string" ? draft[i] : ""));
+    const values = items.map((_, i) => (Array.isArray(r.draft) && typeof r.draft[i] === "string" ? r.draft[i] : ""));
     el.innerHTML = `${level.code ? `<div><div class="label">Code</div>${codeBlock(level.code)}</div>` : ""}
       <div><div class="label">${level.code ? "After this code runs, what is the value of each expression?" : "Expression and value"}</div>
       <div class="items">${items.map((item, i) => `<div class="item">
@@ -1357,7 +1366,7 @@ function predictSpace(level, r, el) {
         return { ok: false, error: "Wrong", message: `${right} of ${rows.length} are right.` };
       },
       reveal: () => `<div class="label">The answers</div><pre><code class="language-text">${items.map(item =>
-        esc(`${item.expr}  →  ${item.answer}`)).join("\n")}</code></pre><p>Enter them yourself, and make sure you see why each one is right. Then check.</p>`,
+        esc(`${item.expr}  →  ${item.answer}`)).join("\n")}</code></pre><p>Make sure you see why each one is right.</p>`,
     };
   }
   let text = typeof r.draft === "string" ? r.draft : "";
@@ -1406,7 +1415,7 @@ function predictSpace(level, r, el) {
       return { ok: false, error: "Wrong", message: where };
     },
     reveal: () => `<div class="label">The output</div><pre><code class="language-text">${esc(level.output)}</code></pre>
-      <p>Trace the code again to see why, then type the output in yourself and check.</p>`,
+      <p>Trace the code again to see why it prints this.</p>`,
   };
 }
 
@@ -1438,7 +1447,7 @@ function clickSpace(level, r, el) {
     });
   };
   tokens.forEach((t, k) => t.addEventListener("click", () => {
-    // The last step's answer stays green until the student starts on the next step
+    // The previous step's answer stays green until the next click (and for good once every step is done)
     if (step < level.steps.length) tokens.forEach(tok => tok.classList.remove("found"));
     if (picked.has(k)) picked.delete(k); else picked.add(k);
     t.classList.remove("target");
@@ -1469,7 +1478,6 @@ function clickSpace(level, r, el) {
         step++;
         paint();
         if (step < level.steps.length) return { ok: true, partial: true, message: "On to the next step." };
-        step = level.steps.length;
         return { ok: true };
       }
       const all = `there ${want.size === 1 ? "is" : "are"} ${want.size} to find`;
@@ -1482,7 +1490,7 @@ function clickSpace(level, r, el) {
       const answers = level.steps.map((s, i) => `<li>${s.replace(/^<p>|<\/p>$/g, "")} ${marks
         .filter(mk => mk.steps.includes(i + 1)).map(mk => `<code>${esc(mk.text)}</code>`).join(", ")}</li>`).join("");
       return `<ol class="step-answers">${answers}</ol>` + (step < level.steps.length
-        ? "<p>The current step's answer is also outlined in gold. Click those parts yourself, then check.</p>" : "");
+        ? "<p>The current step's answer is also outlined in gold.</p>" : "");
     },
   };
 }
@@ -1539,7 +1547,7 @@ function chooseSpace(level, r, el) {
     reveal: () => {
       groups.forEach((g, qi) => g.querySelectorAll(".option").forEach(b =>
         b.classList.toggle("answer", +b.dataset.o === level.questions[qi].answer)));
-      return "<p>The right answers are outlined in gold. Choose them yourself, then check.</p>";
+      return "<p>The right answers are outlined in gold.</p>";
     },
   };
 }
@@ -1571,6 +1579,7 @@ function renderToolbox() {
     <div class="drawers">${CHAPTERS.map((chapter, ci) => {
       const done = chapter.levels.filter(level => resultOf(level.id));
       const full = done.length === chapter.levels.length;
+      const clearable = answered(chapter).length;
       const terms = done.flatMap(level => (level.terms || []).map(t => ({ ...t, level })));
       return `<section class="card drawer-card${full ? " full" : ""}">
         <h2 class="drawer-heading"><button class="drawer-toggle" type="button" aria-expanded="false" aria-controls="drawer-${ci}">
@@ -1593,10 +1602,10 @@ function renderToolbox() {
           : `<div class="tool locked"><a class="tool-name" href="#/level/${level.id}">${esc(level.title)}</a>
               <span>Not finished yet</span></div>`).join("")}</div>
         ${terms.length ? `<dl class="glossary">${terms.map(t => `<div><dt><a href="#/level/${t.level.id}" title="Defined in ${esc(t.level.title)}">${esc(t.term)}</a></dt>: <dd>${inline(t.meaning)}</dd></div>`).join("")}</dl>` : ""}
-        ${answered(chapter).length ? `<div class="drawer-clear" data-ci="${ci}">
+        ${clearable ? `<div class="drawer-clear" data-ci="${ci}">
           <button class="btn danger-outline small clear-ask" type="button">Clear my answers…</button>
-          <div class="confirm" hidden><p>Clear your answers in the ${answered(chapter).length}
-            ${answered(chapter).length === 1 ? "level" : "levels"} of this chapter that have one? Your credit for finished levels stays.</p>
+          <div class="confirm" hidden><p>Clear your answers in the ${clearable}
+            ${clearable === 1 ? "level" : "levels"} of this chapter that have one? Your credit for finished levels stays.</p>
             <div class="row"><button class="btn small clear-yes" type="button">Clear them</button>
             <button class="btn quiet small clear-no" type="button">Cancel</button></div></div>
         </div>` : ""}
@@ -1747,7 +1756,7 @@ function importData(data) {
   for (const day of data.days || []) if (!state.days.includes(day)) state.days.push(day);
   state.days.sort();
   if (data.summary) state.active_ms = Math.max(state.active_ms, (data.summary.active_minutes || 0) * 60000);
-  if (data.student && !state.student.email) setStudent(data.student.name || "", String(data.student.email || "").toLowerCase());
+  if (data.student && !state.student.email) setStudent(data.student.name || "", sameEmail(data.student.email));
   save();
   return taken;
 }
