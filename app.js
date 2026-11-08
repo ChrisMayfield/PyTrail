@@ -25,7 +25,7 @@ const BY_ID = Object.fromEntries(LEVELS.map(level => [level.id, level]));
 const RENAMED = Object.fromEntries(LEVELS.flatMap(level => (level.formerly || []).map(old => [old, level.id])));
 const FORMAT = 2;   // of the saved progress; migrate() brings older saves up to date
 
-const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true">
+const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true"><title>Indy, your trail guide</title>
   <g fill="none" stroke-linecap="round">
     <path d="M8 40 C8 35.5 40 35.5 40 39" stroke="var(--snake-dark)" stroke-width="5.5"/>
     <path d="M8 40 C8 35.5 40 35.5 40 39" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-dashoffset="2"/>
@@ -633,32 +633,66 @@ function setStudent(name, email) {
 function renderStart() {
   const started = Object.keys(state.levels).length > 0;
   const next = firstUnfinished();
+  const signs = [[176, 186], [272, 152], [344, 116], [398, 82]].map(([x, y], n) =>
+    `<g transform="translate(${x} ${y})"><path d="M0 0 V18" stroke="var(--peak-low)" stroke-width="2"/>
+      <rect x="-11" y="-20" width="22" height="20" rx="4" fill="var(--snow)" stroke="var(--peak-low)" stroke-width="1.5"/>
+      ${["<circle cx='0' cy='-10' r='5.5' fill='var(--ok)'/>",
+         "<rect x='-5' y='-15' width='10' height='10' fill='var(--blue-run)'/>",
+         "<rect x='-4' y='-14' width='8' height='8' fill='#1F1B24' transform='rotate(45 0 -10)'/>",
+         "<rect x='-7.5' y='-12.5' width='5' height='5' fill='#1F1B24' transform='rotate(45 -5 -10)'/><rect x='2.5' y='-12.5' width='5' height='5' fill='#1F1B24' transform='rotate(45 5 -10)'/>"][n]}</g>`).join("");
   view.innerHTML = `<div class="start">
-    <section class="card">
-      <div class="hero">${INDY}<div><h1>PyTrail</h1>
-        <p class="tagline">Build your Python skills, one level at a time.</p></div></div>
+    <section class="card hero-card">
+      <svg class="scene" viewBox="0 0 720 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <rect width="720" height="220" fill="var(--sky)"/>
+        <circle cx="612" cy="58" r="24" fill="var(--gold)"/>
+        <path d="M0 150 L70 95 L130 125 L200 70 L280 120 L350 85 L420 130 L500 90 L580 125 L650 80 L720 115 V220 H0 Z" fill="var(--peak-far)"/>
+        <path d="M150 220 L300 120 L360 95 L420 40 L470 85 L520 110 L620 160 L720 180 V220 Z" fill="var(--peak-near)"/>
+        <path d="M420 40 L448 65 L438 61 L429 70 L418 62 L406 69 L393 65 Z" fill="var(--snow)"/>
+        <path d="M0 220 V170 L90 140 L170 165 L240 150 L330 220 Z" fill="var(--peak-low)"/>
+        <path d="M0 202 C150 188 300 198 420 192 C540 186 640 197 720 189 V220 H0 Z" fill="var(--snow)"/>
+        <path d="M96 208 C170 204 214 196 250 182 S322 168 312 150 S360 128 380 112 S382 90 404 72 L419 46"
+          fill="none" stroke="var(--gold-strong)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 8"/>
+        <path d="M420 41 V16" stroke="var(--peak-low)" stroke-width="2"/><path d="M421 16 L438 22 L421 28 Z" fill="var(--gold)"/>
+        ${signs}
+      </svg>
+      <div class="hero">${INDY}<div class="hero-text"><h1>PyTrail</h1>
+        <p class="tagline">Build your Python skills, one level at a time.</p></div>
+        <button class="btn primary" id="start-button">${started ? `Continue: ${esc(next.title)}` : "Get started"}</button></div>
     </section>
     <section class="card prose">
-      <p><strong>PyTrail</strong> is a self-paced tutorial and practice site for the building blocks of Python, from your first variable to nested data structures.
-      Follow it week by week in a course or on your own, and come back to it whenever you need a refresher.</p>
-      <p>A level covers one idea: a short explanation, then a small task.
-      Some tasks ask you to <strong>write</strong> a line or two of code, and others ask you to <strong>read</strong> code and predict what it does.
-      Pay attention to the <strong>vocabulary</strong>, too: it's the language that quiz and exam questions use.</p>
-      <p>Like a ski trail, each level is marked with how hard it is:
-      <span class="rating-key">${RATINGS.map((name, n) => `<span>${ratingIcon(n, false)} ${name}</span>`).join(", ")}</span>.
-      The Advanced and Expert levels ask you to write longer code.</p>
-      <p>Finishing a level adds a tool to your <strong>Toolbox</strong>, a reference page of everything you've practiced.
-      Go in order or jump around, and come back as often as you like.</p>
-      <p>If you get stuck, ask for a <strong>Hint</strong>. After a few tries, <strong>Show me</strong> reveals an answer, and the level counts as shown.</p>
-      <p class="note-small">Your progress is saved in this browser only. If you're taking a course, use <strong>Progress</strong> to enter your name and email,
-      then download your progress file and submit it.
-      To move to another computer, load that file there.</p>
-      <p class="note-small">Keyboard shortcuts: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks your answer. Use <kbd>,</kbd> and <kbd>.</kbd> to go to the previous and next level
-      (or <kbd>Alt</kbd>+<kbd>,</kbd> and <kbd>Alt</kbd>+<kbd>.</kbd> while you're typing). Press <kbd>/</kbd> to search for a level (<kbd>Alt</kbd>+<kbd>/</kbd> while typing).</p>
+      <p><strong>PyTrail</strong> is a self-paced tutorial and practice site for the basic building blocks of Python, from your first variable to nested data structures.
+      Follow PyTrail week by week in a course or on your own, and come back whenever you need a refresher.
+      <strong class="indy-name">Indy</strong> (named for <em>indentation</em>) will be your guide along the trail.</p>
     </section>
     <section class="card">
-      <div class="row start-actions">
-        <button class="btn primary" id="start-button">${started ? `Continue: ${esc(next.title)}` : "Get started"}</button>
+      <h2>How PyTrail works</h2>
+      <ol class="steps">
+        <li><b>Learn</b> Each level covers one idea, in a short explanation. Pay attention to the <strong>vocabulary</strong>, the language that quiz and exam questions use.</li>
+        <li><b>Practice</b> Then comes a small task: <strong>read</strong> code and predict the result, or <strong>write</strong> a line or two of code. Try again as often as you like.</li>
+        <li><b>Collect</b> Finishing a level adds a tool to your <strong>Toolbox</strong>, a reference page of everything you've practiced. Go in order or jump around.</li>
+      </ol>
+    </section>
+    <section class="card">
+      <h2>Trail ratings</h2>
+      <p class="section-lead">Like a hiking trail or ski run, each level is marked with a difficulty rating.</p>
+      <ul class="ratings">
+        ${["Read code, or write a line or two.", "Trace branches, or write a short loop.",
+           "Write longer code, with blocks inside blocks.", "Put several ideas together in one program."]
+          .map((what, n) => `<li>${ratingIcon(n, false)}<b>${RATINGS[n]}</b><span>${what}</span></li>`).join("")}
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Good to know</h2>
+      <div class="notes">
+        <div><h3>Getting help</h3><p>When you're stuck on a task, ask for a <strong>Hint</strong>. After a few tries, <strong>Show me</strong> reveals an answer,
+          and the level counts as half credit. To look up a word or a topic, search in <strong>Levels</strong>, or browse the reference pages in your <strong>Toolbox</strong>.</p></div>
+        <div><h3>Your progress</h3><p>Your progress is saved in this browser only. If you're taking a course, enter your name and email in <strong>Progress</strong>,
+          then download and submit your progress file. To keep working on another computer, load the file there.</p></div>
+        <div><h3>Keyboard shortcuts</h3><ul class="keys-list">
+          <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks your answer</li>
+          <li><kbd>,</kbd> and <kbd>.</kbd> go to the previous and next level</li>
+          <li><kbd>/</kbd> opens the levels search panel</li>
+          <li>While you're typing, add <kbd>Alt</kbd> (Ex: <kbd>Alt</kbd>+<kbd>/</kbd>)</li></ul></div>
       </div>
     </section>
   </div>`;
@@ -709,7 +743,8 @@ function renderLevel(level, from = null) {
       ${chapterBanner(level, from)}
       <div class="eyebrow">Chapter ${level.ci + 1} · ${esc(chapter.title)} · Week&nbsp;${esc(chapter.week)}</div>
       <div class="chapter-dots">${dots(chapter, level)}</div>
-      <h1>${esc(level.title)}&nbsp;${ratingIcon(level.difficulty)}</h1>
+      <div class="title-row"><h1>${esc(level.title)}</h1>
+        <span class="difficulty">Difficulty: ${ratingIcon(level.difficulty)}</span></div>
       <div class="prose">${level.lesson}</div>
       ${terms}
     </section>
@@ -811,7 +846,7 @@ function renderRecord(level) {
     parts.push(`You ${how}. Practicing it again won't change that.`);
   } else {
     if (r.tries) parts.push(`${r.tries} ${r.tries === 1 ? "attempt" : "attempts"} so far`);
-    if (r.shown) parts.push("this level will count as shown");
+    if (r.shown) parts.push("this level will count as half credit");
     else if (r.hint) parts.push("hint used");
   }
   $("#record").textContent = parts.length ? parts.join(" · ").replace(/^./, c => c.toUpperCase()) + (r.finished ? "" : ".") : "";
@@ -889,8 +924,8 @@ function showFeedback(level, result, wasFinished, finishedNow, repeat) {
   const chapterDone = finishedNow && level.chapter.levels.every(l => resultOf(l.id));
   let note = "";
   if (wasFinished) note = "<p>Correct again. Your record for this level stays the same.</p>";
-  else if (result.shown) note = "<p>This level is finished, and counts as shown. Read the answer below, and come back later to try it from memory.</p>";
-  else if (resultOf(level.id) === "shown") note = "<p>Done. Because you used Show me, this level counts as shown. Come back later and try it from memory.</p>";
+  else if (result.shown) note = "<p>This level is finished, and counts as half credit. Read the answer below, and come back later to try it from memory.</p>";
+  else if (resultOf(level.id) === "shown") note = "<p>Done. Because you used Show me, this level counts as half credit. Come back later and try it from memory.</p>";
   box.className = "feedback ok pop";
   box.innerHTML = `${INDY}<div class="msg">
     <p><strong class="ok-title">${result.shown ? "Shown" : pick(PRAISE)}</strong></p>${note}

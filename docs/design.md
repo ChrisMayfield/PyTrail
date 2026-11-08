@@ -4,8 +4,10 @@ How the app works for students, and the decisions behind it.
 
 ## How it works for students
 
-- **Start page:** an explanation and one button, "Get started" (or "Continue: *level*" once there is
-  progress). It asks for nothing, so no one skips past a form.
+- **Start page:** a banner of a mountain whose trail climbs past the four difficulty signs, with one
+  button, "Get started" (or "Continue: *level*" once there is progress). Below it come a sentence about
+  PyTrail and three sections: how a level works (learn, practice, collect), the trail ratings, and notes on
+  hints, saving progress, and keyboard shortcuts. It asks for nothing, so no one skips past a form.
 - **Name and email:** after a student finishes three levels, the next level they open brings up the
   Progress dialog once, asking for a name and email "so your progress can count toward your course" (and
   telling anyone not taking a course that everything works without them). Closing the dialog counts as an
@@ -32,9 +34,9 @@ How the app works for students, and the decisions behind it.
   | Click | clicks the parts of some code that match a term (Ex: every *argument*) |
   | Fill | fills in the blanks in some code |
 
-  Each level's title is followed by its difficulty, with the symbols of ski trails (🟢 Beginner,
-  🟦 Intermediate, ◆ Advanced, ◆◆ Expert), which the start page explains; the Levels panel shows it in
-  each level's tooltip. See [levels.md](levels.md#difficulty) for how levels are rated.
+  Each level shows its difficulty on the right of its title ("Difficulty: ◆"), with the symbols of ski
+  trails (🟢 Beginner, 🟦 Intermediate, ◆ Advanced, ◆◆ Expert), which the start page explains; the name is
+  the symbol's tooltip, and the Levels panel shows it in each level's tooltip. See [levels.md](levels.md#difficulty) for how levels are rated.
 
 - **Focus:** a new level puts the cursor in its answer box, so the student can start typing, unless the
   box is below the screen (on a phone, where the lesson comes first); focusing it there would scroll past
@@ -87,7 +89,9 @@ How the app works for students, and the decisions behind it.
 - **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level, as on the course
   website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing). `Enter` checks in a one-line editor or a blank, and moves to the next empty box (or checks) in a
   list of Predict items.
-- **Indy**, a small green snake (named for indentation), appears in the success messages and the logo.
+- **Indy**, a small green snake (named for indentation), appears in the success messages, the logo, and the
+  start page, which introduces Indy as the student's guide; every picture of Indy has the tooltip "Indy, your
+  trail guide".
 
 ## Design decisions
 

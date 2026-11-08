@@ -296,7 +296,7 @@ try {
       if (button.hidden) wrong.push("no Show me after three wrong answers");
       button.click();
       if (resultOf(id) !== "shown") wrong.push("not finished as shown");
-      if (!/counts as shown/.test(document.querySelector("#feedback").textContent)) wrong.push("no feedback");
+      if (!/counts as half credit/.test(document.querySelector("#feedback").textContent)) wrong.push("no feedback");
       if (BY_ID[id].type === "click" && document.querySelectorAll("#reveal .step-answers li").length !== BY_ID[id].steps.length) {
         wrong.push("not every step's answer");
       }
