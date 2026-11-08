@@ -340,3 +340,16 @@ def test_difficulty_setting():
     assert build.parse_level(level.replace("difficulty: {}\n", ""), "test")["difficulty"] == 0
     with pytest.raises(SystemExit, match="difficulty must be one of"):
         build.parse_level(level.format("hard"), "test")
+
+
+def test_changelog(tmp_path):
+    version, page = build.read_changelog()
+    assert re.fullmatch(r"\d+\.\d+\.\d+", version)
+    assert "Unreleased" not in page and "Keep a Changelog" not in page
+    assert f"<h2>{version} · " in page
+    with open(os.path.join(HERE, "levels.js"), encoding="utf-8") as file:
+        assert f'const APP_VERSION = "{version}";' in file.read(), "run python build.py"
+    wrong = tmp_path / "CHANGELOG.md"
+    wrong.write_text("# Changelog\n\n## [1.0.0] - 2026-10-31\n\n## [1.1.0] - 2026-11-01\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="newest to oldest"):
+        build.read_changelog(str(wrong))

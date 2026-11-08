@@ -1,7 +1,7 @@
 # PyTrail: plan for the phone review of Chapters 9–20
 
 **Status:** in progress on the `pytrail-plan3` branch, one commit per numbered item, each reviewed
-before it is committed. Items 1–26 are done, with these changes made along the way:
+before it is committed. Items 1–27 are done, with these changes made along the way:
 
 - Item 1 also changed how the name and email are saved (when a field is left, not as they are typed),
   added a warning for changing or removing an email with finished levels, and made @jmu.edu and
@@ -28,6 +28,10 @@ before it is committed. Items 1–26 are done, with these changes made along the
   systematic test of the app rather than a real attempt. Only Write levels can be rated Advanced or Expert,
   three levels set `difficulty:`, and the rating shows in the level header and the Levels panel's tooltips,
   with a key on the start page.
+- After item 26, a redesigned start page (a mountain banner, sections, and Indy as the guide), "Difficulty:"
+  before each level's symbol, and "half credit" for Show me went into their own commit, part of 1.4.0.
+- Item 27 split the versions at commits: 1.1.0 ends with the new levels early on Nov 1, and 1.2.0 starts
+  with the phone fixes that afternoon. The footer is new, since the app had none.
 
 The author (Chris Mayfield) tested all 150 levels on a phone. Chapters 1–8 were revised earlier; this plan
 covers the content changes, bug fixes, and platform changes found in Chapters 9–20, followed by a final
@@ -202,11 +206,11 @@ beyond its 150 review levels.
 
 | Version | When | What |
 | --- | --- | --- |
-| 0.1.0 | Oct 30, evening | The first build, as Python Refresher: 89 levels, the autograder, and the docs. |
+| 0.1.0 | Oct 30, evening | The first build, as Python Refresher: 118 levels in 17 chapters, the autograder, and the docs. |
 | 0.2.0 | Oct 31, morning | Rework before the rename: chapters rebalanced against the lessons, scoring out of 200, search, collapsible toolbox chapters, the light/dark toggle, Reset progress, and tracking loaded files. |
 | 1.0.0 | Oct 31, afternoon | Renamed PyTrail, and released on the course website. |
-| 1.1.0 | Oct 31, evening, to Nov 1 | New levels for the gaps in the homework and quizzes, bringing it to 150 levels in 20 chapters ([plan2.md](plan2.md)). |
-| 1.2.0 | Nov 2 | Revisions of Chapters 1–8 after the phone review. |
+| 1.1.0 | Oct 31, evening, to Nov 1, early | New levels for the gaps in the homework and quizzes, bringing it to 150 levels in 20 chapters ([plan2.md](plan2.md)). |
+| 1.2.0 | Nov 1 and 2 | Revisions of Chapters 1–8 after the phone review. |
 | 1.2.1 | This plan | Bug fixes (Phase 1). |
 | 1.3.0 | This plan | Revisions of Chapters 9–20 (Phases 2–3). |
 | 1.4.0 | This plan | New features and the final review (Phases 4–5). |

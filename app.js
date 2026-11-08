@@ -307,8 +307,10 @@ function route() {
   current.level = null;
   current.space = null;
   closeList();
+  document.body.classList.remove("on-start");   // the start page's footer has the credit, not the version
   if (page === "level" && BY_ID[id]) renderLevel(BY_ID[id], from);
   else if (page === "toolbox") renderToolbox();
+  else if (page === "changelog") renderChangelog();
   else if (page === "start" || (!state.current && !Object.keys(state.levels).length)) renderStart();
   else location.replace("#/level/" + (BY_ID[state.current] ? state.current : firstUnfinished().id));
   renderMeter();
@@ -631,6 +633,7 @@ function setStudent(name, email) {
 }
 
 function renderStart() {
+  document.body.classList.add("on-start");
   const started = Object.keys(state.levels).length > 0;
   const next = firstUnfinished();
   const signs = [[176, 186], [272, 152], [344, 116], [398, 82]].map(([x, y], n) =>
@@ -656,12 +659,13 @@ function renderStart() {
         ${signs}
       </svg>
       <div class="hero">${INDY}<div class="hero-text"><h1>PyTrail</h1>
-        <p class="tagline">Build your Python skills, one level at a time.</p></div>
+        <p class="tagline">Build your Python skills, one level at a time.</p>
+        <p class="version-line">Version ${APP_VERSION} · <a href="#/changelog">What's new</a></p></div>
         <button class="btn primary" id="start-button">${started ? `Continue: ${esc(next.title)}` : "Get started"}</button></div>
     </section>
     <section class="card prose">
       <p><strong>PyTrail</strong> is a self-paced tutorial and practice site for the basic building blocks of Python, from your first variable to nested data structures.
-      Follow PyTrail week by week in a course or on your own, and come back whenever you need a refresher.
+      Follow PyTrail week by week in <a href="https://w3.cs.jmu.edu/cs149" target="_blank" rel="noopener">CS&nbsp;149</a> or on your own, and come back whenever you need a refresher.
       <strong class="indy-name">Indy</strong> (named for <em>indentation</em>) will be your guide along the trail.</p>
     </section>
     <section class="card">
@@ -686,7 +690,7 @@ function renderStart() {
       <div class="notes">
         <div><h3>Getting help</h3><p>When you're stuck on a task, ask for a <strong>Hint</strong>. After a few tries, <strong>Show me</strong> reveals an answer,
           and the level counts as half credit. To look up a word or a topic, search in <strong>Levels</strong>, or browse the reference pages in your <strong>Toolbox</strong>.</p></div>
-        <div><h3>Your progress</h3><p>Your progress is saved in this browser only. If you're taking a course, enter your name and email in <strong>Progress</strong>,
+        <div><h3>Your progress</h3><p>Your progress is saved in this browser only. If you're taking CS&nbsp;149, enter your name and email in <strong>Progress</strong>,
           then download and submit your progress file. To keep working on another computer, load the file there.</p></div>
         <div><h3>Keyboard shortcuts</h3><ul class="keys-list">
           <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks your answer</li>
@@ -699,6 +703,20 @@ function renderStart() {
   $("#start-button").addEventListener("click", () => {
     go(started && BY_ID[state.current] && !resultOf(state.current) ? BY_ID[state.current] : next);
   });
+}
+
+/* ---------- what's new ---------- */
+
+function renderChangelog() {
+  // The changelog's rating symbols are drawn as on the levels, not as emoji, and kept with their names
+  const symbols = { "🟢": 0, "🟦": 1, "◆◆": 3, "◆": 2 };
+  view.innerHTML = `<div class="start changelog">
+    <section class="card prose">
+      <h1>What's new</h1>
+      <p class="section-lead">You're using PyTrail ${APP_VERSION}. Here's what changed in each version, newest first.</p>
+      ${CHANGELOG.replace(/(🟢|🟦|◆◆|◆)\s+(\w+)/g, (_, s, word) => `<span class="nowrap">${ratingIcon(symbols[s], false)} ${word}</span>`)}
+    </section>
+  </div>`;
 }
 
 /* ---------- a level ---------- */
@@ -1931,6 +1949,7 @@ paintThemeButton();
 /* ---------- start ---------- */
 
 for (const svg of document.querySelectorAll("[data-indy]")) svg.outerHTML = INDY;
+for (const el of document.querySelectorAll("[data-version]")) el.textContent = APP_VERSION;
 addEventListener("hashchange", () => { if (dialog.open) dialog.close(); route(); });
 route();
 Py.load().catch(() => { /* reported when the student first checks */ });

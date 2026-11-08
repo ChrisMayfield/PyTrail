@@ -89,6 +89,9 @@ How the app works for students, and the decisions behind it.
 - **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level, as on the course
   website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing). `Enter` checks in a one-line editor or a blank, and moves to the next empty box (or checks) in a
   list of Predict items.
+- **Footer:** the version and a link to "What's new", except on the start page, which shows those under its
+  title; its footer has the author's name instead, linked to the author's web page, so visitors know whom
+  to contact.
 - **Indy**, a small green snake (named for indentation), appears in the success messages, the logo, and the
   start page, which introduces Indy as the student's guide; every picture of Indy has the tooltip "Indy, your
   trail guide".

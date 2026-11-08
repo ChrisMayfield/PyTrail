@@ -222,6 +222,9 @@ Saved progress and progress files refer to levels by id, so once students have s
   [TODO.md](../TODO.md#topics-to-cut) lists the topics to cut when a new level needs room.
 - **Adding a level** needs nothing special, but it slightly lowers everyone's score until they finish it.
 
+A change that students would notice (a new, retired, or reordered level, or a lesson rewritten) also gets a
+line under `[Unreleased]` in [CHANGELOG.md](../CHANGELOG.md#unreleased).
+
 `levels/released.txt` lists every level id that `build.py` has ever built, and only grows. The build (and
 `pytest`) fails if one of those ids disappears without a `formerly:` or `retired`. A level that was never
 published can simply be deleted, along with its line in `released.txt`.
