@@ -341,7 +341,7 @@ Ask: is every line valid Python? If so, could something go wrong when one of the
 Four kinds of errors.
 
 ### Terms
-- **syntax error**: code that isn't valid Python, reported before anything runs.
+- **syntax error**: code that isn't valid Python, reported as a `SyntaxError` before anything runs.
 - **runtime error**: an error that happens while the program runs; also called an exception.
 - **exception**: an error raised while a program runs, such as `TypeError` or `ValueError`.
 - **style violation**: a problem reported by a linter in code that runs but breaks a style rule.

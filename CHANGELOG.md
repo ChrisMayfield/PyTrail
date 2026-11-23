@@ -9,7 +9,8 @@ and the README says how to add to it.
 
 ### Added
 
-- New vocabulary: *tab*, the *`in` operator*, and *off-by-one error*.
+- New vocabulary: *tab*, the *`in` operator*, *off-by-one error*, and the names of common errors, such as
+  `TypeError` and `KeyError`.
 - The autograder's feedback says how many levels of each chapter you finished with **Show me**.
 
 ### Changed
@@ -26,6 +27,7 @@ and the README says how to add to it.
 ### Fixed
 
 - The instruction above a list of expressions was shown twice.
+- Vocabulary with code in it, such as the *`in` operator*, showed backticks around the code.
 
 ## [1.4.0] - 2026-11-07
 

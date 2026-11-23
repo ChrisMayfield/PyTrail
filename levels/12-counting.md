@@ -180,7 +180,7 @@ Tally with a dictionary.
 id: missing-keys
 type: predict
 
-Looking up a key that isn't in a dictionary raises a `KeyError`, which is why the [tally pattern](level:tally-letters) checks with `in` first.
+Looking up a key that isn't in a dictionary raises a **`KeyError`**, which is why the [tally pattern](level:tally-letters) checks with `in` first.
 Remember that `in` checks only the keys.
 Like an empty list, an empty dictionary, `{}`, is falsy.
 
@@ -216,6 +216,9 @@ if key in ages:
     print(ages[key])
 ```
 Check for a key before looking it up.
+
+### Terms
+- **`KeyError`**: an error that means a dictionary has no such key.
 
 ## Use up the counts
 id: use-up-counts

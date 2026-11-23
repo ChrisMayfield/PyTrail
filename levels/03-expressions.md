@@ -274,12 +274,21 @@ average = 10 // 0
 For `"abc"[3]`, list the indexes of `"abc"`. For the last one, look closely at the capital letters.
 
 ### Toolbox
-- `TypeError`: wrong type for the operation
-- `ValueError`: right type, wrong value
-- `IndexError`: index past the end
-- `NameError`: name never assigned
-
+```python
+len(42)      # TypeError
+float("pi")  # ValueError
+7 % 0        # ZeroDivisionError
+[1, 2][2]    # IndexError
+print(totl)  # NameError
+```
 Read the error's name first.
+
+### Terms
+- **`TypeError`**: an error that means a value's type doesn't fit what the code does with it.
+- **`ValueError`**: an error that means a value has an acceptable type, but not an acceptable value.
+- **`ZeroDivisionError`**: an error that means a number was divided by zero.
+- **`IndexError`**: an error that means an index is outside a sequence's valid indexes.
+- **`NameError`**: an error that means Python doesn't know a name: no variable, function, or module has it.
 
 ## Convert between types
 id: type-conversion

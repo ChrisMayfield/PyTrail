@@ -314,7 +314,7 @@ id: file-not-found
 type: fill
 require: except FileNotFoundError
 
-Opening a file that doesn't exist raises a `FileNotFoundError`.
+Opening a file that doesn't exist raises a **`FileNotFoundError`**.
 Programs that read a file named by the user should catch this error and respond in a helpful way, instead of crashing.
 
 ### Task
@@ -372,6 +372,9 @@ except FileNotFoundError:
     ...
 ```
 Handle a file that doesn't exist.
+
+### Terms
+- **`FileNotFoundError`**: an error that means no file has the name given to `open`.
 
 ## Skip the bad data
 id: skip-bad-data

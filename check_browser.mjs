@@ -354,11 +354,19 @@ try {
     if (firstTerm("hint") !== "type hint") wrong.push("a later word of a term");
     if (firstTerm("if") !== "if statement") wrong.push("a short whole word");
     if (firstTerm("for") !== "for loop") wrong.push("a whole word before part of one");
+    // A term with code in it, such as the in operator, shows the code in code font, without backticks
+    box.value = "in";
+    box.dispatchEvent(new Event("input"));
+    await new Promise(r => setTimeout(r, 100));
+    const listed = document.querySelector("#list-body");
+    if (listed.textContent.includes("\`")) wrong.push("backticks in the search");
+    if (![...listed.querySelectorAll(".definition strong code")].some(c => c.textContent === "in")) wrong.push("code in a term");
     closeList();
     location.hash = "#/toolbox";
     await new Promise(r => setTimeout(r, 200));
     const link = [...document.querySelectorAll(".glossary dt a")].find(a => a.textContent === "accumulator");
     if (!link || link.getAttribute("href") !== "#/level/accumulate-sum") wrong.push("glossary");
+    if (document.querySelector(".drawers").textContent.includes("\`")) wrong.push("backticks in the glossary");
     return wrong;
   })()`);
   console.log(vocab.length ? `Vocabulary links wrong: ${vocab.join(", ")}` : "A vocabulary term leads to its level, from the search and the glossary.");

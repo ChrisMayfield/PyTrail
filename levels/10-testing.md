@@ -12,7 +12,7 @@ type: choose
 
 An **assert statement** checks a condition: `assert square(3) == 9`.
 If the condition is `True`, nothing happens and the program goes on.
-If the condition is `False`, Python raises an `AssertionError`.
+If the condition is `False`, Python raises an **`AssertionError`**.
 A **test** is a function full of asserts, which `pytest` runs and reports on.
 
 The **expected value** (the `9`) must come from working out the answer yourself, by hand, from the problem.
@@ -64,6 +64,7 @@ Check results with assert.
 
 ### Terms
 - **assert statement**: a statement that raises an `AssertionError` if its condition is `False`.
+- **`AssertionError`**: an error that means an assert statement's condition didn't hold.
 - **test**: a function of asserts that checks another function's results.
 - **expected value**: the correct answer, worked out by hand, that a test compares against.
 

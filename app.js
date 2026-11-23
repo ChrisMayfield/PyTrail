@@ -218,6 +218,7 @@ const isTyping = e => !!(e.target.closest && e.target.closest("input, textarea, 
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const unticked = s => s.replace(/`/g, "");   // a term or meaning without its code marks, for searching
 const plain = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.trim(); };
 const pick = list => list[Math.floor(Math.random() * list.length)];
 const sameAnswer = (a, b) => a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim();
@@ -379,7 +380,7 @@ function definitions(query) {
   const q = query.toLowerCase().replace(/\s+/g, " ");
   const all = LEVELS.flatMap(level => (level.terms || []).map(t => ({ ...t, level })));
   const rank = t => {
-    const term = t.term.toLowerCase(), words = term.split(/\W+/);
+    const term = unticked(t.term).toLowerCase(), words = term.split(/\W+/);
     if (term === q) return 0;
     if (term.startsWith(q + " ") || words[0] === q) return 1;
     if (new RegExp(`\\W${escapeRegExp(q)}(\\W|$)`).test(term)) return 2;
@@ -398,7 +399,7 @@ function resultRows(query) {
   const more = terms.length - MAX_DEFINITIONS;
   const defined = terms.slice(0, MAX_DEFINITIONS).map(t => `<li><a class="result definition" href="#/level/${t.level.id}">
       <span class="eyebrow">Vocabulary</span>
-      <span><strong>${esc(t.term)}</strong>: ${inline(t.meaning)}</span>
+      <span><strong>${inline(t.term)}</strong>: ${inline(t.meaning)}</span>
       <span class="where">Defined in Chapter ${t.level.ci + 1}: ${esc(t.level.title)}</span></a></li>`).join("");
   if (!found.length && !defined) return `<p class="note-small">No levels match “${esc(query)}”.</p>`;
   return `${defined ? `<ol class="results definitions">${defined}</ol>` : ""}
@@ -460,8 +461,8 @@ function getIndex() {
     searchIndex = LEVELS.map(level => {
       const text = {
         title: level.title,
-        terms: (level.terms || []).map(t => t.term).join(" · "),
-        meanings: (level.terms || []).map(t => `${t.term}: ${plain(t.meaning)}`).join(" · "),
+        terms: (level.terms || []).map(t => unticked(t.term)).join(" · "),
+        meanings: (level.terms || []).map(t => unticked(`${t.term}: ${t.meaning}`)).join(" · "),
         chapter: level.chapter.title,
         toolbox: plain(level.toolbox),
         task: plain(level.task),
@@ -757,7 +758,7 @@ function renderLevel(level, from = null) {
   const prev = LEVELS[level.n - 1], next = LEVELS[level.n + 1];
   const terms = level.terms && level.terms.length
     ? `<div class="terms"><div class="eyebrow">Vocabulary</div><dl>${level.terms.map(t =>
-      `<div><dt>${esc(t.term)}</dt>: <dd>${inline(t.meaning)}</dd></div>`).join("")}</dl></div>`
+      `<div><dt>${inline(t.term)}</dt>: <dd>${inline(t.meaning)}</dd></div>`).join("")}</dl></div>`
     : "";
   view.innerHTML = `<div class="play">
     <section class="card lesson">
@@ -1602,7 +1603,7 @@ function renderToolbox() {
               <div class="prose">${level.toolbox}</div></div>`
           : `<div class="tool locked"><a class="tool-name" href="#/level/${level.id}">${esc(level.title)}</a>
               <span>Not finished yet</span></div>`).join("")}</div>
-        ${terms.length ? `<dl class="glossary">${terms.map(t => `<div><dt><a href="#/level/${t.level.id}" title="Defined in ${esc(t.level.title)}">${esc(t.term)}</a></dt>: <dd>${inline(t.meaning)}</dd></div>`).join("")}</dl>` : ""}
+        ${terms.length ? `<dl class="glossary">${terms.map(t => `<div><dt><a href="#/level/${t.level.id}" title="Defined in ${esc(t.level.title)}">${inline(t.term)}</a></dt>: <dd>${inline(t.meaning)}</dd></div>`).join("")}</dl>` : ""}
         ${clearable ? `<div class="drawer-clear" data-ci="${ci}">
           <button class="btn danger-outline small clear-ask" type="button">Clear my answers…</button>
           <div class="confirm" hidden><p>Clear your answers in the ${clearable}
