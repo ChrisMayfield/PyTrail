@@ -5,6 +5,10 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+### Changed
+
+- Comments in the code examples are spaced the same way throughout.
+
 ## [1.4.0] - 2026-11-07
 
 ### Added

@@ -104,7 +104,7 @@ The function returns at the end of the first time through the loop. If the loop 
 ```python
 for n in nums:
     ...
-return count      # after the loop
+return count  # after the loop
 ```
 Trace each test by hand.
 
@@ -406,8 +406,8 @@ After `import shapes`, which call works?
 
 ### Toolbox
 ```python
-import shapes               # then shapes.area(2, 3)
-from shapes import area     # then area(2, 3)
+import shapes            # then shapes.area(2, 3)
+from shapes import area  # then area(2, 3)
 ```
 Two ways to import.
 

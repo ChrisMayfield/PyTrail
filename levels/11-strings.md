@@ -228,7 +228,7 @@ def has_space(text: str) -> bool:
     for ch in text:
         if ch == " ":
             return True
-    return False      # after the loop, not in an else
+    return False  # after the loop, not in an else
 ```
 
 A common bug is to put `return False` in an `else` inside the loop, which gives up after checking only the first character.
@@ -368,7 +368,7 @@ Adding to the end keeps the order; adding to the front reverses it:
 ```python
 result = ""
 for ch in "abc":
-    result = result + ch + ch   # "aa", then "aabb", then "aabbcc"
+    result = result + ch + ch  # "aa", then "aabb", then "aabbcc"
 ```
 
 ### Task
@@ -484,8 +484,8 @@ Every character is stored as a number, its **character code**.
 The letters have codes in order, so subtracting the code of the first letter gives a letter's position in the alphabet, counting from 0:
 
 ```python
-ord("D") - ord("A")         # 3
-chr(ord("A") + 3)           # "D"
+ord("D") - ord("A")  # 3
+chr(ord("A") + 3)    # "D"
 ```
 
 To wrap around past the end of the alphabet, take the position `% 26`.
@@ -526,7 +526,7 @@ Find the letter's position from 0 to 25, add `n`, wrap it around with `% 26`, an
 
 ### Toolbox
 ```python
-position = ord(ch) - ord("a")          # 0 to 25
+position = ord(ch) - ord("a")  # 0 to 25
 letter = chr(ord("a") + (position + n) % 26)
 ```
 Shift a letter, as in a shift cipher.

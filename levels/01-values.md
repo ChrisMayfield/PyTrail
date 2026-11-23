@@ -84,7 +84,7 @@ Look for quotes first: anything in quotes is a string. Then look for a decimal p
 
 ### Toolbox
 ```python
-type(3.0)   # <class 'float'>
+type(3.0)  # <class 'float'>
 ```
 Find out the type of any value.
 
@@ -102,9 +102,9 @@ A variable can be assigned again, and the new value can depend on the old one.
 This pattern is so common that Python has a shortcut, called **augmented assignment**:
 
 ```python
-points += 10   # same as points = points + 10
-lives -= 1     # same as lives = lives - 1
-price *= 3     # same as price = price * 3
+points += 10  # same as points = points + 10
+lives -= 1    # same as lives = lives - 1
+price *= 3    # same as price = price * 3
 ```
 
 ### Task
@@ -190,8 +190,8 @@ Python ignores the comment. A string literal is in quotes. An assignment stateme
 ### Toolbox
 ```python
 # a comment
-count = 0            # a statement that assigns the literal 0
-total = count + 1    # count + 1 is an expression
+count = 0          # a statement that assigns the literal 0
+total = count + 1  # count + 1 is an expression
 ```
 The parts of a program.
 
@@ -255,7 +255,7 @@ Variable and function names use lowercase and underscores. Operators get a space
 
 ### Toolbox
 ```python
-total_price = price * quantity    # snake_case, spaces around operators
+total_price = price * quantity  # snake_case, spaces around operators
 ```
 Follow PEP 8.
 

@@ -81,7 +81,6 @@ A count is a whole number, and `/` always gives a `float`. `greet` has no return
 def average(total: float, count: int) -> float:
     ...
 
-
 def greet(name: str) -> None:
     ...
 ```

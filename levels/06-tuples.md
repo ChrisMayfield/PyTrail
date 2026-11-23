@@ -39,7 +39,7 @@ Tuples are indexed from `0`, like lists and strings. `+` on two tuples makes a n
 ```python
 point = (3, 4)
 x, y = point
-point[0]       # 3
+point[0]  # 3
 ```
 Make, index, and unpack a tuple.
 
@@ -90,7 +90,7 @@ A tuple never changes. Anything that would change it is an error, and `+` makes 
 ### Toolbox
 ```python
 point = (3, 4)
-point[0] = 5    # TypeError: tuples can't change
+point[0] = 5  # TypeError: tuples can't change
 ```
 Tuples are immutable.
 
@@ -146,8 +146,8 @@ Put one variable for each value on the left of `=`. To swap, which tuple should 
 
 ### Toolbox
 ```python
-x, y = point    # unpack
-a, b = b, a     # swap
+x, y = point  # unpack
+a, b = b, a   # swap
 ```
 Unpack a tuple, and swap two variables.
 
@@ -166,7 +166,7 @@ def first_last(word):
     return word[0], word[-1]
 
 
-start, end = first_last("Dukes")   # start is "D", end is "s"
+start, end = first_last("Dukes")  # start is "D", end is "s"
 ```
 
 ### Task
@@ -201,7 +201,6 @@ Compute the minutes and seconds with `//` and `%`, and put a comma between the t
 ```python
 def split_time(seconds):
     return seconds // 60, seconds % 60
-
 
 m, s = split_time(200)
 ```

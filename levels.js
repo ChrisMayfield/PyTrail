@@ -48,7 +48,7 @@ const CHAPTERS = [
     "lesson": "<p>Every value has a <strong>type</strong>, which decides what you can do with it.\nThe four basic types are:</p>\n<table>\n<thead>\n<tr>\n<th>Type</th>\n<th>Stands for</th>\n<th>Examples</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>int</code></td>\n<td>integer</td>\n<td><code>42</code>, <code>-7</code>, <code>0</code></td>\n</tr>\n<tr>\n<td><code>float</code></td>\n<td>floating-point number</td>\n<td><code>3.14</code>, <code>-0.5</code>, <code>2.0</code></td>\n</tr>\n<tr>\n<td><code>str</code></td>\n<td>string (text)</td>\n<td><code>\"hello\"</code>, <code>'42'</code>, <code>\"\"</code></td>\n</tr>\n<tr>\n<td><code>bool</code></td>\n<td>Boolean</td>\n<td><code>True</code>, <code>False</code></td>\n</tr>\n</tbody>\n</table>\n<p>The quotes are what make a value a <strong>string</strong>: <code>42</code> is an <code>int</code>, but <code>\"42\"</code> is a <code>str</code>.\nThe built-in function <code>type()</code> tells you the type of a value.</p>",
     "task": "<p>What does each expression evaluate to? Python shows a type as <code>&lt;class 'int'&gt;</code>; entering just <code>int</code> is fine.</p>",
     "hint": "<p>Look for quotes first: anything in quotes is a string. Then look for a decimal point.</p>",
-    "toolbox": "<pre><code class=\"language-python\">type(3.0)   # &lt;class 'float'&gt;\n</code></pre>\n<p>Find out the type of any value.</p>",
+    "toolbox": "<pre><code class=\"language-python\">type(3.0)  # &lt;class 'float'&gt;\n</code></pre>\n<p>Find out the type of any value.</p>",
     "terms": [
      {
       "term": "type",
@@ -92,7 +92,7 @@ const CHAPTERS = [
     "id": "augmented-assignment",
     "type": "write",
     "title": "Update a variable",
-    "lesson": "<p>A variable can be assigned again, and the new value can depend on the old one.\n<code>points = points + 10</code> means: take the current value of <code>points</code>, add 10, and make <code>points</code> refer to the result.\nThis pattern is so common that Python has a shortcut, called <strong>augmented assignment</strong>:</p>\n<pre><code class=\"language-python\">points += 10   # same as points = points + 10\nlives -= 1     # same as lives = lives - 1\nprice *= 3     # same as price = price * 3\n</code></pre>",
+    "lesson": "<p>A variable can be assigned again, and the new value can depend on the old one.\n<code>points = points + 10</code> means: take the current value of <code>points</code>, add 10, and make <code>points</code> refer to the result.\nThis pattern is so common that Python has a shortcut, called <strong>augmented assignment</strong>:</p>\n<pre><code class=\"language-python\">points += 10  # same as points = points + 10\nlives -= 1    # same as lives = lives - 1\nprice *= 3    # same as price = price * 3\n</code></pre>",
     "require": [
      "+=",
      "*="
@@ -123,7 +123,7 @@ const CHAPTERS = [
     "lesson": "<p>Programmers have names for the parts of a program:</p>\n<ul>\n<li>A <strong>comment</strong> starts with <code>#</code> and runs to the end of the line. Python ignores it; it's a note for people who read the code.</li>\n<li>A <strong>literal</strong> is a value written directly in the code: an integer literal such as <code>42</code>, a float literal such as <code>3.5</code>, or a string literal such as <code>\"hi\"</code>.</li>\n<li>An <strong>expression</strong> is any code that has a value: a literal, a variable, or a combination of them with operators.</li>\n<li>A <strong>statement</strong> is a complete instruction, usually one line, such as an assignment or a call to <code>print</code>.</li>\n</ul>",
     "task": "<p>Look at this program.</p>",
     "hint": "<p>Python ignores the comment. A string literal is in quotes. An assignment statement has <code>=</code>; the other statement does something else.</p>",
-    "toolbox": "<pre><code class=\"language-python\"># a comment\ncount = 0            # a statement that assigns the literal 0\ntotal = count + 1    # count + 1 is an expression\n</code></pre>\n<p>The parts of a program.</p>",
+    "toolbox": "<pre><code class=\"language-python\"># a comment\ncount = 0          # a statement that assigns the literal 0\ntotal = count + 1  # count + 1 is an expression\n</code></pre>\n<p>The parts of a program.</p>",
     "terms": [
      {
       "term": "comment",
@@ -159,7 +159,7 @@ const CHAPTERS = [
     "lesson": "<p>A <a target=\"_blank\" rel=\"noopener\" href=\"https://peps.python.org/\">Python Enhancement Proposal</a> (<strong>PEP</strong>) is a document that describes a feature or a convention for Python.\n<strong>PEP 8</strong> is <a target=\"_blank\" rel=\"noopener\" href=\"https://peps.python.org/pep-0008/\">the style guide</a>: rules that make code easier for people to read.\nHere are some examples:</p>\n<ul>\n<li>Names of variables and functions are in <strong>snake_case</strong>, lowercase with underscores between words: <code>total_price</code>, not <code>totalPrice</code>.</li>\n<li>Names of <strong>constants</strong>, values that never change while the program runs, are all uppercase: <code>MAX_SCORE = 100</code>.</li>\n<li>Put a space on each side of <code>=</code> and of most operators: <code>x = y + 1</code>.</li>\n<li>Every module and function has a docstring that says what it does.</li>\n<li>Lines are not too long. PEP 8 says 79 characters, and many projects allow up to 100.</li>\n</ul>\n<p>A <strong>linter</strong>, such as <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.astral.sh/ruff/\"><code>ruff</code></a>, is a tool that checks code for these rules.</p>",
     "task": "<p>Answer each question about PEP 8.</p>",
     "hint": "<p>Variable and function names use lowercase and underscores. Operators get a space on each side.</p>",
-    "toolbox": "<pre><code class=\"language-python\">total_price = price * quantity    # snake_case, spaces around operators\n</code></pre>\n<p>Follow PEP 8.</p>",
+    "toolbox": "<pre><code class=\"language-python\">total_price = price * quantity  # snake_case, spaces around operators\n</code></pre>\n<p>Follow PEP 8.</p>",
     "terms": [
      {
       "term": "PEP",
@@ -327,7 +327,7 @@ const CHAPTERS = [
     "id": "read-int",
     "type": "write",
     "title": "Read a number",
-    "lesson": "<p>The built-in function <code>input()</code> waits for the user to type a line, and then <em>returns</em> what they typed as a string.\nTo do arithmetic with the input, convert the string with <code>int()</code> or <code>float()</code>:</p>\n<pre><code class=\"language-python\">text = input(&quot;How tall are you? &quot;)   # &quot;1.8&quot; (a str)\nheight = float(text)                 # 1.8 (a float)\n</code></pre>\n<p><code>input</code> and <code>int</code> are <strong>function calls</strong>.\nThe value inside the parentheses is the <strong>argument</strong>, and the value the function gives back is its <strong>return value</strong>.\nYou can pass the return value of one call directly as the argument of another, without a variable in between: <code>print(input())</code> prints whatever the user typed.</p>",
+    "lesson": "<p>The built-in function <code>input()</code> waits for the user to type a line, and then <em>returns</em> what they typed as a string.\nTo do arithmetic with the input, convert the string with <code>int()</code> or <code>float()</code>:</p>\n<pre><code class=\"language-python\">text = input(&quot;How tall are you? &quot;)  # &quot;1.8&quot; (a str)\nheight = float(text)                # 1.8 (a float)\n</code></pre>\n<p><code>input</code> and <code>int</code> are <strong>function calls</strong>.\nThe value inside the parentheses is the <strong>argument</strong>, and the value the function gives back is its <strong>return value</strong>.\nYou can pass the return value of one call directly as the argument of another, without a variable in between: <code>print(input())</code> prints whatever the user typed.</p>",
     "require": [
      "input",
      "int"
@@ -365,7 +365,7 @@ const CHAPTERS = [
     "id": "fstring-hello",
     "type": "write",
     "title": "Print with an f-string",
-    "lesson": "<p>An <strong>f-string</strong> is a string with the letter <code>f</code> in front of the quote.\nInside it, any expression in curly braces, called a <strong>placeholder</strong>, is replaced by its value:</p>\n<pre><code class=\"language-python\">city = &quot;Harrisonburg&quot;\nprint(f&quot;Welcome to {city}!&quot;)   # Welcome to Harrisonburg!\n</code></pre>\n<p>An f-string is usually easier to read than gluing strings together with <code>+</code>, and it works for numbers too, without converting them to strings first.</p>",
+    "lesson": "<p>An <strong>f-string</strong> is a string with the letter <code>f</code> in front of the quote.\nInside it, any expression in curly braces, called a <strong>placeholder</strong>, is replaced by its value:</p>\n<pre><code class=\"language-python\">city = &quot;Harrisonburg&quot;\nprint(f&quot;Welcome to {city}!&quot;)  # Welcome to Harrisonburg!\n</code></pre>\n<p>An f-string is usually easier to read than gluing strings together with <code>+</code>, and it works for numbers too, without converting them to strings first.</p>",
     "require": [
      "f\"|f'"
     ],
@@ -397,10 +397,10 @@ const CHAPTERS = [
     "id": "print-sep-end",
     "type": "predict",
     "title": "Print several values",
-    "lesson": "<p><code>print()</code> can take several arguments. It shows them separated by spaces, and then ends the line.\nTwo <strong>keyword arguments</strong> change this behavior: <code>sep</code> sets what goes between the values, and <code>end</code> sets what goes at the end instead of a newline.</p>\n<pre><code class=\"language-python\">print(&quot;a&quot;, &quot;b&quot;, sep=&quot;-&quot;)   # a-b\nprint(&quot;no newline&quot;, end=&quot;&quot;)\n</code></pre>",
+    "lesson": "<p><code>print()</code> can take several arguments. It shows them separated by spaces, and then ends the line.\nTwo <strong>keyword arguments</strong> change this behavior: <code>sep</code> sets what goes between the values, and <code>end</code> sets what goes at the end instead of a newline.</p>\n<pre><code class=\"language-python\">print(&quot;a&quot;, &quot;b&quot;, sep=&quot;-&quot;)  # a-b\nprint(&quot;no newline&quot;, end=&quot;&quot;)\n</code></pre>",
     "task": "<p>What does this program print?</p>",
     "hint": "<p><code>end=\"\"</code> means the next print continues on the same line. <code>+</code> joins strings with no space, but the comma between arguments adds one.</p>",
-    "toolbox": "<pre><code class=\"language-python\">print(a, b)              # a b\nprint(a, b, sep=&quot;, &quot;)    # a, b\nprint(a, end=&quot;&quot;)         # no newline\n</code></pre>\n<p>Control how print separates and ends.</p>",
+    "toolbox": "<pre><code class=\"language-python\">print(a, b)            # a b\nprint(a, b, sep=&quot;, &quot;)  # a, b\nprint(a, end=&quot;&quot;)       # no newline\n</code></pre>\n<p>Control how print separates and ends.</p>",
     "terms": [
      {
       "term": "keyword argument",
@@ -418,7 +418,7 @@ const CHAPTERS = [
     "lesson": "<p>Some characters can't be typed directly inside a string, so they're written with a backslash.\nA backslash and the character after it make an <strong>escape sequence</strong>:</p>\n<ul>\n<li><code>\\n</code> is a <strong>newline</strong>, which starts a new line.</li>\n<li><code>\\t</code> is a tab.</li>\n<li><code>\\\"</code> and <code>\\'</code> are quotes that don't end the string.</li>\n<li><code>\\\\</code> is a single backslash.</li>\n</ul>\n<p>Each escape sequence is one character, even though it takes two to type.\nAnother way to put quotes in a string is to use the other kind of quote around it: <code>'Say \"cheese\"'</code>.</p>",
     "task": "<p>What does this program print? To type a tab, use the <strong>Copy a tab</strong> button, and paste it.</p>",
     "hint": "<p>A backslash and the character after it are one character. <code>\\\\</code> is how you write one backslash, so the <code>n</code> after it is just an <code>n</code>.</p>",
-    "toolbox": "<pre><code class=\"language-python\">print(&quot;Line 1\\nLine 2&quot;)    # \\n starts a new line\nprint(&quot;Say \\&quot;cheese\\&quot;&quot;)    # \\&quot; is a quote inside the string\n</code></pre>\n<p>Write special characters in a string.</p>",
+    "toolbox": "<pre><code class=\"language-python\">print(&quot;Line 1\\nLine 2&quot;)  # \\n starts a new line\nprint(&quot;Say \\&quot;cheese\\&quot;&quot;)  # \\&quot; is a quote inside the string\n</code></pre>\n<p>Write special characters in a string.</p>",
     "terms": [
      {
       "term": "escape sequence",
@@ -437,7 +437,7 @@ const CHAPTERS = [
     "id": "format-price",
     "type": "write",
     "title": "Format a price",
-    "lesson": "<p>In a placeholder, a colon starts a <strong>format specifier</strong>, which controls how the value is shown.\n<code>.2f</code> means \"as a <code>float</code> with exactly 2 digits after the decimal point,\" rounding if needed:</p>\n<pre><code class=\"language-python\">pi = 3.14159\nprint(f&quot;Pi is about {pi:.2f}&quot;)   # Pi is about 3.14\n</code></pre>",
+    "lesson": "<p>In a placeholder, a colon starts a <strong>format specifier</strong>, which controls how the value is shown.\n<code>.2f</code> means \"as a <code>float</code> with exactly 2 digits after the decimal point,\" rounding if needed:</p>\n<pre><code class=\"language-python\">pi = 3.14159\nprint(f&quot;Pi is about {pi:.2f}&quot;)  # Pi is about 3.14\n</code></pre>",
     "require": [
      "f\"|f'",
      ".2f"
@@ -469,7 +469,7 @@ const CHAPTERS = [
     "lesson": "<p><code>.2f</code> is only one of <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/library/string.html#format-specification-mini-language\">many format specifiers</a>. Here are a few more:</p>\n<ul>\n<li><code>.1f</code> or <code>.0f</code>: one or zero digits after the decimal point, rounding if needed.</li>\n<li><code>,</code>: a comma between each group of thousands, as in <code>{population:,}</code>.</li>\n<li><code>d</code>: an integer. A width before it pads the number to that many characters, with zeros if the width starts with <code>0</code>: <code>{hour:02d}</code>.</li>\n<li><code>&lt;</code> and <code>&gt;</code>: a width after <code>&lt;</code> lines the value up on the left, and after <code>&gt;</code> on the right, which keeps a column of numbers tidy: <code>{name:&lt;10}</code>, <code>{total:&gt;7.1f}</code>. Without them, strings line up on the left and numbers on the right.</li>\n</ul>",
     "task": "<p>Choose the answer to each question.</p>",
     "hint": "<p>The number after the dot is how many digits come after the decimal point. A <code>0</code> at the start of a width pads with zeros instead of spaces, and <code>&lt;</code> or <code>&gt;</code> before a width says which side the value goes on.</p>",
-    "toolbox": "<pre><code class=\"language-python\">f&quot;{x:.1f}&quot;      # 3.1\nf&quot;{n:,}&quot;        # 1,234,567\nf&quot;{day:03d}&quot;    # 007\nf&quot;{x:&gt;6.2f}&quot;    # '  3.14'\n</code></pre>\n<p>Format numbers in an f-string.</p>",
+    "toolbox": "<pre><code class=\"language-python\">f&quot;{x:.1f}&quot;    # 3.1\nf&quot;{n:,}&quot;      # 1,234,567\nf&quot;{day:03d}&quot;  # 007\nf&quot;{x:&gt;6.2f}&quot;  # '  3.14'\n</code></pre>\n<p>Format numbers in an f-string.</p>",
     "questions": [
      {
       "prompt": "<p><code>day = 7</code>. Which placeholder shows <code>007</code>?</p>",
@@ -574,7 +574,7 @@ const CHAPTERS = [
     "lesson": "<p>An expression combines values and <strong>operators</strong> to compute a new value.\nThe values an operator works on are its <strong>operands</strong>.\nBesides <code>+</code>, <code>-</code>, and <code>*</code>, Python has four more arithmetic operators:</p>\n<table>\n<thead>\n<tr>\n<th>Operator</th>\n<th>Meaning</th>\n<th>Example</th>\n<th>Result</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>/</code></td>\n<td>division</td>\n<td><code>7 / 2</code></td>\n<td><code>3.5</code></td>\n</tr>\n<tr>\n<td><code>//</code></td>\n<td><strong>floor division</strong> (round down)</td>\n<td><code>7 // 2</code></td>\n<td><code>3</code></td>\n</tr>\n<tr>\n<td><code>%</code></td>\n<td><strong>remainder</strong></td>\n<td><code>7 % 2</code></td>\n<td><code>1</code></td>\n</tr>\n<tr>\n<td><code>**</code></td>\n<td>exponent (power)</td>\n<td><code>7 ** 2</code></td>\n<td><code>49</code></td>\n</tr>\n</tbody>\n</table>\n<p><code>/</code> always gives a <code>float</code>, even when the answer is a whole number.\nWhen an <code>int</code> and a <code>float</code> meet in one operation, the result is a <code>float</code>.</p>",
     "task": "<p>What does each expression evaluate to? Be careful to write a <code>float</code> with a decimal point, such as <code>2.0</code>.</p>",
     "hint": "<p>Only <code>/</code> and operands of type <code>float</code> produce a <code>float</code>; otherwise the result is an <code>int</code>.</p>",
-    "toolbox": "<pre><code class=\"language-python\">7 / 2    # 3.5\n7 // 2   # 3\n7 % 2    # 1\n7 ** 2   # 49\n</code></pre>\n<p>Division, floor division, remainder, and exponent.</p>",
+    "toolbox": "<pre><code class=\"language-python\">7 / 2   # 3.5\n7 // 2  # 3\n7 % 2   # 1\n7 ** 2  # 49\n</code></pre>\n<p>Division, floor division, remainder, and exponent.</p>",
     "terms": [
      {
       "term": "operator",
@@ -629,7 +629,7 @@ const CHAPTERS = [
     "lesson": "<p>When an expression has several operators, Python follows the order of operations, also called <strong>precedence</strong>, as in math:</p>\n<ol>\n<li>Parentheses</li>\n<li>Exponent <code>**</code></li>\n<li>Negation <code>-x</code></li>\n<li><code>*</code>, <code>/</code>, <code>//</code>, <code>%</code></li>\n<li><code>+</code>, <code>-</code></li>\n</ol>\n<p>Operators with the same precedence go from left to right (except <code>**</code>, which goes right to left).\nWhen you aren't sure, add parentheses; they also make the code clearer to readers.\nThe Python documentation has the <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/reference/expressions.html#operator-precedence\">full table of precedence</a>.</p>",
     "task": "<p>What does each expression evaluate to?</p>",
     "hint": "<p>In <code>-2 ** 2</code>, the exponent comes before the negation. <code>//</code> and <code>%</code> have the same precedence, so they go from left to right.</p>",
-    "toolbox": "<pre><code class=\"language-python\">(a + b) / 2     # average: parentheses first\n</code></pre>\n<p>Use parentheses to control the order.</p>",
+    "toolbox": "<pre><code class=\"language-python\">(a + b) / 2  # average: parentheses first\n</code></pre>\n<p>Use parentheses to control the order.</p>",
     "terms": [
      {
       "term": "precedence",
@@ -673,7 +673,7 @@ const CHAPTERS = [
     "id": "minutes-seconds",
     "type": "write",
     "title": "Minutes and seconds",
-    "lesson": "<p>Floor division and remainder work as a pair.\n<code>//</code> tells you how many whole groups fit, and <code>%</code> tells you what is left over:</p>\n<pre><code class=\"language-python\">eggs = 27\ncartons = eggs // 12   # 2 full cartons\nextra = eggs % 12      # 3 eggs left over\n</code></pre>",
+    "lesson": "<p>Floor division and remainder work as a pair.\n<code>//</code> tells you how many whole groups fit, and <code>%</code> tells you what is left over:</p>\n<pre><code class=\"language-python\">eggs = 27\ncartons = eggs // 12  # 2 full cartons\nextra = eggs % 12     # 3 eggs left over\n</code></pre>",
     "require": [
      "//",
      "%"
@@ -699,7 +699,7 @@ const CHAPTERS = [
     "lesson": "<p>Some operators work on strings too.\n<code>+</code> <strong>concatenates</strong> (joins) two strings, and <code>*</code> repeats a string.\nYou can't mix a string and a number with <code>+</code>, though: <code>\"3\" + 4</code> is an error.</p>\n<p>Each character in a string has an <strong>index</strong>, its position, starting from <code>0</code>.\nNegative indexes count from the end, so <code>-1</code> is the last character.</p>\n<pre><code class=\"language-python\">word = &quot;Dukes&quot;\n#       01234\n</code></pre>\n<p><code>len()</code> returns the number of characters in a string, so the last index is always <code>len(word) - 1</code>.</p>",
     "task": "<p>What does each expression evaluate to? Include the quotes when the answer is a string.</p>",
     "hint": "<p>The first character is at index <code>0</code>, not <code>1</code>. And <code>\"3\"</code> and <code>\"4\"</code> are strings, not numbers.</p>",
-    "toolbox": "<pre><code class=\"language-python\">word[0]     # first character\nword[-1]    # last character\nlen(word)   # number of characters\n</code></pre>\n<p>Index into a string.</p>",
+    "toolbox": "<pre><code class=\"language-python\">word[0]    # first character\nword[-1]   # last character\nlen(word)  # number of characters\n</code></pre>\n<p>Index into a string.</p>",
     "terms": [
      {
       "term": "concatenate",
@@ -812,7 +812,7 @@ const CHAPTERS = [
     "lesson": "<p>You often need to convert a value from one type to another, which is called <strong>type conversion</strong>:</p>\n<ul>\n<li><code>int(x)</code> makes an integer. From a <code>float</code>, it drops the fractional part (no rounding). From a string, the string must look like a whole number.</li>\n<li><code>float(x)</code> makes a floating-point number.</li>\n<li><code>str(x)</code> makes a string, so the result can be joined to other strings with <code>+</code>.</li>\n</ul>\n<p><a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/builtins/functions.html\">Built-in functions</a> such as <code>round</code>, <code>abs</code>, <code>max</code>, and <code>min</code> are also used all the time.</p>",
     "task": "<p>What does each expression evaluate to? If an expression causes an error, enter the name of the error.</p>",
     "hint": "<p><code>int()</code> never rounds. <code>int(\"3.9\")</code> fails because <code>\"3.9\"</code> doesn't look like a whole number. You can't add a <code>str</code> and an <code>int</code>.</p>",
-    "toolbox": "<pre><code class=\"language-python\">int(&quot;42&quot;)       # 42\nfloat(&quot;2.5&quot;)    # 2.5\nstr(7)          # '7'\nround(x, 2)     # 2 decimal places\n</code></pre>\n<p>Convert between types.</p>",
+    "toolbox": "<pre><code class=\"language-python\">int(&quot;42&quot;)     # 42\nfloat(&quot;2.5&quot;)  # 2.5\nstr(7)        # '7'\nround(x, 2)   # 2 decimal places\n</code></pre>\n<p>Convert between types.</p>",
     "terms": [
      {
       "term": "type conversion",
@@ -912,7 +912,7 @@ const CHAPTERS = [
     "lesson": "<p>A <code>float</code> is <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/tutorial/floatingpoint.html\">stored in binary</a>, so most decimal fractions, such as 0.1, can only be stored approximately.\nUsually the difference is too small to see, but sometimes it shows up in a result: <code>0.1 * 3</code> is <code>0.30000000000000004</code>.\nThis is called <strong>round-off error</strong>.</p>\n<p>So don't compare floats with <code>==</code>.\nRound them first, or check that they are close: <code>abs(a - b) &lt; 0.000001</code>.</p>",
     "task": "<p>What does each expression evaluate to?</p>",
     "hint": "<p>Is <code>0.1 + 0.2</code> exactly <code>0.3</code>? What happens to a tiny difference when you round, or when you only ask whether the difference is small?</p>",
-    "toolbox": "<pre><code class=\"language-python\">round(total, 2) == 0.3          # round first\nabs(total - 0.3) &lt; 0.000001     # or check that they're close\n</code></pre>\n<p>Compare floats without <code>==</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">round(total, 2) == 0.3       # round first\nabs(total - 0.3) &lt; 0.000001  # or check that they're close\n</code></pre>\n<p>Compare floats without <code>==</code>.</p>",
     "terms": [
      {
       "term": "round-off error",
@@ -947,7 +947,7 @@ const CHAPTERS = [
     "lesson": "<p>Each operator works only on certain types, so before you evaluate an expression, find the type of each operand:</p>\n<ul>\n<li><code>int</code> and <code>float</code> mix freely, and if either one is a <code>float</code>, so is the result.</li>\n<li>A <code>str</code> works with <code>+</code> (another <code>str</code>) and <code>*</code> (an <code>int</code>), but not with other arithmetic.</li>\n<li>To mix a <code>str</code> with a number, convert one of them first with <code>int()</code>, <code>float()</code>, or <code>str()</code>.</li>\n</ul>",
     "task": "<p>What does each expression evaluate to? If it causes an error, enter the name of the error.</p>",
     "hint": "<p>Write down each variable's type first: <code>m</code> is an <code>int</code>, <code>n</code> is a <code>str</code>, and <code>p</code> is a <code>float</code>. Then ask whether the operator works on those two types.</p>",
-    "toolbox": "<pre><code class=\"language-python\">int(&quot;3&quot;) * 6     # 18: convert first\n&quot;3&quot; * 2          # '33': a str times an int repeats it\n</code></pre>\n<p>Find each operand's type before you evaluate.</p>",
+    "toolbox": "<pre><code class=\"language-python\">int(&quot;3&quot;) * 6  # 18: convert first\n&quot;3&quot; * 2       # '33': a str times an int repeats it\n</code></pre>\n<p>Find each operand's type before you evaluate.</p>",
     "code": "m = 6\nn = \"3\"\np = 2.0",
     "items": [
      {
@@ -1025,7 +1025,7 @@ const CHAPTERS = [
     "lesson": "<p>A <strong>Boolean expression</strong> evaluates to <code>True</code> or <code>False</code>.\nThe <strong>comparison operators</strong> are <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, and <code>&gt;=</code>.\nNotice that <code>==</code> compares two values, while <code>=</code> assigns one.</p>\n<p>Strings are compared one character at a time, from the left, and the first characters that differ decide:</p>\n<ul>\n<li>Letters compare in alphabetical order, so <code>\"plan\" &lt; \"plum\"</code>, because <code>\"a\"</code> comes before <code>\"u\"</code>.</li>\n<li>Every uppercase letter comes before every lowercase letter, so <code>\"Zoo\" &lt; \"apple\"</code>.</li>\n<li>Digits in a string are characters, not numbers, and they come before letters: <code>\"25\" &lt; \"3\"</code>, because <code>\"2\"</code> comes before <code>\"3\"</code>.</li>\n<li>If one string is the start of the other, the shorter string comes first: <code>\"car\" &lt; \"cart\"</code>.</li>\n</ul>",
     "task": "<p>What does each expression evaluate to?</p>",
     "hint": "<p><code>3</code> and <code>3.0</code> are different types, but do they have the same value? In <code>\"pear\" &lt; \"peach\"</code>, find the first characters that differ. In <code>\"10\" &lt; \"9\"</code>, compare the first characters, not the numbers.</p>",
-    "toolbox": "<pre><code class=\"language-python\">x == y            # equal (not =)\nx != y            # not equal\n&quot;Zoo&quot; &lt; &quot;apple&quot;   # uppercase before lowercase\n</code></pre>\n<p>Compare numbers and strings.</p>",
+    "toolbox": "<pre><code class=\"language-python\">x == y           # equal (not =)\nx != y           # not equal\n&quot;Zoo&quot; &lt; &quot;apple&quot;  # uppercase before lowercase\n</code></pre>\n<p>Compare numbers and strings.</p>",
     "terms": [
      {
       "term": "Boolean expression",
@@ -1072,7 +1072,7 @@ const CHAPTERS = [
     "lesson": "<p>The <strong>logical operators</strong> combine Boolean values:</p>\n<ul>\n<li><code>a and b</code> is <code>True</code> only when both are <code>True</code>.</li>\n<li><code>a or b</code> is <code>True</code> when at least one is <code>True</code>.</li>\n<li><code>not a</code> flips <code>True</code> and <code>False</code>.</li>\n</ul>\n<p>Python evaluates the comparisons first, then <code>not</code>, then <code>and</code>, and then <code>or</code>.\nUse parentheses to change that order, as in arithmetic.</p>\n<p>Python also <strong>short-circuits</strong>: it stops as soon as the result is known.\nIf the left side of <code>or</code> is <code>True</code>, or the left side of <code>and</code> is <code>False</code>, the right side is never evaluated.</p>\n<p>Short-circuiting can prevent an error.\nBelow, the division happens only when <code>n</code> isn't zero, so it can't raise a <code>ZeroDivisionError</code>:</p>\n<pre><code class=\"language-python\">n &gt; 0 and total / n &gt; 50\n</code></pre>",
     "task": "<p>What does each expression evaluate to? If an expression causes an error, enter the name of the error.</p>",
     "hint": "<p><code>not</code> applies only to the comparison right after it, unless there are parentheses. <code>and</code> goes before <code>or</code>. Python evaluates the left side first, so in each expression with <code>1 / 0</code>, does it ever reach the division?</p>",
-    "toolbox": "<pre><code class=\"language-python\">a and b     # both\na or b      # at least one\nnot a       # the opposite\n</code></pre>\n<p>Combine conditions.</p>",
+    "toolbox": "<pre><code class=\"language-python\">a and b  # both\na or b   # at least one\nnot a    # the opposite\n</code></pre>\n<p>Combine conditions.</p>",
     "terms": [
      {
       "term": "logical operator",
@@ -1239,7 +1239,7 @@ const CHAPTERS = [
     "lesson": "<p>Problems often describe a condition in words. Translate it one phrase at a time:</p>\n<ul>\n<li>\"or less\" and \"at most\" mean <code>&lt;=</code>; \"under\" and \"less than\" mean <code>&lt;</code>.</li>\n<li>\"and\" means both parts must be <code>True</code>; \"or\" means at least one must be.</li>\n<li><code>not</code> flips a whole condition. To flip a condition with <code>and</code> or <code>or</code>, flip each part and swap <code>and</code> with <code>or</code>: <code>not (a and b)</code> means the same as <code>not a or not b</code>. These are called <strong>De Morgan's laws</strong>.</li>\n</ul>",
     "task": "<p>Choose the condition that matches each description.</p>",
     "hint": "<p>Translate each phrase on its own. To flip a condition with <code>or</code>, flip each part and change <code>or</code> to <code>and</code>.</p>",
-    "toolbox": "<pre><code class=\"language-python\">age &lt; 13 or age &gt;= 65    # &quot;under 13, or 65 and older&quot;\nnot (a and b)            # same as: not a or not b\n</code></pre>\n<p>Turn words into a condition.</p>",
+    "toolbox": "<pre><code class=\"language-python\">age &lt; 13 or age &gt;= 65  # &quot;under 13, or 65 and older&quot;\nnot (a and b)          # same as: not a or not b\n</code></pre>\n<p>Turn words into a condition.</p>",
     "terms": [
      {
       "term": "De Morgan's laws",
@@ -1311,7 +1311,7 @@ const CHAPTERS = [
     "lesson": "<p>A condition doesn't have to be a <code>bool</code>.\nPython treats some values as <code>False</code>, called <strong>falsy</strong>: <code>False</code>, any number equal to zero, and anything empty, such as the empty string <code>\"\"</code>.\nEvery other value is <strong>truthy</strong>.\nThat allows short tests such as:</p>\n<pre><code class=\"language-python\">if name:\n    print(f&quot;Hello, {name}!&quot;)\nelse:\n    print(&quot;Hello, stranger!&quot;)\n</code></pre>\n<p>With <code>not</code>, the test is the other way around: the body runs only when the value is falsy.</p>\n<pre><code class=\"language-python\">if not email:\n    print(&quot;Email is missing&quot;)\n</code></pre>",
     "task": "<p>Each if statement tests a variable that isn't a <code>bool</code>.</p>",
     "hint": "<p>Only zeros and empty values are falsy. A string with a space in it isn't empty, and neither is a string that only looks like a falsy value.</p>",
-    "toolbox": "<pre><code class=\"language-python\">if name:          # not empty\n    ...\n</code></pre>\n<p>Falsy: <code>False</code>, <code>0</code>, <code>0.0</code>, <code>\"\"</code>, and anything else empty.</p>",
+    "toolbox": "<pre><code class=\"language-python\">if name:  # not empty\n    ...\n</code></pre>\n<p>Falsy: <code>False</code>, <code>0</code>, <code>0.0</code>, <code>\"\"</code>, and anything else empty.</p>",
     "terms": [
      {
       "term": "falsy",
@@ -1335,7 +1335,7 @@ const CHAPTERS = [
     "lesson": "<p>Almost everyone makes these mistakes with conditions at first:</p>\n<ul>\n<li><code>if x == 1 or 2:</code> reads like English, but Python sees <code>(x == 1) or 2</code>, and <code>2</code> by itself is truthy. Each side of <code>or</code> must be a complete condition: <code>x == 1 or x == 2</code>.</li>\n<li>Two separate <code>if</code> statements are checked independently, so both can run. Use <code>elif</code> when only one branch should run.</li>\n<li><code>=</code> assigns and <code>==</code> compares. <code>if x = 5:</code> is a syntax error.</li>\n<li>In an <code>if</code>/<code>elif</code> chain, only the first branch whose condition is <code>True</code> runs, so a broad condition placed first can hide a narrower one after it.</li>\n<li>A Boolean variable is already <code>True</code> or <code>False</code>, so don't compare it with <code>==</code>: write <code>if found:</code> instead of <code>if found == True:</code>, and <code>if not found:</code> instead of <code>if found == False:</code>.</li>\n</ul>",
     "task": "<p>Choose the correct answer to each question.</p>",
     "hint": "<p>For the grades, each if statement is checked on its own. For the tickets, which condition is checked first? Evaluate <code>x == 1 or 2</code> one piece at a time. A Boolean variable can be a condition all by itself.</p>",
-    "toolbox": "<pre><code class=\"language-python\">if x == 1 or x == 2:    # full condition on each side\nif not done:            # not: done == False\n</code></pre>\n<p>Write a complete condition on each side of <code>or</code>, and test a Boolean variable directly.</p>",
+    "toolbox": "<pre><code class=\"language-python\">if x == 1 or x == 2:  # full condition on each side\nif not done:          # not: done == False\n</code></pre>\n<p>Write a complete condition on each side of <code>or</code>, and test a Boolean variable directly.</p>",
     "questions": [
      {
       "prompt": "<p>When is the problem in <code>if x = 5:</code> reported?</p>",
@@ -1400,7 +1400,7 @@ const CHAPTERS = [
     "lesson": "<p>A <strong>function</strong> is a named block of code that does one job.\nYou've already called built-in functions such as <code>print</code>, <code>len</code>, and <code>round</code>.\nYou can also define your own functions.</p>\n<p>A <strong>function definition</strong> starts with <code>def</code>, the function's <em>name</em>, and its <strong>parameters</strong> in parentheses.\nEach time the function is called, each <em>argument</em> in the call is assigned to the matching parameter, and the <em>body</em> runs.\nA <code>return</code> statement ends the call and sends the <em>return value</em> back to the caller.</p>",
     "task": "<p>Look at this program.</p>",
     "hint": "<p>Parameters appear only on the <code>def</code> line. Arguments appear only where the function is called.</p>",
-    "toolbox": "<pre><code class=\"language-python\">def area(width, height):     # parameters\n    return width * height    # return value\n\nroom = area(12, 10)          # arguments\n</code></pre>\n<p>Parameters in the definition, arguments in the call.</p>",
+    "toolbox": "<pre><code class=\"language-python\">def area(width, height):   # parameters\n    return width * height  # return value\n\nroom = area(12, 10)        # arguments\n</code></pre>\n<p>Parameters in the definition, arguments in the call.</p>",
     "terms": [
      {
       "term": "function",
@@ -1452,7 +1452,7 @@ const CHAPTERS = [
     "lesson": "<p><code>print</code> and <code>return</code> are easy to confuse because both seem to \"give back\" a value when you try a function in the shell.\nThey are very different:</p>\n<ul>\n<li><code>print</code> shows a value on the screen. The program can't use the printed value afterward.</li>\n<li><code>return</code> sends a value back to the caller, where it can be assigned, compared, or passed to another function.</li>\n</ul>\n<p>A function that ends without a <code>return</code> statement returns the special value <strong><code>None</code></strong>.</p>",
     "task": "<p>After this code runs, what is the value of each expression?</p>",
     "hint": "<p><code>shout</code> has no <code>return</code> statement. What does every function return when it doesn't say?</p>",
-    "toolbox": "<pre><code class=\"language-python\">def twice(word):\n    return word * 2    # not print\n</code></pre>\n<p>Return a value so the caller can use it.</p>",
+    "toolbox": "<pre><code class=\"language-python\">def twice(word):\n    return word * 2  # not print\n</code></pre>\n<p>Return a value so the caller can use it.</p>",
     "terms": [
      {
       "term": "None",
@@ -1483,7 +1483,7 @@ const CHAPTERS = [
     "lesson": "<p>When a function is called, Python jumps to the function's body, runs it, and then goes back to the exact spot of the call, continuing where it left off.\nThis is called the <strong>flow of control</strong>.\nDefining a function doesn't run it; only calling it does.</p>",
     "task": "<p>What does this program print?</p>",
     "hint": "<p>Nothing happens until the last line calls <code>main</code>. Each call to <code>greet</code> prints one line before returning. Note that <code>print</code> puts a space between its arguments.</p>",
-    "toolbox": "<pre><code class=\"language-python\">def main():\n    ...\n\n\nmain()\n</code></pre>\n<p>Calls jump into a function and back out.</p>",
+    "toolbox": "<pre><code class=\"language-python\">def main():\n    ...\n\nmain()\n</code></pre>\n<p>Calls jump into a function and back out.</p>",
     "terms": [
      {
       "term": "flow of control",
@@ -1521,7 +1521,7 @@ const CHAPTERS = [
     "lesson": "<p>A variable assigned inside a function is <strong>local</strong>: it exists only while the function runs, and it is a different variable from any variable with the same name outside the function.\nVariables assigned outside any function are <strong>global</strong>.\nThe <strong>scope</strong> of a variable is the part of the program where it can be used.</p>\n<p>A function's return value is the only thing that comes back from a call, and it's lost unless the caller stores it or uses it.</p>",
     "task": "<p>After this code runs, what is the value of each expression? If it causes an error, enter the name of the error.</p>",
     "hint": "<p>The <code>count</code> inside <code>reset</code> is local. Assigning to it doesn't touch the global <code>count</code>. And <code>to_days(3)</code> returned a value, but nothing stored it.</p>",
-    "toolbox": "<pre><code class=\"language-python\">def reset():\n    count = 0      # local: a new variable\n</code></pre>\n<p>Variables assigned in a function are local.</p>",
+    "toolbox": "<pre><code class=\"language-python\">def reset():\n    count = 0  # local: a new variable\n</code></pre>\n<p>Variables assigned in a function are local.</p>",
     "terms": [
      {
       "term": "local variable",
@@ -1624,7 +1624,7 @@ const CHAPTERS = [
     "lesson": "<p>A <strong>tuple</strong> groups a fixed number of values, written with commas and usually parentheses: <code>(3, 4)</code>.\nLike a string, a tuple has a length, and you can index it to get one of its values.\nTuples are good for small groups of values that belong together, such as the x and y of a point.</p>",
     "task": "<p>After this code runs, what is the value of each expression?</p>",
     "hint": "<p>Tuples are indexed from <code>0</code>, like lists and strings. <code>+</code> on two tuples makes a new, longer tuple.</p>",
-    "toolbox": "<pre><code class=\"language-python\">point = (3, 4)\nx, y = point\npoint[0]       # 3\n</code></pre>\n<p>Make, index, and unpack a tuple.</p>",
+    "toolbox": "<pre><code class=\"language-python\">point = (3, 4)\nx, y = point\npoint[0]  # 3\n</code></pre>\n<p>Make, index, and unpack a tuple.</p>",
     "terms": [
      {
       "term": "tuple",
@@ -1667,7 +1667,7 @@ const CHAPTERS = [
     "lesson": "<p>Tuples are <strong>immutable</strong>: once a tuple is made, it can't change.\nAssigning to one of its elements is an error, and tuples have no methods that add or remove elements.\nOperators such as <code>+</code> don't change a tuple either; they make a new one.</p>\n<p>Use a tuple for a fixed group of values that belong together.\nFor a collection that grows or changes, Python has lists, in the next chapter.</p>",
     "task": "<p>Choose the answer to each question. In each one, <code>point = (3, 4)</code>.</p>",
     "hint": "<p>A tuple never changes. Anything that would change it is an error, and <code>+</code> makes a new tuple instead.</p>",
-    "toolbox": "<pre><code class=\"language-python\">point = (3, 4)\npoint[0] = 5    # TypeError: tuples can't change\n</code></pre>\n<p>Tuples are immutable.</p>",
+    "toolbox": "<pre><code class=\"language-python\">point = (3, 4)\npoint[0] = 5  # TypeError: tuples can't change\n</code></pre>\n<p>Tuples are immutable.</p>",
     "terms": [
      {
       "term": "immutable",
@@ -1721,7 +1721,7 @@ const CHAPTERS = [
     "lesson": "<p><strong>Unpacking</strong> assigns each value of a tuple to its own variable, in order: <code>name, age = (\"Ada\", 36)</code>.\nThere must be one variable on the left for each value on the right.</p>\n<p>Python evaluates the whole right side of <code>=</code> before it assigns anything.\nThat's why unpacking can swap the values of two variables in one statement, with no extra variable.</p>",
     "task": "<p>Fill in the blanks so that <code>x</code> and <code>y</code> get the two values in <code>point</code>, and then the values of <code>x</code> and <code>y</code> are swapped.</p>",
     "hint": "<p>Put one variable for each value on the left of <code>=</code>. To swap, which tuple should be on the right?</p>",
-    "toolbox": "<pre><code class=\"language-python\">x, y = point    # unpack\na, b = b, a     # swap\n</code></pre>\n<p>Unpack a tuple, and swap two variables.</p>",
+    "toolbox": "<pre><code class=\"language-python\">x, y = point  # unpack\na, b = b, a   # swap\n</code></pre>\n<p>Unpack a tuple, and swap two variables.</p>",
     "terms": [
      {
       "term": "unpack",
@@ -1747,13 +1747,13 @@ const CHAPTERS = [
     "id": "return-tuple",
     "type": "write",
     "title": "Return two values",
-    "lesson": "<p>A function can return several values at once as a tuple, and the caller can unpack the tuple into separate variables:</p>\n<pre><code class=\"language-python\">def first_last(word):\n    return word[0], word[-1]\n\n\nstart, end = first_last(&quot;Dukes&quot;)   # start is &quot;D&quot;, end is &quot;s&quot;\n</code></pre>",
+    "lesson": "<p>A function can return several values at once as a tuple, and the caller can unpack the tuple into separate variables:</p>\n<pre><code class=\"language-python\">def first_last(word):\n    return word[0], word[-1]\n\n\nstart, end = first_last(&quot;Dukes&quot;)  # start is &quot;D&quot;, end is &quot;s&quot;\n</code></pre>",
     "require": [
      "return"
     ],
     "task": "<p>Write a function named <code>split_time</code> that takes a number of seconds and returns a tuple of the whole minutes and the leftover seconds. Then call it with <code>200</code>, and unpack the result into variables named <code>m</code> and <code>s</code>.</p>",
     "hint": "<p>Compute the minutes and seconds with <code>//</code> and <code>%</code>, and put a comma between the two values after <code>return</code>. To unpack, put two variable names on the left of <code>=</code>.</p>",
-    "toolbox": "<pre><code class=\"language-python\">def split_time(seconds):\n    return seconds // 60, seconds % 60\n\n\nm, s = split_time(200)\n</code></pre>\n<p>Return a tuple and unpack it.</p>",
+    "toolbox": "<pre><code class=\"language-python\">def split_time(seconds):\n    return seconds // 60, seconds % 60\n\nm, s = split_time(200)\n</code></pre>\n<p>Return a tuple and unpack it.</p>",
     "given": "",
     "starter": "def split_time(seconds):",
     "input": [],
@@ -1778,7 +1778,7 @@ const CHAPTERS = [
     "lesson": "<p>A <strong>list</strong> holds values in order, in square brackets: <code>[8, 3, 5, 1]</code>.\nEach value is an <strong>element</strong>.\nIndexing works the same way as for strings: the first element is at index <code>0</code>, and <code>-1</code> is the last.\n<code>len()</code> returns the number of elements.\nAn empty list, <code>[]</code>, has no elements, and like an empty string, it is falsy: <code>if nums:</code> runs its body only when <code>nums</code> has elements.</p>",
     "task": "<p>What does each expression evaluate to? If an expression causes an error, enter the name of the error.</p>",
     "hint": "<p>The list has 4 elements, so the indexes go from <code>0</code> to <code>3</code>. <code>not</code> flips whether a value is truthy or falsy.</p>",
-    "toolbox": "<pre><code class=\"language-python\">nums[0]          # first element\nnums[-1]         # last element\nlen(nums)        # number of elements\n</code></pre>\n<p>Index into a list.</p>",
+    "toolbox": "<pre><code class=\"language-python\">nums[0]    # first element\nnums[-1]   # last element\nlen(nums)  # number of elements\n</code></pre>\n<p>Index into a list.</p>",
     "terms": [
      {
       "term": "list",
@@ -1938,13 +1938,13 @@ const CHAPTERS = [
     "id": "range-basics",
     "type": "predict",
     "title": "Ranges",
-    "lesson": "<p><code>range(start, stop, step)</code> produces a <strong>range</strong>, a sequence of integers from <code>start</code> up to, but <em>not including</em>, <code>stop</code>.\nIf you leave out <code>start</code>, the range starts at <code>0</code>, and if you leave out <code>step</code>, the step is <code>1</code>.\nA negative step counts down.</p>\n<p>A range is mostly used to control a for loop, but you can see its numbers by turning it into a list:</p>\n<pre><code class=\"language-python\">list(range(3, 8))        # [3, 4, 5, 6, 7]\nlist(range(3, 8, 2))     # [3, 5, 7]\nlist(range(8, 3, -2))    # [8, 6, 4]\n</code></pre>\n<p><code>len(range(...))</code> is how many times a loop over that range will run.</p>",
+    "lesson": "<p><code>range(start, stop, step)</code> produces a <strong>range</strong>, a sequence of integers from <code>start</code> up to, but <em>not including</em>, <code>stop</code>.\nIf you leave out <code>start</code>, the range starts at <code>0</code>, and if you leave out <code>step</code>, the step is <code>1</code>.\nA negative step counts down.</p>\n<p>A range is mostly used to control a for loop, but you can see its numbers by turning it into a list:</p>\n<pre><code class=\"language-python\">list(range(3, 8))      # [3, 4, 5, 6, 7]\nlist(range(3, 8, 2))   # [3, 5, 7]\nlist(range(8, 3, -2))  # [8, 6, 4]\n</code></pre>\n<p><code>len(range(...))</code> is how many times a loop over that range will run.</p>",
     "formerly": [
      "range-enumerate"
     ],
     "task": "<p>What does each expression evaluate to?</p>",
     "hint": "<p>The stop value is never included. With a step of 3, add 3 each time until you reach the stop.</p>",
-    "toolbox": "<pre><code class=\"language-python\">range(5)            # 0, 1, 2, 3, 4\nrange(2, 6)         # 2, 3, 4, 5\nrange(10, 0, -2)    # 10, 8, 6, 4, 2\n</code></pre>\n<p>Count with a range.</p>",
+    "toolbox": "<pre><code class=\"language-python\">range(5)          # 0, 1, 2, 3, 4\nrange(2, 6)       # 2, 3, 4, 5\nrange(10, 0, -2)  # 10, 8, 6, 4, 2\n</code></pre>\n<p>Count with a range.</p>",
     "terms": [
      {
       "term": "range",
@@ -1980,10 +1980,10 @@ const CHAPTERS = [
     "id": "fill-range",
     "type": "fill",
     "title": "Choose a range",
-    "lesson": "<p>To choose the arguments of <code>range</code>, start from the values you want the loop to produce:</p>\n<ul>\n<li><strong>start</strong> is the first value.</li>\n<li><strong>stop</strong> is one step past the last value, because the stop is never included.</li>\n<li><strong>step</strong> is the difference between one value and the next (negative to count down).</li>\n</ul>\n<p>For example, to produce 5, 10, 15, and 20, start at <code>5</code>, stop at <code>25</code> (one step past <code>20</code>), and step by <code>5</code>:</p>\n<pre><code class=\"language-python\">range(5, 25, 5)    # 5, 10, 15, 20\n</code></pre>",
+    "lesson": "<p>To choose the arguments of <code>range</code>, start from the values you want the loop to produce:</p>\n<ul>\n<li><strong>start</strong> is the first value.</li>\n<li><strong>stop</strong> is one step past the last value, because the stop is never included.</li>\n<li><strong>step</strong> is the difference between one value and the next (negative to count down).</li>\n</ul>\n<p>For example, to produce 5, 10, 15, and 20, start at <code>5</code>, stop at <code>25</code> (one step past <code>20</code>), and step by <code>5</code>:</p>\n<pre><code class=\"language-python\">range(5, 25, 5)  # 5, 10, 15, 20\n</code></pre>",
     "task": "<p>Fill in the blanks so that the program prints the expected output.</p>",
     "hint": "<p>The first loop counts up by 3. In the second loop, the values of <code>n</code> are half of what is printed, and they count down.</p>",
-    "toolbox": "<pre><code class=\"language-python\">range(20, 0, -5)    # 20, 15, 10, 5\n</code></pre>\n<p>Choose a range from the values you want.</p>",
+    "toolbox": "<pre><code class=\"language-python\">range(20, 0, -5)  # 20, 15, 10, 5\n</code></pre>\n<p>Choose a range from the values you want.</p>",
     "given": "",
     "starter": "",
     "input": [],
@@ -2008,7 +2008,7 @@ const CHAPTERS = [
     "lesson": "<p>The built-in function <strong>enumerate</strong> pairs each element of a sequence with its index, as tuples of <code>(index, element)</code>.\nA for loop can unpack each pair into two loop variables:</p>\n<pre><code class=\"language-python\">colors = [&quot;red&quot;, &quot;blue&quot;]\nfor i, color in enumerate(colors):\n    print(i, color)\n</code></pre>\n<pre><code class=\"language-text\">0 red\n1 blue\n</code></pre>\n<p>Like indexes, the numbers start at <code>0</code>.\nTo start at a different number, give it as a second argument: <code>enumerate(colors, 1)</code> pairs <code>1</code> with <code>\"red\"</code> and <code>2</code> with <code>\"blue\"</code>.</p>",
     "task": "<p>What does each expression evaluate to?</p>",
     "hint": "<p><code>enumerate</code> makes tuples of a number and an element. Its second argument is the number to start at.</p>",
-    "toolbox": "<pre><code class=\"language-python\">for i, x in enumerate(items):        # 0, 1, 2, ...\n    ...\nfor n, x in enumerate(items, 1):     # 1, 2, 3, ...\n    ...\n</code></pre>\n<p>Number the elements with enumerate.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for i, x in enumerate(items):     # 0, 1, 2, ...\n    ...\nfor n, x in enumerate(items, 1):  # 1, 2, 3, ...\n    ...\n</code></pre>\n<p>Number the elements with enumerate.</p>",
     "terms": [
      {
       "term": "enumerate",
@@ -2032,7 +2032,7 @@ const CHAPTERS = [
     "id": "loop-indexes",
     "type": "write",
     "title": "Loop over the indexes",
-    "lesson": "<p>When a loop needs each element's <em>index</em> as well as the element, <code>enumerate</code> gives it both:</p>\n<pre><code class=\"language-python\">for i, score in enumerate(scores, 1):\n    print(f&quot;Score {i} is {score}&quot;)\n</code></pre>\n<p>When a loop works with two lists at once, or changes the elements of a list, it needs only the indexes.\nThen loop over <code>range(len(...))</code>, which produces every index of the list, and use each index to get an element:</p>\n<pre><code class=\"language-python\">for i in range(len(nums)):    # i is 0, 1, 2, ...\n    ...\n</code></pre>",
+    "lesson": "<p>When a loop needs each element's <em>index</em> as well as the element, <code>enumerate</code> gives it both:</p>\n<pre><code class=\"language-python\">for i, score in enumerate(scores, 1):\n    print(f&quot;Score {i} is {score}&quot;)\n</code></pre>\n<p>When a loop works with two lists at once, or changes the elements of a list, it needs only the indexes.\nThen loop over <code>range(len(...))</code>, which produces every index of the list, and use each index to get an element:</p>\n<pre><code class=\"language-python\">for i in range(len(nums)):  # i is 0, 1, 2, ...\n    ...\n</code></pre>",
     "require": [
      "enumerate"
     ],
@@ -2194,7 +2194,7 @@ const CHAPTERS = [
     "lesson": "<p>Lists are <strong>mutable</strong>: some operations change a list <em>in place</em>, and others leave the list unchanged and make a new value.</p>\n<ul>\n<li>In place: <code>nums.append(x)</code>, <code>nums.sort()</code>, <code>nums.remove(x)</code>, <code>nums.pop()</code>, <code>nums[i] = x</code></li>\n<li>New value: <code>sorted(nums)</code>, <code>nums + [x]</code>, <code>len(nums)</code></li>\n</ul>\n<p>Methods that change a list in place, such as <code>sort()</code>, return <code>None</code>.\n<code>pop()</code> is different: it removes the last element and also returns it.</p>\n<p>Don't add or remove elements of a list in a for loop over that same list.\nThe loop moves through the list by index, so after a removal, the next element slides into the removed one's place, and the loop skips it.\nTo remove elements, build a new list of the ones to keep instead.</p>",
     "task": "<p>Choose the correct answer to each question.</p>",
     "hint": "<p>Methods called on the list itself, like <code>nums.sort()</code>, change the list. Functions that take the list as an argument, like <code>sorted(nums)</code>, give back something new. For the loop, trace the list and the index after each removal.</p>",
-    "toolbox": "<pre><code class=\"language-python\">nums.append(x)    # add to the end\nnums.sort()       # sort in place\nnums.remove(x)    # remove the first x\nlast = nums.pop() # remove and return the last\nnums[i] = x       # replace an element\n</code></pre>\n<p>Change a list in place.</p>",
+    "toolbox": "<pre><code class=\"language-python\">nums.append(x)     # add to the end\nnums.sort()        # sort in place\nnums.remove(x)     # remove the first x\nlast = nums.pop()  # remove and return the last\nnums[i] = x        # replace an element\n</code></pre>\n<p>Change a list in place.</p>",
     "terms": [
      {
       "term": "mutable",
@@ -2258,7 +2258,7 @@ const CHAPTERS = [
     "lesson": "<p>Three more methods change a list in place:</p>\n<ul>\n<li><code>insert(i, x)</code> puts <code>x</code> at index <code>i</code>, and moves the elements after it over by one.</li>\n<li><code>remove(x)</code> removes the first element equal to <code>x</code>, and only the first.</li>\n<li><code>pop(i)</code> removes the element at index <code>i</code> and returns it; <code>pop()</code> with no argument does the same for the last element.</li>\n</ul>\n<p>To trace code that changes a list, write down the whole list after each statement.</p>",
     "task": "<p>What does this program print?</p>",
     "hint": "<p>Write the list after every statement. <code>remove(8)</code> takes out only the first <code>8</code>, and <code>pop(1)</code> removes the element at index <code>1</code>.</p>",
-    "toolbox": "<pre><code class=\"language-python\">items.insert(0, x)    # put x first\nitems.remove(x)       # the first x only\nlast = items.pop()    # remove and return the last\n</code></pre>\n<p>More ways to change a list in place.</p>",
+    "toolbox": "<pre><code class=\"language-python\">items.insert(0, x)  # put x first\nitems.remove(x)     # the first x only\nlast = items.pop()  # remove and return the last\n</code></pre>\n<p>More ways to change a list in place.</p>",
     "code": "items = [5, 3, 8]\nitems.append(items[0] - 3)\nitems[1] = 8\nprint(items)\nitems.insert(0, 4)\nitems.remove(8)\nprint(items)\npopped = items.pop(1)\nitems.sort()\nprint(popped, items)",
     "output": "[5, 8, 8, 2]\n[4, 5, 8, 2]\n5 [2, 4, 8]",
     "difficulty": 1
@@ -2327,7 +2327,7 @@ const CHAPTERS = [
     "lesson": "<p>A <strong>type hint</strong> says what type a parameter should be, or what type a function returns.\nWrite it after a colon for a parameter, and after <code>-&gt;</code> for the return value:</p>\n<pre><code class=\"language-python\">def pizza_cost(diameter: float, toppings: int, delivery: bool) -&gt; float:\n</code></pre>\n<p>Python itself ignores type hints; the program runs the same with or without them.\nBut an editor such as VS Code reads them and underlines code that passes the wrong type.\nA function that only prints, and returns nothing, is marked <code>-&gt; None</code>.\nWith type hints, the docstring doesn't need to repeat the types, so <code>Args:</code> and <code>Returns:</code> describe only what each value means.</p>",
     "task": "<p>Fill in the blanks with <code>int</code>, <code>float</code>, <code>str</code>, or <code>None</code>. <code>total</code> is a <code>float</code>; work out the other types from the names and the code.</p>",
     "hint": "<p>A count is a whole number, and <code>/</code> always gives a <code>float</code>. <code>greet</code> has no return statement.</p>",
-    "toolbox": "<pre><code class=\"language-python\">def average(total: float, count: int) -&gt; float:\n    ...\n\n\ndef greet(name: str) -&gt; None:\n    ...\n</code></pre>\n<p>Type hints for parameters and return values.</p>",
+    "toolbox": "<pre><code class=\"language-python\">def average(total: float, count: int) -&gt; float:\n    ...\n\ndef greet(name: str) -&gt; None:\n    ...\n</code></pre>\n<p>Type hints for parameters and return values.</p>",
     "terms": [
      {
       "term": "type hint",
@@ -2586,7 +2586,7 @@ const CHAPTERS = [
     "lesson": "<p>A failing test means the function has a bug, as long as the expected value is right.\nTo decide whether an assert passes, trace the call by hand and compare the result with the expected value.</p>",
     "task": "<p>This function has a bug: its <code>return</code> is indented too far, so it is inside the loop.</p>",
     "hint": "<p>The function returns at the end of the first time through the loop. If the loop never runs, the function reaches its end without a return. What does a function return then?</p>",
-    "toolbox": "<pre><code class=\"language-python\">for n in nums:\n    ...\nreturn count      # after the loop\n</code></pre>\n<p>Trace each test by hand.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for n in nums:\n    ...\nreturn count  # after the loop\n</code></pre>\n<p>Trace each test by hand.</p>",
     "code": "def count_evens(nums: list[int]) -> int:\n    count = 0\n    for n in nums:\n        if n % 2 == 0:\n            count += 1\n        return count\n\n\n{{assert count_evens([]) == 0|1}}\n{{assert count_evens([2]) == 1|0}}\n{{assert count_evens([1, 2]) == 1|1}}\n{{assert count_evens([3]) == 0|0}}\n{{assert count_evens([4, 6]) == 2|1}}",
     "steps": [
      "<p>Click every assert that <em>fails</em>.</p>"
@@ -2681,7 +2681,7 @@ const CHAPTERS = [
     "lesson": "<p>Tests usually live in a separate file, a module that imports the functions it tests. There are two ways to import:</p>\n<ul>\n<li><code>import shapes</code> loads the module <code>shapes.py</code>, and you reach what's inside it with dot notation.</li>\n<li><code>from shapes import area</code> loads it too, and lets you use <code>area</code> without the module's name.</li>\n</ul>\n<p>Importing a module runs all of its top-level code.\nThat's why code that should run only when the file itself is run goes in a main block.</p>",
     "task": "<p>In each question, <code>shapes.py</code> defines a function named <code>area</code>.</p>",
     "hint": "<p><code>import shapes</code> keeps the module's name in front of everything in it. <code>from shapes import area</code> brings in just <code>area</code>. A main block runs only when its own file is run.</p>",
-    "toolbox": "<pre><code class=\"language-python\">import shapes               # then shapes.area(2, 3)\nfrom shapes import area     # then area(2, 3)\n</code></pre>\n<p>Two ways to import.</p>",
+    "toolbox": "<pre><code class=\"language-python\">import shapes            # then shapes.area(2, 3)\nfrom shapes import area  # then area(2, 3)\n</code></pre>\n<p>Two ways to import.</p>",
     "questions": [
      {
       "prompt": "<p>After <code>from shapes import area</code>, which call works?</p>",
@@ -2889,7 +2889,7 @@ const CHAPTERS = [
     "id": "search-digit",
     "type": "write",
     "title": "Search a string",
-    "lesson": "<p>To <strong>search</strong>, loop until you find what you're looking for, and <code>return</code> right away.\nThe loop has to check every character before you can be sure the search failed:</p>\n<pre><code class=\"language-python\">def has_space(text: str) -&gt; bool:\n    for ch in text:\n        if ch == &quot; &quot;:\n            return True\n    return False      # after the loop, not in an else\n</code></pre>\n<p>A common bug is to put <code>return False</code> in an <code>else</code> inside the loop, which gives up after checking only the first character.</p>",
+    "lesson": "<p>To <strong>search</strong>, loop until you find what you're looking for, and <code>return</code> right away.\nThe loop has to check every character before you can be sure the search failed:</p>\n<pre><code class=\"language-python\">def has_space(text: str) -&gt; bool:\n    for ch in text:\n        if ch == &quot; &quot;:\n            return True\n    return False  # after the loop, not in an else\n</code></pre>\n<p>A common bug is to put <code>return False</code> in an <code>else</code> inside the loop, which gives up after checking only the first character.</p>",
     "require": [
      "for",
      "isdigit"
@@ -2953,7 +2953,7 @@ const CHAPTERS = [
     "id": "reverse-string",
     "type": "fill",
     "title": "Build a string",
-    "lesson": "<p>Strings can't be changed, but you can <em>build</em> a new one: start with the empty string <code>\"\"</code> and add characters to it in a loop.\nAdding to the end keeps the order; adding to the front reverses it:</p>\n<pre><code class=\"language-python\">result = &quot;&quot;\nfor ch in &quot;abc&quot;:\n    result = result + ch + ch   # &quot;aa&quot;, then &quot;aabb&quot;, then &quot;aabbcc&quot;\n</code></pre>",
+    "lesson": "<p>Strings can't be changed, but you can <em>build</em> a new one: start with the empty string <code>\"\"</code> and add characters to it in a loop.\nAdding to the end keeps the order; adding to the front reverses it:</p>\n<pre><code class=\"language-python\">result = &quot;&quot;\nfor ch in &quot;abc&quot;:\n    result = result + ch + ch  # &quot;aa&quot;, then &quot;aabb&quot;, then &quot;aabbcc&quot;\n</code></pre>",
     "task": "<p>Fill in the blanks so that <code>reverse</code> returns its string backward.</p>",
     "hint": "<p>The result starts as an empty string. To reverse, which goes first: the new character, or what you have so far?</p>",
     "toolbox": "<pre><code class=\"language-python\">result = &quot;&quot;\nfor ch in word:\n    result = result + ch\n</code></pre>\n<p>Build up a new string.</p>",
@@ -3000,14 +3000,14 @@ const CHAPTERS = [
     "id": "letter-codes",
     "type": "write",
     "title": "Letters as numbers",
-    "lesson": "<p>Every character is stored as a number, its <strong>character code</strong>.\n<code>ord(ch)</code> returns the code of the character <code>ch</code>, and <code>chr(code)</code> returns the character with that code: <code>ord(\"A\")</code> is <code>65</code>, and <code>chr(66)</code> is <code>\"B\"</code>.</p>\n<p>The letters have codes in order, so subtracting the code of the first letter gives a letter's position in the alphabet, counting from 0:</p>\n<pre><code class=\"language-python\">ord(&quot;D&quot;) - ord(&quot;A&quot;)         # 3\nchr(ord(&quot;A&quot;) + 3)           # &quot;D&quot;\n</code></pre>\n<p>To wrap around past the end of the alphabet, take the position <code>% 26</code>.\nThe codes also explain why <a class=\"level-link\" href=\"#/level/boolean-expressions\" title=\"Chapter 4: Comparison operators\"><code>\"Zoo\" &lt; \"apple\"</code></a> is <code>True</code>: strings compare by their characters' codes, and every uppercase letter has a smaller code than every lowercase one.</p>",
+    "lesson": "<p>Every character is stored as a number, its <strong>character code</strong>.\n<code>ord(ch)</code> returns the code of the character <code>ch</code>, and <code>chr(code)</code> returns the character with that code: <code>ord(\"A\")</code> is <code>65</code>, and <code>chr(66)</code> is <code>\"B\"</code>.</p>\n<p>The letters have codes in order, so subtracting the code of the first letter gives a letter's position in the alphabet, counting from 0:</p>\n<pre><code class=\"language-python\">ord(&quot;D&quot;) - ord(&quot;A&quot;)  # 3\nchr(ord(&quot;A&quot;) + 3)    # &quot;D&quot;\n</code></pre>\n<p>To wrap around past the end of the alphabet, take the position <code>% 26</code>.\nThe codes also explain why <a class=\"level-link\" href=\"#/level/boolean-expressions\" title=\"Chapter 4: Comparison operators\"><code>\"Zoo\" &lt; \"apple\"</code></a> is <code>True</code>: strings compare by their characters' codes, and every uppercase letter has a smaller code than every lowercase one.</p>",
     "require": [
      "ord",
      "chr"
     ],
     "task": "<p>Write a function named <code>shift</code> that takes a lowercase letter and a number of places, and returns the letter that many places later in the alphabet, wrapping around from <code>z</code> to <code>a</code>. For example, <code>shift(\"c\", 2)</code> returns <code>\"e\"</code>, and <code>shift(\"y\", 3)</code> returns <code>\"b\"</code>.</p>",
     "hint": "<p>Find the letter's position from 0 to 25, add <code>n</code>, wrap it around with <code>% 26</code>, and turn the position back into a letter.</p>",
-    "toolbox": "<pre><code class=\"language-python\">position = ord(ch) - ord(&quot;a&quot;)          # 0 to 25\nletter = chr(ord(&quot;a&quot;) + (position + n) % 26)\n</code></pre>\n<p>Shift a letter, as in a shift cipher.</p>",
+    "toolbox": "<pre><code class=\"language-python\">position = ord(ch) - ord(&quot;a&quot;)  # 0 to 25\nletter = chr(ord(&quot;a&quot;) + (position + n) % 26)\n</code></pre>\n<p>Shift a letter, as in a shift cipher.</p>",
     "terms": [
      {
       "term": "character code",
@@ -3038,13 +3038,13 @@ const CHAPTERS = [
     "id": "dict-lookup",
     "type": "write",
     "title": "Look up and change",
-    "lesson": "<p>A <strong>dictionary</strong> stores <strong>key</strong>-<strong>value</strong> pairs, written <code>{key: value, ...}</code>.\nYou use the key to look up its value, the way you use an index for a list:</p>\n<pre><code class=\"language-python\">prices = {&quot;tea&quot;: 2, &quot;cake&quot;: 4}\nprint(prices[&quot;tea&quot;])   # 2\nprices[&quot;tea&quot;] = 3      # change a value\nprices[&quot;pie&quot;] = 5      # add a new key\n</code></pre>\n<p>Assigning to a key that isn't in the dictionary yet adds the key.</p>",
+    "lesson": "<p>A <strong>dictionary</strong> stores <strong>key</strong>-<strong>value</strong> pairs, written <code>{key: value, ...}</code>.\nYou use the key to look up its value, the way you use an index for a list:</p>\n<pre><code class=\"language-python\">prices = {&quot;tea&quot;: 2, &quot;cake&quot;: 4}\nprint(prices[&quot;tea&quot;])  # 2\nprices[&quot;tea&quot;] = 3     # change a value\nprices[&quot;pie&quot;] = 5     # add a new key\n</code></pre>\n<p>Assigning to a key that isn't in the dictionary yet adds the key.</p>",
     "require": [
      "ages[\"Alan\"]|ages['Alan']"
     ],
     "task": "<p>Assign Alan's age to a variable named <code>alan</code>, by looking it up in <code>ages</code>. Then change Ada's age to <code>37</code>, and add <code>\"Grace\"</code> with the age <code>85</code>.</p>",
     "hint": "<p>A lookup puts the key in square brackets after the dictionary's name. Assigning to a key changes it if it's there, and adds it if it isn't.</p>",
-    "toolbox": "<pre><code class=\"language-python\">value = ages[&quot;Ada&quot;]    # look up\nages[&quot;Ada&quot;] = 37       # change or add\n</code></pre>\n<p>Look up, change, and add values.</p>",
+    "toolbox": "<pre><code class=\"language-python\">value = ages[&quot;Ada&quot;]  # look up\nages[&quot;Ada&quot;] = 37     # change or add\n</code></pre>\n<p>Look up, change, and add values.</p>",
     "terms": [
      {
       "term": "dictionary",
@@ -3075,7 +3075,7 @@ const CHAPTERS = [
     "lesson": "<p>Each entry in a dictionary is a <strong>key-value pair</strong>.\nIn <code>prices[\"tea\"] = 2</code>, the string inside the square brackets is the key, and the value is on the right of <code>=</code>.\nSquare brackets after a dictionary's name, used in an expression, <strong>look up</strong> the value stored for a key.</p>",
     "task": "<p>Look at this program.</p>",
     "hint": "<p>Keys go inside the square brackets on the left of <code>=</code>. A lookup uses square brackets on the right side of <code>=</code>.</p>",
-    "toolbox": "<pre><code class=\"language-python\">ages[&quot;Ada&quot;] = 36     # key &quot;Ada&quot;, value 36\nage = ages[&quot;Ada&quot;]    # look up\n</code></pre>\n<p>Keys, values, and lookups.</p>",
+    "toolbox": "<pre><code class=\"language-python\">ages[&quot;Ada&quot;] = 36   # key &quot;Ada&quot;, value 36\nage = ages[&quot;Ada&quot;]  # look up\n</code></pre>\n<p>Keys, values, and lookups.</p>",
     "terms": [
      {
       "term": "key-value pair",
@@ -3496,7 +3496,7 @@ const CHAPTERS = [
     ],
     "task": "<p>What does this program print?</p>",
     "hint": "<p>Trace <code>n</code>: 43, 36, 29, and so on. <code>continue</code> skips the even ones, and <code>break</code> ends the loop at the first odd number below 10.</p>",
-    "toolbox": "<pre><code class=\"language-python\">for line in lines:\n    if line == &quot;&quot;:\n        continue    # skip to the next one\n    if line == &quot;end&quot;:\n        break       # stop the loop\n</code></pre>\n<p>Skip an iteration, or stop the loop early.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for line in lines:\n    if line == &quot;&quot;:\n        continue  # skip to the next one\n    if line == &quot;end&quot;:\n        break     # stop the loop\n</code></pre>\n<p>Skip an iteration, or stop the loop early.</p>",
     "terms": [
      {
       "term": "break statement",
@@ -3553,7 +3553,7 @@ const CHAPTERS = [
     "lesson": "<p>A <strong>set</strong> is a collection with no <strong>duplicates</strong> and no order, written in curly braces: <code>{3, 1, 2}</code>.\n<code>set(...)</code> makes a set from a list or a string, dropping the repeats, and <code>len</code> tells how many different values there are.\nTest <em>membership</em> with <code>in</code>, and add a value with <code>add</code>.</p>\n<p>Careful: <code>{}</code> does not make an empty set. An empty set is written <code>set()</code>.</p>",
     "task": "<p>After this code runs, what is the value of each expression?</p>",
     "hint": "<p>\"banana\" has only three different letters. A set keeps one copy of each value, and its values may be written in any order.</p>",
-    "toolbox": "<pre><code class=\"language-python\">letters = set(&quot;banana&quot;)   # {'b', 'a', 'n'}\nseen = set()              # empty set (not {})\nseen.add(&quot;x&quot;)\n</code></pre>\n<p>Make a set, and add to it.</p>",
+    "toolbox": "<pre><code class=\"language-python\">letters = set(&quot;banana&quot;)  # {'b', 'a', 'n'}\nseen = set()             # empty set (not {})\nseen.add(&quot;x&quot;)\n</code></pre>\n<p>Make a set, and add to it.</p>",
     "terms": [
      {
       "term": "set",
@@ -3734,7 +3734,7 @@ const CHAPTERS = [
     "lesson": "<p>A test often compares a result with an expected list, set, or dictionary.\n<code>==</code> compares two containers by their elements, and what counts depends on what each type keeps track of:</p>\n<ul>\n<li>A list or a tuple keeps its elements in order, repeats and all.</li>\n<li>A set keeps no order and no repeats.</li>\n<li>A dictionary keeps key-value pairs.</li>\n</ul>\n<p>Two different kinds of containers, such as a set and a list, are never equal, even with the same elements.</p>",
     "task": "<p>What does each expression evaluate to?</p>",
     "hint": "<p>For each pair, ask what the type keeps track of: the order, the repeats, or the pairs.</p>",
-    "toolbox": "<pre><code class=\"language-python\">[1, 2] == [2, 1]    # False: a list keeps its order\n{1, 2} == {2, 1}    # True: a set has no order\n</code></pre>\n<p>Compare containers with <code>==</code>.</p>",
+    "toolbox": "<pre><code class=\"language-python\">[1, 2] == [2, 1]  # False: a list keeps its order\n{1, 2} == {2, 1}  # True: a set has no order\n</code></pre>\n<p>Compare containers with <code>==</code>.</p>",
     "code": "",
     "items": [
      {
@@ -3783,7 +3783,7 @@ const CHAPTERS = [
     "lesson": "<p>A <strong>slice</strong> takes part of a string or a list: <code>word[start:stop:step]</code>.\nIt works just like <code>range(start, stop, step)</code>: from <code>start</code> up to, but not including, <code>stop</code>.\nLeave out <code>start</code> to begin at the beginning, and leave out <code>stop</code> to go to the end.\nA step of <code>-1</code> goes backward.</p>\n<p>Slices never raise an <code>IndexError</code>. A stop past the end just stops at the end, and a slice that selects nothing gives an empty string.</p>",
     "task": "<p>What does each expression evaluate to? Include the quotes.</p>",
     "hint": "<p>Number the letters: <code>p</code> is at index <code>0</code>, <code>y</code> at <code>1</code>, <code>t</code> at <code>2</code>, <code>h</code> at <code>3</code>, <code>o</code> at <code>4</code>, and <code>n</code> at <code>5</code>. The stop index isn't included.</p>",
-    "toolbox": "<pre><code class=\"language-python\">word[1:4]     # characters 1, 2, 3\nword[:2]      # the first two\nword[-3:]     # the last three\nword[::-1]    # backward\n</code></pre>\n<p>Slice a string or a list.</p>",
+    "toolbox": "<pre><code class=\"language-python\">word[1:4]   # characters 1, 2, 3\nword[:2]    # the first two\nword[-3:]   # the last three\nword[::-1]  # backward\n</code></pre>\n<p>Slice a string or a list.</p>",
     "terms": [
      {
       "term": "slice",
@@ -3834,7 +3834,7 @@ const CHAPTERS = [
     "lesson": "<p>Now write the indexes and slices yourself.\nRemember that the stop index isn't included, negative numbers count from the end, and a missing start or stop means \"from the beginning\" or \"to the end.\"</p>",
     "task": "<p>Fill in each blank so that the variable gets the part of <code>word</code> shown in the comment. Your answers must work for any word, not just <code>\"Dukes\"</code>.</p>",
     "hint": "<p>The first character is an index, not a slice. For the last two, start at <code>-2</code> and leave out the stop.</p>",
-    "toolbox": "<pre><code class=\"language-python\">word[0]       # first character\nword[:3]      # first three\nword[-2:]     # last two\nword[::-1]    # backward\n</code></pre>\n<p>Write indexes and slices.</p>",
+    "toolbox": "<pre><code class=\"language-python\">word[0]     # first character\nword[:3]    # first three\nword[-2:]   # last two\nword[::-1]  # backward\n</code></pre>\n<p>Write indexes and slices.</p>",
     "given": "word = \"Dukes\"",
     "starter": "",
     "input": [],
@@ -3859,7 +3859,7 @@ const CHAPTERS = [
     "lesson": "<p>There are two ways to call something in Python:</p>\n<ul>\n<li>A <em>function call</em> puts every argument in the parentheses: <code>abs(x)</code>, <code>round(price, 2)</code>.</li>\n<li>A <strong>method call</strong> names a value, then a dot, then the method: <code>text.strip()</code>. The method works on the value before the dot, and any other arguments go in the parentheses: <code>text.replace(\"a\", \"b\")</code>.</li>\n</ul>\n<p>Methods belong to a type: <code>strip</code> and <code>lower</code> are string methods, and <code>sort</code> is a list method.\nExam questions often say \"call the method\" or \"use the function,\" so it helps to know which is which.</p>",
     "task": "<p>Look at this program.</p>",
     "hint": "<p>Method calls have a dot right before the method's name. Function calls start with the function's name.</p>",
-    "toolbox": "<pre><code class=\"language-python\">len(words)         # function call\nline.split()       # method call\n</code></pre>\n<p>Function calls and method calls.</p>",
+    "toolbox": "<pre><code class=\"language-python\">len(words)    # function call\nline.split()  # method call\n</code></pre>\n<p>Function calls and method calls.</p>",
     "terms": [
      {
       "term": "method call",
@@ -3951,7 +3951,7 @@ const CHAPTERS = [
     "id": "join-strings",
     "type": "write",
     "title": "Join a list into a string",
-    "lesson": "<p><code>join</code> is the opposite of <code>split</code>: it glues a list of strings into one string.\nThe string you call <code>join</code> on goes <em>between</em> the pieces:</p>\n<pre><code class=\"language-python\">&quot;-&quot;.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])     # 'a-b-c'\n&quot;&quot;.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])      # 'abc'\n</code></pre>",
+    "lesson": "<p><code>join</code> is the opposite of <code>split</code>: it glues a list of strings into one string.\nThe string you call <code>join</code> on goes <em>between</em> the pieces:</p>\n<pre><code class=\"language-python\">&quot;-&quot;.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])  # 'a-b-c'\n&quot;&quot;.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])   # 'abc'\n</code></pre>",
     "require": [
      "join"
     ],
@@ -4000,7 +4000,7 @@ const CHAPTERS = [
     "lesson": "<p>Strings are <a class=\"level-link\" href=\"#/level/tuple-immutable\" title=\"Chapter 6: Tuples can&#x27;t change\"><em>immutable</em>, like tuples</a>: no method can change a string.\nMethods like <code>upper()</code> and <code>strip()</code> <em>return a new string</em>, and the original stays as it was.\nSo a statement like <code>line.strip()</code> by itself does nothing useful; you have to assign the result: <code>line = line.strip()</code>.</p>\n<p>The same goes for a function that is given a string: it can't change the caller's string, so it must return a new one.</p>",
     "task": "<p>After this code runs, what is the value of each expression?</p>",
     "hint": "<p><code>tidy</code> only changes its own local <code>text</code>. <code>tidied</code> returns the new string, and <code>clean</code> keeps it. No line changes <code>name</code> itself.</p>",
-    "toolbox": "<pre><code class=\"language-python\">line = line.strip()    # keep the new string\n</code></pre>\n<p>String methods return a new string.</p>",
+    "toolbox": "<pre><code class=\"language-python\">line = line.strip()  # keep the new string\n</code></pre>\n<p>String methods return a new string.</p>",
     "code": "def tidy(text: str) -> None:\n    text = text.strip()\n\n\ndef tidied(text: str) -> str:\n    return text.strip()\n\n\nname = \"  ada  \"\ntidy(name)\nclean = tidied(name)\nname.upper()",
     "items": [
      {
@@ -4025,7 +4025,7 @@ const CHAPTERS = [
     "lesson": "<p>Unlike a string, a list is <em>mutable</em>: methods like <code>append</code> change it <a class=\"level-link\" href=\"#/level/in-place-or-new\" title=\"Chapter 8: In place or new list?\">in place</a>.\nThat matters when a list is passed to a function.\nThe parameter refers to the <em>same list</em> as the argument, so <code>append</code> inside the function changes the caller's list.\nBut assigning a new list to the parameter only changes what the local name refers to; the caller's list is untouched.\nTwo names for one list are called <strong>aliases</strong>.</p>",
     "task": "<p>After this code runs, what is the value of each expression?</p>",
     "hint": "<p><code>add_cheer</code> changes the list in place. <code>reset</code> only makes its local <code>items</code> refer to a new list. <code>same</code> is another name for <code>cheers</code>.</p>",
-    "toolbox": "<pre><code class=\"language-python\">def add_cheer(items: list[str]) -&gt; None:\n    items.append(&quot;hooray&quot;)    # changes the caller's list\n</code></pre>\n<p>A function can change a list passed to it.</p>",
+    "toolbox": "<pre><code class=\"language-python\">def add_cheer(items: list[str]) -&gt; None:\n    items.append(&quot;hooray&quot;)  # changes the caller's list\n</code></pre>\n<p>A function can change a list passed to it.</p>",
     "terms": [
      {
       "term": "alias",
@@ -4097,7 +4097,7 @@ const CHAPTERS = [
     "id": "read-file",
     "type": "write",
     "title": "Read a file",
-    "lesson": "<p>To read a text file, open it in a <code>with</code> statement.\nA for loop over the file object gives you one <em>line</em> at a time, as a string that ends with a newline <code>\"\\n\"</code>:</p>\n<pre><code class=\"language-python\">with open(&quot;scores.txt&quot;) as file:\n    for line in file:\n        print(repr(line))    # 'Ada,95\\n'\n</code></pre>",
+    "lesson": "<p>To read a text file, open it in a <code>with</code> statement.\nA for loop over the file object gives you one <em>line</em> at a time, as a string that ends with a newline <code>\"\\n\"</code>:</p>\n<pre><code class=\"language-python\">with open(&quot;scores.txt&quot;) as file:\n    for line in file:\n        print(repr(line))  # 'Ada,95\\n'\n</code></pre>",
     "require": [
      "with",
      "open",
@@ -4182,7 +4182,7 @@ const CHAPTERS = [
     "id": "append-file",
     "type": "predict",
     "title": "Append to a file",
-    "lesson": "<p>Opening a file in write mode <code>\"w\"</code> erases whatever was in it.\nOpening it in <em>append mode</em> <code>\"a\"</code> keeps what is there and adds to the end.\nAppend mode is how a program adds to a log, or saves results from several runs.</p>\n<p>To check what a file holds, you don't always need its lines one at a time.\n<code>file.read()</code> returns the whole file as one string, newlines and all, which is handy for counting its characters or searching all of it at once:</p>\n<pre><code class=\"language-python\">with open(&quot;notes.txt&quot;) as file:\n    text = file.read()\nprint(len(text))         # how many characters\nprint(&quot;todo&quot; in text)    # whether &quot;todo&quot; appears anywhere\n</code></pre>\n<p>And since <a class=\"level-link\" href=\"#/level/char-tests\" title=\"Chapter 11: Testing characters\"><code>split()</code></a> splits at newlines as well as spaces, <code>text.split()</code> gives the words of the whole file.</p>",
+    "lesson": "<p>Opening a file in write mode <code>\"w\"</code> erases whatever was in it.\nOpening it in <em>append mode</em> <code>\"a\"</code> keeps what is there and adds to the end.\nAppend mode is how a program adds to a log, or saves results from several runs.</p>\n<p>To check what a file holds, you don't always need its lines one at a time.\n<code>file.read()</code> returns the whole file as one string, newlines and all, which is handy for counting its characters or searching all of it at once:</p>\n<pre><code class=\"language-python\">with open(&quot;notes.txt&quot;) as file:\n    text = file.read()\nprint(len(text))       # how many characters\nprint(&quot;todo&quot; in text)  # whether &quot;todo&quot; appears anywhere\n</code></pre>\n<p>And since <a class=\"level-link\" href=\"#/level/char-tests\" title=\"Chapter 11: Testing characters\"><code>split()</code></a> splits at newlines as well as spaces, <code>text.split()</code> gives the words of the whole file.</p>",
     "task": "<p>What does this program print?</p>",
     "hint": "<p>The second <code>\"w\"</code> erases the file before it writes.</p>",
     "toolbox": "<pre><code class=\"language-python\">with open(&quot;log.txt&quot;, &quot;a&quot;) as file:\n    file.write(&quot;more\\n&quot;)\n</code></pre>\n<p>Add to the end of a file.</p>",
@@ -4392,7 +4392,7 @@ const CHAPTERS = [
     "lesson": "<p>Some useful <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/builtins/stdtypes.html#dict\">dictionary methods</a>:</p>\n<table>\n<thead>\n<tr>\n<th>Method</th>\n<th>Does</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>d.get(key)</code></td>\n<td>the value for <code>key</code>, or <code>None</code> if it is missing (no <code>KeyError</code>)</td>\n</tr>\n<tr>\n<td><code>d.get(key, default)</code></td>\n<td>the value for <code>key</code>, or <code>default</code> if it is missing</td>\n</tr>\n<tr>\n<td><code>d.pop(key)</code></td>\n<td>removes <code>key</code> and returns its value</td>\n</tr>\n<tr>\n<td><code>d.keys()</code>, <code>d.values()</code>, <code>d.items()</code></td>\n<td>views of the keys, values, and pairs</td>\n</tr>\n</tbody>\n</table>\n<p>Functions like <code>sum</code>, <code>max</code>, <code>len</code>, and <code>sorted</code> work on those views, too.\nOn the dictionary itself, they work on its keys, since looping over a dictionary gives its keys.\nSo <code>sorted(d)</code> returns a <em>list</em> of the keys in order, not a sorted dictionary.</p>",
     "task": "<p>What does each expression evaluate to? The expressions are evaluated in order, so <code>pop</code> changes <code>prices</code> for the expressions after it.</p>",
     "hint": "<p><code>get</code> returns <code>None</code> for a missing key, unless you give it a default. <code>sorted</code> on a dictionary sorts its keys.</p>",
-    "toolbox": "<pre><code class=\"language-python\">d.get(key, 0)         # no KeyError\ntotal = sum(d.values())\nd.pop(key)\n</code></pre>\n<p>Dictionary methods.</p>",
+    "toolbox": "<pre><code class=\"language-python\">d.get(key, 0)  # no KeyError\ntotal = sum(d.values())\nd.pop(key)\n</code></pre>\n<p>Dictionary methods.</p>",
     "code": "prices = {\"tea\": 3, \"cake\": 5, \"pie\": 4}",
     "items": [
      {
@@ -4652,7 +4652,7 @@ const CHAPTERS = [
     "id": "comprehension-map",
     "type": "write",
     "title": "Transform every element",
-    "lesson": "<p>Without an <code>if</code>, a comprehension <strong>transforms</strong> every element: it computes a new value from each element, so the new list is as long as the old one:</p>\n<pre><code class=\"language-python\">[w.upper() for w in [&quot;hi&quot;, &quot;yo&quot;]]    # ['HI', 'YO']\n</code></pre>",
+    "lesson": "<p>Without an <code>if</code>, a comprehension <strong>transforms</strong> every element: it computes a new value from each element, so the new list is as long as the old one:</p>\n<pre><code class=\"language-python\">[w.upper() for w in [&quot;hi&quot;, &quot;yo&quot;]]  # ['HI', 'YO']\n</code></pre>",
     "require": [
      "for"
     ],
@@ -4683,7 +4683,7 @@ const CHAPTERS = [
     "id": "set-comprehension",
     "type": "write",
     "title": "A set comprehension",
-    "lesson": "<p>A set comprehension looks like a list comprehension, but in curly braces.\nLike any set, it keeps one copy of each value, in no particular order:</p>\n<pre><code class=\"language-python\">{len(w) for w in [&quot;to&quot;, &quot;be&quot;, &quot;or&quot;, &quot;not&quot;]}    # {2, 3}\n</code></pre>\n<p>Use one when you want the different values that an expression gives, such as all the word lengths that appear.</p>",
+    "lesson": "<p>A set comprehension looks like a list comprehension, but in curly braces.\nLike any set, it keeps one copy of each value, in no particular order:</p>\n<pre><code class=\"language-python\">{len(w) for w in [&quot;to&quot;, &quot;be&quot;, &quot;or&quot;, &quot;not&quot;]}  # {2, 3}\n</code></pre>\n<p>Use one when you want the different values that an expression gives, such as all the word lengths that appear.</p>",
     "require": [
      "for"
     ],
@@ -4704,7 +4704,7 @@ const CHAPTERS = [
     "id": "dict-comprehension",
     "type": "fill",
     "title": "A dictionary comprehension",
-    "lesson": "<p>A dictionary comprehension is in curly braces, like a set comprehension, but in front of the <code>for</code> it has a key and a value, separated by a colon:</p>\n<pre><code class=\"language-python\">{n: n * n for n in [1, 2, 3]}    # {1: 1, 2: 4, 3: 9}\n</code></pre>\n<p>Each element makes one key-value pair. If two elements make the same key, the last one wins.</p>",
+    "lesson": "<p>A dictionary comprehension is in curly braces, like a set comprehension, but in front of the <code>for</code> it has a key and a value, separated by a colon:</p>\n<pre><code class=\"language-python\">{n: n * n for n in [1, 2, 3]}  # {1: 1, 2: 4, 3: 9}\n</code></pre>\n<p>Each element makes one key-value pair. If two elements make the same key, the last one wins.</p>",
     "task": "<p>Fill in the blanks so that the dictionary comprehension makes <code>sizes</code> map each word in <code>words</code> to its length.</p>",
     "hint": "<p>The key goes before the colon, and the value after it. What is the key, and what is the value?</p>",
     "toolbox": "<pre><code class=\"language-python\">sizes = {w: len(w) for w in words}\n</code></pre>\n<p>Build a dictionary in one line.</p>",
@@ -4850,7 +4850,7 @@ const CHAPTERS = [
     "lesson": "<p>To compare each element with every other one, use nested loops over the indexes.\nStarting the inner loop at <code>i + 1</code> visits each pair only once, and never pairs an element with itself.</p>",
     "task": "<p>What does this program print?</p>",
     "hint": "<p>When <code>i</code> is <code>0</code>, <code>j</code> goes from <code>1</code> to the end. When <code>i</code> is <code>1</code>, <code>j</code> starts at <code>2</code>. When <code>i</code> is the last index, the inner loop doesn't run.</p>",
-    "toolbox": "<pre><code class=\"language-python\">for i in range(len(items)):\n    for j in range(i + 1, len(items)):\n        ...    # items[i] and items[j]\n</code></pre>\n<p>Visit every pair once.</p>",
+    "toolbox": "<pre><code class=\"language-python\">for i in range(len(items)):\n    for j in range(i + 1, len(items)):\n        ...  # items[i] and items[j]\n</code></pre>\n<p>Visit every pair once.</p>",
     "code": "names = [\"Ada\", \"Bo\", \"Cy\", \"Di\"]\nfor i in range(len(names)):\n    for j in range(i + 1, len(names)):\n        print(names[i], names[j])",
     "output": "Ada Bo\nAda Cy\nAda Di\nBo Cy\nBo Di\nCy Di",
     "difficulty": 1
@@ -5038,13 +5038,13 @@ const CHAPTERS = [
     "id": "csv-records",
     "type": "write",
     "title": "Read a CSV file",
-    "lesson": "<p>A <strong>CSV</strong> file (\"comma-separated values\") holds a table in a text format: the first line, the <strong>header</strong>, names the columns, and each line after it is one row.\nReading it into a list of dictionaries, one per row, gives you records you can work with.</p>\n<p>Splitting each line at its commas works until a field has a comma in it, which CSV puts in quotes: <code>Ada,\"London, UK\",95</code>.\nPython's <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/library/csv.html\"><code>csv</code> module</a> handles that for you: <code>csv.reader(file)</code> gives each row as a list of fields, without the quotes.\nAnd <code>next(rows)</code> takes the first row off the front, so the loop gets only the data:</p>\n<pre><code class=\"language-python\">import csv\n\nwith open(&quot;cities.csv&quot;) as file:\n    rows = csv.reader(file)\n    next(rows)    # skip the header\n    for row in rows:\n        print(row[0], &quot;is in&quot;, row[1])\n</code></pre>",
+    "lesson": "<p>A <strong>CSV</strong> file (\"comma-separated values\") holds a table in a text format: the first line, the <strong>header</strong>, names the columns, and each line after it is one row.\nReading it into a list of dictionaries, one per row, gives you records you can work with.</p>\n<p>Splitting each line at its commas works until a field has a comma in it, which CSV puts in quotes: <code>Ada,\"London, UK\",95</code>.\nPython's <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/library/csv.html\"><code>csv</code> module</a> handles that for you: <code>csv.reader(file)</code> gives each row as a list of fields, without the quotes.\nAnd <code>next(rows)</code> takes the first row off the front, so the loop gets only the data:</p>\n<pre><code class=\"language-python\">import csv\n\nwith open(&quot;cities.csv&quot;) as file:\n    rows = csv.reader(file)\n    next(rows)  # skip the header\n    for row in rows:\n        print(row[0], &quot;is in&quot;, row[1])\n</code></pre>",
     "require": [
      "open"
     ],
     "task": "<p>Write a function named <code>read_scores</code> that takes the name of a CSV file with the columns <code>name</code> and <code>score</code>, and returns a list of records like <code>{\"name\": \"Ada\", \"score\": 95}</code>, with the score as an <code>int</code>. Skip the header. Use the <code>csv</code> module (or split the lines yourself).</p>",
     "hint": "<p>Make a <code>csv.reader</code> for the file, and skip the header with <code>next</code> before the loop. For each row, append a dictionary, converting the score with <code>int</code>.</p>",
-    "toolbox": "<pre><code class=\"language-python\">rows = csv.reader(file)\nnext(rows)    # skip the header\nfor row in rows:\n    records.append({&quot;name&quot;: row[0], &quot;score&quot;: int(row[1])})\n</code></pre>\n<p>Read a CSV file into records.</p>",
+    "toolbox": "<pre><code class=\"language-python\">rows = csv.reader(file)\nnext(rows)  # skip the header\nfor row in rows:\n    records.append({&quot;name&quot;: row[0], &quot;score&quot;: int(row[1])})\n</code></pre>\n<p>Read a CSV file into records.</p>",
     "terms": [
      {
       "term": "CSV",
@@ -5105,7 +5105,7 @@ const CHAPTERS = [
     "lesson": "<p>These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.</p>",
     "task": "<p>Look at this module.</p>",
     "hint": "<p>A parameter is in a definition, and an argument is in a call (including a call to <code>print</code>). A method call has a dot before its name. <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/reference/lexical_analysis.html#keywords\">Keywords</a> are the words that Python reserves, such as <code>if</code>.</p>",
-    "toolbox": "<pre><code class=\"language-python\">def area(width: int) -&gt; int:    # def is a keyword; width is a parameter\n    &quot;&quot;&quot;Docstring.&quot;&quot;&quot;\n    return width * 2            # return is a keyword\n</code></pre>\n<p>Name the parts of a module.</p>",
+    "toolbox": "<pre><code class=\"language-python\">def area(width: int) -&gt; int:  # def is a keyword; width is a parameter\n    &quot;&quot;&quot;Docstring.&quot;&quot;&quot;\n    return width * 2          # return is a keyword\n</code></pre>\n<p>Name the parts of a module.</p>",
     "code": "{{\"\"\"Compute shipping costs.\"\"\"|1}}\n\n\n{{def|5}} {{ship_cost|0}}({{weight|2}}: float) -> float:\n    {{\"\"\"Return the cost to ship a package.\"\"\"|1}}\n    {{if|5}} {{weight|0}} <= {{1|0}}:\n        {{return|5}} 5.0\n    {{return|5}} 5.0 + {{weight|0}} * 0.5\n\n\n{{cost|0}} = {{ship_cost|0}}({{3|3}})\n{{label|0}} = {{\"total\".upper()|4}}\n{{print|0}}({{label|3}}, {{cost|3}})",
     "steps": [
      "<p>Click every <em>docstring</em>.</p>",
@@ -5123,7 +5123,7 @@ const CHAPTERS = [
     "lesson": "<p>These last levels have no lesson. Each is a short exam-style problem, and choosing the right tools from your toolbox is part of the problem.</p>",
     "task": "<p>What does each expression evaluate to? If it causes an error, enter the name of the error.</p>",
     "hint": "<p>Find each value's type first. Indexes go up to <code>len - 1</code>, <code>in</code> checks a dictionary's keys, and a set has no indexes.</p>",
-    "toolbox": "<pre><code class=\"language-python\">ratings[len(ratings) - 1]    # the last index\n&quot;blue&quot; in teams              # checks the keys\n</code></pre>\n<p>Know what each type allows.</p>",
+    "toolbox": "<pre><code class=\"language-python\">ratings[len(ratings) - 1]  # the last index\n&quot;blue&quot; in teams            # checks the keys\n</code></pre>\n<p>Know what each type allows.</p>",
     "code": "ratings = [4, 5, 3]\nteams = {\"red\": 3, \"blue\": 5}\nseen = {\"Ada\", \"Bo\"}",
     "items": [
      {

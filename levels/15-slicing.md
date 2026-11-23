@@ -42,10 +42,10 @@ Number the letters: `p` is at index `0`, `y` at `1`, `t` at `2`, `h` at `3`, `o`
 
 ### Toolbox
 ```python
-word[1:4]     # characters 1, 2, 3
-word[:2]      # the first two
-word[-3:]     # the last three
-word[::-1]    # backward
+word[1:4]   # characters 1, 2, 3
+word[:2]    # the first two
+word[-3:]   # the last three
+word[::-1]  # backward
 ```
 Slice a string or a list.
 
@@ -106,10 +106,10 @@ The first character is an index, not a slice. For the last two, start at `-2` an
 
 ### Toolbox
 ```python
-word[0]       # first character
-word[:3]      # first three
-word[-2:]     # last two
-word[::-1]    # backward
+word[0]     # first character
+word[:3]    # first three
+word[-2:]   # last two
+word[::-1]  # backward
 ```
 Write indexes and slices.
 
@@ -150,8 +150,8 @@ Method calls have a dot right before the method's name. Function calls start wit
 
 ### Toolbox
 ```python
-len(words)         # function call
-line.split()       # method call
+len(words)    # function call
+line.split()  # method call
 ```
 Function calls and method calls.
 
@@ -267,8 +267,8 @@ require: join
 The string you call `join` on goes *between* the pieces:
 
 ```python
-"-".join(["a", "b", "c"])     # 'a-b-c'
-"".join(["a", "b", "c"])      # 'abc'
+"-".join(["a", "b", "c"])  # 'a-b-c'
+"".join(["a", "b", "c"])   # 'abc'
 ```
 
 ### Task
@@ -399,7 +399,7 @@ len(name)
 
 ### Toolbox
 ```python
-line = line.strip()    # keep the new string
+line = line.strip()  # keep the new string
 ```
 String methods return a new string.
 
@@ -445,7 +445,7 @@ len(same)
 ### Toolbox
 ```python
 def add_cheer(items: list[str]) -> None:
-    items.append("hooray")    # changes the caller's list
+    items.append("hooray")  # changes the caller's list
 ```
 A function can change a list passed to it.
 

@@ -171,7 +171,7 @@ prices
 
 ### Toolbox
 ```python
-d.get(key, 0)         # no KeyError
+d.get(key, 0)  # no KeyError
 total = sum(d.values())
 d.pop(key)
 ```

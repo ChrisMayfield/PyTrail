@@ -357,3 +357,55 @@ def test_changelog(tmp_path):
     wrong.write_text("# Changelog\n\n## [1.0.0] - 2026-10-31\n\n## [1.1.0] - 2026-11-01\n", encoding="utf-8")
     with pytest.raises(SystemExit, match="newest to oldest"):
         build.read_changelog(str(wrong))
+
+
+def python_blocks():
+    # Every python block in the levels' Markdown, as (level id, section, code), but not the Code of a
+    # Fill or Click level, whose blanks and marks are drawn wider than they are typed
+    for name in sorted(os.listdir(os.path.join(HERE, "levels"))):
+        if not name.endswith(".md"):
+            continue
+        with open(os.path.join(HERE, "levels", name), encoding="utf-8") as file:
+            text = file.read()
+        for part in re.split(r"(?m)^(?=## )", text)[1:]:
+            level_id = re.search(r"(?m)^id: (\S+)", part).group(1)
+            kind = re.search(r"(?m)^type: (\w+)", part).group(1)
+            section = "lesson"
+            for line_section, code in re.findall(r"(?ms)^### (\w+)$|^```python\n(.*?)^```", part):
+                if line_section:
+                    section = line_section
+                elif not (section == "Code" and kind in ("fill", "click")):
+                    yield level_id, section, code
+
+
+def end_comments(code):
+    # The end-of-line comments in code, as {line number: (length of the code before, column)}
+    found = {}
+    for i, line in enumerate(code.split("\n")):
+        match = re.match(r"(\s*[^\s#].*?)\s+# ", line)
+        if match and strip_code(line) != line and match.group(1).count('"') % 2 == 0 \
+                and match.group(1).count("'") % 2 == 0:
+            found[i] = (len(match.group(1)), match.end() - 2)
+    return found
+
+
+@pytest.mark.parametrize("level_id, section, code", list(python_blocks()))
+def test_comment_spacing(level_id, section, code):
+    # Two spaces before a comment, or, for lines aligned with each other (lines in a row, or lines that
+    # share a column), two spaces after the longest of them
+    found = end_comments(code)
+    for i, (length, column) in found.items():
+        assert i + 1 not in found or found[i + 1][1] == column, \
+            f"{level_id} ({section}): line {i + 2} doesn't line up its comment with the line above"
+        group = [n for n, c in found.values() if c == column]
+        assert column == max(group) + 2, \
+            f"{level_id} ({section}): the comment on line {i + 1} should be two spaces after the longest line"
+
+
+def test_end_comments_are_found():
+    assert end_comments('x = 1  # one\ny = "a # b"\nz = 22   # two') == {0: (5, 7), 2: (6, 9)}
+
+
+def test_toolboxes_have_single_blank_lines():
+    for level in LEVELS:
+        assert "\n\n\n" not in level["toolbox"], f"{level['id']}: a double blank line in the toolbox"

@@ -49,10 +49,10 @@ Parameters appear only on the `def` line. Arguments appear only where the functi
 
 ### Toolbox
 ```python
-def area(width, height):     # parameters
-    return width * height    # return value
+def area(width, height):   # parameters
+    return width * height  # return value
 
-room = area(12, 10)          # arguments
+room = area(12, 10)        # arguments
 ```
 Parameters in the definition, arguments in the call.
 
@@ -159,7 +159,7 @@ twice("ab") + "!"
 ### Toolbox
 ```python
 def twice(word):
-    return word * 2    # not print
+    return word * 2  # not print
 ```
 Return a value so the caller can use it.
 
@@ -202,7 +202,6 @@ Nothing happens until the last line calls `main`. Each call to `greet` prints on
 ```python
 def main():
     ...
-
 
 main()
 ```
@@ -304,7 +303,7 @@ The `count` inside `reset` is local. Assigning to it doesn't touch the global `c
 ### Toolbox
 ```python
 def reset():
-    count = 0      # local: a new variable
+    count = 0  # local: a new variable
 ```
 Variables assigned in a function are local.
 

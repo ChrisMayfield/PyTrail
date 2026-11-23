@@ -16,8 +16,8 @@ The built-in function `input()` waits for the user to type a line, and then *ret
 To do arithmetic with the input, convert the string with `int()` or `float()`:
 
 ```python
-text = input("How tall are you? ")   # "1.8" (a str)
-height = float(text)                 # 1.8 (a float)
+text = input("How tall are you? ")  # "1.8" (a str)
+height = float(text)                # 1.8 (a float)
 ```
 
 `input` and `int` are **function calls**.
@@ -67,7 +67,7 @@ Inside it, any expression in curly braces, called a **placeholder**, is replaced
 
 ```python
 city = "Harrisonburg"
-print(f"Welcome to {city}!")   # Welcome to Harrisonburg!
+print(f"Welcome to {city}!")  # Welcome to Harrisonburg!
 ```
 
 An f-string is usually easier to read than gluing strings together with `+`, and it works for numbers too, without converting them to strings first.
@@ -118,7 +118,7 @@ type: predict
 Two **keyword arguments** change this behavior: `sep` sets what goes between the values, and `end` sets what goes at the end instead of a newline.
 
 ```python
-print("a", "b", sep="-")   # a-b
+print("a", "b", sep="-")  # a-b
 print("no newline", end="")
 ```
 
@@ -141,9 +141,9 @@ print("a" + "b", "c")
 
 ### Toolbox
 ```python
-print(a, b)              # a b
-print(a, b, sep=", ")    # a, b
-print(a, end="")         # no newline
+print(a, b)            # a b
+print(a, b, sep=", ")  # a, b
+print(a, end="")       # no newline
 ```
 Control how print separates and ends.
 
@@ -183,8 +183,8 @@ A backslash and the character after it are one character. `\\` is how you write 
 
 ### Toolbox
 ```python
-print("Line 1\nLine 2")    # \n starts a new line
-print("Say \"cheese\"")    # \" is a quote inside the string
+print("Line 1\nLine 2")  # \n starts a new line
+print("Say \"cheese\"")  # \" is a quote inside the string
 ```
 Write special characters in a string.
 
@@ -203,7 +203,7 @@ In a placeholder, a colon starts a **format specifier**, which controls how the 
 
 ```python
 pi = 3.14159
-print(f"Pi is about {pi:.2f}")   # Pi is about 3.14
+print(f"Pi is about {pi:.2f}")  # Pi is about 3.14
 ```
 
 ### Task
@@ -292,10 +292,10 @@ The number after the dot is how many digits come after the decimal point. A `0` 
 
 ### Toolbox
 ```python
-f"{x:.1f}"      # 3.1
-f"{n:,}"        # 1,234,567
-f"{day:03d}"    # 007
-f"{x:>6.2f}"    # '  3.14'
+f"{x:.1f}"    # 3.1
+f"{n:,}"      # 1,234,567
+f"{day:03d}"  # 007
+f"{x:>6.2f}"  # '  3.14'
 ```
 Format numbers in an f-string.
 

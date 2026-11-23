@@ -163,7 +163,7 @@ forbid: append
 Without an `if`, a comprehension **transforms** every element: it computes a new value from each element, so the new list is as long as the old one:
 
 ```python
-[w.upper() for w in ["hi", "yo"]]    # ['HI', 'YO']
+[w.upper() for w in ["hi", "yo"]]  # ['HI', 'YO']
 ```
 
 ### Task
@@ -213,7 +213,7 @@ A set comprehension looks like a list comprehension, but in curly braces.
 Like any set, it keeps one copy of each value, in no particular order:
 
 ```python
-{len(w) for w in ["to", "be", "or", "not"]}    # {2, 3}
+{len(w) for w in ["to", "be", "or", "not"]}  # {2, 3}
 ```
 
 Use one when you want the different values that an expression gives, such as all the word lengths that appear.
@@ -252,7 +252,7 @@ type: fill
 A dictionary comprehension is in curly braces, like a set comprehension, but in front of the `for` it has a key and a value, separated by a colon:
 
 ```python
-{n: n * n for n in [1, 2, 3]}    # {1: 1, 2: 4, 3: 9}
+{n: n * n for n in [1, 2, 3]}  # {1: 1, 2: 4, 3: 9}
 ```
 
 Each element makes one key-value pair. If two elements make the same key, the last one wins.

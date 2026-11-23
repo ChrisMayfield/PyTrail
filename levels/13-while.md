@@ -493,9 +493,9 @@ Trace `n`: 43, 36, 29, and so on. `continue` skips the even ones, and `break` en
 ```python
 for line in lines:
     if line == "":
-        continue    # skip to the next one
+        continue  # skip to the next one
     if line == "end":
-        break       # stop the loop
+        break     # stop the loop
 ```
 Skip an iteration, or stop the loop early.
 

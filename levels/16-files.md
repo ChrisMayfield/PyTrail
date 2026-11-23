@@ -73,7 +73,7 @@ A for loop over the file object gives you one *line* at a time, as a string that
 ```python
 with open("scores.txt") as file:
     for line in file:
-        print(repr(line))    # 'Ada,95\n'
+        print(repr(line))  # 'Ada,95\n'
 ```
 
 ### Task
@@ -228,8 +228,8 @@ To check what a file holds, you don't always need its lines one at a time.
 ```python
 with open("notes.txt") as file:
     text = file.read()
-print(len(text))         # how many characters
-print("todo" in text)    # whether "todo" appears anywhere
+print(len(text))       # how many characters
+print("todo" in text)  # whether "todo" appears anywhere
 ```
 
 And since [`split()`](level:char-tests) splits at newlines as well as spaces, `text.split()` gives the words of the whole file.

@@ -40,9 +40,9 @@ What does each expression evaluate to?
 
 ### Toolbox
 ```python
-x == y            # equal (not =)
-x != y            # not equal
-"Zoo" < "apple"   # uppercase before lowercase
+x == y           # equal (not =)
+x != y           # not equal
+"Zoo" < "apple"  # uppercase before lowercase
 ```
 Compare numbers and strings.
 
@@ -92,9 +92,9 @@ False and 1 / 0
 
 ### Toolbox
 ```python
-a and b     # both
-a or b      # at least one
-not a       # the opposite
+a and b  # both
+a or b   # at least one
+not a    # the opposite
 ```
 Combine conditions.
 
@@ -396,8 +396,8 @@ Translate each phrase on its own. To flip a condition with `or`, flip each part 
 
 ### Toolbox
 ```python
-age < 13 or age >= 65    # "under 13, or 65 and older"
-not (a and b)            # same as: not a or not b
+age < 13 or age >= 65  # "under 13, or 65 and older"
+not (a and b)          # same as: not a or not b
 ```
 Turn words into a condition.
 
@@ -505,7 +505,7 @@ Only zeros and empty values are falsy. A string with a space in it isn't empty, 
 
 ### Toolbox
 ```python
-if name:          # not empty
+if name:  # not empty
     ...
 ```
 Falsy: `False`, `0`, `0.0`, `""`, and anything else empty.
@@ -586,7 +586,7 @@ For the grades, each if statement is checked on its own. For the tickets, which 
 
 ### Toolbox
 ```python
-if x == 1 or x == 2:    # full condition on each side
-if not done:            # not: done == False
+if x == 1 or x == 2:  # full condition on each side
+if not done:          # not: done == False
 ```
 Write a complete condition on each side of `or`, and test a Boolean variable directly.

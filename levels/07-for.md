@@ -42,9 +42,9 @@ The list has 4 elements, so the indexes go from `0` to `3`. `not` flips whether 
 
 ### Toolbox
 ```python
-nums[0]          # first element
-nums[-1]         # last element
-len(nums)        # number of elements
+nums[0]    # first element
+nums[-1]   # last element
+len(nums)  # number of elements
 ```
 Index into a list.
 
@@ -260,9 +260,9 @@ A negative step counts down.
 A range is mostly used to control a for loop, but you can see its numbers by turning it into a list:
 
 ```python
-list(range(3, 8))        # [3, 4, 5, 6, 7]
-list(range(3, 8, 2))     # [3, 5, 7]
-list(range(8, 3, -2))    # [8, 6, 4]
+list(range(3, 8))      # [3, 4, 5, 6, 7]
+list(range(3, 8, 2))   # [3, 5, 7]
+list(range(8, 3, -2))  # [8, 6, 4]
 ```
 
 `len(range(...))` is how many times a loop over that range will run.
@@ -284,9 +284,9 @@ The stop value is never included. With a step of 3, add 3 each time until you re
 
 ### Toolbox
 ```python
-range(5)            # 0, 1, 2, 3, 4
-range(2, 6)         # 2, 3, 4, 5
-range(10, 0, -2)    # 10, 8, 6, 4, 2
+range(5)          # 0, 1, 2, 3, 4
+range(2, 6)       # 2, 3, 4, 5
+range(10, 0, -2)  # 10, 8, 6, 4, 2
 ```
 Count with a range.
 
@@ -306,7 +306,7 @@ To choose the arguments of `range`, start from the values you want the loop to p
 For example, to produce 5, 10, 15, and 20, start at `5`, stop at `25` (one step past `20`), and step by `5`:
 
 ```python
-range(5, 25, 5)    # 5, 10, 15, 20
+range(5, 25, 5)  # 5, 10, 15, 20
 ```
 
 ### Task
@@ -348,7 +348,7 @@ The first loop counts up by 3. In the second loop, the values of `n` are half of
 
 ### Toolbox
 ```python
-range(20, 0, -5)    # 20, 15, 10, 5
+range(20, 0, -5)  # 20, 15, 10, 5
 ```
 Choose a range from the values you want.
 
@@ -387,9 +387,9 @@ list(enumerate("hi", 1))
 
 ### Toolbox
 ```python
-for i, x in enumerate(items):        # 0, 1, 2, ...
+for i, x in enumerate(items):     # 0, 1, 2, ...
     ...
-for n, x in enumerate(items, 1):     # 1, 2, 3, ...
+for n, x in enumerate(items, 1):  # 1, 2, 3, ...
     ...
 ```
 Number the elements with enumerate.
@@ -414,7 +414,7 @@ When a loop works with two lists at once, or changes the elements of a list, it 
 Then loop over `range(len(...))`, which produces every index of the list, and use each index to get an element:
 
 ```python
-for i in range(len(nums)):    # i is 0, 1, 2, ...
+for i in range(len(nums)):  # i is 0, 1, 2, ...
     ...
 ```
 

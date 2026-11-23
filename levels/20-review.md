@@ -52,9 +52,9 @@ A parameter is in a definition, and an argument is in a call (including a call t
 
 ### Toolbox
 ```python
-def area(width: int) -> int:    # def is a keyword; width is a parameter
+def area(width: int) -> int:  # def is a keyword; width is a parameter
     """Docstring."""
-    return width * 2            # return is a keyword
+    return width * 2          # return is a keyword
 ```
 Name the parts of a module.
 
@@ -91,8 +91,8 @@ Find each value's type first. Indexes go up to `len - 1`, `in` checks a dictiona
 
 ### Toolbox
 ```python
-ratings[len(ratings) - 1]    # the last index
-"blue" in teams              # checks the keys
+ratings[len(ratings) - 1]  # the last index
+"blue" in teams            # checks the keys
 ```
 Know what each type allows.
 

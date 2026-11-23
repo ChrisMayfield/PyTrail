@@ -105,7 +105,7 @@ When `i` is `0`, `j` goes from `1` to the end. When `i` is `1`, `j` starts at `2
 ```python
 for i in range(len(items)):
     for j in range(i + 1, len(items)):
-        ...    # items[i] and items[j]
+        ...  # items[i] and items[j]
 ```
 Visit every pair once.
 
@@ -405,7 +405,7 @@ import csv
 
 with open("cities.csv") as file:
     rows = csv.reader(file)
-    next(rows)    # skip the header
+    next(rows)  # skip the header
     for row in rows:
         print(row[0], "is in", row[1])
 ```
@@ -456,7 +456,7 @@ Make a `csv.reader` for the file, and skip the header with `next` before the loo
 ### Toolbox
 ```python
 rows = csv.reader(file)
-next(rows)    # skip the header
+next(rows)  # skip the header
 for row in rows:
     records.append({"name": row[0], "score": int(row[1])})
 ```

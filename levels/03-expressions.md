@@ -42,10 +42,10 @@ Only `/` and operands of type `float` produce a `float`; otherwise the result is
 
 ### Toolbox
 ```python
-7 / 2    # 3.5
-7 // 2   # 3
-7 % 2    # 1
-7 ** 2   # 49
+7 / 2   # 3.5
+7 // 2  # 3
+7 % 2   # 1
+7 ** 2  # 49
 ```
 Division, floor division, remainder, and exponent.
 
@@ -90,7 +90,7 @@ In `-2 ** 2`, the exponent comes before the negation. `//` and `%` have the same
 
 ### Toolbox
 ```python
-(a + b) / 2     # average: parentheses first
+(a + b) / 2  # average: parentheses first
 ```
 Use parentheses to control the order.
 
@@ -107,8 +107,8 @@ Floor division and remainder work as a pair.
 
 ```python
 eggs = 27
-cartons = eggs // 12   # 2 full cartons
-extra = eggs % 12      # 3 eggs left over
+cartons = eggs // 12  # 2 full cartons
+extra = eggs % 12     # 3 eggs left over
 ```
 
 ### Task
@@ -199,9 +199,9 @@ The first character is at index `0`, not `1`. And `"3"` and `"4"` are strings, n
 
 ### Toolbox
 ```python
-word[0]     # first character
-word[-1]    # last character
-len(word)   # number of characters
+word[0]    # first character
+word[-1]   # last character
+len(word)  # number of characters
 ```
 Index into a string.
 
@@ -314,10 +314,10 @@ max(3, 9, 4)
 
 ### Toolbox
 ```python
-int("42")       # 42
-float("2.5")    # 2.5
-str(7)          # '7'
-round(x, 2)     # 2 decimal places
+int("42")     # 42
+float("2.5")  # 2.5
+str(7)        # '7'
+round(x, 2)   # 2 decimal places
 ```
 Convert between types.
 
@@ -401,8 +401,8 @@ Is `0.1 + 0.2` exactly `0.3`? What happens to a tiny difference when you round, 
 
 ### Toolbox
 ```python
-round(total, 2) == 0.3          # round first
-abs(total - 0.3) < 0.000001     # or check that they're close
+round(total, 2) == 0.3       # round first
+abs(total - 0.3) < 0.000001  # or check that they're close
 ```
 Compare floats without `==`.
 
@@ -446,8 +446,8 @@ Write down each variable's type first: `m` is an `int`, `n` is a `str`, and `p` 
 
 ### Toolbox
 ```python
-int("3") * 6     # 18: convert first
-"3" * 2          # '33': a str times an int repeats it
+int("3") * 6  # 18: convert first
+"3" * 2       # '33': a str times an int repeats it
 ```
 Find each operand's type before you evaluate.
 

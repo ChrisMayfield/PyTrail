@@ -174,6 +174,10 @@ Check every new or changed level against these rules before you build it:
 - **Values in code font.** Write a Python value as code: the value of a condition is `True` or `False`
   (not "true" or "false"), and an index is `0`, not 0 or *0*. Ordinary counts and amounts can stay plain
   (Ex: "start the total at 0").
+- **Two spaces before an end-of-line comment.** To line up the comments of several lines, put them two
+  spaces after the longest line. A Fill level's `Code` is the exception, since the app draws its blanks
+  wider than `___`, so line its comments up as they will look. Toolboxes have single blank lines, even
+  between functions. `test_levels.py` checks the spacing and the blank lines.
 - **One word, one meaning.** Don't use a word in two senses in the same level, because readers take the
   second use to mean the first (Ex: "What does the user type, and what type should it be?"). Watch for
   words that are also Python terms or PyTrail's own: say *enter* for what a user does at the keyboard, and

@@ -203,11 +203,11 @@ Methods called on the list itself, like `nums.sort()`, change the list. Function
 
 ### Toolbox
 ```python
-nums.append(x)    # add to the end
-nums.sort()       # sort in place
-nums.remove(x)    # remove the first x
-last = nums.pop() # remove and return the last
-nums[i] = x       # replace an element
+nums.append(x)     # add to the end
+nums.sort()        # sort in place
+nums.remove(x)     # remove the first x
+last = nums.pop()  # remove and return the last
+nums[i] = x        # replace an element
 ```
 Change a list in place.
 
@@ -248,9 +248,9 @@ Write the list after every statement. `remove(8)` takes out only the first `8`, 
 
 ### Toolbox
 ```python
-items.insert(0, x)    # put x first
-items.remove(x)       # the first x only
-last = items.pop()    # remove and return the last
+items.insert(0, x)  # put x first
+items.remove(x)     # the first x only
+last = items.pop()  # remove and return the last
 ```
 More ways to change a list in place.
 

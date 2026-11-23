@@ -41,8 +41,8 @@ type({})
 
 ### Toolbox
 ```python
-letters = set("banana")   # {'b', 'a', 'n'}
-seen = set()              # empty set (not {})
+letters = set("banana")  # {'b', 'a', 'n'}
+seen = set()             # empty set (not {})
 seen.add("x")
 ```
 Make a set, and add to it.
@@ -310,7 +310,7 @@ For each pair, ask what the type keeps track of: the order, the repeats, or the 
 
 ### Toolbox
 ```python
-[1, 2] == [2, 1]    # False: a list keeps its order
-{1, 2} == {2, 1}    # True: a set has no order
+[1, 2] == [2, 1]  # False: a list keeps its order
+{1, 2} == {2, 1}  # True: a set has no order
 ```
 Compare containers with `==`.

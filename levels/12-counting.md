@@ -16,9 +16,9 @@ You use the key to look up its value, the way you use an index for a list:
 
 ```python
 prices = {"tea": 2, "cake": 4}
-print(prices["tea"])   # 2
-prices["tea"] = 3      # change a value
-prices["pie"] = 5      # add a new key
+print(prices["tea"])  # 2
+prices["tea"] = 3     # change a value
+prices["pie"] = 5     # add a new key
 ```
 
 Assigning to a key that isn't in the dictionary yet adds the key.
@@ -49,8 +49,8 @@ A lookup puts the key in square brackets after the dictionary's name. Assigning 
 
 ### Toolbox
 ```python
-value = ages["Ada"]    # look up
-ages["Ada"] = 37       # change or add
+value = ages["Ada"]  # look up
+ages["Ada"] = 37     # change or add
 ```
 Look up, change, and add values.
 
@@ -93,8 +93,8 @@ Keys go inside the square brackets on the left of `=`. A lookup uses square brac
 
 ### Toolbox
 ```python
-ages["Ada"] = 36     # key "Ada", value 36
-age = ages["Ada"]    # look up
+ages["Ada"] = 36   # key "Ada", value 36
+age = ages["Ada"]  # look up
 ```
 Keys, values, and lookups.
 
