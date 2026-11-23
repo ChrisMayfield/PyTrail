@@ -15,14 +15,16 @@ and the README says how to add to it.
 
 ### Changed
 
-- The Toolbox's examples are more specific to their levels, with comments spaced the same way throughout,
-  and a few lessons are clearer, such as how the commas make a tuple.
+- The Toolbox's examples are more specific to their levels, and the comments in every code example are
+  spaced the same way.
+- A few lessons and tasks were revised, such as how the commas make a tuple, and more blanks in *Write a
+  docstring*.
 - The Toolbox shows at most two columns, and prints its code without wrapping long lines.
 - Some vocabulary moved to the first level that uses it (Ex: *nested loop* is now in *Count the long
   words*).
 - *Return or print?* now comes before *Define a function from examples*, so reading comes before writing.
-- Strings are shown in double quotes, as in your code, in **Show me**, trace tables, and the messages of
-  checks that fail. Single quotes are still accepted.
+- Strings are shown in double quotes in **Show me**, trace tables, and the messages of checks that fail.
+  Single quotes are still accepted.
 
 ### Fixed
 
