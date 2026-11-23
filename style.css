@@ -401,7 +401,8 @@ mark { background: var(--gold-soft); color: var(--ink); border-radius: 2px; padd
 .badge { font-size: 0.78rem; font-weight: 700; color: var(--shown); background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 99px; padding: 1px 8px; }
 .drawer-card.full { border-color: var(--gold); }
 .drawer-card .tools, .drawer-card .glossary { margin: 14px 20px 18px; }
-.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+/* One column on a phone, and two on anything wider (never more, so that long lines have room) */
+.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(300px, calc(50% - 7px))), 1fr)); gap: 12px; }
 .tool { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; align-content: start; min-width: 0; }
 .tool .prose { min-width: 0; }
 .tool .prose p { margin: 0; font-size: 0.92rem; }
@@ -487,4 +488,11 @@ dialog::backdrop { background: rgba(20, 10, 30, 0.45); }
   .chevron, .mini-bar { display: none; }
   .drawer-toggle { padding: 0; }
   .drawer-card .tools, .drawer-card .glossary { margin: 10px 0; }
+  /* Two columns of smaller code, and a tool with a long line across both, so that no line wraps */
+  .tools { grid-template-columns: 1fr 1fr; }
+  .tool { padding: 6px 8px; }
+  .tool.done { padding-left: 10px; }
+  .tool .prose pre { padding: 4px 6px; }
+  .tool pre code { font-size: 9pt; }
+  .tool.wide { grid-column: 1 / -1; }
 }

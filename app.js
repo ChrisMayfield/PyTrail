@@ -6,6 +6,7 @@ const STORE = "pytrail";
 const SALT = "cs149:pytrail:v1";   // must match the autograder
 const SHOW_AFTER = 3;        // different wrong answers before "Show me" appears
 const IDLE_MS = 60000;       // the clock stops after this long without typing or clicking
+const WIDE_TOOL = 40;        // characters in a toolbox line that won't fit half of a printed page
 const MAX_ATTEMPTS = 20;     // attempts kept per level
 const MAX_ANSWER = 2000;     // characters kept per answer
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -1613,6 +1614,11 @@ function renderToolbox() {
       </section>`;
     }).join("")}</div>`;
   colorCode(view);
+  // A tool with a line too long for half of a printed page spans both columns there (see style.css)
+  for (const tool of view.querySelectorAll(".tool.done")) {
+    const lines = Array.from(tool.querySelectorAll("pre"), pre => pre.textContent.split("\n")).flat();
+    tool.classList.toggle("wide", lines.some(line => line.length > WIDE_TOOL));
+  }
   $("#print-button").addEventListener("click", () => window.print());
   // Clearing a chapter's answers asks first, since it affects levels the student isn't looking at
   for (const box of view.querySelectorAll(".drawer-clear")) {

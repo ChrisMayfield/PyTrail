@@ -1,6 +1,6 @@
 # PyTrail: plan for the toolbox review
 
-**Status:** done, in four commits, each reviewed before it was committed, and released as 1.5.0. The
+**Status:** done, in five commits, each reviewed before it was committed, and released as 1.5.0. The
 author (Chris Mayfield) reviewed every level's toolbox on 2026-11-23, and this plan covers the changes
 from that review.
 

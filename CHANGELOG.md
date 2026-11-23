@@ -9,29 +9,23 @@ and the README says how to add to it.
 
 ### Added
 
-- The autograder's feedback says how many levels of each chapter you finished with Show me.
-- New vocabulary: *tab* (in "Escape sequences"), the *`in` operator* (in "Handy list functions"), and
-  *off-by-one error* (in "Compare neighbors").
+- New vocabulary: *tab*, the *`in` operator*, and *off-by-one error*.
+- The autograder's feedback says how many levels of each chapter you finished with **Show me**.
 
 ### Changed
 
-- Strings are shown in double quotes, as in your code, in Show me, trace tables, and the messages of
-  checks that fail. Single quotes are still accepted, and printed output still looks the way Python
-  prints it.
-- The instruction above a list of expressions is no longer shown twice.
-- Comments in the code examples are spaced the same way throughout.
-- "Return or print?" now comes before "Define a function from examples", so reading comes before
-  writing.
-- Toolbox examples in the Functions chapter are more specific to their levels, and show a global
-  variable next to a local one.
-- "Write a docstring" has a blank for each parameter's name and type.
-- The Tuples chapter explains that the commas make a tuple, and the parentheses are optional.
-- Vocabulary moved to the levels that first use it: *membership* to "Sets of values", *infinite loop* to
-  "Loop until done", where the loop is infinite on purpose, and *nested loop* to "Count the long words".
-  *KeyError* is no longer a vocabulary word, like the other errors.
-- Toolbox examples for dictionaries, slices, and files are more specific to their levels, and "Trace a
-  while loop" shows a trace table.
-- "The most common" says what to look for in the trace table.
+- The Toolbox's examples are more specific to their levels, with comments spaced the same way throughout,
+  and a few lessons are clearer, such as how the commas make a tuple.
+- The Toolbox shows at most two columns, and prints its code without wrapping long lines.
+- Some vocabulary moved to the first level that uses it (Ex: *nested loop* is now in *Count the long
+  words*).
+- *Return or print?* now comes before *Define a function from examples*, so reading comes before writing.
+- Strings are shown in double quotes, as in your code, in **Show me**, trace tables, and the messages of
+  checks that fail. Single quotes are still accepted.
+
+### Fixed
+
+- The instruction above a list of expressions was shown twice.
 
 ## [1.4.0] - 2026-11-07
 
