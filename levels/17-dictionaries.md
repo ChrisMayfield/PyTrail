@@ -289,7 +289,7 @@ When two keys tie, the comparison decides which one wins.
 With `>`, a later key must be strictly larger to replace the best, so the earlier key stays; with `>=`, the later key wins.
 
 ### Task
-This code finds the most common key in `counts`. Fill in the trace table, and watch what happens when two keys tie.
+This code finds the most common key in `counts`. Fill in the trace table; its last row shows which key wins when two keys tie.
 
 ### Code
 ```python

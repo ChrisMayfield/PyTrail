@@ -51,8 +51,8 @@ Which function opens a file? The loop shows what the file object must be called.
 
 ### Toolbox
 ```python
-with open("colors.txt", "r") as file:
-    for line in file:
+with open("colors.txt", "r") as file:  # mode "r"; file is the file object
+    ...                                # the file closes when the block ends
 ```
 The parts of a with statement.
 
@@ -107,7 +107,7 @@ Start a counter at 0, then add 1 for each line in the file.
 ```python
 with open("scores.txt") as file:
     for line in file:
-        ...
+        print(repr(line))  # 'Ada,95\n': each line ends with a newline
 ```
 Read a file line by line.
 

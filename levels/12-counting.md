@@ -49,10 +49,10 @@ A lookup puts the key in square brackets after the dictionary's name. Assigning 
 
 ### Toolbox
 ```python
-value = ages["Ada"]  # look up
-ages["Ada"] = 37     # change or add
+ages["Ada"] = 37    # change: "Ada" is already a key
+ages["Grace"] = 85  # add: "Grace" is a new key
 ```
-Look up, change, and add values.
+Assigning to a key changes its value, or adds the key.
 
 ### Terms
 - **dictionary**: a collection that maps each key to a value.
@@ -93,8 +93,8 @@ Keys go inside the square brackets on the left of `=`. A lookup uses square brac
 
 ### Toolbox
 ```python
-ages["Ada"] = 36   # key "Ada", value 36
-age = ages["Ada"]  # look up
+ages = {"Ada": 36, "Alan": 41}  # key: value pairs
+age = ages["Alan"]              # look up the value of a key
 ```
 Keys, values, and lookups.
 

@@ -42,10 +42,10 @@ Number the letters: `p` is at index `0`, `y` at `1`, `t` at `2`, `h` at `3`, `o`
 
 ### Toolbox
 ```python
-word[1:4]   # characters 1, 2, 3
-word[:2]    # the first two
-word[-3:]   # the last three
-word[::-1]  # backward
+word = "python"
+word[1:4]    # "yth": the stop isn't included
+word[2:100]  # "thon": no IndexError
+word[4:2]    # "": nothing
 ```
 Slice a string or a list.
 
@@ -106,12 +106,12 @@ The first character is an index, not a slice. For the last two, start at `-2` an
 
 ### Toolbox
 ```python
-word[0]     # first character
-word[:3]    # first three
-word[-2:]   # last two
+word[0]     # the first character
+word[:n]    # the first n
+word[-n:]   # the last n
 word[::-1]  # backward
 ```
-Write indexes and slices.
+Indexes and slices that work for any word.
 
 ## Functions and methods
 id: function-vs-method

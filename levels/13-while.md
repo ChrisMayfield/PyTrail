@@ -117,10 +117,15 @@ n, steps
 
 ### Toolbox
 ```python
-while n != 1:
-    ...
+n = 20
+halvings = 0
+while n > 1:
+    n = n // 2
+    halvings += 1
+# n:        20  10  5  2  1
+# halvings:  0   1  2  3  4
 ```
-Repeat until a condition is met, and trace it with a table.
+Repeat until a condition is met, and trace each variable, step by step.
 
 ### Terms
 - **trace table**: a table of the values of each variable, row by row, as a program runs.
