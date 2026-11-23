@@ -2274,10 +2274,16 @@ const CHAPTERS = [
     "id": "list-functions",
     "type": "predict",
     "title": "Handy list functions",
-    "lesson": "<p>Many common list tasks already have a <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/builtins/functions.html\">built-in function</a> or <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/tutorial/datastructures.html#more-on-lists\">method</a>:</p>\n<table>\n<thead>\n<tr>\n<th>Expression</th>\n<th>Result</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>sum(nums)</code>, <code>max(nums)</code>, <code>min(nums)</code></td>\n<td>the total, largest, and smallest</td>\n</tr>\n<tr>\n<td><code>sorted(nums)</code></td>\n<td>a new sorted list</td>\n</tr>\n<tr>\n<td><code>sorted(nums, reverse=True)</code></td>\n<td>a new list, sorted from largest to smallest</td>\n</tr>\n<tr>\n<td><code>x in nums</code></td>\n<td>whether <code>x</code> is an element</td>\n</tr>\n<tr>\n<td><code>nums.index(x)</code></td>\n<td>the index of the first <code>x</code></td>\n</tr>\n<tr>\n<td><code>nums.count(x)</code></td>\n<td>how many times <code>x</code> appears</td>\n</tr>\n</tbody>\n</table>\n<p><code>nums.index(x)</code> raises a <code>ValueError</code> if <code>x</code> isn't in the list, so check with <code>in</code> first.</p>",
+    "lesson": "<p>Many common list tasks already have a <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/builtins/functions.html\">built-in function</a> or <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/tutorial/datastructures.html#more-on-lists\">method</a>:</p>\n<table>\n<thead>\n<tr>\n<th>Expression</th>\n<th>Result</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>sum(nums)</code>, <code>max(nums)</code>, <code>min(nums)</code></td>\n<td>the total, largest, and smallest</td>\n</tr>\n<tr>\n<td><code>sorted(nums)</code></td>\n<td>a new sorted list</td>\n</tr>\n<tr>\n<td><code>sorted(nums, reverse=True)</code></td>\n<td>a new list, sorted from largest to smallest</td>\n</tr>\n<tr>\n<td><code>x in nums</code></td>\n<td>whether <code>x</code> is an element</td>\n</tr>\n<tr>\n<td><code>nums.index(x)</code></td>\n<td>the index of the first <code>x</code></td>\n</tr>\n<tr>\n<td><code>nums.count(x)</code></td>\n<td>how many times <code>x</code> appears</td>\n</tr>\n</tbody>\n</table>\n<p><code>x in nums</code> uses the <strong><code>in</code> operator</strong>, which also works on strings and other collections.\n<code>nums.index(x)</code> raises a <code>ValueError</code> if <code>x</code> isn't in the list, so check with <code>in</code> first.</p>",
     "task": "<p>After this code runs, what is the value of each expression?</p>",
     "hint": "<p><code>sorted</code> makes a new list, so <code>nums</code> is unchanged. <code>index</code> finds the first match.</p>",
     "toolbox": "<pre><code class=\"language-python\">total = sum(nums)\nif x in nums:\n    where = nums.index(x)\n</code></pre>\n<p>Built-in functions and methods for lists.</p>",
+    "terms": [
+     {
+      "term": "`in` operator",
+      "meaning": "an operator that tells whether a value is an element of a list, string, or other collection, as in `x in nums`."
+     }
+    ],
     "code": "nums = [4, 9, 2, 9]",
     "items": [
      {
@@ -2829,19 +2835,13 @@ const CHAPTERS = [
     "id": "count-vowels",
     "type": "write",
     "title": "Count the vowels",
-    "lesson": "<p><code>in</code> tests <strong>membership</strong> in strings too: <code>ch in \"aeiou\"</code> is <code>True</code> when <code>ch</code> is one of those letters.\nCombine it with a counter to count characters that pass a test.</p>",
+    "lesson": "<p>The <a class=\"level-link\" href=\"#/level/list-functions\" title=\"Chapter 8: Handy list functions\"><code>in</code> operator</a> works on strings too: <code>ch in \"aeiou\"</code> is <code>True</code> when <code>ch</code> is one of those letters.\nCombine it with a counter to count characters that pass a test.</p>",
     "require": [
      "for"
     ],
     "task": "<p>Write a function named <code>count_vowels</code> that takes a string and returns how many of its characters are vowels (<code>a</code>, <code>e</code>, <code>i</code>, <code>o</code>, <code>u</code>, in lowercase or uppercase). Use a for loop.</p>",
     "hint": "<p>Count with a variable that starts at 0. Use <code>in</code> to test whether each character is a vowel, and remember the uppercase vowels.</p>",
     "toolbox": "<pre><code class=\"language-python\">count = 0\nfor ch in text:\n    if ch in &quot;aeiouAEIOU&quot;:\n        count += 1\n</code></pre>\n<p>Count the characters that pass a test.</p>",
-    "terms": [
-     {
-      "term": "membership",
-      "meaning": "whether a value is in a sequence, tested with `in`."
-     }
-    ],
     "given": "",
     "starter": "def count_vowels(text: str) -> int:",
     "input": [],
@@ -2986,7 +2986,7 @@ const CHAPTERS = [
     "id": "compare-neighbors",
     "type": "write",
     "title": "Compare neighbors",
-    "lesson": "<p>To compare each element with the next one, loop over the indexes, but stop one early, so that <code>i + 1</code> is still a valid index:</p>\n<pre><code class=\"language-python\">for i in range(len(nums) - 1):\n    if nums[i] &lt; nums[i + 1]:\n        ...\n</code></pre>\n<p>The same idea works for the characters of a string.</p>",
+    "lesson": "<p>To compare each element with the next one, loop over the indexes, but stop one early, so that <code>i + 1</code> is still a valid index:</p>\n<pre><code class=\"language-python\">for i in range(len(nums) - 1):\n    if nums[i] &lt; nums[i + 1]:\n        ...\n</code></pre>\n<p>Looping over all of <code>range(len(nums))</code> would make <code>i + 1</code> one past the end on the last step, and raise an <code>IndexError</code>.\nThat's an <strong>off-by-one error</strong>, one of the most common bugs in loops.</p>\n<p>The same idea works for the characters of a string.</p>",
     "require": [
      "range",
      "len"
@@ -2994,6 +2994,12 @@ const CHAPTERS = [
     "task": "<p>Write a function named <code>count_doubles</code> that takes a string and returns how many times a character is followed by the same character. For example, <code>\"bookkeeper\"</code> has <code>oo</code>, <code>kk</code>, and <code>ee</code>, so the function returns <code>3</code>.</p>",
     "hint": "<p>Stop the loop one index early, so that the next index is still valid. Count each time a character equals the one after it.</p>",
     "toolbox": "<pre><code class=\"language-python\">for i in range(len(word) - 1):\n    if word[i] == word[i + 1]:\n        ...\n</code></pre>\n<p>Compare each element with the next one.</p>",
+    "terms": [
+     {
+      "term": "off-by-one error",
+      "meaning": "a loop or index that goes one step too far, or stops one step too soon."
+     }
+    ],
     "given": "",
     "starter": "def count_doubles(word: str) -> int:",
     "input": [],
@@ -3139,16 +3145,10 @@ const CHAPTERS = [
     "id": "missing-keys",
     "type": "predict",
     "title": "Missing keys",
-    "lesson": "<p>Looking up a key that isn't in a dictionary raises a <strong><code>KeyError</code></strong>, which is why the <a class=\"level-link\" href=\"#/level/tally-letters\" title=\"Chapter 12: Tally the letters\">tally pattern</a> checks with <code>in</code> first.\nRemember that <code>in</code> checks only the keys.\nLike an empty list, an empty dictionary, <code>{}</code>, is falsy.</p>",
+    "lesson": "<p>Looking up a key that isn't in a dictionary raises a <code>KeyError</code>, which is why the <a class=\"level-link\" href=\"#/level/tally-letters\" title=\"Chapter 12: Tally the letters\">tally pattern</a> checks with <code>in</code> first.\nRemember that <code>in</code> checks only the keys.\nLike an empty list, an empty dictionary, <code>{}</code>, is falsy.</p>",
     "task": "<p>After this code runs, what is the value of each expression? If it causes an error, enter the name of the error.</p>",
     "hint": "<p><code>36</code> is a value, not a key. <code>\"Grace\"</code> was never added. <code>= 1</code> replaces a value, but <code>+= 1</code> adds to it.</p>",
     "toolbox": "<pre><code class=\"language-python\">if key in ages:\n    print(ages[key])\n</code></pre>\n<p>Check for a key before looking it up.</p>",
-    "terms": [
-     {
-      "term": "KeyError",
-      "meaning": "the error raised when you look up a key that isn't in a dictionary."
-     }
-    ],
     "code": "ages = {\"Ada\": 36, \"Alan\": 41}\nvotes = {\"yes\": 2, \"no\": 1}\nvotes[\"yes\"] = 1\nvotes[\"no\"] += 1",
     "items": [
      {
@@ -3384,19 +3384,13 @@ const CHAPTERS = [
     "id": "while-goal",
     "type": "write",
     "title": "Until the goal",
-    "lesson": "<p>Another use of a while loop: keep <a class=\"level-link\" href=\"#/level/accumulate-sum\" title=\"Chapter 7: Add them up\"><em>accumulating</em></a> until a total reaches a goal, counting how many steps it took.\nYou know the goal, but not how many steps it will take to get there.</p>\n<p>The body must move toward the goal.\nIf nothing in it changes what the condition tests, the condition stays <code>True</code>, and the loop never stops: an <strong>infinite loop</strong>.</p>",
+    "lesson": "<p>Another use of a while loop: keep <a class=\"level-link\" href=\"#/level/accumulate-sum\" title=\"Chapter 7: Add them up\"><em>accumulating</em></a> until a total reaches a goal, counting how many steps it took.\nYou know the goal, but not how many steps it will take to get there.</p>\n<p>The body must move toward the goal.\nIf nothing in it changes what the condition tests, the condition stays <code>True</code>, and the loop never stops.</p>",
     "require": [
      "while"
     ],
     "task": "<p>A savings account starts with <code>balance</code> dollars and earns 5% each year (multiply by <code>1.05</code>). Use a while loop to count the number of years until the balance reaches at least <code>goal</code>, and store the count in a variable named <code>years</code>.</p>",
     "hint": "<p>Start counting at 0 years. The loop continues while the balance is still below the goal, and each pass is one year.</p>",
     "toolbox": "<pre><code class=\"language-python\">years = 0\nwhile balance &lt; goal:\n    balance *= 1.05\n    years += 1\n</code></pre>\n<p>Accumulate until you reach a goal.</p>",
-    "terms": [
-     {
-      "term": "infinite loop",
-      "meaning": "a loop whose condition never becomes `False`, so it never stops."
-     }
-    ],
     "given": "balance = 1000.0\ngoal = 2000.0",
     "starter": "",
     "input": [],
@@ -3497,7 +3491,7 @@ const CHAPTERS = [
     "id": "break-continue",
     "type": "predict",
     "title": "Break and continue",
-    "lesson": "<p>A <strong>break statement</strong> ends a loop early, in a while loop or a for loop, and the loop's variables keep the values they had when it stopped.\nIn nested loops, <code>break</code> leaves only the innermost loop it is in.</p>\n<p>A <strong>continue statement</strong> skips the rest of the loop's body for this iteration, and goes straight on to the next one.\nIt's useful for skipping values you don't want, such as blank lines.\nIn a while loop, make sure the update happens before any <code>continue</code>; otherwise the loop variable never changes, and the loop never ends.</p>",
+    "lesson": "<p>A <strong>break statement</strong> ends a loop early, in a while loop or a for loop, and the loop's variables keep the values they had when it stopped.</p>\n<p>A <strong>continue statement</strong> skips the rest of the loop's body for this iteration, and goes straight on to the next one.\nIt's useful for skipping values you don't want, such as blank lines.\nIn a while loop, make sure the update happens before any <code>continue</code>; otherwise the loop variable never changes, and the loop never ends.</p>",
     "formerly": [
      "break-for"
     ],
@@ -3522,7 +3516,7 @@ const CHAPTERS = [
     "id": "while-true-break",
     "type": "write",
     "title": "Loop until done",
-    "lesson": "<p>Sometimes the natural place to stop is in the middle of the loop, right after reading the next value.\nThen you can write <code>while True:</code>, which loops forever, and leave the loop with a <em>break statement</em> when you're done:</p>\n<pre><code class=\"language-python\">while True:\n    command = input(&quot;&gt; &quot;)\n    if command == &quot;quit&quot;:\n        break\n    print(&quot;You said&quot;, command)\n</code></pre>\n<p>Every <code>while True</code> loop needs a <code>break</code> that will eventually run.</p>",
+    "lesson": "<p>Sometimes the natural place to stop is in the middle of the loop, right after reading the next value.\nThen you can write <code>while True:</code>, an <strong>infinite loop</strong> on purpose, since <code>True</code> never changes, and leave the loop with a <em>break statement</em> when you're done:</p>\n<pre><code class=\"language-python\">while True:\n    command = input(&quot;&gt; &quot;)\n    if command == &quot;quit&quot;:\n        break\n    print(&quot;You said&quot;, command)\n</code></pre>\n<p>Every <code>while True</code> loop needs a <code>break</code> that will eventually run.</p>",
     "require": [
      "while True",
      "break",
@@ -3531,6 +3525,12 @@ const CHAPTERS = [
     "task": "<p>Use <code>while True</code> and <code>break</code> to read words with <code>input()</code> until the user types <code>done</code>, and collect the other words, in order, in a list named <code>words</code>.</p>",
     "hint": "<p>Read a word at the top of the loop. Check for <code>\"done\"</code> before you add the word to the list.</p>",
     "toolbox": "<pre><code class=\"language-python\">while True:\n    word = input()\n    if word == &quot;done&quot;:\n        break\n    ...\n</code></pre>\n<p>Loop until a stop value, with break.</p>",
+    "terms": [
+     {
+      "term": "infinite loop",
+      "meaning": "a loop whose condition never becomes `False`, so it never stops on its own."
+     }
+    ],
     "given": "",
     "starter": "",
     "input": [
@@ -3557,7 +3557,7 @@ const CHAPTERS = [
     "id": "set-basics",
     "type": "predict",
     "title": "Sets of values",
-    "lesson": "<p>A <strong>set</strong> is a collection with no <strong>duplicates</strong> and no order, written in curly braces: <code>{3, 1, 2}</code>.\n<code>set(...)</code> makes a set from a list or a string, dropping the repeats, and <code>len</code> tells how many different values there are.\nTest <em>membership</em> with <code>in</code>, and add a value with <code>add</code>.</p>\n<p>Careful: <code>{}</code> does not make an empty set. An empty set is written <code>set()</code>.</p>",
+    "lesson": "<p>A <strong>set</strong> is a collection with no <strong>duplicates</strong> and no order, written in curly braces: <code>{3, 1, 2}</code>.\n<code>set(...)</code> makes a set from a list or a string, dropping the repeats, and <code>len</code> tells how many different values there are.\nTest <strong>membership</strong>, whether a value is in the set, with <code>in</code>, and add a value with <code>add</code>.</p>\n<p>Careful: <code>{}</code> does not make an empty set. An empty set is written <code>set()</code>.</p>",
     "task": "<p>After this code runs, what is the value of each expression?</p>",
     "hint": "<p>\"banana\" has only three different letters. A set keeps one copy of each value, and its values may be written in any order.</p>",
     "toolbox": "<pre><code class=\"language-python\">letters = set(&quot;banana&quot;)  # {&quot;b&quot;, &quot;a&quot;, &quot;n&quot;}\nseen = set()             # empty set (not {})\nseen.add(&quot;x&quot;)\n</code></pre>\n<p>Make a set, and add to it.</p>",
@@ -3569,6 +3569,10 @@ const CHAPTERS = [
      {
       "term": "duplicate",
       "meaning": "a value that appears more than once."
+     },
+     {
+      "term": "membership",
+      "meaning": "being an element of a collection, which `in` tests."
      }
     ],
     "code": "letters = set(\"banana\")\nnums = [3, 1, 3, 2, 1]",
@@ -4282,7 +4286,7 @@ const CHAPTERS = [
     "id": "count-long-words",
     "type": "write",
     "title": "Count the long words",
-    "lesson": "<p>This level puts the whole chapter together: open a file, read it line by line, split the lines into words, and count.</p>",
+    "lesson": "<p>This level puts the whole chapter together: open a file, read it line by line, split the lines into words, and count.\nThe loop over the words of a line goes inside the loop over the lines, which makes a <strong>nested loop</strong>.</p>",
     "require": [
      "open",
      "split"
@@ -4290,6 +4294,12 @@ const CHAPTERS = [
     "task": "<p>Write a function named <code>count_long_words</code> that takes the name of a file and returns how many words in the file have more than 3 letters. Words are separated by spaces, and may be on several lines.</p>",
     "hint": "<p>Loop over the lines of the file, and inside that, loop over <code>line.split()</code>. Count the words with <code>len(word) &gt; 3</code>.</p>",
     "toolbox": "<pre><code class=\"language-python\">with open(path) as file:\n    for line in file:\n        for word in line.split():\n            ...\n</code></pre>\n<p>Read a file word by word.</p>",
+    "terms": [
+     {
+      "term": "nested loop",
+      "meaning": "a loop inside the body of another loop."
+     }
+    ],
     "given": "",
     "starter": "def count_long_words(path: str) -> int:",
     "input": [],
@@ -4828,15 +4838,11 @@ const CHAPTERS = [
     "id": "nested-loops",
     "type": "predict",
     "title": "Loops inside loops",
-    "lesson": "<p>A loop can go inside another loop, making a <strong>nested loop</strong>.\nThe <strong>inner loop</strong> runs all the way through, from start to finish, for each iteration of the <strong>outer loop</strong>.\nSo if the outer loop runs 4 times and the inner loop runs 5 times, the inner body runs 4 × 5 = 20 times.</p>",
+    "lesson": "<p>In a <a class=\"level-link\" href=\"#/level/count-long-words\" title=\"Chapter 16: Count the long words\"><em>nested loop</em></a>, such as one that reads a file word by word, the <strong>inner loop</strong> runs all the way through, from start to finish, for each iteration of the <strong>outer loop</strong>.\nSo if the outer loop runs 4 times and the inner loop runs 5 times, the inner body runs 4 × 5 = 20 times.\nA <code>break</code> in the inner loop leaves only the inner loop, and the outer loop goes on.</p>",
     "task": "<p>What does this program print?</p>",
     "hint": "<p><code>i</code> stays at <code>0</code> while <code>j</code> goes through <code>0</code> and <code>1</code>; then <code>i</code> becomes <code>1</code>, and <code>j</code> starts over.</p>",
     "toolbox": "<pre><code class=\"language-python\">for row in range(rows):\n    for col in range(cols):\n        ...\n</code></pre>\n<p>Nested loops: the inner loop runs fully each time.</p>",
     "terms": [
-     {
-      "term": "nested loop",
-      "meaning": "a loop inside the body of another loop."
-     },
      {
       "term": "inner loop",
       "meaning": "in nested loops, the loop inside, which runs all the way through on each iteration of the outer loop."

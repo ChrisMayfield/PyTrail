@@ -1,8 +1,8 @@
 # PyTrail: plan for the toolbox review
 
-**Status:** in progress; Batches 1 and 2 are done. The author (Chris Mayfield) reviewed every level's
-toolbox on 2026-11-23. This plan covers the changes from that review, in four batches, each reviewed
-before it is committed.
+**Status:** in progress; Batches 1–3 are done. The author (Chris Mayfield) reviewed every level's toolbox
+on 2026-11-23. This plan covers the changes from that review, in four batches, each reviewed before it is
+committed.
 
 Every batch runs `python build.py` and `pytest`, rebuilds `autograder_pytrail.zip` if the levels'
 version changed, adds lines under `[Unreleased]` in [CHANGELOG.md](../CHANGELOG.md), and checks each

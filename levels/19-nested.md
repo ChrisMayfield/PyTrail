@@ -49,9 +49,9 @@ Index into a list of lists.
 id: nested-loops
 type: predict
 
-A loop can go inside another loop, making a **nested loop**.
-The **inner loop** runs all the way through, from start to finish, for each iteration of the **outer loop**.
+In a [*nested loop*](level:count-long-words), such as one that reads a file word by word, the **inner loop** runs all the way through, from start to finish, for each iteration of the **outer loop**.
 So if the outer loop runs 4 times and the inner loop runs 5 times, the inner body runs 4 × 5 = 20 times.
+A `break` in the inner loop leaves only the inner loop, and the outer loop goes on.
 
 ### Task
 What does this program print?
@@ -76,7 +76,6 @@ for row in range(rows):
 Nested loops: the inner loop runs fully each time.
 
 ### Terms
-- **nested loop**: a loop inside the body of another loop.
 - **inner loop**: in nested loops, the loop inside, which runs all the way through on each iteration of the outer loop.
 - **outer loop**: in nested loops, the loop whose body holds the other one.
 

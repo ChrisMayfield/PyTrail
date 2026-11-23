@@ -269,6 +269,7 @@ Many common list tasks already have a [built-in function](https://docs.python.or
 | `nums.index(x)` | the index of the first `x` |
 | `nums.count(x)` | how many times `x` appears |
 
+`x in nums` uses the **`in` operator**, which also works on strings and other collections.
 `nums.index(x)` raises a `ValueError` if `x` isn't in the list, so check with `in` first.
 
 ### Task
@@ -302,3 +303,6 @@ if x in nums:
     where = nums.index(x)
 ```
 Built-in functions and methods for lists.
+
+### Terms
+- **`in` operator**: an operator that tells whether a value is an element of a list, string, or other collection, as in `x in nums`.

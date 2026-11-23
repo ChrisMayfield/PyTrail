@@ -458,6 +458,7 @@ type: write
 require: open, split
 
 This level puts the whole chapter together: open a file, read it line by line, split the lines into words, and count.
+The loop over the words of a line goes inside the loop over the lines, which makes a **nested loop**.
 
 ### Task
 Write a function named `count_long_words` that takes the name of a file and returns how many words in the file have more than 3 letters. Words are separated by spaces, and may be on several lines.
@@ -519,3 +520,6 @@ with open(path) as file:
             ...
 ```
 Read a file word by word.
+
+### Terms
+- **nested loop**: a loop inside the body of another loop.

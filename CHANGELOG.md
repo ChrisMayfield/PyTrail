@@ -20,6 +20,11 @@ and the README says how to add to it.
 - "Write a docstring" has a blank for each parameter's name and type.
 - The Tuples chapter explains that the commas make a tuple, and the parentheses are optional.
 - "Escape sequences" defines a tab.
+- New vocabulary: the *`in` operator* (in "Handy list functions") and *off-by-one error* (in "Compare
+  neighbors").
+- Vocabulary moved to the levels that first use it: *membership* to "Sets of values", *infinite loop* to
+  "Loop until done", where the loop is infinite on purpose, and *nested loop* to "Count the long words".
+  *KeyError* is no longer a vocabulary word, like the other errors.
 
 ## [1.4.0] - 2026-11-07
 

@@ -78,7 +78,7 @@ How the app works for students, and the decisions behind it.
 - **Search:** the Levels panel has a search box, which has the focus when the panel opens (except on touch
   screens, where it would open the keyboard). It looks through each level's title, vocabulary, chapter,
   toolbox example, task, vocabulary meanings, and lesson, and ranks a match in a title
-  or vocabulary term above one in a lesson, so `enumerate` or `KeyError` finds the level that teaches it.
+  or vocabulary term above one in a lesson, so `enumerate` or `tally` finds the level that teaches it.
   Results show the chapter and an excerpt with the matching words marked. A search that matches a
   vocabulary term shows the term first, with its meaning and a link to the level that defines it: the
   whole term, a whole word of it ("if" finds *if statement*), or once the search has 3 letters, the start

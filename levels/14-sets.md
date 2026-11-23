@@ -12,7 +12,7 @@ type: predict
 
 A **set** is a collection with no **duplicates** and no order, written in curly braces: `{3, 1, 2}`.
 `set(...)` makes a set from a list or a string, dropping the repeats, and `len` tells how many different values there are.
-Test *membership* with `in`, and add a value with `add`.
+Test **membership**, whether a value is in the set, with `in`, and add a value with `add`.
 
 Careful: `{}` does not make an empty set. An empty set is written `set()`.
 
@@ -50,6 +50,7 @@ Make a set, and add to it.
 ### Terms
 - **set**: a collection of values with no duplicates and no order.
 - **duplicate**: a value that appears more than once.
+- **membership**: being an element of a collection, which `in` tests.
 
 ## List or set?
 id: list-or-set

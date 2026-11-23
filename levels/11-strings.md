@@ -79,7 +79,7 @@ id: count-vowels
 type: write
 require: for
 
-`in` tests **membership** in strings too: `ch in "aeiou"` is `True` when `ch` is one of those letters.
+The [`in` operator](level:list-functions) works on strings too: `ch in "aeiou"` is `True` when `ch` is one of those letters.
 Combine it with a counter to count characters that pass a test.
 
 ### Task
@@ -129,9 +129,6 @@ for ch in text:
         count += 1
 ```
 Count the characters that pass a test.
-
-### Terms
-- **membership**: whether a value is in a sequence, tested with `in`.
 
 ## Use a helper function
 id: helper-function
@@ -433,6 +430,9 @@ for i in range(len(nums) - 1):
         ...
 ```
 
+Looping over all of `range(len(nums))` would make `i + 1` one past the end on the last step, and raise an `IndexError`.
+That's an **off-by-one error**, one of the most common bugs in loops.
+
 The same idea works for the characters of a string.
 
 ### Task
@@ -472,6 +472,9 @@ for i in range(len(word) - 1):
         ...
 ```
 Compare each element with the next one.
+
+### Terms
+- **off-by-one error**: a loop or index that goes one step too far, or stops one step too soon.
 
 ## Letters as numbers
 id: letter-codes

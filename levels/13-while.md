@@ -190,7 +190,7 @@ Another use of a while loop: keep [*accumulating*](level:accumulate-sum) until a
 You know the goal, but not how many steps it will take to get there.
 
 The body must move toward the goal.
-If nothing in it changes what the condition tests, the condition stays `True`, and the loop never stops: an **infinite loop**.
+If nothing in it changes what the condition tests, the condition stays `True`, and the loop never stops.
 
 ### Task
 A savings account starts with `balance` dollars and earns 5% each year (multiply by `1.05`). Use a while loop to count the number of years until the balance reaches at least `goal`, and store the count in a variable named `years`.
@@ -249,9 +249,6 @@ while balance < goal:
     years += 1
 ```
 Accumulate until you reach a goal.
-
-### Terms
-- **infinite loop**: a loop whose condition never becomes `False`, so it never stops.
 
 ## Ask until valid
 id: validate-input
@@ -464,7 +461,6 @@ type: predict
 formerly: break-for
 
 A **break statement** ends a loop early, in a while loop or a for loop, and the loop's variables keep the values they had when it stopped.
-In nested loops, `break` leaves only the innermost loop it is in.
 
 A **continue statement** skips the rest of the loop's body for this iteration, and goes straight on to the next one.
 It's useful for skipping values you don't want, such as blank lines.
@@ -509,7 +505,7 @@ type: write
 require: while True, break, input
 
 Sometimes the natural place to stop is in the middle of the loop, right after reading the next value.
-Then you can write `while True:`, which loops forever, and leave the loop with a *break statement* when you're done:
+Then you can write `while True:`, an **infinite loop** on purpose, since `True` never changes, and leave the loop with a *break statement* when you're done:
 
 ```python
 while True:
@@ -565,3 +561,6 @@ while True:
     ...
 ```
 Loop until a stop value, with break.
+
+### Terms
+- **infinite loop**: a loop whose condition never becomes `False`, so it never stops on its own.

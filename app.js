@@ -411,7 +411,7 @@ function resultRows(query) {
 function openList(focusSearch = false) {
   list.innerHTML = `<div class="panel-title"><h2>All levels</h2>
     <button class="close-x" id="list-close" type="button" aria-label="Close" title="Close">${CLOSE_X}</button></div>
-    <input type="search" id="level-search" class="search" placeholder="Search (Ex: enumerate, KeyError, accumulator)"
+    <input type="search" id="level-search" class="search" placeholder="Search (Ex: enumerate, tally, accumulator)"
       aria-label="Search the levels" autocomplete="off" spellcheck="false">
     <div id="list-body">${chapterRows()}</div>`;
   list.hidden = false;
