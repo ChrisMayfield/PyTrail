@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
+from typing import Any
 
 import pytest
 
@@ -209,7 +210,7 @@ def test_returning_a_condition_with_if_is_caught(node):
 
 
 def test_level_links():
-    chapters = [
+    chapters: list[dict[str, Any]] = [
         {"title": "One", "intro": "", "levels": [{"id": "a", "title": "Level A", "formerly": ["old-a"],
                                                   "lesson": build.to_html("x")}]},
         {"title": "Two", "intro": "", "levels": [{"id": "b", "title": "Level B",
@@ -369,8 +370,8 @@ def python_blocks():
         with open(os.path.join(HERE, "levels", name), encoding="utf-8") as file:
             text = file.read()
         for part in re.split(r"(?m)^(?=## )", text)[1:]:
-            level_id = re.search(r"(?m)^id: (\S+)", part).group(1)
-            kind = re.search(r"(?m)^type: (\w+)", part).group(1)
+            level_id = re.findall(r"(?m)^id: (\S+)", part)[0]
+            kind = re.findall(r"(?m)^type: (\w+)", part)[0]
             section = "lesson"
             for line_section, code in re.findall(r"(?ms)^### (\w+)$|^```python\n(.*?)^```", part):
                 if line_section:

@@ -15,6 +15,7 @@ import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPEC = importlib.util.spec_from_file_location("grader", os.path.join(HERE, "grader", "test_pytrail.py"))
+assert SPEC is not None and SPEC.loader is not None, "grader/test_pytrail.py is missing"
 grader = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(grader)
 
@@ -218,7 +219,8 @@ def test_pace_table_is_current(path, column):
     chapters = list(dict.fromkeys(level["chapter"] for level in levels))
     numbered = [level["week"] if column == "week" else chapters.index(level["chapter"]) + 1
                 for level in levels]
-    seen, done = [], 0
+    seen: list[int] = []
+    done = 0
     for listed, count, total, score in rows:
         numbers = set()
         for part in listed.split(","):

@@ -75,7 +75,7 @@ def split_outside_fences(text, prefix):
         list: The text before the first heading, then one string per heading
             (beginning with the heading line).
     """
-    parts = [[]]
+    parts: list[list[str]] = [[]]
     fenced = False
     for line in text.split("\n"):
         if line.startswith("```"):
@@ -133,7 +133,9 @@ def parse_checklist(text, where):
     Returns:
         dict: The prompt as HTML, the options as HTML, and the correct index.
     """
-    prompt, options, answer = [], [], None
+    prompt: list[str] = []
+    options: list[str] = []
+    answer: int | None = None
     for line in text.split("\n"):
         match = re.match(r"^- \[([ x])\] (.*)$", line)
         if match:
@@ -275,7 +277,7 @@ class Sections:
             where (str): Description of the level, for error messages.
         """
         self.where = where
-        self.found = {}
+        self.found: dict[str, list[str]] = {}
         for section in sections:
             heading, _, content = section.partition("\n")
             name = heading[4:].strip()
