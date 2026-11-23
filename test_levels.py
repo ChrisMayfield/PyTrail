@@ -39,7 +39,8 @@ RUNNABLE = [
 def expect(label, actual, expected):
     if type(actual) is type(expected) and actual == expected:
         return
-    raise AssertionError(f"{label} should be {expected!r}, but it is {actual!r}.")
+    raise AssertionError(f"{label} should be {build.show_value(expected)}, "
+                         f"but it is {build.show_value(actual)}.")
 
 
 def strip_code(code):

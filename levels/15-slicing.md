@@ -267,8 +267,8 @@ require: join
 The string you call `join` on goes *between* the pieces:
 
 ```python
-"-".join(["a", "b", "c"])  # 'a-b-c'
-"".join(["a", "b", "c"])   # 'abc'
+"-".join(["a", "b", "c"])  # "a-b-c"
+"".join(["a", "b", "c"])   # "abc"
 ```
 
 ### Task

@@ -62,7 +62,7 @@ on `type`:
 | --- | --- | --- |
 | `write` | `Solution`, and `Check` and/or `Output`; optional `Given`, `Starter`, `Input`, `Files`, `Wrong` | The student's code runs after `Given` (with `Input` fed to `input()`); its output must match `Output`, and each `Check` must pass. |
 | `fill` | `Code` with `___` blanks, `Solution` (the completed code); optional `Given`, `Files`, `Check`/`Output`, `Wrong` | With checks, the completed code is run like a Write level. Without them, each blank must match the solution (ignoring spaces and quote style). Outside the blanks, `Solution` must match `Code` except in runs of spaces, so comments can line up in both, even though the app draws each blank wider than `___`. |
-| `predict` | `Code`, and optionally `Items` (one expression per line) or `Table` (variable names, separated by commas) | With `Items`, the student types each expression's value (its `repr`, or the name of the error it raises). With `Table`, they fill in a trace table of those variables, with a row for each step of the first loop in `Code` that isn't indented: for a `while` loop, a row before the loop and one after each step; for a `for` loop, one after each step, since the loop variable has no value before it. The first row is filled in as a model, and there are at most 8 rows. `build.py` traces the code in real Python for the answers. Without either, they type what `Code` prints; if that includes a tab, a **Copy a tab** button lets them paste one. |
+| `predict` | `Code`, and optionally `Items` (one expression per line) or `Table` (variable names, separated by commas) | With `Items`, the student types each expression's value (its `repr`, but with strings in double quotes, as `build.py`'s `show_value` writes it; or the name of the error it raises). With `Table`, they fill in a trace table of those variables, with a row for each step of the first loop in `Code` that isn't indented: for a `while` loop, a row before the loop and one after each step; for a `for` loop, one after each step, since the loop variable has no value before it. The first row is filled in as a model, and there are at most 8 rows. `build.py` traces the code in real Python for the answers. Without either, they type what `Code` prints; if that includes a tab, a **Copy a tab** button lets them paste one. |
 | `click` | `Code` with `{{text|n}}` marks, and one `Step` per question | Step *n*'s answer is every mark whose list includes *n* (`{{x|1,3}}`). Mark distractors with `0`; only marked text is clickable. |
 | `choose` | One `Question` each, ending in `- [x]` / `- [ ]` options | Exactly one `[x]` per question. |
 
@@ -174,6 +174,9 @@ Check every new or changed level against these rules before you build it:
 - **Values in code font.** Write a Python value as code: the value of a condition is `True` or `False`
   (not "true" or "false"), and an index is `0`, not 0 or *0*. Ordinary counts and amounts can stay plain
   (Ex: "start the total at 0").
+- **Double quotes for strings,** in code and in comments that show a value (Ex: `str(7)  # "7"`), except
+  where Python itself prints single quotes: printed output (including a printed list or `repr`), and
+  `<class 'int'>`. Answers and trace tables follow the same rule, and accept either kind of quote.
 - **Two spaces before an end-of-line comment.** To line up the comments of several lines, put them two
   spaces after the longest line. A Fill level's `Code` is the exception, since the app draws its blanks
   wider than `___`, so line its comments up as they will look. Toolboxes have single blank lines, even

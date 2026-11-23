@@ -295,7 +295,7 @@ The number after the dot is how many digits come after the decimal point. A `0` 
 f"{x:.1f}"    # 3.1
 f"{n:,}"      # 1,234,567
 f"{day:03d}"  # 007
-f"{x:>6.2f}"  # '  3.14'
+f"{x:>6.2f}"  # "  3.14"
 ```
 Format numbers in an f-string.
 

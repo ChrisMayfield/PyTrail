@@ -1310,7 +1310,7 @@ function predictSpace(level, r, el) {
   if (items) {
     const values = items.map((_, i) => (Array.isArray(r.draft) && typeof r.draft[i] === "string" ? r.draft[i] : ""));
     el.innerHTML = `${level.code ? `<div><div class="label">Code</div>${codeBlock(level.code)}</div>` : ""}
-      <div><div class="label">${level.code ? "After this code runs, what is the value of each expression?" : "Expression and value"}</div>
+      <div><div class="label">Expression and value</div>
       <div class="items">${items.map((item, i) => `<div class="item">
         <code>${highlight(item.expr)}</code>
         <input data-i="${i}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Value of ${esc(item.expr)}" value="${esc(values[i])}">

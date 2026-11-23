@@ -13,10 +13,26 @@
 import _io
 
 
+def _show(value):
+    # Like repr, but with strings in double quotes (the same as show_value in build.py)
+    if isinstance(value, str):
+        text = repr(value)
+        return text if '"' in value else '"' + text[1:-1] + '"'
+    if isinstance(value, list):
+        return "[" + ", ".join([_show(v) for v in value]) + "]"
+    if isinstance(value, tuple):
+        return "(" + ", ".join([_show(v) for v in value]) + ("," if len(value) == 1 else "") + ")"
+    if isinstance(value, set) and value:
+        return "{" + ", ".join([_show(v) for v in value]) + "}"
+    if isinstance(value, dict):
+        return "{" + ", ".join([_show(k) + ": " + _show(value[k]) for k in value]) + "}"
+    return repr(value)
+
+
 def expect(label, actual, expected):
     if type(actual) == type(expected) and actual == expected:
         return
-    message = label + " should be " + repr(expected) + ", but it is " + repr(actual) + "."
+    message = label + " should be " + _show(expected) + ", but it is " + _show(actual) + "."
     if actual is None:
         message += " (Is a return statement missing?)"
     raise AssertionError(message)

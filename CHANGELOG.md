@@ -7,7 +7,12 @@ and the README says how to add to it.
 
 ### Changed
 
+- Strings are shown in double quotes, as in your code, in Show me, trace tables, and the messages of
+  checks that fail. Single quotes are still accepted, and printed output still looks the way Python
+  prints it.
+- The instruction above a list of expressions is no longer shown twice.
 - Comments in the code examples are spaced the same way throughout.
+- The autograder's feedback says how many levels of each chapter you finished with Show me.
 
 ## [1.4.0] - 2026-11-07
 

@@ -469,7 +469,7 @@ const CHAPTERS = [
     "lesson": "<p><code>.2f</code> is only one of <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/library/string.html#format-specification-mini-language\">many format specifiers</a>. Here are a few more:</p>\n<ul>\n<li><code>.1f</code> or <code>.0f</code>: one or zero digits after the decimal point, rounding if needed.</li>\n<li><code>,</code>: a comma between each group of thousands, as in <code>{population:,}</code>.</li>\n<li><code>d</code>: an integer. A width before it pads the number to that many characters, with zeros if the width starts with <code>0</code>: <code>{hour:02d}</code>.</li>\n<li><code>&lt;</code> and <code>&gt;</code>: a width after <code>&lt;</code> lines the value up on the left, and after <code>&gt;</code> on the right, which keeps a column of numbers tidy: <code>{name:&lt;10}</code>, <code>{total:&gt;7.1f}</code>. Without them, strings line up on the left and numbers on the right.</li>\n</ul>",
     "task": "<p>Choose the answer to each question.</p>",
     "hint": "<p>The number after the dot is how many digits come after the decimal point. A <code>0</code> at the start of a width pads with zeros instead of spaces, and <code>&lt;</code> or <code>&gt;</code> before a width says which side the value goes on.</p>",
-    "toolbox": "<pre><code class=\"language-python\">f&quot;{x:.1f}&quot;    # 3.1\nf&quot;{n:,}&quot;      # 1,234,567\nf&quot;{day:03d}&quot;  # 007\nf&quot;{x:&gt;6.2f}&quot;  # '  3.14'\n</code></pre>\n<p>Format numbers in an f-string.</p>",
+    "toolbox": "<pre><code class=\"language-python\">f&quot;{x:.1f}&quot;    # 3.1\nf&quot;{n:,}&quot;      # 1,234,567\nf&quot;{day:03d}&quot;  # 007\nf&quot;{x:&gt;6.2f}&quot;  # &quot;  3.14&quot;\n</code></pre>\n<p>Format numbers in an f-string.</p>",
     "questions": [
      {
       "prompt": "<p><code>day = 7</code>. Which placeholder shows <code>007</code>?</p>",
@@ -714,27 +714,27 @@ const CHAPTERS = [
     "items": [
      {
       "expr": "word[0]",
-      "answer": "'D'"
+      "answer": "\"D\""
      },
      {
       "expr": "word[-1]",
-      "answer": "'s'"
+      "answer": "\"s\""
      },
      {
       "expr": "word[1]",
-      "answer": "'u'"
+      "answer": "\"u\""
      },
      {
       "expr": "word + \"!\"",
-      "answer": "'Dukes!'"
+      "answer": "\"Dukes!\""
      },
      {
       "expr": "\"ab\" * 3",
-      "answer": "'ababab'"
+      "answer": "\"ababab\""
      },
      {
       "expr": "\"3\" + \"4\"",
-      "answer": "'34'"
+      "answer": "\"34\""
      },
      {
       "expr": "len(word)",
@@ -812,7 +812,7 @@ const CHAPTERS = [
     "lesson": "<p>You often need to convert a value from one type to another, which is called <strong>type conversion</strong>:</p>\n<ul>\n<li><code>int(x)</code> makes an integer. From a <code>float</code>, it drops the fractional part (no rounding). From a string, the string must look like a whole number.</li>\n<li><code>float(x)</code> makes a floating-point number.</li>\n<li><code>str(x)</code> makes a string, so the result can be joined to other strings with <code>+</code>.</li>\n</ul>\n<p><a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/builtins/functions.html\">Built-in functions</a> such as <code>round</code>, <code>abs</code>, <code>max</code>, and <code>min</code> are also used all the time.</p>",
     "task": "<p>What does each expression evaluate to? If an expression causes an error, enter the name of the error.</p>",
     "hint": "<p><code>int()</code> never rounds. <code>int(\"3.9\")</code> fails because <code>\"3.9\"</code> doesn't look like a whole number. You can't add a <code>str</code> and an <code>int</code>.</p>",
-    "toolbox": "<pre><code class=\"language-python\">int(&quot;42&quot;)     # 42\nfloat(&quot;2.5&quot;)  # 2.5\nstr(7)        # '7'\nround(x, 2)   # 2 decimal places\n</code></pre>\n<p>Convert between types.</p>",
+    "toolbox": "<pre><code class=\"language-python\">int(&quot;42&quot;)     # 42\nfloat(&quot;2.5&quot;)  # 2.5\nstr(7)        # &quot;7&quot;\nround(x, 2)   # 2 decimal places\n</code></pre>\n<p>Convert between types.</p>",
     "terms": [
      {
       "term": "type conversion",
@@ -835,7 +835,7 @@ const CHAPTERS = [
      },
      {
       "expr": "str(7) + \"1\"",
-      "answer": "'71'"
+      "answer": "\"71\""
      },
      {
       "expr": "int(\"3.9\")",
@@ -947,7 +947,7 @@ const CHAPTERS = [
     "lesson": "<p>Each operator works only on certain types, so before you evaluate an expression, find the type of each operand:</p>\n<ul>\n<li><code>int</code> and <code>float</code> mix freely, and if either one is a <code>float</code>, so is the result.</li>\n<li>A <code>str</code> works with <code>+</code> (another <code>str</code>) and <code>*</code> (an <code>int</code>), but not with other arithmetic.</li>\n<li>To mix a <code>str</code> with a number, convert one of them first with <code>int()</code>, <code>float()</code>, or <code>str()</code>.</li>\n</ul>",
     "task": "<p>What does each expression evaluate to? If it causes an error, enter the name of the error.</p>",
     "hint": "<p>Write down each variable's type first: <code>m</code> is an <code>int</code>, <code>n</code> is a <code>str</code>, and <code>p</code> is a <code>float</code>. Then ask whether the operator works on those two types.</p>",
-    "toolbox": "<pre><code class=\"language-python\">int(&quot;3&quot;) * 6  # 18: convert first\n&quot;3&quot; * 2       # '33': a str times an int repeats it\n</code></pre>\n<p>Find each operand's type before you evaluate.</p>",
+    "toolbox": "<pre><code class=\"language-python\">int(&quot;3&quot;) * 6  # 18: convert first\n&quot;3&quot; * 2       # &quot;33&quot;: a str times an int repeats it\n</code></pre>\n<p>Find each operand's type before you evaluate.</p>",
     "code": "m = 6\nn = \"3\"\np = 2.0",
     "items": [
      {
@@ -956,7 +956,7 @@ const CHAPTERS = [
      },
      {
       "expr": "n * 2",
-      "answer": "'33'"
+      "answer": "\"33\""
      },
      {
       "expr": "m - n",
@@ -968,7 +968,7 @@ const CHAPTERS = [
      },
      {
       "expr": "n + str(m)",
-      "answer": "'36'"
+      "answer": "\"36\""
      },
      {
       "expr": "p * n",
@@ -976,7 +976,7 @@ const CHAPTERS = [
      },
      {
       "expr": "str(p) + n",
-      "answer": "'2.03'"
+      "answer": "\"2.03\""
      },
      {
       "expr": "m / 3",
@@ -1467,11 +1467,11 @@ const CHAPTERS = [
      },
      {
       "expr": "b",
-      "answer": "'hihi'"
+      "answer": "\"hihi\""
      },
      {
       "expr": "twice(\"ab\") + \"!\"",
-      "answer": "'abab!'"
+      "answer": "\"abab!\""
      }
     ],
     "difficulty": 1
@@ -2019,11 +2019,11 @@ const CHAPTERS = [
     "items": [
      {
       "expr": "list(enumerate([\"a\", \"b\"]))",
-      "answer": "[(0, 'a'), (1, 'b')]"
+      "answer": "[(0, \"a\"), (1, \"b\")]"
      },
      {
       "expr": "list(enumerate(\"hi\", 1))",
-      "answer": "[(1, 'h'), (2, 'i')]"
+      "answer": "[(1, \"h\"), (2, \"i\")]"
      }
     ],
     "difficulty": 0
@@ -2479,7 +2479,7 @@ const CHAPTERS = [
     "items": [
      {
       "expr": "a",
-      "answer": "'e'"
+      "answer": "\"e\""
      },
      {
       "expr": "b",
@@ -2809,11 +2809,11 @@ const CHAPTERS = [
      },
      {
       "expr": "\"Hi there\".split()",
-      "answer": "['Hi', 'there']"
+      "answer": "[\"Hi\", \"there\"]"
      },
      {
       "expr": "\"one two\\nthree\".splitlines()",
-      "answer": "['one two', 'three']"
+      "answer": "[\"one two\", \"three\"]"
      }
     ],
     "difficulty": 0
@@ -3553,7 +3553,7 @@ const CHAPTERS = [
     "lesson": "<p>A <strong>set</strong> is a collection with no <strong>duplicates</strong> and no order, written in curly braces: <code>{3, 1, 2}</code>.\n<code>set(...)</code> makes a set from a list or a string, dropping the repeats, and <code>len</code> tells how many different values there are.\nTest <em>membership</em> with <code>in</code>, and add a value with <code>add</code>.</p>\n<p>Careful: <code>{}</code> does not make an empty set. An empty set is written <code>set()</code>.</p>",
     "task": "<p>After this code runs, what is the value of each expression?</p>",
     "hint": "<p>\"banana\" has only three different letters. A set keeps one copy of each value, and its values may be written in any order.</p>",
-    "toolbox": "<pre><code class=\"language-python\">letters = set(&quot;banana&quot;)  # {'b', 'a', 'n'}\nseen = set()             # empty set (not {})\nseen.add(&quot;x&quot;)\n</code></pre>\n<p>Make a set, and add to it.</p>",
+    "toolbox": "<pre><code class=\"language-python\">letters = set(&quot;banana&quot;)  # {&quot;b&quot;, &quot;a&quot;, &quot;n&quot;}\nseen = set()             # empty set (not {})\nseen.add(&quot;x&quot;)\n</code></pre>\n<p>Make a set, and add to it.</p>",
     "terms": [
      {
       "term": "set",
@@ -3794,35 +3794,35 @@ const CHAPTERS = [
     "items": [
      {
       "expr": "word[1:4]",
-      "answer": "'yth'"
+      "answer": "\"yth\""
      },
      {
       "expr": "word[:2]",
-      "answer": "'py'"
+      "answer": "\"py\""
      },
      {
       "expr": "word[3:]",
-      "answer": "'hon'"
+      "answer": "\"hon\""
      },
      {
       "expr": "word[-3:]",
-      "answer": "'hon'"
+      "answer": "\"hon\""
      },
      {
       "expr": "word[::2]",
-      "answer": "'pto'"
+      "answer": "\"pto\""
      },
      {
       "expr": "word[::-1]",
-      "answer": "'nohtyp'"
+      "answer": "\"nohtyp\""
      },
      {
       "expr": "word[2:100]",
-      "answer": "'thon'"
+      "answer": "\"thon\""
      },
      {
       "expr": "word[4:2]",
-      "answer": "''"
+      "answer": "\"\""
      }
     ],
     "difficulty": 1
@@ -3909,7 +3909,7 @@ const CHAPTERS = [
      },
      {
       "expr": "text.replace(\"l\", \"L\")",
-      "answer": "'HeLLo, WorLd'"
+      "answer": "\"HeLLo, WorLd\""
      },
      {
       "expr": "text.lower() == \"hello, world\"",
@@ -3951,7 +3951,7 @@ const CHAPTERS = [
     "id": "join-strings",
     "type": "write",
     "title": "Join a list into a string",
-    "lesson": "<p><code>join</code> is the opposite of <code>split</code>: it glues a list of strings into one string.\nThe string you call <code>join</code> on goes <em>between</em> the pieces:</p>\n<pre><code class=\"language-python\">&quot;-&quot;.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])  # 'a-b-c'\n&quot;&quot;.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])   # 'abc'\n</code></pre>",
+    "lesson": "<p><code>join</code> is the opposite of <code>split</code>: it glues a list of strings into one string.\nThe string you call <code>join</code> on goes <em>between</em> the pieces:</p>\n<pre><code class=\"language-python\">&quot;-&quot;.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])  # &quot;a-b-c&quot;\n&quot;&quot;.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])   # &quot;abc&quot;\n</code></pre>",
     "require": [
      "join"
     ],
@@ -4005,11 +4005,11 @@ const CHAPTERS = [
     "items": [
      {
       "expr": "name",
-      "answer": "'  ada  '"
+      "answer": "\"  ada  \""
      },
      {
       "expr": "clean",
-      "answer": "'ada'"
+      "answer": "\"ada\""
      },
      {
       "expr": "len(name)",
@@ -4036,7 +4036,7 @@ const CHAPTERS = [
     "items": [
      {
       "expr": "cheers",
-      "answer": "['hip', 'hooray', 'hip']"
+      "answer": "[\"hip\", \"hooray\", \"hip\"]"
      },
      {
       "expr": "len(same)",
@@ -4413,7 +4413,7 @@ const CHAPTERS = [
      },
      {
       "expr": "sorted(prices)",
-      "answer": "['cake', 'pie', 'tea']"
+      "answer": "[\"cake\", \"pie\", \"tea\"]"
      },
      {
       "expr": "prices.pop(\"tea\")",
@@ -4421,7 +4421,7 @@ const CHAPTERS = [
      },
      {
       "expr": "prices",
-      "answer": "{'cake': 5, 'pie': 4}"
+      "answer": "{\"cake\": 5, \"pie\": 4}"
      }
     ],
     "difficulty": 1
@@ -4495,24 +4495,24 @@ const CHAPTERS = [
       {
        "label": "after step 1",
        "values": [
-        "'tea'",
-        "'tea'",
+        "\"tea\"",
+        "\"tea\"",
         "3"
        ]
       },
       {
        "label": "after step 2",
        "values": [
-        "'pie'",
-        "'pie'",
+        "\"pie\"",
+        "\"pie\"",
         "7"
        ]
       },
       {
        "label": "after step 3",
        "values": [
-        "'jam'",
-        "'pie'",
+        "\"jam\"",
+        "\"pie\"",
         "7"
        ]
       }
@@ -4583,7 +4583,7 @@ const CHAPTERS = [
      },
      {
       "expr": "[w.upper() for w in words]",
-      "answer": "['HI', 'HEY', 'YO']"
+      "answer": "[\"HI\", \"HEY\", \"YO\"]"
      },
      {
       "expr": "[len(w) for w in words if w.startswith(\"h\")]",
@@ -4595,7 +4595,7 @@ const CHAPTERS = [
      },
      {
       "expr": "{w: len(w) for w in words}",
-      "answer": "{'hi': 2, 'hey': 3, 'yo': 2}"
+      "answer": "{\"hi\": 2, \"hey\": 3, \"yo\": 2}"
      }
     ],
     "difficulty": 1
@@ -4652,7 +4652,7 @@ const CHAPTERS = [
     "id": "comprehension-map",
     "type": "write",
     "title": "Transform every element",
-    "lesson": "<p>Without an <code>if</code>, a comprehension <strong>transforms</strong> every element: it computes a new value from each element, so the new list is as long as the old one:</p>\n<pre><code class=\"language-python\">[w.upper() for w in [&quot;hi&quot;, &quot;yo&quot;]]  # ['HI', 'YO']\n</code></pre>",
+    "lesson": "<p>Without an <code>if</code>, a comprehension <strong>transforms</strong> every element: it computes a new value from each element, so the new list is as long as the old one:</p>\n<pre><code class=\"language-python\">[w.upper() for w in [&quot;hi&quot;, &quot;yo&quot;]]  # [&quot;HI&quot;, &quot;YO&quot;]\n</code></pre>",
     "require": [
      "for"
     ],
@@ -4903,7 +4903,7 @@ const CHAPTERS = [
     "items": [
      {
       "expr": "people[1][\"name\"]",
-      "answer": "'Grace'"
+      "answer": "\"Grace\""
      },
      {
       "expr": "people[0][\"born\"]",
@@ -4911,7 +4911,7 @@ const CHAPTERS = [
      },
      {
       "expr": "people[0][\"langs\"][1]",
-      "answer": "'C'"
+      "answer": "\"C\""
      },
      {
       "expr": "len(people[1][\"langs\"])",
@@ -4919,7 +4919,7 @@ const CHAPTERS = [
      },
      {
       "expr": "people[-1][\"langs\"][0]",
-      "answer": "'COBOL'"
+      "answer": "\"COBOL\""
      },
      {
       "expr": "len(people)",

@@ -169,6 +169,34 @@ def run_code(code):
     return out.getvalue(), space
 
 
+def show_value(value):
+    """Write a value as Python's repr would, but with strings in double quotes.
+
+    Python shows a string in single quotes, unless it holds a single quote. Answers and trace
+    tables use double quotes instead, as the levels' code does, unless the string holds a double
+    quote.
+
+    Args:
+        value: Any value.
+
+    Returns:
+        str: Its repr, with double quotes on strings.
+    """
+    if isinstance(value, str):
+        text = repr(value)
+        return text if '"' in value else '"' + text[1:-1] + '"'
+    if isinstance(value, list):
+        return "[" + ", ".join(show_value(v) for v in value) + "]"
+    if isinstance(value, tuple):
+        inside = ", ".join(show_value(v) for v in value)
+        return "(" + inside + ("," if len(value) == 1 else "") + ")"
+    if isinstance(value, set) and value:
+        return "{" + ", ".join(show_value(v) for v in value) + "}"
+    if isinstance(value, dict):
+        return "{" + ", ".join(f"{show_value(k)}: {show_value(v)}" for k, v in value.items()) + "}"
+    return repr(value)
+
+
 def trace_loop(code, names, where):
     """Trace the first while or for loop in some code (one that isn't indented), for a trace table.
 
@@ -196,7 +224,7 @@ def trace_loop(code, names, where):
             return None
         if event == "line" and frame.f_lineno == loop + 1:
             values = frame.f_locals
-            rows.append({name: repr(values[name]) for name in names if name in values})
+            rows.append({name: show_value(values[name]) for name in names if name in values})
         return tracer
 
     sys.settrace(tracer)
@@ -228,10 +256,10 @@ def predict_answer(expr, space):
         space (dict): The namespace left by the level's code.
 
     Returns:
-        str: The repr of the value, or the name of the error it raises.
+        str: The value as show_value writes it, or the name of the error it raises.
     """
     try:
-        return repr(eval(expr, dict(space)))
+        return show_value(eval(expr, dict(space)))
     except Exception as error:  # the answer to the item is the name of the error
         return type(error).__name__
 

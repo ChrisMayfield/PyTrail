@@ -141,7 +141,7 @@ def achievement(data, levels):
     chapters = {}
     for level, record in records(data, levels):
         result = record.get("result")
-        done = chapters.setdefault(level["chapter"], [0, 0])
+        done = chapters.setdefault(level["chapter"], [0, 0, 0])
         done[1] += 1
         if result == "solved":
             solved += 1
@@ -149,13 +149,14 @@ def achievement(data, levels):
         elif result == "shown":
             shown += 1
             done[0] += 1
+            done[2] += 1
     score = round(solved + shown * SHOWN_CREDIT, 2)
     weeks = sorted({level["week"] for level in levels})
     lines = [f"This assignment counts the {len(levels)} levels from Weeks {weeks[0]}–{weeks[-1]}.",
              f"Solved {solved} of {len(levels)} levels, and finished {shown} more with Show me "
              f"(worth {SHOWN_CREDIT:g} point each).", ""]
-    lines += [f"{n}. {title}: {done} of {total}"
-              for n, (title, (done, total)) in enumerate(chapters.items(), 1)]
+    lines += [f"{n}. {title}: {done} of {total}" + (f" ({by_show_me} with Show me)" if by_show_me else "")
+              for n, (title, (done, total, by_show_me)) in enumerate(chapters.items(), 1)]
     return score, "\n".join(lines)
 
 

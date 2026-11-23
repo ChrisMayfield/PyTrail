@@ -82,3 +82,4 @@ out of order.
 | [`docs/plan1.md`](docs/plan1.md) | read the original design plan, kept as a record of how the decisions were made |
 | [`docs/plan2.md`](docs/plan2.md) | see the plan for new levels that cover gaps found in the homework and quizzes |
 | [`docs/plan3.md`](docs/plan3.md) | see the plan for the changes from testing Chapters 9–20 on a phone |
+| [`docs/plan4.md`](docs/plan4.md) | see the plan for the changes from reviewing every toolbox |

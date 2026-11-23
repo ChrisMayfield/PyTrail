@@ -163,7 +163,7 @@ forbid: append
 Without an `if`, a comprehension **transforms** every element: it computes a new value from each element, so the new list is as long as the old one:
 
 ```python
-[w.upper() for w in ["hi", "yo"]]  # ['HI', 'YO']
+[w.upper() for w in ["hi", "yo"]]  # ["HI", "YO"]
 ```
 
 ### Task

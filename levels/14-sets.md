@@ -41,7 +41,7 @@ type({})
 
 ### Toolbox
 ```python
-letters = set("banana")  # {'b', 'a', 'n'}
+letters = set("banana")  # {"b", "a", "n"}
 seen = set()             # empty set (not {})
 seen.add("x")
 ```

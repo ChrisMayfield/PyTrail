@@ -316,7 +316,7 @@ max(3, 9, 4)
 ```python
 int("42")     # 42
 float("2.5")  # 2.5
-str(7)        # '7'
+str(7)        # "7"
 round(x, 2)   # 2 decimal places
 ```
 Convert between types.
@@ -447,7 +447,7 @@ Write down each variable's type first: `m` is an `int`, `n` is a `str`, and `p` 
 ### Toolbox
 ```python
 int("3") * 6  # 18: convert first
-"3" * 2       # '33': a str times an int repeats it
+"3" * 2       # "33": a str times an int repeats it
 ```
 Find each operand's type before you evaluate.
 

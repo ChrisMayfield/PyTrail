@@ -46,7 +46,8 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 - **Effort:** the rest of the 200 (50 points with 150 levels), times the share of levels with at least
   one attempt and 10 seconds of active time.
 - **File checks (0 points):** anything unusual, for the instructor to look at. Students see these too,
-  along with how many levels of each chapter they've finished. The checks are:
+  along with how many levels of each chapter they've finished, and how many of those with Show me. The
+  checks are:
   - an edited file (the checksum doesn't match);
   - an email that isn't the submitter's Gradescope email;
   - more than a quarter of the finished levels done in under 5 seconds, or more than half finished with

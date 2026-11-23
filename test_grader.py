@@ -65,6 +65,15 @@ def test_show_me_is_partial_credit(data):
     assert any("Show me" in c for c in grader.concerns(data, LEVELS, ADA))
 
 
+def test_show_me_by_chapter(data):
+    first = next(level for level in LEVELS if level["chapter"] == LEVELS[0]["chapter"])
+    data["levels"][first["id"]]["result"] = "shown"
+    feedback = grader.achievement(signed(data), LEVELS)[1].split("\n")
+    total = sum(level["chapter"] == first["chapter"] for level in LEVELS)
+    assert f"1. {first['chapter']}: {total} of {total} (1 with Show me)" in feedback
+    assert not any("Show me)" in line for line in feedback if line.startswith("2. "))
+
+
 def test_unfinished_levels_still_earn_effort(data):
     for record in data["levels"].values():
         record["result"] = "unfinished"
