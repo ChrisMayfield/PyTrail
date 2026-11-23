@@ -1,5 +1,5 @@
 {
- "version": "794cb442",
+ "version": "2f9549a0",
  "levels": [
   {
    "id": "assign-variable",
@@ -233,18 +233,18 @@
    "type": "click"
   },
   {
-   "id": "def-double",
-   "title": "Define a function from examples",
-   "chapter": "Functions",
-   "week": 5,
-   "type": "write"
-  },
-  {
    "id": "return-vs-print",
    "title": "Return or print?",
    "chapter": "Functions",
    "week": 5,
    "type": "predict"
+  },
+  {
+   "id": "def-double",
+   "title": "Define a function from examples",
+   "chapter": "Functions",
+   "week": 5,
+   "type": "write"
   },
   {
    "id": "trace-calls",

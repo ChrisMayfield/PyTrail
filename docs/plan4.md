@@ -1,6 +1,6 @@
 # PyTrail: plan for the toolbox review
 
-**Status:** in progress; Batch 1 is ready for review. The author (Chris Mayfield) reviewed every level's
+**Status:** in progress; Batches 1 and 2 are done. The author (Chris Mayfield) reviewed every level's
 toolbox on 2026-11-23. This plan covers the changes from that review, in four batches, each reviewed
 before it is committed.
 
@@ -86,8 +86,8 @@ id, since Batch 2 renumbers Chapter 5.
    def reset():
        count = 0   # local: a different variable
    ```
-10. **5.7 (`docstring-fill`):** six blanks, for each parameter's name and type, `Returns`, and the return
-    type. The Task says that both parameters are floats, since Chapter 5 has no type hints. This makes it
+10. **5.7 (`docstring-fill`):** five blanks, for each parameter's name and type, and the return type
+    (`Returns` stays filled in). The Task says that both parameters are floats, since Chapter 5 has no type hints. This makes it
     Intermediate.
 11. **6.1 (`tuple-basics`):** the lesson says that the commas make a tuple, and the parentheses are
     optional (`point = 3, 4` is the same as `point = (3, 4)`). Add `size = 5, 2` to the Code and `size` to

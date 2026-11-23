@@ -10,7 +10,9 @@ A tuple groups a few values together, so a function can return several values at
 id: tuple-basics
 type: predict
 
-A **tuple** groups a fixed number of values, written with commas and usually parentheses: `(3, 4)`.
+A **tuple** groups a fixed number of values, separated by commas.
+The commas are what make a tuple: `3, 4` is a tuple, and the parentheses in `(3, 4)` are optional, though they make the tuple easier to see.
+That's why a tuple of one value needs a comma, as in `(7,)`.
 Like a string, a tuple has a length, and you can index it to get one of its values.
 Tuples are good for small groups of values that belong together, such as the x and y of a point.
 
@@ -20,6 +22,7 @@ After this code runs, what is the value of each expression?
 ### Code
 ```python
 point = (3, 4)
+size = 5, 2
 ```
 
 ### Items
@@ -27,19 +30,20 @@ point = (3, 4)
 point[0]
 point[-1]
 len(point)
-point[0] + point[1]
+size
 point + (5,)
 type(point)
 ```
 
 ### Hint
-Tuples are indexed from `0`, like lists and strings. `+` on two tuples makes a new, longer tuple.
+Tuples are indexed from `0`, like lists and strings. `+` on two tuples makes a new, longer tuple. Python always shows a tuple in parentheses, even one made without them.
 
 ### Toolbox
 ```python
 point = (3, 4)
-x, y = point
 point[0]  # 3
+x, y = point
+size = 5, 2  # also a tuple
 ```
 Make, index, and unpack a tuple.
 
@@ -90,7 +94,7 @@ A tuple never changes. Anything that would change it is an error, and `+` makes 
 ### Toolbox
 ```python
 point = (3, 4)
-point[0] = 5  # TypeError: tuples can't change
+point[0] = 5  # TypeError: does not support item assignment
 ```
 Tuples are immutable.
 
@@ -101,11 +105,11 @@ Tuples are immutable.
 id: tuple-unpack
 type: fill
 
-**Unpacking** assigns each value of a tuple to its own variable, in order: `name, age = ("Ada", 36)`.
+**Unpacking** assigns each value of a tuple to its own variable, in order: `name, age = "Ada", 36`.
 There must be one variable on the left for each value on the right.
 
 Python evaluates the whole right side of `=` before it assigns anything.
-That's why unpacking can swap the values of two variables in one statement, with no extra variable.
+That's why unpacking can swap the values of two variables in one statement, with no extra variable: the commas on the right make a tuple of the old values, and then it's unpacked.
 
 ### Task
 Fill in the blanks so that `x` and `y` get the two values in `point`, and then the values of `x` and `y` are swapped.
@@ -147,7 +151,7 @@ Put one variable for each value on the left of `=`. To swap, which tuple should 
 ### Toolbox
 ```python
 x, y = point  # unpack
-a, b = b, a   # swap
+a, b = b, a   # swap: b, a is a tuple
 ```
 Unpack a tuple, and swap two variables.
 

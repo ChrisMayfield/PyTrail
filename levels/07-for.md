@@ -480,7 +480,7 @@ total = 0
 first = -1
 for turn in range(len(points)):
     total += points[turn]
-    if total >= goal and ___:
+    if ___ and total >= goal:
         first = ___
 ```
 
@@ -490,7 +490,7 @@ total = 0
 first = -1
 for turn in range(len(points)):
     total += points[turn]
-    if total >= goal and first == -1:
+    if first == -1 and total >= goal:
         first = turn
 ```
 
@@ -521,7 +521,7 @@ Change `first` only if it hasn't changed yet. What is its value until then?
 
 ### Toolbox
 ```python
-if total >= goal and first == -1:
+if first == -1 and total >= goal:
     first = turn
 ```
 Remember the first time, and keep looping.

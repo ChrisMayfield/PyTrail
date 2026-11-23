@@ -13,6 +13,13 @@ and the README says how to add to it.
 - The instruction above a list of expressions is no longer shown twice.
 - Comments in the code examples are spaced the same way throughout.
 - The autograder's feedback says how many levels of each chapter you finished with Show me.
+- "Return or print?" now comes before "Define a function from examples", so reading comes before
+  writing.
+- Toolbox examples in the Functions chapter are more specific to their levels, and show a global
+  variable next to a local one.
+- "Write a docstring" has a blank for each parameter's name and type.
+- The Tuples chapter explains that the commas make a tuple, and the parentheses are optional.
+- "Escape sequences" defines a tab.
 
 ## [1.4.0] - 2026-11-07
 

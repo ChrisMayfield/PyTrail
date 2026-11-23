@@ -61,6 +61,58 @@ Parameters in the definition, arguments in the call.
 - **function definition**: the `def` statement that names a function and gives its parameters and body.
 - **parameter**: a variable in a function definition that receives an argument.
 
+## Return or print?
+id: return-vs-print
+type: predict
+
+`print` and `return` are easy to confuse because both seem to "give back" a value when you try a function in the shell.
+They are very different:
+
+- `print` shows a value on the screen. The program can't use the printed value afterward.
+- `return` sends a value back to the caller, where it can be assigned, compared, or passed to another function.
+
+A function that ends without a `return` statement returns the special value **`None`**.
+
+### Task
+After this code runs, what is the value of each expression?
+
+### Code
+```python
+def shout(word):
+    print(word + "!")
+
+
+def twice(word):
+    return word * 2
+
+
+a = shout("hi")
+b = twice("hi")
+```
+
+### Items
+```python
+a
+b
+twice("ab") + "!"
+```
+
+### Hint
+`shout` has no `return` statement. What does every function return when it doesn't say?
+
+### Toolbox
+```python
+def shout(word):
+    print(word + "!")  # shows it, and returns None
+
+def twice(word):
+    return word * 2    # gives it back to the caller
+```
+Return a value so the caller can use it.
+
+### Terms
+- **None**: the value a function returns when it has no return statement.
+
 ## Define a function from examples
 id: def-double
 type: write
@@ -112,59 +164,12 @@ The function needs one parameter (any name will do), and its body is a single `r
 
 ### Toolbox
 ```python
-def double(n):
-    return n * 2
+# >>> double(4)
+# 8
+def double(n):    # one argument, so one parameter
+    return n * 2  # 8 is twice 4
 ```
-Define a function that returns a value.
-
-## Return or print?
-id: return-vs-print
-type: predict
-
-`print` and `return` are easy to confuse because both seem to "give back" a value when you try a function in the shell.
-They are very different:
-
-- `print` shows a value on the screen. The program can't use the printed value afterward.
-- `return` sends a value back to the caller, where it can be assigned, compared, or passed to another function.
-
-A function that ends without a `return` statement returns the special value **`None`**.
-
-### Task
-After this code runs, what is the value of each expression?
-
-### Code
-```python
-def shout(word):
-    print(word + "!")
-
-
-def twice(word):
-    return word * 2
-
-
-a = shout("hi")
-b = twice("hi")
-```
-
-### Items
-```python
-a
-b
-twice("ab") + "!"
-```
-
-### Hint
-`shout` has no `return` statement. What does every function return when it doesn't say?
-
-### Toolbox
-```python
-def twice(word):
-    return word * 2  # not print
-```
-Return a value so the caller can use it.
-
-### Terms
-- **None**: the value a function returns when it has no return statement.
+Turn examples of calls into a function.
 
 ## Follow the calls
 id: trace-calls
@@ -200,10 +205,14 @@ Nothing happens until the last line calls `main`. Each call to `greet` prints on
 
 ### Toolbox
 ```python
-def main():
-    ...
+def greet(name):
+    print("Hello,", name)  # 3. runs only when called
+    return len(name)       # 4. goes back to the call
 
-main()
+def main():
+    n = greet("Ada")       # 2. jumps to greet; 5. n is 3
+
+main()                     # 1. nothing runs until this call
 ```
 Calls jump into a function and back out.
 
@@ -302,10 +311,12 @@ The `count` inside `reset` is local. Assigning to it doesn't touch the global `c
 
 ### Toolbox
 ```python
+count = 10     # global
+
 def reset():
-    count = 0  # local: a new variable
+    count = 0  # local: a different variable
 ```
-Variables assigned in a function are local.
+Variables assigned in a function are local; the others are global.
 
 ### Terms
 - **local variable**: a variable assigned inside a function, which exists only during the call.
@@ -321,7 +332,7 @@ The docstring is what `help()` shows.
 [Google style](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings), a common style for docstrings, describes each parameter under `Args:` and the result under `Returns:`, along with their types.
 
 ### Task
-Fill in the two blanks so the docstring follows Google style.
+Fill in the blanks so the docstring follows Google style. Both parameters are floats.
 
 ### Code
 ```python
@@ -329,11 +340,11 @@ def area(width, height):
     """Compute the area of a rectangle.
 
     Args:
-        ___ (float): The width of the rectangle.
-        height (float): The height of the rectangle.
+        ___ (___): The width of the rectangle.
+        ___ (___): The height of the rectangle.
 
-    ___:
-        float: The area of the rectangle.
+    Returns:
+        ___: The area of the rectangle.
     """
     return width * height
 ```
@@ -354,7 +365,7 @@ def area(width, height):
 ```
 
 ### Hint
-The first blank is the name of a parameter. The second section describes what the function gives back.
+Each line under `Args:` starts with a parameter's name, and then its type in parentheses. The type under `Returns:` is the type of what the function gives back.
 
 ### Toolbox
 ```python

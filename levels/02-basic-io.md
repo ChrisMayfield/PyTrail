@@ -115,11 +115,11 @@ id: print-sep-end
 type: predict
 
 `print()` can take several arguments. It shows them separated by spaces, and then ends the line.
-Two **keyword arguments** change this behavior: `sep` sets what goes between the values, and `end` sets what goes at the end instead of a newline.
+Two **keyword arguments** change this behavior: `sep` sets what goes between the values, and `end` sets what goes at the end, in place of ending the line.
 
 ```python
 print("a", "b", sep="-")  # a-b
-print("no newline", end="")
+print("same line", end="")
 ```
 
 ### Task
@@ -143,7 +143,7 @@ print("a" + "b", "c")
 ```python
 print(a, b)            # a b
 print(a, b, sep=", ")  # a, b
-print(a, end="")       # no newline
+print(a, end="")       # stays on the same line
 ```
 Control how print separates and ends.
 
@@ -158,7 +158,7 @@ Some characters can't be typed directly inside a string, so they're written with
 A backslash and the character after it make an **escape sequence**:
 
 - `\n` is a **newline**, which starts a new line.
-- `\t` is a tab.
+- `\t` is a **tab**, which lines text up in columns.
 - `\"` and `\'` are quotes that don't end the string.
 - `\\` is a single backslash.
 
@@ -191,6 +191,7 @@ Write special characters in a string.
 ### Terms
 - **escape sequence**: a backslash and a character, such as `\n`, that stand for one special character.
 - **newline**: the character `\n`, which ends a line.
+- **tab**: the character `\t`, which moves to the next tab stop.
 
 ## Format a price
 id: format-price
