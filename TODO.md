@@ -1,13 +1,13 @@
 # PyTrail: status and next steps
 
 Built during Week 10 of Fall 2026, extended to cover the gaps found in the homework and quizzes (see
-[plan2.md](docs/plan2.md)), and revised after testing every level on a phone (see
-[plan3.md](docs/plan3.md)). All 150 levels, in 20 chapters, are
-written and tested, and the app is published on the course website, with the "PyTrail Progress"
-assignment on Gradescope (see the [README](README.md)). What remains:
+[plan2.md](docs/plan2.md)), revised after testing every level on a phone (see
+[plan3.md](docs/plan3.md)), and revised again after a review of every toolbox (see
+[plan4.md](docs/plan4.md), released as 1.5.0). All 150 levels, in 20 chapters, are written and tested,
+and the app is published on the course website, with the "PyTrail Progress" assignment on Gradescope
+(see the [README](README.md)). It has been piloted from start to finish, and the issues found were fixed.
 
-1. **Pilot it:** have a TA or a few students play it from start to finish, time them, and fix any levels
-   where they stall. An experienced student should finish in an hour or two.
+Nothing else is planned. The sections below are ideas for a future revision.
 
 ## Topics to add
 

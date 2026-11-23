@@ -43,13 +43,26 @@ const server = spawn("python3", ["-m", "http.server", String(HTTP_PORT), "--bind
 const chrome = spawn(findChrome(), ["--headless=new", `--remote-debugging-port=${CDP_PORT}`, `--user-data-dir=${profile}`,
   "--window-size=1280,900", "--no-first-run", "about:blank"], { stdio: "ignore" });
 
-let ws;
+let ws, cleaned = false;
 function cleanUp() {
+  if (cleaned) return;
+  cleaned = true;
   if (ws) ws.close();
   chrome.kill();
   server.kill();
   setTimeout(() => rmSync(profile, { recursive: true, force: true }), 500);
 }
+
+// Stop the server and Chrome even if the check is interrupted: by Ctrl-C or another signal, or by its
+// output being piped into a program that exits early (Ex: head), which makes the next write fail with
+// EPIPE. Without this, both keep running, and the next check finds their ports in use.
+function stop(code) {
+  cleanUp();
+  setTimeout(() => process.exit(code), 600);   // after the profile is removed
+}
+for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]]) process.on(signal, () => stop(code));
+process.stdout.on("error", e => { if (e.code === "EPIPE") stop(1); else throw e; });
+process.on("exit", () => { chrome.kill(); server.kill(); });   // a last resort, if Node exits any other way
 
 try {
   let targets;
