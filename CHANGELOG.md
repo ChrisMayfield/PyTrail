@@ -5,6 +5,23 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-07
+
+### Changed
+
+- When the output is wrong, the message names the first line that's wrong and shows what it should be,
+  without quotes, since the quotes aren't part of the output.
+- When a check gets a string where it expects a number, the message asks whether the call to `int()` or
+  `float()` is missing or in the wrong place.
+
+### Fixed
+
+- Backspace in the spaces at the start of a line deletes a whole level of indentation (four spaces), not
+  one space at a time.
+- When a check fails, the values in its message are shown in code font with every space kept, so
+  <code class="value">"Go  JMU Dukes"</code> (two spaces) no longer looks the same as
+  <code class="value">"Go JMU Dukes"</code>.
+
 ## [1.5.0] - 2026-11-23
 
 ### Added

@@ -217,7 +217,12 @@ const isTyping = e => !!(e.target.closest && e.target.closest("input, textarea, 
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+/**
+ * Text with `code` in backticks, as HTML. The checks mark values with \x02 and \x03 instead, since a value
+ * may hold a backtick; those keep every space (Ex: two spaces between words).
+ */
+const inline = s => s.split(/\x02([^\x03]*)\x03/).map((part, i) => (i % 2 ? `<code class="value">${esc(part)}</code>`
+  : esc(part).replace(/`([^`]+)`/g, "<code>$1</code>"))).join("");
 const unticked = s => s.replace(/`/g, "");   // a term or meaning without its code marks, for searching
 const plain = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.trim(); };
 const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -1018,6 +1023,14 @@ function autoFocus(el, focus = () => el.focus({ preventScroll: true })) {
   if (top + Math.min(el.offsetHeight, 40) <= window.innerHeight) focus();
 }
 
+/** Backspace in the spaces that indent a line deletes back to the previous tab stop (one level). */
+function unindent(cm) {
+  if (cm.somethingSelected() || cm.listSelections().length > 1) return CodeMirror.Pass;
+  const { line, ch } = cm.getCursor();
+  if (ch === 0 || /[^ ]/.test(cm.getLine(line).slice(0, ch))) return CodeMirror.Pass;
+  cm.replaceRange("", { line, ch: Math.floor((ch - 1) / 4) * 4 }, { line, ch });
+}
+
 function makeEditor(host, value, oneLine, onChange) {
   const cm = CodeMirror(host, {
     value,
@@ -1032,6 +1045,7 @@ function makeEditor(host, value, oneLine, onChange) {
     extraKeys: {
       Tab: c => (c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection("    ", "end")),
       "Shift-Tab": "indentLess",
+      Backspace: unindent,
       Enter: oneLine ? () => doCheck() : "newlineAndIndent",
     },
   });

@@ -504,14 +504,14 @@ print(f"Boxed: {percent:.2f}%")
 ```python
 # input: 45
 ...
-expect("the output for 45 books", printed(), "Full boxes: 3\nLeft over: 0\nBoxed: 100.00%\n")
+expect_output("the output for 45 books", "Full boxes: 3\nLeft over: 0\nBoxed: 100.00%\n")
 ```
 
 ### Check
 ```python
 # input: 7
 ...
-expect("the output for 7 books", printed(), "Full boxes: 0\nLeft over: 7\nBoxed: 0.00%\n")
+expect_output("the output for 7 books", "Full boxes: 0\nLeft over: 7\nBoxed: 0.00%\n")
 ```
 
 ### Hint

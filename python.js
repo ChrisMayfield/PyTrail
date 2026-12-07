@@ -29,13 +29,49 @@ def _show(value):
     return repr(value)
 
 
+def _code(text):
+    # Marks text to show in code font (app.js turns the marks into a code element)
+    return "\\x02" + text + "\\x03"
+
+
+def _is_code(label):
+    # Whether a label is an expression, such as f("a  b"), rather than words, such as "x when n is 3"
+    quote = None
+    depth = 0
+    for ch in label:
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "\\"'":
+            quote = ch
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == " " and depth == 0:
+            return False
+    return True
+
+
 def expect(label, actual, expected):
     if type(actual) == type(expected) and actual == expected:
         return
-    message = label + " should be " + _show(expected) + ", but it is " + _show(actual) + "."
+    if _is_code(label):
+        label = _code(label)
+    message = label + " should be " + _code(_show(expected)) + ", but it is " + _code(_show(actual)) + "."
     if actual is None:
         message += " (Is a return statement missing?)"
+    elif isinstance(actual, str) and type(expected) in (int, float):
+        convert = type(expected).__name__
+        message += " (It's a string. Is the call to \`" + convert + "()\` missing, or in the wrong place?)"
     raise AssertionError(message)
+
+
+def expect_output(label, expected):
+    # Like expect for what the program printed (the message comes from outputMessage in python.js)
+    message = _io.output_message(label, expected)
+    if message:
+        raise AssertionError(message)
 
 
 def printed():
@@ -143,6 +179,9 @@ class approx:
     }),
     printed: new Sk.builtin.func(function () {
       return Sk.ffi.remapToPy(Sk.pytrail.output);
+    }),
+    output_message: new Sk.builtin.func(function (label, expected) {
+      return Sk.ffi.remapToPy(Sk.pytrail.outputMessage(Sk.pytrail.output, Sk.ffi.remapToJs(expected), Sk.ffi.remapToJs(label)));
     })
   };
 };`;
@@ -265,7 +304,7 @@ def open(name, mode="r", encoding=None):
   function configure(inputs, files) {
     const queue = inputs.slice();
     let lines = 0;
-    Sk.pytrail = { files: Object.assign({}, files), output: "", tooMuch: false };
+    Sk.pytrail = { files: Object.assign({}, files), output: "", tooMuch: false, outputMessage };
     Sk.configure({
       output: text => {
         Sk.pytrail.output += text;
@@ -339,7 +378,7 @@ def open(name, mode="r", encoding=None):
       after = template;
     }
     const inputs = parts.map(line => line.match(/^\s*#\s*input:\s?(.*)$/)).filter(Boolean).map(m => m[1]);
-    const head = "from _check import expect, printed\n" + (before ? before + "\n" : "");
+    const head = "from _check import expect, expect_output, printed\n" + (before ? before + "\n" : "");
     return {
       program: head + code + "\n" + after,
       start: lineCount(head),
@@ -450,6 +489,24 @@ def open(name, mode="r", encoding=None):
     return clean(actual) === clean(expected);
   }
 
+  /** Why printed output doesn't match the expected output (the first wrong line), or "" if it does. */
+  function outputMessage(actual, expected, label = "the output") {
+    const lines = s => {
+      const all = s.replace(/\r/g, "").replace(/\n+$/, "").split("\n").map(l => l.trimEnd());
+      return all.length === 1 && !all[0] ? [] : all;   // no output at all, rather than one empty line
+    };
+    const got = lines(actual), want = lines(expected);
+    const line = text => (text ? "\x02" + text + "\x03" : "an empty line");
+    if (got.join("\n") === want.join("\n")) return "";
+    if (!want.length) return `Nothing should be printed, but line 1 of ${label} is ${line(got[0])}.`;
+    for (let i = 0; i < Math.min(got.length, want.length); i++) {
+      if (got[i] !== want[i]) return `Line ${i + 1} of ${label} should be ${line(want[i])}, but it is ${line(got[i])}.`;
+    }
+    if (!got.length) return `Nothing was printed, but the first line of ${label} should be ${line(want[0])}.`;
+    if (got.length < want.length) return `Line ${got.length + 1} of ${label} is missing. It should be ${line(want[got.length])}.`;
+    return `${label[0].toUpperCase() + label.slice(1)} should end after line ${want.length}, but line ${want.length + 1} is ${line(got[want.length])}.`;
+  }
+
   /**
    * Check a Write or Fill level. Returns {ok, output, message, line, error}:
    * output is what the student's code printed with the level's own setup.
@@ -475,7 +532,7 @@ def open(name, mode="r", encoding=None):
       return { ok: false, output: first.output, message: why.text, line: why.line, error: first.error.name };
     }
     if (level.output !== undefined && !sameOutput(first.output, level.output)) {
-      return { ok: false, output: first.output, message: "The output doesn't match the expected output exactly. Compare them line by line, including spaces and punctuation.", error: "Output" };
+      return { ok: false, output: first.output, message: outputMessage(first.output, level.output), error: "Output" };
     }
     for (const template of level.checks || []) {
       const { program, start, inputs } = compose(level, code, template);
@@ -491,7 +548,7 @@ def open(name, mode="r", encoding=None):
     return { ok: true, output: first.output };
   }
 
-  const Py = { load, run, check, sameOutput, boolIf };
+  const Py = { load, run, check, sameOutput, outputMessage, boolIf };
   root.Py = Py;
   if (typeof module !== "undefined" && module.exports) module.exports = Py;
 })(typeof window !== "undefined" ? window : globalThis);

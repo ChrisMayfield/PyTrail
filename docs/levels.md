@@ -122,7 +122,13 @@ surprise beginners). The rating doesn't affect scoring.
 
 A `### Check` block runs after the student's code (and after `Given`). Use
 `expect(label, actual, expected)`, which also requires the same type, so `8.0` doesn't pass for `8`, and
-explains a `None` as a probable missing `return`. `printed()` returns what the program has printed so far.
+explains a `None` as a probable missing `return` and a string in place of a number as a missing
+`int()` or `float()`. The values in its message, and the label when it's an expression (Ex:
+`capitalize_words("go  JMU dukes")`), are shown in code font. For printed output, use
+`expect_output(label, expected)` (Ex: `expect_output("the output for 7 books", "Full boxes: 0\n")`), which
+names the first wrong line, without quotes, as a Write level's `Output` does. Use `""` to require that
+nothing is printed; otherwise extra output is fine, since prompts such as `input("Age? ")` are correct.
+`printed()` returns what the program has printed so far.
 
 To try the student's code on other inputs, put a line containing only `...` where their code goes; the
 lines above it replace `Given`. The student's code is indented to match the `...`, so it can go inside a

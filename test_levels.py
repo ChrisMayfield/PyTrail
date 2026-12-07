@@ -44,6 +44,12 @@ def expect(label, actual, expected):
                          f"but it is {build.show_value(actual)}.")
 
 
+def expect_output(label, expected, out):
+    clean = [line.rstrip() for line in out.getvalue().rstrip("\n").split("\n")]
+    if clean != [line.rstrip() for line in expected.rstrip("\n").split("\n")]:
+        raise AssertionError(f"{label} should be {expected!r}, but it is {out.getvalue()!r}.")
+
+
 def strip_code(code):
     return re.sub(r'("""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\')|#[^\n]*',
                   lambda m: '""' if m.group(1) else "", code)
@@ -67,7 +73,8 @@ def run(program, level, inputs=None):
     feed = iter(level["input"] if inputs is None else inputs)
     out = io.StringIO()
     space = {"__name__": "__main__", "input": lambda prompt="": print(prompt, end="") or next(feed),
-             "expect": expect, "printed": out.getvalue}
+             "expect": expect, "printed": out.getvalue,
+             "expect_output": lambda label, expected: expect_output(label, expected, out)}
     folder = tempfile.mkdtemp()
     for name, text in level.get("files", {}).items():
         with open(os.path.join(folder, name), "w") as file:

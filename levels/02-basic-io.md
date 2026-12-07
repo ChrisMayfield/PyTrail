@@ -94,7 +94,7 @@ print(f"Hello, {name}!")
 ```python
 name = "Grace"
 ...
-expect("the output", printed(), "Hello, Grace!\n")
+expect_output("the output", "Hello, Grace!\n")
 ```
 
 ### Hint
@@ -229,7 +229,7 @@ print(f"Total: ${price:.2f}")
 ```python
 price = 19.999
 ...
-expect("the output", printed(), "Total: $20.00\n")
+expect_output("the output", "Total: $20.00\n")
 ```
 
 ### Hint

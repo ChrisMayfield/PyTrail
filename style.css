@@ -83,6 +83,7 @@ a[target="_blank"]::after { content: "\2197"; font-size: 0.8em; margin-left: 1px
 code, pre, kbd, textarea, .CodeMirror, .item input, .blank { font-family: var(--mono); font-feature-settings: "calt" 0, "liga" 0; }
 code, pre, kbd { font-size: 0.9em; }
 :not(pre) > code { background: var(--code-inline); padding: 0.05em 0.3em; border-radius: 4px; white-space: nowrap; }
+:not(pre) > code.value { white-space: break-spaces; }   /* keep every space in a value (Ex: "go  JMU dukes") */
 pre {
   margin: 0; padding: 10px 12px; background: var(--code-bg); border: 1px solid var(--line);
   border-radius: 8px; overflow-x: auto; line-height: 1.45; tab-size: 4;

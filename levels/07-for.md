@@ -95,7 +95,7 @@ for fruit in fruits:
 ```python
 fruits = ["pear"]
 ...
-expect("the output", printed(), "pear\n")
+expect_output("the output", "pear\n")
 ```
 
 ### Hint
@@ -443,7 +443,7 @@ for i, fruit in enumerate(fruits):
 ```python
 fruits = ["a", "b"]
 ...
-expect("the output", printed(), "0: a\n1: b\n")
+expect_output("the output", "0: a\n1: b\n")
 ```
 
 ### Hint
@@ -567,7 +567,7 @@ for i in range(len(names)):
 names = ["Bo", "Cy"]
 scores = [50, 100]
 ...
-expect("the output for scores [50, 100]", printed(), "Cy\n")
+expect_output("the output for scores [50, 100]", "Cy\n")
 ```
 
 ### Wrong
