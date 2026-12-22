@@ -142,9 +142,8 @@ expect("odds when nums is [2, 4]", odds, [])
 ```
 
 After changing levels, run `python build.py` and `pytest`; for a new kind of level or a change to
-`app.js`, also run `node check_browser.mjs`. If a level was added, removed, renamed, or moved, or its
-title or starter code changed, also rebuild the autograder (see [grading.md](grading.md#gradescope));
-`pytest` fails until you do.
+`app.js`, also run `node tests/check_browser.mjs`. If a level was added, removed, renamed, or moved, or its
+title or starter code changed, also rebuild the autograder (see [grading.md](grading.md#gradescope)).
 
 ## Writing good levels
 
@@ -208,7 +207,8 @@ Check every new or changed level against these rules before you build it:
 
 ## Matching the course
 
-Levels should use the idioms students saw in class, up to the week of their chapter. As of Fall 2026:
+Levels should use the idioms students saw in class, up to the week of their chapter. These are the idioms
+of CS 149 as of Fall 2026:
 
 - `break`, `continue`, and `while True` first appear in the While chapter (Week 9), and `try`/`except`
   in File I/O (Week 10); earlier levels don't use them. No `readlines()`, and no comprehensions

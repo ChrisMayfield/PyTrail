@@ -1,0 +1,63 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repository is
+
+PyTrail (<https://pytrail.org>) is a static web app that teaches the building blocks of Python in 150 short
+levels, for students in a first programming course. `README.md` lists every file and what it's for. Read the
+page in `docs/` that covers your task before changing anything:
+
+- `docs/levels.md` to write or change levels: the Markdown format, how each type is checked, and the rules
+- `docs/internals.md` to change `app/app.js` or `app/python.js`, including the gaps in Skulpt to avoid
+- `docs/design.md` for how the app should behave for students, and the decisions already made
+- `docs/grading.md` for the progress file and the Gradescope autograder
+- `docs/archive.md` to retire a level or restore one; it keeps the Markdown of the retired levels
+
+`docs/plan1.md` to `plan4.md` are historical records. Don't update them to match the current code.
+
+## Commands
+
+Run these from the root:
+
+```sh
+pip install -r requirements.txt
+python build.py                     # after editing levels/, CHANGELOG.md, or anything in app/
+pytest                              # everything; or one file, e.g. pytest tests/test_grader.py
+pytest tests/test_levels.py -k filter-odds     # the tests of one level
+ruff check .
+node tests/check_browser.mjs        # after changing the app, or adding a kind of level (needs Chrome)
+python -m http.server -d app        # try the app at http://localhost:8000/
+```
+
+## How it fits together
+
+`build.py` reads `levels/*.md` and `CHANGELOG.md`, and writes three generated things: `app/levels.js`,
+`grader/levels.json`, and the `?v=` hashes in `app/index.html`. Never edit those by hand; run `python build.py`
+and commit its output with the change that caused it. `pytest` fails if the hashes or version are out of date.
+
+`app/` is published exactly as it is, so put nothing there that isn't part of the website. The app has no
+framework or bundler, and loads CodeMirror and Skulpt from CDNs.
+
+## Things that must not break
+
+Students have saved progress in their browsers and in downloaded files:
+
+- **Level ids are permanent.** Rename one with `formerly: old-id`, and retire one by adding `retired` after
+  its id in `levels/released.txt` and moving its Markdown to `docs/archive.md` (unless it was
+  merged into another level). Never remove a published level's line from `released.txt`.
+- **`SALT`** in `app/app.js` and `grader/test_pytrail.py` must match, and changing it would make every
+  existing progress file look edited. It still says `cs149` for that reason.
+- **The saved format:** to change it, add a step to `migrate()` and raise `FORMAT` (see `docs/internals.md`).
+
+## Conventions
+
+- PyTrail stays at 150 levels, so a new level replaces one (see `TODO.md`).
+- Check new and edited levels against "Writing good levels" in `docs/levels.md`. The most common mistakes
+  are lessons that show the answer, and wording that assumes one course or school.
+- A change that students would notice adds a line, written for students, under `[Unreleased]` in
+  `CHANGELOG.md`. The README explains releases.
+- Update the docs that a change affects in the same commit.
+- Python follows `ruff.toml`, with Google-style docstrings (optional in tests) and lines up to 100
+  characters. Match the style of the surrounding JavaScript, which has no linter.
+- All text must have 4.5:1 contrast in both themes (`tests/test_contrast.py`).

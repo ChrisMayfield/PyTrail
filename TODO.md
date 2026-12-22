@@ -4,8 +4,8 @@ Built during Week 10 of Fall 2026, extended to cover the gaps found in the homew
 [plan2.md](docs/plan2.md)), revised after testing every level on a phone (see
 [plan3.md](docs/plan3.md)), and revised again after a review of every toolbox (see
 [plan4.md](docs/plan4.md), released as 1.5.0). All 150 levels, in 20 chapters, are written and tested,
-and the app is published on the course website, with the "PyTrail Progress" assignment on Gradescope
-(see the [README](README.md)). It has been piloted from start to finish, and the issues found were fixed.
+and CS 149 used the app in Fall 2026. It has been piloted from start to finish, and the issues found were
+fixed. PyTrail then moved from the course's repository to its own (see the [README](README.md)).
 
 Nothing else is planned. The sections below are ideas for a future revision.
 
@@ -19,7 +19,7 @@ added that way.
 **Worth considering:**
 
 1. **Default parameter values in your own functions.** Keyword arguments appear only for `print`. Used in
-   `labs/99_review2/week13.py`, but not in the objectives.
+   one of the course's review labs, but not in the objectives.
 2. **Copying a list with `nums[:]` or `list(nums)`.** No level shows a copy, since `copy-list` (which
    practiced copying with a loop) was retired; `list-aliasing` shows why a copy matters, and a slicing
    level could show these as the everyday way.

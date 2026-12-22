@@ -49,7 +49,7 @@ numbers below stay valid until then; commits also name each level by its id.
 - **Quote style.** Of the Predict levels that ask for printed output, only 16.5 (`append-file`) prints a
   list or dictionary, where Python uses single quotes. The apostrophe in 2.4's output (`It's here`) is real
   text, so the two kinds of quotes can't be interchangeable everywhere.
-- **Where 15.9 belongs.** [`learning-objectives.md`](../../../claude/learning-objectives.md) puts "strings
+- **Where 15.9 belongs.** [`learning-objectives.md`](https://w3.cs.jmu.edu/cs149/f26/about/objectives/) puts "strings
   are immutable … contrast this with lists, which can be changed in place, including when a list is passed
   into a function" in Week 10, which is Chapter 15. So 15.9 stays there, and 15.8 and 15.9 become a matched
   pair.

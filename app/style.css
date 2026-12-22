@@ -1,4 +1,4 @@
-/* PyTrail. Colors follow apps/python-practice.html so the two apps look related. */
+/* PyTrail. The colors are explained in docs/design.md. */
 :root {
   /* Purple marks the task and the student's answers; gold marks help and rewards. */
   --bg: #F6F4F1;

@@ -2,55 +2,63 @@
 
 *Build your Python skills, one level at a time.*
 
-A client-side review app for CS 149 (Python CS1 at JMU). It has 150 short **levels**, in chapters that
-cover the building blocks of Weeks 2–12, from `x = 123` to nested data. Each level has a short lesson,
-a task, and the vocabulary that quiz and exam questions use.
+**[pytrail.org](https://pytrail.org)** is a self-paced tutorial and practice site for the basic building
+blocks of Python, for students in a first programming course (CS1) and anyone learning on their own. It
+has 150 short **levels** in 20 chapters, from `x = 123` to nested data. Each level has a short lesson, a
+task, and the vocabulary that quiz and exam questions use.
 
-Students work through it on the side, at their own pace: some finish in one sitting, and others come back
-to it before each quiz or the final. Each finished level adds a code example to the **Toolbox**, a reference
-page grouped by chapter. Progress stays in the student's browser until they download a progress file and
-submit it to Gradescope, where an autograder scores effort and achievement for participation credit.
+Each finished level adds a code example to the **Toolbox**, a reference page grouped by chapter. Students
+can go in order, jump around, or come back to review before an exam. There are no accounts: progress stays
+in the student's browser.
 
-The app is static (HTML, CSS, and JavaScript, with no server or build step needed to run it). Python runs
-in the browser with Skulpt, the same interpreter as the Canvas computer quizzes. The course website
-publishes it from `website/docs/pytrail/`, a folder of symlinks to the five files it needs (`index.html`,
-`app.js`, `python.js`, `style.css`, and `levels.js`), and students reach it from `website/docs/review/pytrail.md`, which also explains how to submit.
+## For teachers
+
+You can send students to [pytrail.org](https://pytrail.org) with nothing to set up. The chapters follow
+the order of [CS 149](https://w3.cs.jmu.edu/cs149), the Python CS1 course at James Madison University,
+where PyTrail was developed in Fall 2026, but the lessons don't assume any one course.
+
+To give credit, have students download their **progress file** and submit it to Gradescope, where the
+autograder in `grader/` scores achievement and effort, and points out anything unusual. See
+[docs/grading.md](docs/grading.md) for how it works, how to set it up, and a suggested pace.
+
+To adapt PyTrail to your course, fork this repository, edit the Markdown files in `levels/`, and publish
+the `app/` folder on any web server. [docs/levels.md](docs/levels.md) explains the format.
 
 ## Quick start
 
-You need:
+The app is static (HTML, CSS, and JavaScript), so it needs no server code. Python runs in the browser with
+[Skulpt](https://skulpt.org/). To try it on your computer:
 
-- **Python 3** with `markdown`, `pytest`, `ruff`, and `jmu_pytest_utils` (the repo's usual virtual
-  environment has them all).
+```sh
+python -m http.server -d app            # then open http://localhost:8000/
+```
+
+In VS Code, the [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer)
+extension works too: **Go Live** opens `app/`.
+
+To change the levels or the app, you also need:
+
+- **Python 3**, with the packages in `requirements.txt`.
 - **Node.js 22 or later**, for the Skulpt tests and the browser check. Without Node, the Skulpt tests are
   skipped.
 - **Google Chrome or Chromium**, for the browser check only.
 - **An internet connection.** The app loads CodeMirror, Skulpt, and fonts from CDNs, and the tests
   download Skulpt into `.cache/` (ignored by git) the first time.
 
+Run these commands from the root of the repository:
+
 ```sh
-python -m http.server                   # then open http://localhost:8000/ to try the app
+pip install -r requirements.txt
 python build.py                         # after editing levels/*.md, CHANGELOG.md, or the app
-pytest                                  # from here or the repo root: levels, contrast, and autograder tests
-ruff check .                            # the Python files follow the repo's ruff.toml
-node check_browser.mjs                  # solve every level through the real app in headless Chrome
-node check_browser.mjs --sample         # the same, and remake grader/pytrail.json
+pytest                                  # levels, contrast, and autograder tests
+ruff check .                            # style of the Python files
+node tests/check_browser.mjs            # solve every level through the real app in headless Chrome
+node tests/check_browser.mjs --sample   # the same, and remake grader/pytrail.json
 ```
 
 To review the levels quickly, open any level and press `.` and `,` to move forward and back (see
 [design.md](docs/design.md#how-it-works-for-students) for the other shortcuts). The app saves progress in
 the browser's `localStorage`, so use a private window for a fresh start.
-
-## Releases
-
-[`CHANGELOG.md`](CHANGELOG.md) says what's new, for students, in the format of
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each commit that students would notice adds a
-line under `[Unreleased]`, written for students ("Show me now finishes the level"), with the details for
-faculty kept in the commit and the docs. A release moves those lines under a heading such as
-`## [1.4.0] - 2026-11-07`, newest first (the middle number for new features or levels, the last for
-fixes; 2.0.0 is saved for a big expansion). `build.py` turns the released versions into the app's
-"What's new" page (`#/changelog`), and the newest one becomes `APP_VERSION`; it stops if the headings are
-out of order.
 
 ## Files
 
@@ -58,28 +66,50 @@ out of order.
 | --- | --- |
 | `levels/*.md` | The levels, one file per chapter, in order of file name. **Edit these.** |
 | `levels/released.txt` | Every level id ever built, so none can disappear unnoticed. |
-| `build.py` | Builds `levels.js` (and `grader/levels.json`) from `levels/`, computing the Predict answers with real Python. |
-| `levels.js` | Generated by `build.py`; don't edit. |
-| `CHANGELOG.md` | What's new in each version, for students; `build.py` puts it in `levels.js` for the "What's new" page. |
-| `index.html`, `style.css`, `app.js` | The app. |
-| `python.js` | Runs and checks Python with Skulpt, in the browser and in Node. |
+| `build.py` | Builds `app/levels.js` and `grader/levels.json` from `levels/`, computing the Predict answers with real Python. |
+| `app/` | The website: only the files that are published. |
+| `app/index.html`, `app/style.css`, `app/app.js` | The app. |
+| `app/python.js` | Runs and checks Python with Skulpt, in the browser and in Node. |
+| `app/levels.js` | Generated by `build.py`; don't edit. |
 | `grader/` | The Gradescope autograder, the list of levels it scores, and a sample progress file. |
-| `test_levels.py`, `check_levels.js` | Every solution passes in real Python and in Skulpt, and an empty answer and each `### Wrong` answer fail; also tests `build.py` and `python.js`'s own rules. |
-| `test_grader.py` | The autograder's scoring, on variations of the sample. |
-| `test_contrast.py` | Color contrast in both themes. |
-| `check_browser.mjs` | Checks that every level rejects a wrong answer and accepts its solution, through the app in headless Chrome, and then checks the app's other features one at a time (each prints a line saying what it checked). |
+| `tests/test_levels.py`, `tests/check_levels.js` | Every solution passes in real Python and in Skulpt, and an empty answer and each `### Wrong` answer fail; also tests `build.py` and `python.js`'s own rules. |
+| `tests/test_grader.py` | The autograder's scoring, on variations of the sample. |
+| `tests/test_contrast.py` | Color contrast in both themes. |
+| `tests/check_browser.mjs` | Checks that every level rejects a wrong answer and accepts its solution, through the app in headless Chrome, and then checks the app's other features one at a time (each prints a line saying what it checked). |
+| `CHANGELOG.md` | What's new in each version, for students; `build.py` puts it in `levels.js` for the "What's new" page. |
 
 ## Documentation
 
 | File | Read it to... |
 | --- | --- |
-| [`TODO.md`](TODO.md) | see where the project stands, what is left to do, the topics to add, and the topics to cut |
+| [`TODO.md`](TODO.md) | see where the project stands, the topics to add, and the topics to cut |
 | [`docs/design.md`](docs/design.md) | learn how the app works for students, and why it was designed that way |
-| [`docs/levels.md`](docs/levels.md) | write or change levels, and match them to what the course teaches |
+| [`docs/levels.md`](docs/levels.md) | write or change levels, and match them to what a course teaches |
 | [`docs/internals.md`](docs/internals.md) | change the app itself, or understand how it runs Python |
-| [`docs/grading.md`](docs/grading.md) | understand the progress file, or rebuild and publish the Gradescope autograder |
+| [`docs/grading.md`](docs/grading.md) | understand the progress file, or set up the Gradescope autograder |
 | [`docs/archive.md`](docs/archive.md) | find a retired level, so it can be restored |
-| [`docs/plan1.md`](docs/plan1.md) | read the original design plan, kept as a record of how the decisions were made |
-| [`docs/plan2.md`](docs/plan2.md) | see the plan for new levels that cover gaps found in the homework and quizzes |
-| [`docs/plan3.md`](docs/plan3.md) | see the plan for the changes from testing Chapters 9–20 on a phone |
-| [`docs/plan4.md`](docs/plan4.md) | see the plan for the changes from reviewing every toolbox |
+
+The plans are kept as a record of how decisions were made. They were written while PyTrail was part of the
+CS 149 course repository, which is private, so some of the files they mention aren't here:
+
+| File | What it planned |
+| --- | --- |
+| [`docs/plan1.md`](docs/plan1.md) | the original design |
+| [`docs/plan2.md`](docs/plan2.md) | new levels for gaps found in the homework and quizzes |
+| [`docs/plan3.md`](docs/plan3.md) | changes from testing Chapters 9–20 on a phone |
+| [`docs/plan4.md`](docs/plan4.md) | changes from reviewing every toolbox |
+
+## Releases
+
+[`CHANGELOG.md`](CHANGELOG.md) says what's new, for students, in the format of
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each commit that students would notice adds a
+line under `[Unreleased]`, written for students ("Show me now finishes the level"), with the details for
+teachers and developers kept in the commit and the docs. A release moves those lines under a heading such
+as `## [1.4.0] - 2026-11-07`, newest first (the middle number for new features or levels, the last for
+fixes; 2.0.0 is saved for a big expansion). `build.py` turns the released versions into the app's
+"What's new" page (`#/changelog`), and the newest one becomes `APP_VERSION`; it stops if the headings are
+out of order.
+
+## License
+
+PyTrail is released under the [MIT License](LICENSE).

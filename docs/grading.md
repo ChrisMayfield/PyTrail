@@ -75,8 +75,8 @@ per level and takes the extra points from effort, so the total is always 200.
 
 ### Suggested pace
 
-Students keep their progress file in their course git repository, and submit it to Gradescope when their
-instructor asks (for example, before Quiz 5 and before the final); Gradescope keeps the earlier
+In CS 149, students keep their progress file in their course git repository, and submit it to Gradescope
+when their instructor asks (for example, before Quiz 5 and before the final); Gradescope keeps the earlier
 submissions, so faculty can follow a student's progress. A level that is solved and worked on is
 worth 200 ÷ (number of levels) in all, so these are the scores for finishing every level taught before
 each quiz:
@@ -89,29 +89,28 @@ each quiz:
 | Quiz 4 | 9–10 | 33 | 118 | 157 |
 | Quiz 5 | 11–12 | 32 | 150 | 200 |
 
-The assignment page (`website/docs/review/pytrail.md`) shows students a suggested pace by chapter, as
-guidance, not as required minimums. `test_grader.py` fails if either table no longer matches the levels.
+Use the table as guidance for students, not as required minimums. `test_grader.py` fails if it no longer
+matches the levels.
 
 ### Gradescope
 
-The autograder works with the repo's [generic autograder](../../../generic/README.md). Give the Gradescope
-assignment a title that starts with `PyTrail ` (for example, "PyTrail Progress"), so that it
-downloads `website/docs/graders/autograder_pytrail.zip`. The submission must be named exactly
-`pytrail.json`; Gradescope rejects anything else, such as `pytrail (1).json`.
-
-After changing the grader, or the levels in a way the autograder sees (adding, removing, renaming, or
-moving a level, or changing a title or a Write level's starter code), rebuild the zip from
-`apps/pytrail/` (`jmu_pytest_utils build` names it after its folder, hence the rename). Changing a lesson,
-hint, solution, or check doesn't change `grader/levels.json`, so it doesn't need a rebuild:
+To build the autograder, run these commands from the root of the repository. `jmu_pytest_utils build`
+names the zip after its folder, hence the rename:
 
     python build.py
-    cd grader && jmu_pytest_utils build && mv autograder_grader.zip ../../../website/docs/graders/autograder_pytrail.zip
+    cd grader && jmu_pytest_utils build && mv autograder_grader.zip ../autograder_pytrail.zip
 
-If a student's file has a different `version` from the autograder's levels, the feedback asks them to
-reload the app and download the file again. `test_grader.py` fails if the published zip's `test_pytrail.py` or
-`levels.json` differs from the one in `grader/`, so a forgotten rebuild is caught.
+Then create a programming assignment on Gradescope, and upload `autograder_pytrail.zip` as its autograder.
+The submission must be named exactly `pytrail.json`; Gradescope rejects anything else, such as
+`pytrail (1).json`.
 
-`grader/pytrail.json` is a sample made by the app itself (`node check_browser.mjs --sample`), so
+Rebuild and upload the zip again after changing the grader, or the levels in a way the autograder sees
+(adding, removing, renaming, or moving a level, or changing a title or a Write level's starter code).
+Changing a lesson, hint, solution, or check doesn't change `grader/levels.json`, so it doesn't need a
+rebuild. If a student's file has a different `version` from the autograder's levels, the feedback asks
+them to reload the app and download the file again.
+
+`grader/pytrail.json` is a sample made by the app itself (`node tests/check_browser.mjs --sample`), so
 its checksum is real. `test_grader.py` scores only the levels in it, so it needn't be remade for every new
 level.
 
