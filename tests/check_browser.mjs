@@ -2,9 +2,9 @@
  * is rejected), and then check the app's other features one at a time; each check prints a line saying
  * what it checked, and any that fail make the exit code 1.
  *
- * Usage: node check_browser.mjs [--sample]
+ * Usage: node tests/check_browser.mjs [--sample]
  *
- * Needs Node 22 or later (for the built-in fetch and WebSocket), Python 3 (to serve this folder), and
+ * Needs Node 22 or later (for the built-in fetch and WebSocket), Python 3 (to serve app/), and
  * Google Chrome or Chromium. With --sample, it also exports a progress file and saves it as
  * grader/pytrail.json, the sample the autograder tests use. Headless Chrome never has focus,
  * so the app's clock doesn't run; the sample gets made-up active times before it is exported.
@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SAMPLE = process.argv.includes("--sample");
 const HTTP_PORT = 8149, CDP_PORT = 9333;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -39,7 +39,7 @@ for (const port of [HTTP_PORT, CDP_PORT]) {
 }
 
 const profile = mkdtempSync(join(tmpdir(), "pytrail-chrome-"));
-const server = spawn("python3", ["-m", "http.server", String(HTTP_PORT), "--bind", "127.0.0.1"], { cwd: HERE, stdio: "ignore" });
+const server = spawn("python3", ["-m", "http.server", String(HTTP_PORT), "--bind", "127.0.0.1"], { cwd: join(ROOT, "app"), stdio: "ignore" });
 const chrome = spawn(findChrome(), ["--headless=new", `--remote-debugging-port=${CDP_PORT}`, `--user-data-dir=${profile}`,
   "--window-size=1280,900", "--no-first-run", "about:blank"], { stdio: "ignore" });
 
@@ -433,7 +433,7 @@ try {
       state.days = ["2026-11-02", "2026-11-04", "2026-11-09"];
       return await exportData();
     })()`);
-    writeFileSync(join(HERE, "grader", "pytrail.json"), JSON.stringify(data, null, 1));
+    writeFileSync(join(ROOT, "grader", "pytrail.json"), JSON.stringify(data, null, 1));
     console.log("Saved grader/pytrail.json");
   }
 

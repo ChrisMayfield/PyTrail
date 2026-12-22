@@ -12,8 +12,8 @@ import re
 
 import pytest
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SPEC = importlib.util.spec_from_file_location("grader", os.path.join(HERE, "grader", "test_pytrail.py"))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SPEC = importlib.util.spec_from_file_location("grader", os.path.join(ROOT, "grader", "test_pytrail.py"))
 assert SPEC is not None and SPEC.loader is not None, "grader/test_pytrail.py is missing"
 grader = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(grader)
@@ -208,7 +208,7 @@ def test_total_doesnt_depend_on_the_number_of_levels(data):
 def test_pace_table_is_current():
     # grading.md lists the levels in each group of weeks, and the score once they're done; together the
     # rows cover every level once
-    with open(os.path.join(HERE, "docs", "grading.md"), encoding="utf-8") as file:
+    with open(os.path.join(ROOT, "docs", "grading.md"), encoding="utf-8") as file:
         rows = re.findall(r"^\| [^|]+ \| ([\d–, ]+?) +\| (\d+) +\| (\d+) +\| (\d+) +\|$", file.read(), re.M)
     levels = grader.LEVELS
     weeks = [level["week"] for level in levels]

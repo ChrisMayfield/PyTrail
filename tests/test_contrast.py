@@ -9,8 +9,8 @@ import re
 
 import pytest
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(HERE, "style.css"), encoding="utf-8") as file:
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+with open(os.path.join(ROOT, "app", "style.css"), encoding="utf-8") as file:
     CSS = file.read()
 
 # Text color, and the backgrounds it is shown on

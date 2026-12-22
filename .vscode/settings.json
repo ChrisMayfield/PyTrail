@@ -1,0 +1,12 @@
+{
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/.cache": true,
+        "**/.mypy_cache": true,
+        "**/.pytest_cache": true,
+        "**/.ruff_cache": true
+    },
+    "liveServer.settings.root": "/app",
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false
+}

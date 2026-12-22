@@ -26,7 +26,9 @@ import pytest
 import build
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CACHE = os.path.join(HERE, ".cache")
+ROOT = os.path.dirname(HERE)
+APP = os.path.join(ROOT, "app")
+CACHE = os.path.join(ROOT, ".cache")
 SKULPT = "https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/"
 
 CHAPTERS = build.load_chapters()
@@ -211,7 +213,7 @@ def test_returning_a_condition_with_if_is_caught(node):
     script = ("const Py = require('./python.js');"
               "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0, 'utf8')).map(Py.boolIf)));")
     result = subprocess.run(["node", "-e", script], input=json.dumps([code for _, code in BOOL_IFS]),
-                            capture_output=True, text=True, check=True, cwd=HERE)
+                            capture_output=True, text=True, check=True, cwd=APP)
     for (line, code), found in zip(BOOL_IFS, json.loads(result.stdout)):
         assert found == line, code
 
@@ -234,7 +236,7 @@ def test_level_links():
 
 
 def test_every_level_link_is_resolved():
-    with open(os.path.join(HERE, "levels.js"), encoding="utf-8") as file:
+    with open(os.path.join(APP, "levels.js"), encoding="utf-8") as file:
         assert "level:" not in file.read(), "a [text](level:id) link was left unresolved"
 
 
@@ -296,7 +298,7 @@ def test_csv_module_matches_python(skulpt):
               "Py.run(code, [], {'t.csv': text}).then(r => process.stdout.write(r.error ? "
               "JSON.stringify(r.error) : r.output));")
     in_skulpt = subprocess.run(["node", "-e", script, skulpt], input=json.dumps([CSV_PROGRAM, CSV_FILE]),
-                               capture_output=True, text=True, check=True, cwd=HERE).stdout
+                               capture_output=True, text=True, check=True, cwd=APP).stdout
     with tempfile.TemporaryDirectory() as scratch:
         with open(os.path.join(scratch, "t.csv"), "w", encoding="utf-8", newline="") as file:
             file.write(CSV_FILE)
@@ -317,7 +319,7 @@ def test_a_vanished_level_is_caught():
 
 def test_index_links_are_current():
     # Run build.py after changing app.js, python.js, or style.css, so browsers fetch the new version
-    with open(os.path.join(HERE, "index.html"), encoding="utf-8") as file:
+    with open(os.path.join(APP, "index.html"), encoding="utf-8") as file:
         page = file.read()
     assert build.stamped(page) == page, "index.html links to an old file; run python build.py"
 
@@ -360,7 +362,7 @@ def test_changelog(tmp_path):
     assert re.fullmatch(r"\d+\.\d+\.\d+", version)
     assert "Unreleased" not in page and "Keep a Changelog" not in page
     assert f"<h2>{version} · " in page
-    with open(os.path.join(HERE, "levels.js"), encoding="utf-8") as file:
+    with open(os.path.join(APP, "levels.js"), encoding="utf-8") as file:
         assert f'const APP_VERSION = "{version}";' in file.read(), "run python build.py"
     wrong = tmp_path / "CHANGELOG.md"
     wrong.write_text("# Changelog\n\n## [1.0.0] - 2026-10-31\n\n## [1.1.0] - 2026-11-01\n", encoding="utf-8")
@@ -371,10 +373,10 @@ def test_changelog(tmp_path):
 def python_blocks():
     # Every python block in the levels' Markdown, as (level id, section, code), but not the Code of a
     # Fill or Click level, whose blanks and marks are drawn wider than they are typed
-    for name in sorted(os.listdir(os.path.join(HERE, "levels"))):
+    for name in sorted(os.listdir(os.path.join(ROOT, "levels"))):
         if not name.endswith(".md"):
             continue
-        with open(os.path.join(HERE, "levels", name), encoding="utf-8") as file:
+        with open(os.path.join(ROOT, "levels", name), encoding="utf-8") as file:
             text = file.read()
         for part in re.split(r"(?m)^(?=## )", text)[1:]:
             level_id = re.findall(r"(?m)^id: (\S+)", part)[0]

@@ -24,10 +24,11 @@ import markdown
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEVELS = os.path.join(HERE, "levels")
-OUTPUT = os.path.join(HERE, "levels.js")
+APP = os.path.join(HERE, "app")                          # the folder published as the website
+OUTPUT = os.path.join(APP, "levels.js")
 GRADER = os.path.join(HERE, "grader", "levels.json")   # the levels the autograder scores
 RELEASED = os.path.join(LEVELS, "released.txt")          # every level id ever built
-INDEX = os.path.join(HERE, "index.html")
+INDEX = os.path.join(APP, "index.html")
 CHANGELOG = os.path.join(HERE, "CHANGELOG.md")
 # A release's heading in the changelog, such as ## [1.4.0] - 2026-11-07
 RELEASE = re.compile(r"^## \[(\d+\.\d+\.\d+)\] - (\d{4})-(\d{2})-(\d{2})$", re.M)
@@ -752,7 +753,7 @@ def stamped(page):
         str: The HTML, with each link ending in ?v= and the file's current hash.
     """
     for name in ("style.css", "levels.js", "python.js", "app.js"):
-        with open(os.path.join(HERE, name), "rb") as file:
+        with open(os.path.join(APP, name), "rb") as file:
             digest = hashlib.sha256(file.read()).hexdigest()[:8]
         page = re.sub(rf'"{re.escape(name)}(\?v=\w+)?"', f'"{name}?v={digest}"', page)
     return page
@@ -844,7 +845,7 @@ def main():
         file.write("\n")
     stamp_index()
     count = sum(len(c["levels"]) for c in chapters)
-    print(f"Wrote {count} levels in {len(chapters)} chapters to levels.js")
+    print(f"Wrote {count} levels in {len(chapters)} chapters to app/levels.js")
 
 
 if __name__ == "__main__":
