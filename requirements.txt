@@ -1,0 +1,5 @@
+# For build.py and the tests; the app itself needs nothing installed
+git+https://github.com/JMU-CS/jmu_pytest_utils.git
+markdown
+pytest
+ruff

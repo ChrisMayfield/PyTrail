@@ -9,7 +9,6 @@ import copy
 import importlib.util
 import os
 import re
-import zipfile
 
 import pytest
 
@@ -206,19 +205,13 @@ def test_total_doesnt_depend_on_the_number_of_levels(data):
     assert grader.achievement(data, fewer)[0] + grader.effort(data, fewer)[0] == grader.TOTAL
 
 
-@pytest.mark.parametrize(("path", "column"), [
-    (os.path.join("docs", "grading.md"), "week"),
-    (os.path.join("..", "..", "website", "docs", "review", "pytrail.md"), "chapter"),
-])
-def test_pace_table_is_current(path, column):
-    # grading.md (by week) and the assignment page (by chapter number) list some levels, and the score
-    # once they're done; together the rows cover every level once
-    with open(os.path.join(HERE, path), encoding="utf-8") as file:
+def test_pace_table_is_current():
+    # grading.md lists the levels in each group of weeks, and the score once they're done; together the
+    # rows cover every level once
+    with open(os.path.join(HERE, "docs", "grading.md"), encoding="utf-8") as file:
         rows = re.findall(r"^\| [^|]+ \| ([\d–, ]+?) +\| (\d+) +\| (\d+) +\| (\d+) +\|$", file.read(), re.M)
     levels = grader.LEVELS
-    chapters = list(dict.fromkeys(level["chapter"] for level in levels))
-    numbered = [level["week"] if column == "week" else chapters.index(level["chapter"]) + 1
-                for level in levels]
+    weeks = [level["week"] for level in levels]
     seen: list[int] = []
     done = 0
     for listed, count, total, score in rows:
@@ -227,24 +220,15 @@ def test_pace_table_is_current(path, column):
             first, _, last = part.strip().partition("–")
             numbers |= set(range(int(first), int(last or first) + 1))
         seen += numbers
-        new = sum(n in numbers for n in numbered)
+        new = sum(week in numbers for week in weeks)
         done += new
-        assert int(count) == new, f"redo the table in {path}; the level counts changed"
+        assert int(count) == new, "redo the table in docs/grading.md; the level counts changed"
         assert int(total) == done
         assert int(score) == round(done * grader.TOTAL / len(levels))
-    assert sorted(seen) == sorted(set(numbered)) and done == len(levels)
+    assert sorted(seen) == sorted(set(weeks)) and done == len(levels)
 
 
 def test_renamed_levels_keep_their_credit(data):
     # A file from before a level was renamed still counts, under the level's old id
     level = dict(LEVELS[0], id="new-name", formerly=[LEVELS[0]["id"]])
     assert grader.achievement(data, [level] + LEVELS[1:])[0] == len(LEVELS)
-
-
-def test_published_zip_is_current():
-    # Rebuild the zip (see docs/grading.md) whenever the grader or the levels change
-    path = os.path.join(HERE, "..", "..", "website", "docs", "graders", "autograder_pytrail.zip")
-    with zipfile.ZipFile(path) as published:
-        for name in ("test_pytrail.py", "levels.json"):
-            with open(os.path.join(HERE, "grader", name), "rb") as file:
-                assert published.read(name) == file.read(), f"the published zip has an old {name}"

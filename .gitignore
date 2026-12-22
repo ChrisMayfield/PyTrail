@@ -1,0 +1,17 @@
+# Backup files
+*~
+._*
+.DS_Store
+
+# Python
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# Skulpt, downloaded by the tests
+.cache/
+
+# The autograder, built by jmu_pytest_utils
+autograder*.zip
