@@ -60,6 +60,13 @@ To review the levels quickly, open any level and press `.` and `,` to move forwa
 [design.md](docs/design.md#how-it-works-for-students) for the other shortcuts). The app saves progress in
 the browser's `localStorage`, so use a private window for a fresh start.
 
+## Deployment
+
+Each push to `main` runs the tests and the browser check, and if they pass, publishes `app/` to
+[pytrail.org](https://pytrail.org) with GitHub Pages, along with a freshly built
+[autograder](https://pytrail.org/autograder_pytrail.zip). Pull requests run the same checks without
+publishing. See `.github/workflows/deploy.yml`.
+
 ## Files
 
 | File | What it is |

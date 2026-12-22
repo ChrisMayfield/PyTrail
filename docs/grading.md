@@ -94,21 +94,22 @@ matches the levels.
 
 ### Gradescope
 
-To build the autograder, run these commands from the root of the repository. `jmu_pytest_utils build`
-names the zip after its folder, hence the rename:
+Download [autograder_pytrail.zip](https://pytrail.org/autograder_pytrail.zip), create a programming
+assignment on Gradescope, and upload the zip as its autograder. The submission must be named exactly
+`pytrail.json`; Gradescope rejects anything else, such as `pytrail (1).json`.
+
+The zip is rebuilt each time the website is deployed, so it always matches the levels there. Download and
+upload it again after the levels change in a way the autograder sees (adding, removing, renaming, or
+moving a level, or changing a title or a Write level's starter code), or the grader itself changes. A
+change to a lesson, hint, solution, or check doesn't matter, since it doesn't change `grader/levels.json`.
+If a student's file has a different `version` from the autograder's levels, the feedback asks them to
+reload the app and download the file again.
+
+To build the zip yourself (for example, for your own version of PyTrail), run these commands from the root
+of the repository. `jmu_pytest_utils build` names the zip after its folder, hence the rename:
 
     python build.py
     cd grader && jmu_pytest_utils build && mv autograder_grader.zip ../autograder_pytrail.zip
-
-Then create a programming assignment on Gradescope, and upload `autograder_pytrail.zip` as its autograder.
-The submission must be named exactly `pytrail.json`; Gradescope rejects anything else, such as
-`pytrail (1).json`.
-
-Rebuild and upload the zip again after changing the grader, or the levels in a way the autograder sees
-(adding, removing, renaming, or moving a level, or changing a title or a Write level's starter code).
-Changing a lesson, hint, solution, or check doesn't change `grader/levels.json`, so it doesn't need a
-rebuild. If a student's file has a different `version` from the autograder's levels, the feedback asks
-them to reload the app and download the file again.
 
 `grader/pytrail.json` is a sample made by the app itself (`node tests/check_browser.mjs --sample`), so
 its checksum is real. `test_grader.py` scores only the levels in it, so it needn't be remade for every new

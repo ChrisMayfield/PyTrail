@@ -36,7 +36,8 @@ python -m http.server -d app        # try the app at http://localhost:8000/
 `grader/levels.json`, and the `?v=` hashes in `app/index.html`. Never edit those by hand; run `python build.py`
 and commit its output with the change that caused it. `pytest` fails if the hashes or version are out of date.
 
-`app/` is published exactly as it is, so put nothing there that isn't part of the website. The app has no
+Each push to `main` runs every check and then publishes `app/`, plus the autograder's zip, to pytrail.org
+(`.github/workflows/deploy.yml`), so put nothing in `app/` that isn't part of the website. The app has no
 framework or bundler, and loads CodeMirror and Skulpt from CDNs.
 
 ## Things that must not break

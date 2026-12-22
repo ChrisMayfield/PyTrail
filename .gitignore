@@ -15,3 +15,6 @@ __pycache__/
 
 # The autograder, built by jmu_pytest_utils
 autograder*.zip
+
+# The website, put together by the deployment workflow
+_site/
