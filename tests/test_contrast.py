@@ -17,11 +17,11 @@ with open(os.path.join(ROOT, "app", "style.css"), encoding="utf-8") as file:
 TEXT = {
     "ink": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft", "ok-soft", "bad-soft"],
     "muted": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft"],
-    "accent": ["bg", "surface", "surface-2", "code-inline", "accent-soft"],
+    "accent": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft"],
     "accent-ink": ["accent"],
     "shown": ["surface", "gold-soft"],
     "ok": ["surface", "ok-soft"],
-    "bad": ["surface", "bad-soft"],
+    "bad": ["surface", "code-bg", "bad-soft"],
     "danger-ink": ["bad"],
     "tok-kw": ["code-bg", "surface-2", "surface"],
     "tok-fn": ["code-bg", "surface-2", "surface"],

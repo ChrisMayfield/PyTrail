@@ -28,7 +28,10 @@ APP = os.path.join(HERE, "app")                          # the folder published 
 OUTPUT = os.path.join(APP, "levels.js")
 GRADER = os.path.join(HERE, "grader", "levels.json")     # the levels the autograder scores
 RELEASED = os.path.join(LEVELS, "released.txt")          # every level id ever built
-PAGES = [os.path.join(APP, "index.html")]                # the pages that link to the app's files
+# The pages that link to the app's files
+PAGES = [os.path.join(APP, "index.html"), os.path.join(APP, "ide.html")]
+STAMPED = ("style.css", "ide.css", "levels.js", "python.js", "session.js", "common.js", "app.js",
+           "ide.js")
 CHANGELOG = os.path.join(HERE, "CHANGELOG.md")
 # A release's heading in the changelog, such as ## [1.4.0] - 2026-11-07
 RELEASE = re.compile(r"^## \[(\d+\.\d+\.\d+)\] - (\d{4})-(\d{2})-(\d{2})$", re.M)
@@ -752,7 +755,7 @@ def stamped(page):
     Returns:
         str: The HTML, with each link ending in ?v= and the file's current hash.
     """
-    for name in ("style.css", "levels.js", "python.js", "common.js", "app.js"):
+    for name in STAMPED:
         with open(os.path.join(APP, name), "rb") as file:
             digest = hashlib.sha256(file.read()).hexdigest()[:8]
         page = re.sub(rf'"{re.escape(name)}(\?v=\w+)?"', f'"{name}?v={digest}"', page)

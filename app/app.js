@@ -196,12 +196,6 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 /** Whether a key event comes from a place the student types in, where keys like / and . are text. */
 const isTyping = e => !!(e.target.closest && e.target.closest("input, textarea, .CodeMirror"));
 
-/**
- * Text with `code` in backticks, as HTML. The checks mark values with \x02 and \x03 instead, since a value
- * may hold a backtick; those keep every space (Ex: two spaces between words).
- */
-const inline = s => s.split(/\x02([^\x03]*)\x03/).map((part, i) => (i % 2 ? `<code class="value">${esc(part)}</code>`
-  : esc(part).replace(/`([^`]+)`/g, "<code>$1</code>"))).join("");
 const unticked = s => s.replace(/`/g, "");   // a term or meaning without its code marks, for searching
 const plain = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.trim(); };
 const pick = list => list[Math.floor(Math.random() * list.length)];

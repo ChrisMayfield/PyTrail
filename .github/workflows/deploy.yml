@@ -39,6 +39,8 @@ jobs:
           node-version: "24"
       - name: Solve every level in headless Chrome
         run: node tests/check_browser.mjs
+      - name: Use the IDE in headless Chrome
+        run: node tests/check_ide.mjs
 
   deploy:
     needs: [test, browser]

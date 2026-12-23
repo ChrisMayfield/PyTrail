@@ -28,6 +28,13 @@ const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true"><title>Indy, your trai
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+/**
+ * Text with `code` in backticks, as HTML. The checks mark values with \x02 and \x03 instead, since a value
+ * may hold a backtick; those keep every space (Ex: two spaces between words).
+ */
+const inline = s => s.split(/\x02([^\x03]*)\x03/).map((part, i) => (i % 2 ? `<code class="value">${esc(part)}</code>`
+  : esc(part).replace(/`([^`]+)`/g, "<code>$1</code>"))).join("");
+
 /** Save text as a file on the student's computer. */
 function download(name, text) {
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
@@ -53,8 +60,9 @@ function unindent(cm) {
 /**
  * Make a Python editor inside an element.
  *
- * With oneLine, it has no line numbers, and Enter calls onEnter instead of starting a new line. onChange gets
- * the code after each change. The editor's markError(line) highlights a line until the next change.
+ * With oneLine, it has no line numbers, and Enter calls onEnter(editor) instead of starting a new line. onChange
+ * gets the code after each change. The editor's markError(line) highlights a line until the next change, or
+ * until clearError().
  */
 function makeEditor(host, value, { oneLine = false, onChange = () => {}, onEnter = () => {} } = {}) {
   const cm = CodeMirror(host, {
@@ -71,12 +79,15 @@ function makeEditor(host, value, { oneLine = false, onChange = () => {}, onEnter
       Tab: c => (c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection("    ", "end")),
       "Shift-Tab": "indentLess",
       Backspace: unindent,
-      Enter: oneLine ? () => onEnter() : "newlineAndIndent",
+      Enter: oneLine ? c => onEnter(c) : "newlineAndIndent",
     },
   });
   let marked = null;
-  cm.on("change", () => {
+  cm.clearError = () => {
     if (marked !== null) { cm.removeLineClass(marked, "background", "error-line"); marked = null; }
+  };
+  cm.on("change", () => {
+    cm.clearError();
     onChange(cm.getValue());
   });
   cm.markError = line => {

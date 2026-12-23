@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PyTrail IDE</title>
+<meta name="description" content="Write and run Python programs in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'%3E %3Cg fill='none' stroke-linecap='round'%3E %3Cpath d='M8 40 C8 35.5 40 35.5 40 39' stroke='%232F6B34' stroke-width='5.5'/%3E %3Cpath d='M8 40 C8 35.5 40 35.5 40 39' stroke='%23CBB677' stroke-width='1.6' stroke-dasharray='0.1 4' stroke-dashoffset='2'/%3E %3Cpath d='M13 34 C13 30.5 26 29.5 30 31' stroke='%232F6B34' stroke-width='5'/%3E %3Cpath d='M13 34 C13 30.5 26 29.5 30 31' stroke='%23CBB677' stroke-width='1.6' stroke-dasharray='0.1 4' stroke-dashoffset='2'/%3E %3Cpath d='M40 39 C40 36.5 37 35 35 34' stroke='%233E8E46' stroke-width='5.2'/%3E %3Cpath d='M40 39 C40 36.5 37 35 35 34' stroke='%23CBB677' stroke-width='1.6' stroke-dasharray='0.1 4' stroke-dashoffset='2'/%3E %3Cpath d='M38 45.2 C42 44.8 44.5 44 46.5 42' stroke='%233E8E46' stroke-width='3'/%3E %3Cpath d='M38 45.2 C28 46.8 9 46 8 40' stroke='%233E8E46' stroke-width='5.5'/%3E %3Cpath d='M38 45.2 C28 46.8 9 46 8 40' stroke='%23CBB677' stroke-width='1.6' stroke-dasharray='0.1 4' stroke-dashoffset='2'/%3E %3Cpath d='M35 34 C35 38.5 13 38.5 13 34' stroke='%233E8E46' stroke-width='5'/%3E %3Cpath d='M35 34 C35 38.5 13 38.5 13 34' stroke='%23CBB677' stroke-width='1.6' stroke-dasharray='0.1 4' stroke-dashoffset='2'/%3E %3Cpath d='M30 31 C35 27 18 24 22 16 C24 12 27 13 27 13' stroke='%233E8E46' stroke-width='5'/%3E %3Cpath d='M30 31 C35 27 18 24 22 16 C24 12 27 13 27 13' stroke='%23CBB677' stroke-width='1.6' stroke-dasharray='0.1 4' stroke-dashoffset='2'/%3E %3C/g%3E %3Cellipse cx='27' cy='11' rx='7' ry='5.5' fill='%233E8E46'/%3E %3Ccircle cx='29' cy='9.5' r='2.1' fill='%23fff'/%3E%3Ccircle cx='29.6' cy='9.6' r='1.1' fill='%231D1A24'/%3E %3Cpath d='M33.5 12.5 l3.4 1.3 m-3.4 -1.3 l2.3 2.6' stroke='%23B42318' stroke-width='1.2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="style.css?v=19713515">
+<link rel="stylesheet" href="ide.css?v=55e13746">
+<script>/* apply the saved theme before the page is drawn */ try { const t = localStorage.getItem("pytrail-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body class="ide">
+<header class="ide-top">
+  <a class="brand" href="./" aria-label="PyTrail, start page">
+    <svg viewBox="0 0 48 48" aria-hidden="true" data-indy></svg>
+    <span class="word">PyTrail IDE</span>
+  </a>
+  <span class="beta">beta</span>
+  <div class="ide-run">
+    <button class="btn primary" id="run-button" type="button" title="Run the current file (F5 or Ctrl+Enter)"><span aria-hidden="true">▶</span> Run</button>
+    <button class="btn" id="stop-button" type="button" title="Stop the program" disabled><span aria-hidden="true">■</span> Stop</button>
+  </div>
+  <span id="save-status" role="status"></span>
+  <button class="btn" id="files-button" type="button" aria-expanded="false">Files</button>
+  <button class="btn icon" id="help-button" type="button" title="Help" aria-label="Help">?</button>
+  <button class="btn icon" id="theme-button" type="button"></button>
+</header>
+
+<main class="ide-main">
+  <section class="files-pane" aria-label="Files">
+    <div class="pane-title"><h2>Files</h2>
+      <button class="btn small" id="new-button" type="button" title="Make a new file">New</button></div>
+    <ul id="file-list"></ul>
+  </section>
+  <div class="splitter across" id="files-splitter" role="separator" aria-orientation="vertical" aria-label="Width of the files pane" tabindex="0"></div>
+  <div class="work-pane">
+    <div class="tabs" id="tabs"></div>
+    <div class="code-pane" id="code"></div>
+    <p class="no-file" id="no-file" hidden>Open a file from the list, or make a new one.</p>
+    <div class="splitter down" id="shell-splitter" role="separator" aria-orientation="horizontal" aria-label="Height of the shell" tabindex="0"></div>
+    <section class="shell-pane" aria-label="Shell">
+      <div class="pane-title"><h2>Shell</h2><button class="btn small" id="clear-button" type="button" title="Clear the shell's output">Clear</button></div>
+      <div class="shell-scroll" id="shell">
+        <div id="shell-out" role="log"></div>
+        <div class="shell-line">
+          <span id="shell-tail"></span>
+          <input id="stdin" type="text" aria-label="Input for the program" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
+          <span class="prompt" id="shell-prompt" aria-hidden="true">&gt;&gt;&gt;</span>
+          <div class="shell-input" id="shell-input"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="file-menu" id="file-menu" role="menu" hidden></div>
+<dialog id="dialog"></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
+<script src="python.js?v=87d48e4f"></script>
+<script src="session.js?v=1050a3cf"></script>
+<script src="common.js?v=3d288eec"></script>
+<script src="ide.js?v=4629e8e8"></script>
+<script data-goatcounter="https://pytrail.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

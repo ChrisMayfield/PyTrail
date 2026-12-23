@@ -4,7 +4,7 @@ How the app's code is organized, and how it runs Python.
 
 ## Inside the app
 
-- `common.js` has what the app's pages share: `$` and `esc`, `makeEditor()` (CodeMirror with PyTrail's
+- `common.js` has what the app's pages share: `$`, `esc`, and `inline`, `makeEditor()` (CodeMirror with PyTrail's
   settings), `download()`, Indy's picture, and the light/dark button. It loads before `app.js`.
 - `CHAPTERS` (from `levels.js`) is flattened into `LEVELS`, with `BY_ID` for lookups by id.
 - The light/dark choice, if the student made one, is `"light"` or `"dark"` in `localStorage` under
@@ -110,3 +110,20 @@ differs from `Py.run()`, which the levels use:
 - **Built-ins:** `open()`, `FileNotFoundError`, `OSError`, and `ModuleNotFoundError` are added to Skulpt's
   built-ins, so files that the program imports have them too, and there are no hidden lines in front.
 - **Errors** come with a traceback in Python's order, as data for the page to show, and a hint.
+
+## Inside the IDE
+
+`ide.html` is a page of its own, which doesn't load the levels or read their progress. `ide.js` has:
+
+- **Saved files**, in `localStorage`. `pytrail-ide` has the `format` (`FORMAT`), the list of workspaces
+  (`spaces`, each with an `id` and a `name`), the `current` one, and the sizes of the `panes`.
+  `pytrail-ide:<id>` has one workspace: its `files` (each name and its text), open `tabs`, the `active` file,
+  `cursors`, and shell `history`. It's saved half a second after a change, before each run, and when the page
+  is hidden or closed. Nothing is saved past `MAX_SAVED` characters, since the levels' progress shares the
+  browser's limit of about 5 MB.
+- **Two browser tabs:** when one saves, a `storage` event updates the other, so neither overwrites the
+  other's work with an old copy.
+- **The editor:** one CodeMirror with a document (`docs`) for each open file, which keeps its own undo history.
+- **The shell:** output is collected and drawn every `DRAW_MS`, and only the last `MAX_LINES` lines are kept,
+  so a program that prints forever doesn't slow the page down. `needsMore()` decides whether Enter runs a
+  command or starts a new line.

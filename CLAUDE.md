@@ -28,14 +28,15 @@ pytest                              # everything; or one file, e.g. pytest tests
 pytest tests/test_levels.py -k filter-odds     # the tests of one level
 ruff check .
 node tests/check_browser.mjs        # after changing the app, or adding a kind of level (needs Chrome)
+node tests/check_ide.mjs            # after changing the IDE (ide.*, session.js, or common.js)
 python -m http.server -d app        # try the app at http://localhost:8000/
 ```
 
 ## How it fits together
 
 `build.py` reads `levels/*.md` and `CHANGELOG.md`, and writes three generated things: `app/levels.js`,
-`grader/levels.json`, and the `?v=` hashes in `app/index.html`. Never edit those by hand; run `python build.py`
-and commit its output with the change that caused it. `pytest` fails if the hashes or version are out of date.
+`grader/levels.json`, and the `?v=` hashes in `app/index.html` and `app/ide.html`. Never edit those by hand;
+run `python build.py` and commit its output with the change that caused it. `pytest` fails if the hashes or version are out of date.
 
 Each push to `main` runs every check and then publishes `app/`, plus the autograder's zip, to pytrail.org
 (`.github/workflows/deploy.yml`), so put nothing in `app/` that isn't part of the website. The app has no

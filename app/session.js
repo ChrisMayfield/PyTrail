@@ -86,7 +86,12 @@
       stopped.catch(() => { /* stopped between pauses; the next one notices */ });
       running = { stop };
       try {
-        await Py.load();
+        try {
+          await Py.load();
+        } catch (e) {
+          return { status: "error", error: { name: "Error", message: "Python couldn't be loaded", frames: [],
+            hint: "Check your internet connection, and then reload the page." } };
+        }
         await work(start => drive(start, stopped));
         return { status: "ok", error: null };
       } catch (e) {
