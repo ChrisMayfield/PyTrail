@@ -320,13 +320,14 @@
 
     /**
      * The program's global names, in the order they were created, or null if nothing has run:
-     * variables: { name, value, type }, functions: { name, params }, classes: { name }, and
+     * variables: { name, value, type }, functions: { name, signature }, classes: { name }, and
      * imported: { name, note }, where the note says where it's from if the name doesn't.
      */
     function globals() {
       if (!main) return null;
       const result = { variables: [], functions: [], classes: [], imported: [] };
       const imports = importedNames();
+      const headers = Object.entries(sources).filter(([file]) => file.startsWith("<")).flatMap(([, code]) => functionHeaders(code)).reverse();
       quietly(() => {
         for (const [key, value] of Object.entries(main.$d)) {
           const name = plainName(key);
@@ -340,9 +341,9 @@
             const real = String(Sk.ffi.remapToJs(value.$d.__name__));
             result.imported.push({ name, note: real === name ? "" : real });
           } else if (from) result.imported.push({ name, note: `from ${from[1]}` });
-          else if (value instanceof Sk.builtin.func) result.functions.push({ name, params: parameters(value) });
+          else if (value instanceof Sk.builtin.func) result.functions.push({ name, signature: signature(value, headers) });
           else if (value instanceof Sk.builtin.type && !Object.values(Sk.builtins).includes(value)) result.classes.push({ name });
-          else result.variables.push({ name, value: preview(value), type: Sk.abstr.typeName(value) });
+          else result.variables.push({ name, value: preview(value), type: value === Sk.builtin.none.none$ ? "None" : Sk.abstr.typeName(value) });
         }
       });
       return result;
@@ -397,12 +398,105 @@
     return text.length > room ? text.slice(0, room) + "…" : text;
   }
 
-  /** A function's parameters (Ex: "a, b"). Skulpt doesn't keep the names of *args and **kwargs. */
-  function parameters(func) {
-    const { co_varnames: names, co_argcount: count, co_kwonlyargcount: keywords, co_varargs: more, co_kwargs: moreKeywords } = func.func_code;
+  // Python's tokens: a comment, a string, a name or number, an operator, or white space
+  const TOKEN = /(#[^\n]*)|([rbfu]{0,2}(?:"""[^]*?"""|'''[^]*?'''|"(?:\\[^]|[^"\\\n])*"|'(?:\\[^]|[^'\\\n])*'))|\w+(?:\.\w*)*|\.{3}|->|\*\*|\/\/|<<|>>|[<>=!:]=|\s+|[^]/gi;
+  const KEYWORD = /^(and|or|not|in|is|if|else|for|lambda|await)$/;
+
+  /** The tokens in some code, without comments and white space. */
+  const tokens = code => [...code.matchAll(TOKEN)].filter(([text, comment]) => !comment && text.trim()).map(([text]) => text);
+
+  /** Join tokens with the spacing that Python's style guide (and ruff) uses in an expression. */
+  function spaced(list) {
+    const brackets = [];
+    let text = "", before = "";   // before is the kind of the last token: open, value, word, unary, tight, or space
+    for (const token of list) {
+      const value = before === "value";
+      let kind = "space", gap = before === "space" || before === "word";
+      if ("([{".includes(token)) {
+        brackets.push(token);
+        kind = "open";
+      } else if (")]}".includes(token)) {
+        brackets.pop();
+        kind = "value";
+        gap = false;
+      } else if (KEYWORD.test(token)) {
+        kind = "word";
+        gap = gap || value;
+      } else if (/^[\w"']|^\.{3}$/.test(token)) {
+        kind = "value";
+        gap = gap || value;
+      } else if (token === ",") gap = false;
+      else if (token === ":") {
+        gap = false;
+        if (brackets.at(-1) === "[") kind = "tight";   // a slice
+      } else if (token === "." || token === "**" || token === "=") {
+        gap = false;
+        kind = "tight";
+      } else if (value) gap = true;
+      else kind = "unary";   // Ex: -1
+      text += (gap && text ? " " : "") + token;
+      before = kind;
+    }
+    return text;
+  }
+
+  /**
+   * The functions defined in some code: { name, params, signature }, where params has their names, and signature
+   * is a list of [text, whether it's a type], which join to make "(n: int = 1) -> str". It has standard spacing,
+   * on one line. This reads the code because Skulpt doesn't keep type hints when it runs it.
+   */
+  function functionHeaders(code) {
+    // The same code with strings and comments blanked out, so that what's in them isn't mistaken for code
+    const bare = code.replace(TOKEN, (text, comment, string) => (comment || string ? "_".repeat(text.length) : text));
+    const found = [];
+    for (const match of bare.matchAll(/^[^\S\n]*def\s+(\w+)\s*\(/gm)) {
+      const all = [[]];   // the tokens of each parameter
+      const rest = tokens(code.slice(match.index + match[0].length));
+      let depth = 1, n = 0;
+      for (; n < rest.length; n++) {
+        const token = rest[n];
+        if ("([{".includes(token)) depth++;
+        else if (")]}".includes(token) && --depth === 0) break;
+        if (token === "," && depth === 1) all.push([]);
+        else all.at(-1).push(token);
+      }
+      if (depth) continue;
+      const end = rest.indexOf(":", n);
+      const params = [], signature = [["(", false]];
+      for (const param of all.filter(list => list.length)) {
+        const colon = param[1] === ":" || param[2] === ":" ? param.indexOf(":") : -1, equals = topLevel(param, "=");
+        const name = param.slice(0, colon > 0 ? colon : equals > 0 ? equals : param.length).join("");
+        signature.push([(params.length ? ", " : "") + name + (colon > 0 ? ": " : ""), false]);
+        if (colon > 0) signature.push([spaced(param.slice(colon + 1, equals > 0 ? equals : param.length)), true]);
+        if (equals > 0) signature.push([(colon > 0 ? " = " : "=") + spaced(param.slice(equals + 1)), false]);
+        params.push(name);
+      }
+      signature.push([")", false]);
+      if (rest[n + 1] === "->" && end > 0) signature.push([" -> ", false], [spaced(rest.slice(n + 2, end)), true]);
+      found.push({ name: match[1], params, signature });
+    }
+    return found;
+  }
+
+  /** Where a token is in a list, outside of any brackets, or -1. */
+  function topLevel(list, token) {
+    let depth = 0;
+    return list.findIndex(item => {
+      if ("([{".includes(item)) depth++;
+      else if (")]}".includes(item)) depth--;
+      return item === token && depth === 0;
+    });
+  }
+
+  /** A function's signature, from the newest of the headers that matches it, or else only its parameters' names. */
+  function signature(func, headers) {
+    const { co_name: name, co_varnames: names, co_argcount: count, co_kwonlyargcount: keywords, co_varargs: more, co_kwargs: moreKeywords } = func.func_code;
     const all = (names || []).map(name => plainName(String(name.v ?? name)));
-    const split = keywords ? count : all.length;
-    return [...all.slice(0, split), ...(more ? ["*args"] : keywords ? ["*"] : []), ...all.slice(split), ...(moreKeywords ? ["**kwargs"] : [])].join(", ");
+    const header = headers.find(h => h.name === plainName(name.v) && h.params.filter(p => /^\w/.test(p)).join() === all.join());
+    if (header) return header.signature;
+    const split = keywords ? count : all.length;   // a lambda; Skulpt doesn't keep the names of *args and **kwargs
+    const params = [...all.slice(0, split), ...(more ? ["*args"] : keywords ? ["*"] : []), ...all.slice(split), ...(moreKeywords ? ["**kwargs"] : [])];
+    return [[`(${params.join(", ")})`, false]];
   }
 
   /** An error's message in Python's words, where Skulpt's are different. */

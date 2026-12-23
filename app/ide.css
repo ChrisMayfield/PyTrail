@@ -12,7 +12,7 @@ body.ide { height: 100vh; height: 100dvh; display: flex; flex-direction: column;
 #help-button { width: 38px; justify-content: center; }
 
 /* Panes: --files, --globals, and --shell are set by dragging the splitters */
-main.ide-main { flex: 1; min-height: 0; max-width: none; width: 100%; margin: 0; padding: 0; display: grid; grid-template-columns: clamp(110px, var(--files, 220px), 40vw) auto minmax(0, 1fr) auto clamp(110px, var(--globals, 270px), 40vw); }
+main.ide-main { flex: 1; min-height: 0; max-width: none; width: 100%; margin: 0; padding: 0; display: grid; grid-template-columns: clamp(110px, var(--files, 15vw), 40vw) auto minmax(0, 1fr) auto clamp(110px, var(--globals, 25vw), 40vw); }
 .files-pane, .globals-pane { min-width: 0; overflow-y: auto; background: var(--surface); }
 .work-pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .pane-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; box-sizing: border-box; height: 38px; padding: 0 10px; background: var(--surface); }
@@ -60,11 +60,11 @@ main.ide-main { flex: 1; min-height: 0; max-width: none; width: 100%; margin: 0;
 #globals h3 { margin: 0 -10px 4px; padding: 3px 10px; font-size: 0.85rem; color: var(--ink); background: var(--surface-2); }
 #globals p { margin: 4px 0; color: var(--muted); }
 #globals ul { list-style: none; margin: 0 0 12px; padding: 0; font-family: var(--mono); font-feature-settings: "calt" 0, "liga" 0; }
-#globals li { display: flex; gap: 1.5ch; padding: 1px 0; white-space: nowrap; }
-#globals .name { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
-#globals .value { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-#globals .value.note { color: var(--muted); font-family: var(--ui); }
-#globals .functions .name { max-width: 100%; font-weight: 400; }
+#globals li { padding: 1px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#globals .functions li { white-space: normal; overflow-wrap: anywhere; padding-left: 2ch; text-indent: -2ch; }
+#globals b { font-weight: 600; }
+#globals .type { color: var(--muted); }
+#globals .note { margin-left: 1ch; color: var(--muted); font-family: var(--ui); }
 
 /* Shell */
 .shell-pane { flex: none; height: clamp(80px, var(--shell, 35vh), 75vh); display: flex; flex-direction: column; background: var(--code-bg); }

@@ -97,11 +97,11 @@ try {
 
   // The globals pane
   const names = () => js("[...document.querySelectorAll('#globals h3, #globals li')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())");
-  check("The globals pane shows the program's variables.", await names(), ["Variables", "x 5"]);
+  check("The globals pane shows the program's variables.", await names(), ["Variables", "x: int = 5"]);
   await shell("import math");
   await shell("tag = '<b>'");
-  await shell("def f(a, b): return a");
-  check("It groups names by kind, and keeps up with the shell.", await names(), ["Variables", "x 5", "tag '<b>'", "Functions", "f(a, b)", "Imported", "math"]);
+  await shell("def f(a:int,b = 2)->int: return a");
+  check("It groups names by kind, and keeps up with the shell.", await names(), ["Variables", "x: int = 5", "tag: str = '<b>'", "Functions", "f(a: int, b=2) -> int", "Imported", "math"]);
 
   check("The files and globals panes are both the full height.",
     await js("['.files-pane', '.globals-pane'].map(s => $(s).getBoundingClientRect()).every(r => r.top === $('.ide-main').getBoundingClientRect().top && r.bottom === innerHeight)"), true);
@@ -130,6 +130,14 @@ try {
   await js("save()");
   check("Reset layout restores the panes' sizes, and saves that.",
     [await sizes(), await js("[dialog.open, JSON.parse(localStorage.getItem('pytrail-ide')).panes]")], [defaults, [false, {}]]);
+
+  check("The globals have no tooltips, and a long signature isn't cut off.", await js(`(() => {
+    const items = [...document.querySelectorAll("#globals li")], last = document.querySelector("#globals .functions li:last-child");
+    last.append(", a long signature: dict[str, list[int]]".repeat(3));
+    const fits = last.scrollWidth <= last.clientWidth;
+    drawGlobals();
+    return [items.some(e => e.title), fits];
+  })()`), [false, true]);
 
   // A block typed in the shell: each Enter starts a new line until a blank one
   await clear();
@@ -206,7 +214,7 @@ try {
   await shell("x");
   check("The shell works after Reset, without the old variables.", (await output()).includes("NameError: name 'x' is not defined"), true);
   await shell("y = 1");
-  check("New names appear after Reset.", await names(), ["Variables", "y 1"]);
+  check("New names appear after Reset.", await names(), ["Variables", "y: int = 1"]);
   check("Reset keeps the files and the shell's history.", await js("[files[space.active].startsWith('x = 5'), space.history.length > 3]"), [true, true]);
 
   // Tests
@@ -459,7 +467,7 @@ try {
     for (const name of ["Week 1", "Week 2", "Quiz 3"]) await js(`switchTo(addSpace(index.spaces, ${JSON.stringify(name)}))`);
     await js("Object.assign(files, { 'main.py': '', 'scores.csv': '', 'test_main.py': '' }); openFile('test_main.py')");
     await click('[data-open="main.py"]');
-    await runCode('"""Average some scores."""\n\nimport math\nfrom random import randint\n\n\ndef average(scores):\n    total = 0\n    for score in scores:\n        total += score\n    return total / len(scores)\n\n\nscores = [88, 92.5, 71]\nprint("Average:", average(scores))\n');
+    await runCode('"""Average some scores."""\n\nimport math\nfrom random import randint\n\n\ndef average(scores: list[float]) -> float:\n    total = 0\n    for score in scores:\n        total += score\n    return total / len(scores)\n\n\nscores = [88, 92.5, 71]\nprint("Average:", average(scores))\n');
     await js("void session.shell('name = input(\"Name? \")')"); await waitFor("!stdin.hidden"); await type("Ada Lovelace"); await press("Enter"); await sleep(100);
     await js("shellInput.focus()"); await type("average([1, 2])"); await press("Enter"); await sleep(100); await idle();
     await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 660, deviceScaleFactor: 1, mobile: false });

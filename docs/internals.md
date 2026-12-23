@@ -122,7 +122,8 @@ it with real Python. It differs from `Py.run()`, which the levels use:
 - **Globals:** `globals()` groups the main module's names for the Globals pane. Skulpt doesn't record where a
   name came from, so the `from ... import` lines are found in the code, and a name counts as imported only
   while it still has the module's value. Showing a value may call a student's `__repr__`, so its output is
-  hidden and it has 0.2 seconds; long values are cut off (`MAX_VALUE`).
+  hidden and it has 0.2 seconds; long values are cut off (`MAX_VALUE`). Skulpt doesn't keep type hints either,
+  so `functionHeaders()` finds each function's signature in the code.
 
 ## Inside the IDE
 

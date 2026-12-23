@@ -21,7 +21,10 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
   variables.
 - **Errors** show Python's traceback, with a link to each line, and then a hint in plain language.
 - **Globals** lists the variables, functions, classes, and imported names that exist after a program or shell
-  command ends. It can't show a function's local variables, since they're gone once the function returns.
+  command ends. They look as they would in Python: `x: int = 5`, or `add(a: int, b: int) -> int`. A variable's
+  type is that of its current value, and a function has type hints only if the student wrote them. The spacing
+  is standard, however it was typed. It can't show a function's local variables, since they're gone once the
+  function returns.
 - **Test** (`Ctrl+Shift+Enter`) runs the tests in the current file, as pytest does. For an assert that fails, it
   shows the values that were compared, such as `assert 3 == 4`. Any other error fails the test, too. An
   error while the file is loading, such as from calling `test_add()` at the bottom, is reported before any

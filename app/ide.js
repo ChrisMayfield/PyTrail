@@ -680,16 +680,16 @@ function clearShell() {
 
 /* ---------- the globals pane ---------- */
 
-/** List the names that the program and the shell have created, by kind. */
+/** List the names that the program and the shell have created, by kind, as they would look in Python. */
 function drawGlobals() {
   const found = session.globals();
+  const typeName = text => `<span class="type">${esc(text)}</span>`;
   const section = (title, kind, rows) => (rows.length ? `<h3>${title}</h3><ul class="${kind}">${rows.join("")}</ul>` : "");
   const html = found ? [
-    section("Variables", "variables", found.variables.map(({ name, value, type }) => `<li title="${esc(`${name} (${type}): ${value}`)}">
-      <span class="name">${esc(name)}</span> <span class="value">${esc(value)}</span></li>`)),
-    section("Functions", "functions", found.functions.map(({ name, params }) => `<li title="${esc(`${name}(${params})`)}"><span class="name">${esc(`${name}(${params})`)}</span></li>`)),
-    section("Classes", "classes", found.classes.map(({ name }) => `<li><span class="name">${esc(name)}</span></li>`)),
-    section("Imported", "imported", found.imported.map(({ name, note }) => `<li><span class="name">${esc(name)}</span> <span class="value note">${esc(note)}</span></li>`)),
+    section("Variables", "variables", found.variables.map(({ name, value, type }) => `<li><b>${esc(name)}</b>: ${typeName(type)} = ${esc(value)}</li>`)),
+    section("Functions", "functions", found.functions.map(({ name, signature }) => `<li><b>${esc(name)}</b>${signature.map(([text, isType]) => (isType ? typeName(text) : esc(text))).join("")}</li>`)),
+    section("Classes", "classes", found.classes.map(({ name }) => `<li><b>${esc(name)}</b></li>`)),
+    section("Imported", "imported", found.imported.map(({ name, note }) => `<li><b>${esc(name)}</b> <span class="note">${esc(note)}</span></li>`)),
   ].join("") : "";
   $("#globals").innerHTML = html || `<p>${found ? "No names have been created." : "Run your program to see the names it creates."}</p>`;
 }

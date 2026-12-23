@@ -236,6 +236,16 @@ class TestGroup:
     },
 }
 
+# Signatures with odd spacing, and defaults that need each kind of spacing, to compare with ruff's
+SIGNATURES = [
+    "(x:int,y:int)", "( a , b=2,*args,c = 3,** kw )->None", "(x:int=5,y:float=-1.5)->dict[str,list[int]]",
+    '(a:int|None=None,b:"Dog"=None)->int|None', '(*,key:str="a,b:c  d")', "(a,b:tuple[int,...]=(1,2))",
+    '(d={"a":1,"b":[2,3]},s=text[1:3],n=2**3,m=x+y*-z)', '(f=lambda x:x+1,g=print("",end=""),h=not x)',
+    "(a=x if y else(1,2),b=x in(1,2),c=text.upper().title,d=1.5,e=[-1],f=text[-1])",
+    "(\n    a:int,\n    b:int,\n)  ->  str", "(a:list [ int ],b:Callable[[int],str])", "(*args:int,**kwargs:dict[str,int])", "()",
+]
+SIGNATURE_CODE = 'text = "abcd"\nx = y = z = 1\n' + "".join(f"def f{i}{text}:\n    pass\n" for i, text in enumerate(SIGNATURES))
+
 SETUP = "x = 5\n\ndef double(n):\n    return n * 2\n\ndef get_x():\n    return x\n"
 SCENARIOS = {
     "shell": {
@@ -339,9 +349,35 @@ def many(name, *args, key=1, **kwargs):
 
 
 def nothing():
-    pass
+    '''An example:
+    def nothing(wrong): pass'''
 
 
+def hints(
+    name: str,   # a comment, with (
+    counts: dict[str, int] = {"a, b": 1},
+    *words: str,
+    sep: str = ",  )",
+) -> list["Dog"] | None:
+    return None
+
+
+def age(dog: Dog) -> int:
+    return dog.age
+
+
+class Cat:
+    def age(self, dog: str) -> str:
+        return dog
+
+
+def make():
+    def inner(x: float) -> float:
+        return x
+    return inner
+
+
+made = make()
 rex = Dog(3)
 bad = Bad()
 slow = Slow()
@@ -360,6 +396,7 @@ squares = [n * n for n in range(3)]
         "steps": [["globals"], ["run", "main.py"], ["globals"], ["shell", "new = 1"], ["shell", "from math import cos"],
                   ["shell", "del rex"], ["globals"]],
     },
+    "signatures": {"files": {"main.py": SIGNATURE_CODE}, "steps": [["run", "main.py"], ["globals"]]},
     "globals after a crash": {"files": {"main.py": "a = 1\nb = a / 0\n"}, "steps": [["run", "main.py"], ["globals"]]},
     "test details": {
         "files": {
@@ -679,9 +716,12 @@ def test_globals(results):
     assert values["big"].startswith("[0, 1, 2, ")
     assert len(values["big"]) == len(values["text"]) == 201   # with the ellipsis
     assert {v["name"]: v["type"] for v in found["variables"]}["rex"] == "Dog"
-    assert found["functions"] == [{"name": "add", "params": "a, b"}, {"name": "many", "params": "name, *args, key, **kwargs"},
-                                  {"name": "nothing", "params": ""}, {"name": "square", "params": "x"}]
-    assert found["classes"] == [{"name": "Dog"}, {"name": "Bad"}, {"name": "Slow"}]
+    assert {v["name"]: v["type"] for v in found["variables"]}["none"] == "None"
+    assert {f["name"]: "".join(text for text, _ in f["signature"]) for f in found["functions"]} == {
+        "add": "(a, b=2)", "many": "(name, *args, key=1, **kwargs)", "nothing": "()",
+        "hints": '(name: str, counts: dict[str, int] = {"a, b": 1}, *words: str, sep: str = ",  )") -> list["Dog"] | None',
+        "age": "(dog: Dog) -> int", "make": "()", "made": "(x: float) -> float", "square": "(x)"}
+    assert found["classes"] == [{"name": "Dog"}, {"name": "Bad"}, {"name": "Slow"}, {"name": "Cat"}]
     assert found["imported"] == [
         {"name": "math", "note": ""}, {"name": "r", "note": "random"}, {"name": "sqrt", "note": "from math"},
         {"name": "down", "note": "from math"}, {"name": "SIZE", "note": "from helper"}, {"name": "go", "note": "from helper"},
@@ -690,6 +730,19 @@ def test_globals(results):
     assert "rex" not in [v["name"] for v in later["variables"]]
     assert later["imported"][-1] == {"name": "cos", "note": "from math"}
     assert [v["name"] for v in results["globals after a crash"]["results"][1]["variables"]] == ["a"]
+
+
+def test_signatures_match_ruff(results):
+    ruff = subprocess.run(["ruff", "format", "--isolated", "--line-length", "320", "--config",
+                           "format.skip-magic-trailing-comma=true", "-"],
+                          input=SIGNATURE_CODE, capture_output=True, text=True, check=True)
+    expected = re.findall(r"^def f\d+(.+):$", ruff.stdout, re.M)
+    run, found = results["signatures"]["results"]
+    assert run["status"] == "ok", run
+    assert ["".join(text for text, _ in f["signature"]) for f in found["functions"]] == expected
+    assert len(expected) == len(SIGNATURES)
+    types = [[text for text, is_type in f["signature"] if is_type] for f in found["functions"]]
+    assert types[:3] == [["int", "int"], ["None"], ["int", "float", "dict[str, list[int]]"]]
 
 
 def test_long_traceback_is_shortened(results):
