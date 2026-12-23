@@ -87,4 +87,7 @@ Skulpt's other gaps, which levels avoid:
 - Its syntax error messages are vague ("bad input"), so the app reports `SyntaxError on line N` with its
   own hint instead.
 
+Skulpt also has a bug that `python.js` fixes (`fixPauses()`). It pauses a running program every 100 ms so
+the page can respond, and a function that was paused could lose its return value, with no error.
+
 Code runs with a 3-second time limit and stops after 500 lines of output, so infinite loops are caught.

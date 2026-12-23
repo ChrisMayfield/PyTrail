@@ -275,6 +275,21 @@ def open(name, mode="r", encoding=None):
 
   let ready = null;
 
+  /**
+   * Fix a bug in how Skulpt pauses a program, which it does every yieldLimit ms so the page can respond.
+   * When a paused function continues and then takes longer than that to return, the code that called it
+   * pauses again before using the result, and loses it. So the compiled code restarts the clock once the
+   * function comes back.
+   */
+  function fixPauses() {
+    const compile = Sk.compile;
+    Sk.compile = function (...args) {
+      const compiled = compile.apply(this, args);
+      compiled.code = compiled.code.replaceAll("$ret=susp.child.resume();", "$ret=susp.child.resume();Sk.lastYield=Date.now();");
+      return compiled;
+    };
+  }
+
   /** Load Skulpt (in the browser) and add the app's modules to its library. */
   function load() {
     if (ready) return ready;
@@ -296,6 +311,7 @@ def open(name, mode="r", encoding=None):
       lib["src/lib/pytest.py"] = PYTEST_PY;   // just pytest.approx
       lib["src/lib/csv.py"] = CSV_PY;         // just csv.reader, replacing Skulpt's stub
       Sk.pytrail = { files: {}, output: "" };
+      fixPauses();
     });
     return ready;
   }

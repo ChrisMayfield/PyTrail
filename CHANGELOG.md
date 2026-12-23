@@ -5,6 +5,10 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+### Fixed
+
+- Functions that take longer than a tenth of a second to run no longer lose their return value.
+
 ## [1.5.1] - 2026-12-07
 
 ### Changed

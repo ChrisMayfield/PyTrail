@@ -5,7 +5,7 @@ Skulpt in Node (as the app runs them) when Node is installed. The helpers below
 mirror python.js, so that a level is checked the same way in both. The file also
 tests build.py (links, trace tables, difficulty, the changelog, released ids, and
 the links in the app's pages) and python.js (the rule against returning True or False from
-an if, and csv.reader).
+an if, csv.reader, and the fix for functions that Skulpt pauses).
 """
 
 import contextlib
@@ -305,6 +305,38 @@ def test_csv_module_matches_python(skulpt):
         python = subprocess.run([sys.executable, "-c", CSV_PROGRAM], capture_output=True, text=True,
                                 check=True, cwd=scratch).stdout
     assert in_skulpt == python
+
+
+# Each call runs long enough for Skulpt to pause it more than once (every 100 ms)
+SLOW_PROGRAM = """
+import time
+
+def wait(result):
+    start = time.time()
+    while time.time() - start < 0.25:
+        pass
+    return result
+
+class Slow:
+    def __init__(self):
+        self.x = wait(1)
+        print("made")
+
+print(wait(2), wait(3) + wait(4))
+slow = Slow()
+print(slow.x, [wait(5)])
+"""
+
+
+def test_slow_functions_keep_their_results(skulpt):
+    # Skulpt loses the result of a function it paused, unless python.js fixes it (see fixPauses)
+    script = ("global.window = global; require(process.argv[1] + '/skulpt.min.js');"
+              "require(process.argv[1] + '/skulpt-stdlib.js'); const Py = require('./python.js');"
+              "Py.run(require('fs').readFileSync(0, 'utf8')).then(r => process.stdout.write(r.error ? "
+              "JSON.stringify(r.error) : r.output));")
+    result = subprocess.run(["node", "-e", script, skulpt], input=SLOW_PROGRAM,
+                            capture_output=True, text=True, check=True, cwd=APP)
+    assert result.stdout == "2 7\nmade\n1 [5]\n"
 
 
 def test_released_levels_still_exist():
