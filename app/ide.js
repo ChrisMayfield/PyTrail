@@ -208,7 +208,7 @@ function drawFiles() {
     <button class="tab-close" type="button" data-close="${esc(name)}" aria-label="Close ${esc(name)}" title="Close">×</button></div>`).join("");
   const current = $("#tabs .current");
   if (current) current.scrollIntoView({ block: "nearest", inline: "nearest" });
-  $("#run-button").disabled = space.active === null || !isPython(space.active);
+  $("#run-button").disabled = $("#test-button").disabled = space.active === null || !isPython(space.active);
   $("#space-name").textContent = spaceName();
   document.title = `${spaceName()} - PyTrail IDE`;
 }
@@ -644,8 +644,19 @@ function endLine() {
   draw();
 }
 
-function showError({ name, message, frames, hint }) {
-  if (frames.length) addLine("Traceback (most recent call last):", "error");
+function showError(error) {
+  if (error.frames.length) addLine("Traceback (most recent call last):", "error");
+  showFrames(error.frames);
+  showMessage(error);
+}
+
+function showMessage({ name, message, hint }) {
+  addLine(name + (message ? ": " + clip(message) : ""), "error");
+  if (hint) addLine("", "hint").innerHTML = inline(hint);
+}
+
+/** Show the lines of a traceback, and with mark, highlight the last one in the editor. */
+function showFrames(frames, mark = true) {
   for (const { file, line, text, omitted } of frames) {
     if (omitted) {
       addLine(`  … ${omitted} more calls …`, "error");
@@ -657,10 +668,8 @@ function showError({ name, message, frames, hint }) {
     else row.append(where);
     if (text) addLine("    " + clip(text), "error");
   }
-  addLine(name + (message ? ": " + clip(message) : ""), "error");
-  if (hint) addLine("", "hint").innerHTML = inline(hint);
   const last = frames[frames.length - 1];
-  if (last && last.file === space.active) editor.markError(last.line);
+  if (mark && last && last.file === space.active) editor.markError(last.line);
 }
 
 function clearShell() {
@@ -732,9 +741,9 @@ let turns = 0;
 
 /**
  * Stop whatever is running, then run something else, with a clear shell if asked. If this is called again before
- * the last program has stopped, only the newest runs.
+ * the last program has stopped, only the newest runs. finish(result) shows more at the end.
  */
-async function execute(command, start, clear = false) {
+async function execute(command, start, clear = false, finish = () => {}) {
   const turn = ++turns;
   session.stop();
   await last;
@@ -752,6 +761,7 @@ async function execute(command, start, clear = false) {
   endLine();
   if (result.status === "stopped") addLine("Stopped.", "note");
   if (result.error) showError(result.error);
+  else if (result.status === "ok") finish(result);
   drawGlobals();
   showRunning(false);
   if (typing) shellInput.focus();
@@ -774,6 +784,52 @@ function runFile() {
   execute(`%Run ${name}`, () => session.run(name), true);
 }
 
+/** Run the tests in the current file, showing each one as it finishes, and then how many passed. */
+function testFile() {
+  if ($("#test-button").disabled) return;
+  const name = space.active;
+  let failed = 0, broken = false;
+  save();
+  execute(`%Test ${name}`, () => session.test(name, result => {
+    endLine();
+    if (result.error) failed++;
+    if (result.loading) broken = true;
+    showTest(result, failed === 1);
+    atEnd();
+  }), true, ({ count }) => {
+    if (broken) {
+      addLine("1 error, so no tests ran", "failed");
+      return;
+    }
+    if (!count) {
+      addLine("", "hint").innerHTML = inline("This file has no tests. A test is a function whose name starts with `test_` (Ex: `def test_double():`).");
+      return;
+    }
+    const passed = count - failed;
+    addLine([failed && `${failed} failed`, passed && `${passed} passed`].filter(Boolean).join(", "), failed ? "failed" : "passed");
+  });
+}
+
+/** Show whether a test passed, and if it didn't, why. Only the first failure's line is marked in the editor. */
+function showTest({ name, error, printed, loading }, mark) {
+  addLine(`${error ? "✗" : "✓"} ${name}`, error ? "failed" : "passed");
+  if (!error) return;
+  showFrames(error.frames, mark);
+  if (error.compared) addLine("    " + clip(error.compared), "error");   // lined up with the assert above it
+  if (error.message || !error.compared) showMessage(error);
+  else if (error.hint) addLine("", "hint").innerHTML = inline(error.hint);
+  if (loading && error.name !== "SyntaxError") {
+    addLine("", "hint").innerHTML = inline("This happened while loading the file, before any tests ran."
+      + (error.name === "AssertionError" ? " Put each `assert` in a test function, and let the Test button call it." : ""));
+  }
+  if (printed) {
+    addLine("It printed:", "note");
+    printed.replace(/\n$/, "").split("\n").forEach(line => addLine("  " + clip(line), "printed"));
+  }
+  addLine("");
+}
+
+$("#test-button").addEventListener("click", testFile);
 $("#run-button").addEventListener("click", runFile);
 $("#stop-button").addEventListener("click", () => session.stop());
 
@@ -861,7 +917,8 @@ shell.addEventListener("click", e => {
 document.addEventListener("keydown", e => {
   if (dialog.open) return;
   const ctrl = (e.ctrlKey || e.metaKey) && !e.altKey;
-  if ((e.key === "F5" && !e.ctrlKey && !e.shiftKey) || (ctrl && e.key === "Enter")) runFile();
+  if ((e.key === "F5" && !e.ctrlKey && !e.shiftKey) || (ctrl && !e.shiftKey && e.key === "Enter")) runFile();
+  else if (ctrl && e.shiftKey && e.key === "Enter") testFile();
   else if (ctrl && !e.shiftKey && e.key.toLowerCase() === "s") {
     unsaved = true;   // so that "Saved" shows, even with nothing new
     showStatus("");
@@ -923,12 +980,16 @@ $("#help-button").addEventListener("click", () => {
       once the function returns.</p>
     <dl class="shortcuts">
       <dt><kbd>F5</kbd> or <kbd>Ctrl+Enter</kbd></dt><dd>Run the current file</dd>
+      <dt><kbd>Ctrl+Shift+Enter</kbd></dt><dd>Run the tests in the current file</dd>
       <dt><kbd>Ctrl+/</kbd></dt><dd>Comment or uncomment the selected lines</dd>
       <dt><kbd>Ctrl+S</kbd></dt><dd>Save now (it also saves as you type)</dd>
       <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Earlier and later commands, in the shell</dd>
       <dt>Drag a tab</dt><dd>Move it (or <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> on the tab)</dd>
       <dt><kbd>Shift+Enter</kbd></dt><dd>Start a new line in the shell</dd>
     </dl>
+    <p><b>Test</b> calls each function in the current file whose name starts with <code>test_</code>, like pytest, and
+      shows which ones pass. You can import <code>approx</code>, <code>raises</code>, and
+      <code>mark.parametrize</code> from <code>pytest</code>, but it has no fixtures.</p>
     <p><b>Your files are saved only in this browser, on this computer.</b> Clearing the browser's data erases them,
       and so does closing a private window. To keep a copy, or to move them to another computer, download them from
       the workspace menu at the top.</p>

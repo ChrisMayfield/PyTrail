@@ -3,7 +3,8 @@
  * Reads a JSON object of scenarios, by name: { files, inputs, steps }. Each step is [method, argument] for the
  * session, such as ["run", "main.py"] or ["shell", "x + 1"], with an optional third item: how many
  * milliseconds to wait before calling stop(). Prints a JSON object with each scenario's results: one
- * { status, error, output } per step, the files afterward, and the names of the files written.
+ * { status, error, output } per step (with the tests that ran, for a "test" step), the files afterward, and
+ * the names of the files written.
  */
 "use strict";
 global.window = global;
@@ -30,8 +31,9 @@ const scenarios = JSON.parse(require("fs").readFileSync(0, "utf8"));
     for (const [method, argument, stopAfter] of steps) {
       output = "";
       if (stopAfter !== undefined) setTimeout(session.stop, stopAfter);
-      const result = await session[method](argument);
-      results.push({ ...result, output });
+      const tests = [];
+      const result = await session[method](argument, t => tests.push(t));
+      results.push({ ...result, output, ...(method === "test" && { tests }) });
     }
     all[name] = { results, files, written };
   }

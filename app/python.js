@@ -144,8 +144,11 @@ def reader(lines, delimiter=","):
     return _rows(lines, delimiter)
 `;
 
-  // Skulpt has no pytest; this gives tests the one piece the levels use
+  // Skulpt has no pytest; this has the parts that a first course uses (the levels use only approx)
   const PYTEST_PY = `
+import re
+
+
 class approx:
     def __init__(self, expected, rel=1e-6, abs=1e-12):
         self.expected = expected
@@ -153,6 +156,11 @@ class approx:
         self.abs = abs
 
     def __eq__(self, actual):
+        if isinstance(self.expected, (list, tuple)):
+            if type(actual) != type(self.expected) or len(actual) != len(self.expected):
+                return False
+            pairs = zip(actual, self.expected)
+            return all([a == approx(e, self.rel, self.abs) for a, e in pairs])
         size = self.expected if self.expected >= 0 else -self.expected
         diff = actual - self.expected
         return (diff if diff >= 0 else -diff) <= max(self.rel * size, self.abs)
@@ -162,6 +170,132 @@ class approx:
 
     def __repr__(self):
         return "approx(" + repr(self.expected) + ")"
+
+
+class Failed(Exception):
+    pass
+
+
+def fail(reason=""):
+    raise Failed(reason)
+
+
+class raises:
+    def __init__(self, expected, match=None):
+        self.expected = expected
+        self.match = match
+        self.type = None
+        self.value = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, type, value, traceback):
+        if type is None:
+            raise Failed("DID NOT RAISE " + repr(self.expected))
+        if not issubclass(type, self.expected):
+            return False
+        self.type = type
+        self.value = value
+        if self.match is not None and re.search(self.match, str(value)) is None:
+            raise AssertionError("the message " + repr(str(value)) + " doesn't match " + repr(self.match))
+        return True
+
+
+class _Mark:
+    def parametrize(self, names, values):
+        if isinstance(names, str):
+            names = [name.strip() for name in names.split(",") if name.strip()]
+
+        def decorate(func):
+            func.pytrail_cases = getattr(func, "pytrail_cases", []) + [(list(names), list(values))]
+            return func
+        return decorate
+
+
+mark = _Mark()
+`;
+
+  // Used by the IDE to run tests: see test() in session.js
+  const TESTS_PY = `
+seen = []   # what the assert that failed compared: [left, operator, right], ["not", value], or just [value]
+
+
+def _check(result, *parts):
+    # Remember the parts only if the assert fails, so they aren't shown for a later error
+    seen.clear()
+    if not result:
+        seen.extend(parts)
+    return result
+
+
+def compare(left, op, right):
+    # Takes the place of a comparison in an assert statement
+    if op == "==":
+        result = left == right
+    elif op == "!=":
+        result = left != right
+    elif op == "<":
+        result = left < right
+    elif op == "<=":
+        result = left <= right
+    elif op == ">":
+        result = left > right
+    elif op == ">=":
+        result = left >= right
+    elif op == "is":
+        result = left is right
+    elif op == "is not":
+        result = left is not right
+    elif op == "in":
+        result = left in right
+    else:
+        result = left not in right
+    return _check(result, left, op, right)
+
+
+def negate(result):
+    # The same, for an assert with not
+    return _check(not result, "not", result)
+
+
+def value(result):
+    # The same, for any other assert
+    return _check(result, result)
+
+
+def _label(value, name, index):
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return str(value)
+    return name + str(index)
+
+
+def _call(func, kwargs):
+    return lambda: func(**kwargs)
+
+
+def cases(func):
+    # Each way to call a test, as (what to add to its name, a function without parameters)
+    rows = [([], {})]
+    for names, values in getattr(func, "pytrail_cases", []):
+        more = []
+        for labels, kwargs in rows:
+            for i, value in enumerate(values):
+                row = [value] if len(names) == 1 else list(value)
+                if len(row) != len(names):
+                    raise ValueError("parametrize has " + str(len(names)) + " names, but " + str(len(row)) + " values in " + repr(value))
+                both = dict(kwargs)
+                both.update(dict(zip(names, row)))
+                more.append((labels + [_label(v, n, i) for n, v in zip(names, row)], both))
+        rows = more
+    return [("[" + "-".join(labels) + "]" if labels else "", _call(func, kwargs)) for labels, kwargs in rows]
+
+
+def method_cases(cls, name):
+    # The same, for a method of a Test class, with a new object for each call
+    def call(run, i):
+        return lambda: cases(getattr(cls(), name))[i][1]()
+    return [(label, call(run, i)) for i, (label, run) in enumerate(cases(getattr(cls(), name)))]
 `;
 
   // Access to the in-memory files and the output so far
@@ -385,7 +519,8 @@ var $builtinmodule = function (name) {
       lib["src/lib/_io.js"] = IO_JS;
       lib["src/lib/_check.py"] = CHECK_PY;
       lib["src/lib/_open.py"] = OPEN_PY;
-      lib["src/lib/pytest.py"] = PYTEST_PY;   // just pytest.approx
+      lib["src/lib/pytest.py"] = PYTEST_PY;
+      lib["src/lib/_tests.py"] = TESTS_PY;
       lib["src/lib/csv.py"] = CSV_PY;         // just csv.reader, replacing Skulpt's stub
       lib["src/builtin/sys.js"] = sysWithExit(lib["src/builtin/sys.js"]);
       Sk.pytrail = { files: {}, output: "" };

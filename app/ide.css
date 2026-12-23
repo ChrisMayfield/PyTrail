@@ -77,6 +77,9 @@ main.ide-main { flex: 1; min-height: 0; max-width: none; width: 100%; margin: 0;
 #shell-out > div, #shell-tail { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.45em; tab-size: 8; }
 #shell-out .command, .prompt { color: var(--accent); }
 #shell-out .typed, #stdin { color: var(--typed); }
+#shell-out .passed { color: var(--ok); }
+#shell-out .failed { color: var(--bad); font-weight: 600; }
+#shell-out .printed { color: var(--muted); }
 #shell-out .error { color: var(--bad); }
 #shell-out .hint, #shell-out .note { color: var(--muted); font-family: var(--ui); }
 #shell-out .hint { margin: 2px 0 6px; }

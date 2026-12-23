@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="style.css?v=9d40423d">
-<link rel="stylesheet" href="ide.css?v=889a5f09">
+<link rel="stylesheet" href="ide.css?v=92d898ac">
 <script>/* apply the saved theme before the page is drawn */ try { const t = localStorage.getItem("pytrail-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body class="ide">
@@ -23,6 +23,7 @@
   <button class="btn" id="space-button" type="button" aria-haspopup="menu" title="Workspaces"><span class="space-name" id="space-name"></span> <span aria-hidden="true">▾</span></button>
   <div class="ide-run">
     <button class="btn primary" id="run-button" type="button" title="Run the current file (F5 or Ctrl+Enter)"><span aria-hidden="true">▶</span> Run</button>
+    <button class="btn" id="test-button" type="button" title="Run the tests in the current file (Ctrl+Shift+Enter)"><span aria-hidden="true">✓</span> Test</button>
     <button class="btn" id="stop-button" type="button" title="Stop the program" disabled><span aria-hidden="true">■</span> Stop</button>
   </div>
   <span id="save-status" role="status"></span>
@@ -78,10 +79,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
-<script src="python.js?v=fb5cca4b"></script>
-<script src="session.js?v=fed89f2d"></script>
+<script src="python.js?v=a84bb8a9"></script>
+<script src="session.js?v=3eb46abf"></script>
 <script src="common.js?v=e60901d5"></script>
-<script src="ide.js?v=300d3ae2"></script>
+<script src="ide.js?v=e3dd50de"></script>
 <script data-goatcounter="https://pytrail.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

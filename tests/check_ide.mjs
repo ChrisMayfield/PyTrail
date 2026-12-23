@@ -165,6 +165,35 @@ try {
   check("Its links go to the line.", await js("[editor.getCursor().line, document.querySelectorAll('.error-line').length > 0]"), [1, true]);
   check("Output isn't treated as HTML.", (await runCode("print('<b>&amp;</b>')"))[1], "<b>&amp;</b>");
 
+  // Tests
+  await clear();
+  await setCode("def double(n):\n    print('n is', n)\n    return n * 2\n\ndef test_good():\n    assert double(2) == 4\n\ndef test_bad():\n    assert double(3) == 7\n");
+  await press("Enter", CTRL + SHIFT);
+  await sleep(30);
+  await idle();
+  check("Test shows which tests pass, and why the others fail.", await output(), [">>> %Test main.py", "✓ test_good", "✗ test_bad",
+    '  File "main.py", line 9', "    assert double(3) == 7", "    assert 6 == 7", "It printed:", "  n is 3", "", "1 failed, 1 passed"]);
+  check("The line of the first failure is marked.", await js("editor.lineInfo(8).bgClass"), "error-line");
+  await shot("tests");
+  await setCode("def test_a():\n    assert 1 == 1");
+  await click("#test-button");
+  await sleep(30);
+  await idle();
+  check("The totals say when every test passes.", await output(), [">>> %Test main.py", "✓ test_a", "1 passed"]);
+  await setCode("def add(a, b):\n    return a + b\n\ndef test_add():\n    assert add(1, 2) == 4\n\ntest_add()");
+  await click("#test-button");
+  await sleep(30);
+  await idle();
+  const broken = await output();
+  check("An error while loading the file is a failure, with the values.",
+    [broken[1], broken.includes("    assert 3 == 4"), broken.at(-1)], ["✗ main.py", true, "1 error, so no tests ran"]);
+  await shot("tests-loading");
+  await setCode("x = 1");
+  await click("#test-button");
+  await sleep(30);
+  await idle();
+  check("A file without tests says how to name one.", (await output())[1].startsWith("This file has no tests."), true);
+
   // Files
   await click("#new-button");
   await type("helper");

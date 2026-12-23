@@ -8,6 +8,7 @@
   const YIELD_MS = 100;        // how often a running program lets the page respond (Ex: to Stop)
   const BLOCKED_MS = 5000;     // how long code may run where Skulpt can't pause it (Ex: inside __str__)
   const MAX_VALUE = 200;       // characters shown of a variable's value
+  const MAX_PRINTED = 10000;   // characters kept of what a test prints
   const MAX_FRAMES = 10;       // lines of a traceback before the middle is left out
 
   /** Thrown to abandon a program. It never enters the Python code, so an except can't catch it. */
@@ -25,6 +26,7 @@
     let running = null;    // { stop } while code is running
     let mainName = null;   // the file being run
     let sources = {};      // the code that is running, by the name it has in a traceback
+    let testing = null;    // { printed } while tests are running, which collects their output
     let entries = 0;       // how many times the shell has been used since the last run
 
     const own = path => {
@@ -47,9 +49,15 @@
     function configure() {
       Sk.pytrail = { files, output: "", onSave: onFileWrite };
       Sk.configure({
-        output: onOutput,
+        output: text => {
+          if (testing) testing.printed = (testing.printed + text).slice(-MAX_PRINTED);
+          else onOutput(text);
+        },
         read,
-        inputfun: () => onInput(),
+        inputfun: () => {
+          if (testing) throw new Sk.builtin.IOError("input() can't be used in a test");
+          return onInput();
+        },
         inputfunTakesPrompt: false,   // the prompt is printed like any other output
         __future__: Sk.python3,
         execLimit: blockedMs,
@@ -122,12 +130,105 @@
       }
     }
 
-    /** Run one of the files, starting over with no variables. */
-    function run(name) {
+    function startOver(name) {
       sources = { [MAIN]: files[name] };
       mainName = name;
       entries = 0;
+    }
+
+    /** Run one of the files, starting over with no variables. */
+    function run(name) {
+      startOver(name);
       return guard(drive => startMain(files[name], drive));
+    }
+
+    /**
+     * Run the tests in one of the files, starting over with no variables, the way pytest does: import the file
+     * (so its __name__ isn't "__main__"), and then call each function whose name starts with test, and each such
+     * method of a class whose name starts with Test. onTest gets { name, error, printed } after each one, where
+     * error is null if it passed. Any error fails the test, and the rest still run. If the file itself has an
+     * error, no tests run, and onTest gets the file's name and loading: true. The result's count is how many
+     * tests there were.
+     */
+    async function test(name, onTest) {
+      startOver(name);
+      let count = 0;
+      const result = await guard(async drive => {
+        main = null;
+        configure();
+        await installBuiltins(drive);
+        testing = { printed: "" };
+        const moduleName = name.replace(/\.py$/, "");
+        await drive(() => Sk.importMainWithBody("<setup>", false, "", true));
+        const failure = e => {
+          if (e instanceof Stopped) throw e;
+          const error = describe(e);
+          return error.name === "AssertionError" ? Object.assign(error, comparison()) : error;
+        };
+        let broken = null;
+        rewriting = true;
+        helpers.seen.v.length = 0;
+        try {
+          await drive(() => Sk.importModuleInternal_(MAIN, false, moduleName, files[name], undefined, false, true));
+        } catch (e) {
+          broken = failure(e);
+        } finally {
+          rewriting = false;
+          main = Sk.sysmodules.quick$lookup(new Sk.builtin.str(moduleName)) || null;
+          if (testing.printed) onOutput(testing.printed);
+        }
+        if (broken) {
+          onTest({ name, error: broken, printed: "", loading: true });
+          return;
+        }
+        const call = (func, ...args) => drive(() => Sk.misceval.callsimOrSuspendArray(func, args));
+        const cases = [];
+        const add = async (title, helper, ...args) => {
+          try {
+            for (const { v: [label, start] } of (await call(helper, ...args)).v) cases.push([title + label.v, start]);
+          } catch (e) {
+            cases.push([title, null, failure(e)]);   // Ex: parametrize has the wrong number of values
+          }
+        };
+        for (const [key, value] of Object.entries(main.$d)) {
+          if (key.startsWith("test") && value instanceof Sk.builtin.func) await add(key, helpers.cases, value);
+          if (key.startsWith("Test") && value instanceof Sk.builtin.type) {
+            for (const method of Object.keys(value.prototype).filter(k => k.startsWith("test"))) {
+              await add(`${key}::${method}`, helpers.method_cases, value, new Sk.builtin.str(method));
+            }
+          }
+        }
+        for (const [title, start, problem] of cases) {
+          testing.printed = "";
+          helpers.seen.v.length = 0;
+          let error = problem || null;
+          try {
+            if (!problem) await call(start);
+          } catch (e) {
+            error = failure(e);
+            if (!error.frames.length && error.name === "TypeError") {
+              error.hint = "Can this test be called without arguments? PyTrail has parametrize, but it doesn't have pytest's fixtures.";
+            }
+          }
+          count++;
+          onTest({ name: title, error, printed: testing.printed });
+        }
+      });
+      testing = null;
+      return { ...result, count };
+    }
+
+    /** What the assert statement that just failed compared (Ex: "assert 6 == 8"), and a hint about it. */
+    function comparison() {
+      const parts = helpers.seen.v, [left, op, right] = parts;
+      const none = Sk.builtin.none.none$;
+      let compared = "";
+      quietly(() => {
+        if (parts.length === 2) compared = `assert not ${preview(op)}`;
+        else if (op) compared = `assert ${preview(left)} ${op.v} ${preview(right)}`;
+        else if (left) compared = `assert ${preview(left)}`;
+      });
+      return { compared, hint: parts.length !== 2 && left === none && right !== none ? "The value is `None`. Is a return statement missing?" : "" };
     }
 
     /** Whether code is an expression, whose value the shell shows. */
@@ -252,7 +353,7 @@
       main = null;
     }
 
-    return { run, shell, stop, reset, globals, isRunning: () => running !== null };
+    return { run, test, shell, stop, reset, globals, isRunning: () => running !== null };
   }
 
   /** A name as the student wrote it. Skulpt changes some, such as name, which JavaScript uses. */
@@ -344,13 +445,49 @@
     }
   }
 
-  let installed = null;
+  const OPERATORS = { Eq: "==", NotEq: "!=", Lt: "<", LtE: "<=", Gt: ">", GtE: ">=", Is: "is", IsNot: "is not", In: "in", NotIn: "not in" };
+  let rewriting = false;   // whether the file being compiled is one with tests to run
+
+  /**
+   * As pytest does, make the assert statements in a file of tests remember what they compared: assert a == b
+   * becomes assert compare(a, "==", b), assert not x becomes assert negate(x), and assert x becomes assert
+   * value(x), with the functions in _tests.
+   */
+  function rewriteAsserts() {
+    const parse = Sk.astFromParse;
+    const { Call, Name, Str, Load } = Sk.astnodes;
+    const str = text => new Sk.builtin.str(text);
+    function rewrite(node) {
+      if (Array.isArray(node)) node.forEach(rewrite);
+      if (!node || node._astname === undefined) return;
+      if (node._astname !== "Assert") {
+        for (const key of Object.keys(node)) if (typeof node[key] === "object") rewrite(node[key]);
+        return;
+      }
+      const { test } = node, at = [test.lineno, test.col_offset];
+      const op = test._astname === "Compare" && test.ops.length === 1 && OPERATORS[test.ops[0].prototype._astname];
+      const call = (name, ...values) => new Call(new Name(str(`__pytrail_${name}__`), Load, ...at), values, [], ...at);
+      if (op) node.test = call("compare", test.left, new Str(str(op), ...at), test.comparators[0]);
+      else if (test._astname === "UnaryOp" && test.op.prototype._astname === "Not") node.test = call("negate", test.operand);
+      else node.test = call("value", test);
+    }
+    Sk.astFromParse = function (cst, filename, ...rest) {
+      const tree = parse.call(this, cst, filename, ...rest);
+      if (rewriting && filename === MAIN + ".py") rewrite(tree.body);
+      return tree;
+    };
+  }
+
+  let installed = null, helpers = null;   // the variables of the _open and _tests modules
 
   /** Make the app's open() and the errors that Skulpt lacks built in, so that imported files have them too. */
   async function installBuiltins(drive) {
     if (!installed) {
-      await drive(() => Sk.importMainWithBody("<setup>", false, "import _open", true));
+      await drive(() => Sk.importMainWithBody("<setup>", false, "import _open\nimport _tests", true));
       installed = Sk.sysmodules.quick$lookup(new Sk.builtin.str("_open")).$d;
+      helpers = Sk.sysmodules.quick$lookup(new Sk.builtin.str("_tests")).$d;
+      rewriteAsserts();
+      for (const name of ["compare", "negate", "value"]) Sk.builtins[`__pytrail_${name}__`] = helpers[name];
     }
     Sk.builtins.open = installed.open;
     Sk.builtins.FileNotFoundError = installed.FileNotFoundError;

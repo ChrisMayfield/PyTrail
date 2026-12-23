@@ -97,6 +97,145 @@ CRASHES = {
     "assert message": {"main.py": 'assert 1 == 2, "not equal"\n'},
 }
 
+# Files of tests, to compare with real pytest: test_main.py is the one that runs
+TESTS = {
+    "outcomes": {
+        "test_main.py": """
+from main import double, nothing
+
+def test_pass():
+    assert double(4) == 8
+
+def test_fail():
+    assert double(4) == 9
+
+def test_none():
+    assert nothing() == 3
+
+def test_message():
+    assert double(1) == 3, "wrong double"
+
+def test_truth():
+    assert double(0)
+
+def test_not():
+    assert not double(1)
+
+def test_several_lines():
+    assert (
+        double(2)
+        in [1, 2,
+            3]
+    )
+
+def test_operators():
+    x = [1]
+    assert x is x
+    assert 1 < 2 <= 3
+    assert 1 != 2 and 3 >= 3
+    assert "a" not in "bcd"
+    assert x is not None
+    assert 3 > 4
+
+def test_once():
+    calls = []
+    assert calls.append(1) is None
+    assert len(calls) == 1
+
+def test_crash():
+    double(None) + 1
+
+def test_loop():
+    for n in range(3):
+        assert double(n) < 4
+
+def helper():
+    assert False
+
+def not_a_test():
+    assert False
+""",
+        "main.py": "def double(n):\n    return n * 2\n\ndef nothing():\n    pass\n\n"
+                   'if __name__ == "__main__":\n    print(input())\n',
+    },
+    "pytest features": {
+        "test_main.py": """
+import pytest
+from pytest import approx, raises
+
+def test_approx():
+    assert 0.1 + 0.2 == approx(0.3)
+    assert [0.1 + 0.2, 1] == approx([0.3, 1])
+    assert (1.0, 2) != approx((1.0, 2.1))
+
+def test_approx_fails():
+    assert 1.5 == approx(1.6)
+
+def test_raises():
+    with pytest.raises(ValueError):
+        int("x")
+
+def test_raises_info():
+    with raises(ValueError, match="b.d") as info:
+        raise ValueError("very bad")
+    assert str(info.value) == "very bad"
+    assert info.type is ValueError
+
+def test_raises_nothing():
+    with raises(ValueError):
+        int("3")
+
+def test_raises_other():
+    with raises(ValueError):
+        [][0]
+
+def test_raises_either():
+    with raises((KeyError, IndexError)):
+        [][0]
+
+def test_raises_wrong_message():
+    with raises(ValueError, match="good"):
+        raise ValueError("bad")
+
+def test_fail():
+    pytest.fail("on purpose")
+
+@pytest.mark.parametrize("n, expected", [(1, 2), (2, 5), (3, 6)])
+def test_double(n, expected):
+    result = n * 2
+    assert result == expected
+
+@pytest.mark.parametrize("word", ["a", "bb", None, 1.5, True, [1]])
+def test_one(word):
+    assert word
+
+@pytest.mark.parametrize("x", [0, 1])
+@pytest.mark.parametrize("y", [2, 3])
+def test_both(x, y):
+    total = x + y
+    assert total != 3
+
+def test_after():
+    assert True
+
+class TestGroup:
+    def test_second(self):
+        self.x = 1
+        assert self.x == 2
+
+    def test_first(self):
+        assert not hasattr(self, "x")
+
+    @pytest.mark.parametrize("n", [1, 2])
+    def test_many(self, n):
+        assert n == 1
+
+    def other(self):
+        assert False
+""",
+    },
+}
+
 SETUP = "x = 5\n\ndef double(n):\n    return n * 2\n\ndef get_x():\n    return x\n"
 SCENARIOS = {
     "shell": {
@@ -222,6 +361,109 @@ squares = [n * n for n in range(3)]
                   ["shell", "del rex"], ["globals"]],
     },
     "globals after a crash": {"files": {"main.py": "a = 1\nb = a / 0\n"}, "steps": [["run", "main.py"], ["globals"]]},
+    "test details": {
+        "files": {
+            "test_a.py": """import helper
+SIZE = 3
+print("importing", __name__)
+
+def show(n):
+    print("n is", n)
+    return n
+
+def test_shows():
+    assert show(1) == SIZE
+
+def test_none():
+    assert print("x") == 3
+
+def test_helper():
+    helper.check()
+
+def test_input():
+    input("? ")
+
+def test_fixture(tmp_path):
+    pass
+
+def test_exit():
+    exit()
+
+if __name__ == "__main__":
+    print("not printed")
+""",
+            "helper.py": "def check():\n    assert 1 == 2\n",
+        },
+        "steps": [["test", "test_a.py"], ["shell", "show(SIZE)"], ["globals"], ["shell", "assert 1 == 2"], ["run", "test_a.py"]],
+    },
+    "no tests": {"files": {"main.py": "x = 1\n"}, "steps": [["test", "main.py"], ["shell", "x"]]},
+    "errors while loading tests": {
+        "files": {
+            "name.py": "def test_a():\n    pass\n\nprint(y)\n",
+            "call.py": "def add(a, b):\n    return a + b\n\ndef test_add():\n    assert add(1, 2) == 4\n\ntest_add()\n",
+            "top.py": "assert 1 + 2 == 4\n",
+            "syntax.py": "def test_a(:\n    pass\n",
+            "leave.py": "def test_a():\n    pass\n\nexit()\n",
+        },
+        "steps": [["test", "name.py"], ["test", "call.py"], ["test", "top.py"], ["test", "syntax.py"], ["test", "leave.py"]],
+    },
+    "every kind of error": {
+        "files": {
+            "test_a.py": """import pytest
+import helper
+
+class Odd(BaseException):
+    pass
+
+def forever(n):
+    return forever(n + 1)
+
+def test_odd():
+    raise Odd("odd")
+
+def test_exit():
+    raise SystemExit(1)
+
+def test_recursion():
+    forever(0)
+
+def test_syntax():
+    import bad
+
+def test_missing():
+    import nowhere
+
+def test_raised():
+    assert 1 == 1
+    raise AssertionError("by hand")
+
+def test_helper():
+    assert 1 == 1
+    helper.check()
+
+@pytest.mark.parametrize("a, b", [(1, 2, 3)])
+def test_uneven(a, b):
+    pass
+
+class TestBroken:
+    def __init__(self):
+        1 / 0
+
+    def test_method(self):
+        pass
+
+def test_last():
+    pass
+""",
+            "helper.py": "def check():\n    assert 1 == 2\n",
+            "bad.py": "x = = 1\n",
+        },
+        "steps": [["test", "test_a.py"]],
+    },
+    "stop a test": {
+        "files": {"test_a.py": "def test_a():\n    pass\n\ndef test_b():\n    while True:\n        pass\n\ndef test_c():\n    pass\n"},
+        "steps": [["test", "test_a.py", 300], ["shell", "print(1)"]],
+    },
     "missing module": {"files": {"main.py": "import numpy\n"}, "steps": [["run", "main.py"]]},
     "exit message": {"files": {"main.py": 'import sys\nsys.exit("bye")\n'}, "steps": [["run", "main.py"]]},
 }
@@ -232,6 +474,8 @@ def results(skulpt):
     scenarios = dict(SCENARIOS)
     for name, (files, inputs) in PROGRAMS.items():
         scenarios["program:" + name] = {"files": files, "inputs": inputs, "steps": [["run", "main.py"]]}
+    for name, files in TESTS.items():
+        scenarios["tests:" + name] = {"files": files, "steps": [["test", "test_main.py"]]}
     for name, files in CRASHES.items():
         scenarios["crash:" + name] = {"files": files, "steps": [["run", "main.py"]]}
     result = subprocess.run(["node", os.path.join(HERE, "check_ide.js"), skulpt], input=json.dumps(scenarios),
@@ -276,6 +520,82 @@ def test_crash_matches_python(name, results, tmp_path):
     last = error["name"] + (": " + error["message"] if error["message"] else "")
     assert last == lines[-1].removeprefix("__main__.")
     assert all(frame["text"] for frame in error["frames"])
+
+
+@pytest.mark.parametrize("name", TESTS)
+def test_tests_match_pytest(name, results, tmp_path):
+    for file, text in TESTS[name].items():
+        (tmp_path / file).write_text(text, encoding="utf-8")
+    real = subprocess.run([sys.executable, "-B", "-m", "pytest", "-v", "-p", "no:cacheprovider", "--rootdir", ".",
+                           "-c", os.devnull, "test_main.py"], capture_output=True, text=True, cwd=tmp_path)
+    expected = re.findall(r"^test_main\.py::(.+) (PASSED|FAILED)", real.stdout, re.M)
+    result = results["tests:" + name]["results"][0]
+    assert result["status"] == "ok", result
+    assert len(expected) == result["count"] > 10
+    assert [(t["name"], "FAILED" if t["error"] else "PASSED") for t in result["tests"]] == expected
+    # The values of each comparison that failed are in pytest's explanation, too
+    reasons = [t["error"]["compared"] for t in result["tests"] if t["error"] and t["error"].get("compared")]
+    assert len(reasons) > 5
+    explained = re.sub(r"approx\(([\d.]+) ± [^)]*\)", r"approx(\1)", real.stdout)
+    for reason in reasons:
+        assert f"{reason}\n" in explained, reason
+
+
+def test_test_details(results):
+    tests, shell, found, plain, run = results["test details"]["results"]
+    assert tests["status"] == "ok"
+    assert tests["output"] == "importing test_a\n"
+    shows, none, helper, asks, fixture, leaves = tests["tests"]
+    assert shows["printed"] == "n is 1\n"
+    assert shows["error"]["compared"] == "assert 1 == 3"
+    assert shows["error"]["frames"] == [{"file": "test_a.py", "line": 10, "text": "assert show(1) == SIZE"}]
+    assert "return statement" in none["error"]["hint"]
+    assert helper["error"]["compared"] == ""   # only the asserts in the test file are rewritten, as in pytest
+    assert [f["file"] for f in helper["error"]["frames"]] == ["test_a.py", "helper.py"]
+    assert asks["error"]["message"] == "input() can't be used in a test"
+    assert "fixtures" in fixture["error"]["hint"]
+    assert leaves["error"]["name"] == "SystemExit"
+    assert shell["output"] == "n is 3\n3\n"   # the shell has the test file's names
+    assert [v["name"] for v in found["variables"]] == ["SIZE"]
+    assert plain["error"]["name"] == "AssertionError"
+    assert run["output"] == "importing __main__\nnot printed\n"
+
+
+def test_no_tests(results):
+    none, x = results["no tests"]["results"]
+    assert (none["status"], none["count"], none["tests"]) == ("ok", 0, [])
+    assert x["output"] == "1\n"
+
+
+def test_errors_while_loading_tests(results):
+    found = results["errors while loading tests"]["results"]
+    assert [(r["status"], r["count"], len(r["tests"])) for r in found] == [("ok", 0, 1)] * 5
+    tests = [r["tests"][0] for r in found]
+    assert all(t["loading"] for t in tests)
+    assert [(t["name"], t["error"]["name"]) for t in tests] == [
+        ("name.py", "NameError"), ("call.py", "AssertionError"), ("top.py", "AssertionError"),
+        ("syntax.py", "SyntaxError"), ("leave.py", "SystemExit")]
+    assert [t["error"].get("compared") for t in tests] == [None, "assert 3 == 4", "assert 3 == 4", None, None]
+
+
+def test_any_error_fails_only_its_test(results):
+    result = results["every kind of error"]["results"][0]
+    assert result["status"] == "ok", result
+    errors = {t["name"]: t["error"] for t in result["tests"]}
+    names = {name: error and error["name"] for name, error in errors.items()}
+    assert names.pop("test_recursion") is not None
+    assert names == {
+        "test_odd": "Odd", "test_exit": "SystemExit", "test_syntax": "SyntaxError",
+        "test_missing": "ImportError", "test_raised": "AssertionError", "test_helper": "AssertionError",
+        "test_uneven": "ValueError", "TestBroken::test_method": "ZeroDivisionError", "test_last": None}
+    # The values of an earlier assert, which passed, aren't shown
+    assert errors["test_raised"]["compared"] == errors["test_helper"]["compared"] == ""
+
+
+def test_stop_a_test(results):
+    stopped, shell = results["stop a test"]["results"]
+    assert (stopped["status"], [t["name"] for t in stopped["tests"]]) == ("stopped", ["test_a"])
+    assert shell["output"] == "1\n"
 
 
 def test_shell_shares_the_program(results):

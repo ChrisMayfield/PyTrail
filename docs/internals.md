@@ -70,8 +70,9 @@ code), and the app adds these modules to Skulpt's library:
 - `csv`: only `reader` (with `delimiter`), written in Python, for files with one line per row (a quoted
   field can hold commas and `""`, but not a newline). `test_levels.py` checks that it prints the same rows
   as Python's.
-- `pytest`: only `approx` (with `rel` and `abs`), for tests that compare floats. Skulpt has no `pytest`,
-  and the levels run asserts directly rather than through a test runner.
+- `pytest`: `approx`, `raises`, `fail`, and `mark.parametrize`, since Skulpt has no `pytest`. The levels use
+  only `approx`, and run asserts directly rather than through a test runner.
+- `_tests`: helpers for the IDE's test runner (see [Whole programs](#whole-programs)).
 
 Before running the code, `check()` applies the level's `require` and `forbid`, and `boolIf()` rejects an if
 statement that returns `True` or `False` where the condition itself could be returned (see
@@ -101,9 +102,9 @@ Code runs with a 3-second time limit and stops after 500 lines of output, so inf
 
 ## Whole programs
 
-`session.js` runs whole programs for the IDE. `createSession()` returns `run(name)`, `shell(code)`, and
-`stop()`, and has no page code, so `test_ide.py` can run it in Node and compare it with real Python. It
-differs from `Py.run()`, which the levels use:
+`session.js` runs whole programs for the IDE. `createSession()` returns `run(name)`, `test(name)`,
+`shell(code)`, `stop()`, and `globals()`. It has no page code, so `test_ide.py` can run it in Node and compare
+it with real Python. It differs from `Py.run()`, which the levels use:
 
 - **No time limit.** `drive()` waits whenever Skulpt pauses the program (for `input()`, `sleep()`, or every
   100 ms), and Stop abandons the program there. Skulpt can't pause code that it calls itself, such as
@@ -114,6 +115,10 @@ differs from `Py.run()`, which the levels use:
 - **Built-ins:** `open()`, `FileNotFoundError`, `OSError`, and `ModuleNotFoundError` are added to Skulpt's
   built-ins, so files that the program imports have them too, and there are no hidden lines in front.
 - **Errors** come with a traceback in Python's order, as data for the page to show, and a hint.
+- **Tests:** `test(name)` runs a file's tests as pytest does, with no fixtures or plugins. To show what an
+  assert compared, `rewriteAsserts()` changes the parsed file so that `assert a == b` calls a helper that
+  remembers both values. Any error fails the test, and an error while loading the file is reported the same way,
+  but then no tests run. What a test prints is kept, and shown only if it fails, and `input()` is an error.
 - **Globals:** `globals()` groups the main module's names for the Globals pane. Skulpt doesn't record where a
   name came from, so the `from ... import` lines are found in the code, and a name counts as imported only
   while it still has the module's value. Showing a value may call a student's `__repr__`, so its output is

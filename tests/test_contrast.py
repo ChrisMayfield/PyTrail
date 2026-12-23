@@ -20,7 +20,7 @@ TEXT = {
     "accent": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft"],
     "accent-ink": ["accent"],
     "shown": ["surface", "gold-soft"],
-    "ok": ["surface", "ok-soft"],
+    "ok": ["surface", "code-bg", "ok-soft"],
     "bad": ["surface", "code-bg", "bad-soft"],
     "danger-ink": ["bad"],
     "tok-kw": ["code-bg", "surface-2", "surface"],
