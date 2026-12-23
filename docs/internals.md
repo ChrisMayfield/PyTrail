@@ -90,8 +90,12 @@ A variable annotation with a subscript, such as `counts: dict[str, int] = {}`, f
 `allowSubscripts()` in `python.js` makes `dict[str, int]` mean the same as `dict` (and so on for `list`,
 `set`, and `tuple`).
 
-Skulpt also has a bug that `python.js` fixes (`fixPauses()`). It pauses a running program every 100 ms so
-the page can respond, and a function that was paused could lose its return value, with no error.
+`python.js` also fixes two bugs in Skulpt:
+
+- `fixPauses()`: Skulpt pauses a running program every 100 ms so the page can respond, and a function that
+  was paused could lose its return value, with no error.
+- `scopeComprehensions()`: a list, set, or dict comprehension changed any variable outside it that had the
+  same name. Its variables are now renamed after the program is parsed.
 
 Code runs with a 3-second time limit and stops after 500 lines of output, so infinite loops are caught.
 

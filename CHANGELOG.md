@@ -12,6 +12,7 @@ and the README says how to add to it.
 ### Fixed
 
 - Functions that take longer than a tenth of a second to run no longer lose their return value.
+- A comprehension, such as `[i for i in nums]`, no longer changes another variable that has the same name.
 - Using a file after closing it is an error, as in Python.
 
 ## [1.5.1] - 2026-12-07

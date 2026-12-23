@@ -51,6 +51,34 @@ PROGRAMS = {
     "class": ({"main.py": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\n"
                           '    def __str__(self):\n        return f"Dog {self.name}"\n\n'
                           'dogs = [Dog(input()), Dog("Rex")]\nfor dog in dogs:\n    print(dog)\n'}, ["Indy"]),
+    "comprehensions": ({"main.py": """
+i = 5
+nums = [3, 4]
+print([i for i in nums], {i for i in nums}, {i: i * 2 for i in nums}, i)
+print([i + j for i in nums for j in range(i) if i > j > 1], sum(i for i in nums), i)
+print([[i * j for i in nums] for j in nums], [i for i in [i, i + 1]], i)
+print([(lambda i: i + 1)(i) for i in nums], [(lambda n, k=i: n + i + k)(1) for i in nums])
+print([sum(i for i in range(i)) for i in nums], [f"{i}{n}" for i, (n, _) in enumerate(["ab", "cd"])])
+print([c.upper() for c in "ab" if c], [d["k"] for d in [{"k": i}]], [i for i in nums if i in [i for i in nums]])
+print([name for name in "ab"], [abs(x) for x in map(lambda i: -i, nums)])
+
+
+def f(n):
+    result = [n for n in range(n)]
+    return n, result
+
+
+class A:
+    x = [x for x in nums]
+
+
+print(f(3), A.x)
+try:
+    [unused for unused in nums]
+    print(unused)
+except NameError as error:
+    print(error)
+"""}, []),
     "slow": ({"main.py": "def total(n):\n    t = 0\n    for i in range(n):\n        t += i\n    return t\n\n"
                          "print(total(800000), total(3))\n"}, []),
 }
