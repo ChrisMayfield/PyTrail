@@ -128,7 +128,10 @@ try {
   await type("Ada");
   await press("Enter");
   await idle();
-  check("input() gives the program what was typed.", await output(), [">>> %Run main.py", "Name? Ada", "Hi Ada", "no newline"]);
+  check("input() gives the program what was typed, and shows it in another color.",
+    [await output(), await js("[...document.querySelectorAll('#shell-out .typed')].map(e => e.textContent)"),
+      await js("getComputedStyle($('#shell-out .typed')).color !== getComputedStyle(out).color")],
+    [[">>> %Run main.py", "Name? Ada", "Hi Ada", "no newline"], ["Ada"], true]);
 
   // Stop, and running again while a program waits
   await clear();
@@ -147,7 +150,7 @@ try {
   await pressRun();
   await sleep(100);
   await idle();
-  check("Running again stops a program that is waiting.", await output(), [">>> %Run main.py", "? ", "Stopped.", ">>> %Run main.py", "again"]);
+  check("Running again stops a program that is waiting, and clears the shell.", await output(), [">>> %Run main.py", "again"]);
 
   // Errors
   const crash = await runCode("def f(n):\n    return 1 / n\n\nf(0)");
@@ -197,6 +200,32 @@ try {
   await click("#ask-yes");
   await waitFor("!('out.txt' in files)");
   check("Delete asks first, and closes the tab.", [kept, await js("[space.tabs, space.active]")], [true, [["main.py", "tools.py"], "tools.py"]]);
+
+  // Dragging a tab with the mouse
+  const drag = async (from, to) => {
+    const spot = name => js(`(() => { const r = $('#tabs [data-tab="${name}"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+    const [x1, y] = await spot(from), [x2] = await spot(to);
+    const mouse = (type, x, buttons) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons, clickCount: 1 });
+    await mouse("mousePressed", x1, 1);
+    for (let i = 1; i <= 8; i++) await mouse("mouseMoved", x1 + (x2 - x1) * i / 8 + Math.sign(x2 - x1) * i, 1);
+    await mouse("mouseReleased", x2 + Math.sign(x2 - x1) * 8, 0);
+  };
+  await js("files['c.py'] = ''; files['a_long_name.py'] = ''; openFile('c.py'); openFile('a_long_name.py')");
+  const order = () => js("[space.tabs, [...tabRow.children].map(t => t.dataset.tab), space.active]");
+  await drag("main.py", "c.py");
+  const right = ["tools.py", "c.py", "main.py", "a_long_name.py"];
+  check("Dragging a tab moves it to the right.", await order(), [right, right, "a_long_name.py"]);
+  await drag("a_long_name.py", "tools.py");
+  const left = ["a_long_name.py", "tools.py", "c.py", "main.py"];
+  check("Dragging a tab moves it to the left.", await order(), [left, left, "a_long_name.py"]);
+  await js("$('#tabs [data-open=\"main.py\"]').focus()");
+  await press("ArrowLeft", SHIFT);
+  check("Shift and an arrow key move a tab, too.", (await order())[0], ["a_long_name.py", "tools.py", "main.py", "c.py"]);
+  const [cx, cy] = await js(`(() => { const r = $('#tabs [data-open="c.py"]').getBoundingClientRect(); return [r.left + 20, r.top + 10]; })()`);
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x: cx, y: cy, button: "left", buttons: 1, clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: cx + 2, y: cy, button: "left", clickCount: 1 });
+  check("A click on a tab still opens it.", (await order())[2], "c.py");
+  await js("for (const name of ['c.py', 'a_long_name.py']) { closeTab(name); delete files[name]; } moveTab('main.py', 0)");
 
   // Undo belongs to each file
   await click('#tabs [data-open="main.py"]');
@@ -253,7 +282,7 @@ try {
 
   // Opening files from the computer
   const put = (name, data) => { writeFileSync(join(scratch, name), data); return join(scratch, name); };
-  await js("files['main.py'] = 'old'; syncDoc('main.py')");
+  await js("files['main.py'] = ''; syncDoc('main.py')");   // even an empty file isn't replaced without asking
   const paths = [put("main.py", "print(open('my_data.csv').read())"), put("my data.csv", "\uFEFFa,b\r\n1,é\r\n"), put("photo.png", Buffer.from([137, 80, 78, 71, 0, 255]))];
   const { result: { root } } = await send("DOM.getDocument");
   const { result: { nodeId } } = await send("DOM.querySelector", { nodeId: root.nodeId, selector: "#open-input" });
@@ -267,7 +296,7 @@ try {
   await waitFor("!dialog.open && 'my_data.csv' in files");
   check("Open refuses files that aren't text, asks before replacing a file, and fixes names.",
     [refusal, untouched, await js("[files['main.py'], files['my_data.csv'], space.active, 'photo.png' in files]")],
-    [true, "old", ["print(open('my_data.csv').read())", "a,b\n1,é\n", "main.py", false]]);
+    [true, "", ["print(open('my_data.csv').read())", "a,b\n1,é\n", "main.py", false]]);
   await js(`(() => {
     const dataTransfer = new DataTransfer();
     dataTransfer.items.add(new File(["dropped = 1\\n"], "dropped.py"));
@@ -302,7 +331,11 @@ try {
   await type("Quiz 3");
   await press("Enter");
   await waitFor("spaceName() === 'Quiz 3' && $('#space-name').textContent === 'Quiz 3'");
-  check("A new workspace starts empty.", await js("[files, space.history, out.childElementCount, editor.getValue()]"), [{ "main.py": "" }, [], 0, ""]);
+  check("A new workspace starts empty.", await js("[files, space.history, out.childElementCount, space.active, $('#no-file').hidden]"), [{}, [], 0, null, false]);
+  await click("#new-button");
+  await type("main");
+  await press("Enter");
+  await waitFor("space.active === 'main.py'");
   check("It doesn't share variables with the last one.", (await shell("secret")).includes("NameError: name 'secret' is not defined"));
   await setCode("quiz = 3");
   await menuItem("New workspace");
@@ -346,9 +379,10 @@ try {
 
   if (SHOTS) {
     for (const name of ["Week 1", "Week 2", "Quiz 3"]) await js(`switchTo(addSpace(index.spaces, ${JSON.stringify(name)}))`);
-    await js("Object.assign(files, { 'scores.csv': '', 'test_main.py': '' })");
+    await js("Object.assign(files, { 'main.py': '', 'scores.csv': '', 'test_main.py': '' }); openFile('test_main.py')");
     await click('[data-open="main.py"]');
     await runCode('"""Average some scores."""\n\n\ndef average(scores):\n    total = 0\n    for score in scores:\n        total += score\n    return total / len(scores)\n\n\nscores = [88, 92.5, 71]\nprint("Average:", average(scores))\n');
+    await js("void session.shell('name = input(\"Name? \")')"); await waitFor("!stdin.hidden"); await type("Ada Lovelace"); await press("Enter"); await sleep(100);
     await js("shellInput.focus()"); await type("average([1, 2])"); await press("Enter"); await sleep(100); await idle();
     await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 660, deviceScaleFactor: 1, mobile: false });
     for (const theme of ["light", "dark"]) {

@@ -125,7 +125,8 @@ differs from `Py.run()`, which the levels use:
   other's work with an old copy. Each keeps its own current workspace and open files, and moves to another
   workspace if its own is deleted.
 - **Workspaces:** `switchTo()` stops the program, saves, and replaces the contents of `files`, which is always
-  the same object, since the session reads and writes it.
+  the same object, since the session reads and writes it. A new workspace has no files, except the one
+  made on the first visit (`FIRST_SPACE`).
 - **Moving files:** Open and drag and drop accept only text (`openFromComputer()`), and change names to ones
   that could be typed in the IDE. `makeZip()` writes a zip without compression, so it needs no library.
 - **The editor:** one CodeMirror with a document (`docs`) for each open file, which keeps its own undo history.

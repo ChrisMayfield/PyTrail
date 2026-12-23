@@ -20,9 +20,8 @@ function read(key) {
   try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
 }
 
-function newSpace() {
-  return { files: { "main.py": "" }, tabs: ["main.py"], active: "main.py", cursors: {}, history: [] };
-}
+const FIRST_SPACE = "My files";   // the workspace made on the first visit, which has an empty main.py
+const emptySpace = () => ({ files: {}, tabs: [], active: null, cursors: {}, history: [] });
 
 /** Add a workspace to a list of them, and return its id. */
 function addSpace(spaces, name) {
@@ -33,7 +32,7 @@ function addSpace(spaces, name) {
 }
 
 const index = read(STORE) || { format: FORMAT, current: null, spaces: [], panes: {} };
-if (!index.spaces.some(s => s.id === index.current)) index.current = index.spaces.length ? index.spaces[0].id : addSpace(index.spaces, "My files");
+if (!index.spaces.some(s => s.id === index.current)) index.current = index.spaces.length ? index.spaces[0].id : addSpace(index.spaces, FIRST_SPACE);
 const keyOf = id => `${STORE}:${id}`;
 const spaceKey = () => keyOf(index.current);
 const files = {};              // the current workspace's; always this object, since the session reads and writes it
@@ -45,7 +44,15 @@ function fillSpace(saved) {
   Object.assign(files, saved.files);
   Object.assign(space, saved, { files });
 }
-fillSpace(Object.assign(newSpace(), read(spaceKey())));
+
+const spaceName = () => (index.spaces.find(s => s.id === index.current) || { name: "" }).name;
+
+/** Load the current workspace. A new one has no files, except for the first. */
+function loadSpace() {
+  const first = { files: { "main.py": "" }, tabs: ["main.py"], active: "main.py" };
+  fillSpace(Object.assign(emptySpace(), read(spaceKey()) || (spaceName() === FIRST_SPACE ? first : {})));
+}
+loadSpace();
 
 let unsaved = false, saveTimer = null;
 
@@ -103,7 +110,7 @@ addEventListener("storage", e => {
   clearTimeout(saveTimer);
   unsaved = false;
   const { tabs, active, cursors } = space;
-  fillSpace(Object.assign(newSpace(), theirs, { tabs, active, cursors }));
+  fillSpace(Object.assign(emptySpace(), theirs, { tabs, active, cursors }));
   for (const name of Object.keys(docs)) {
     if (!(name in files)) delete docs[name];
     else syncDoc(name);
@@ -153,6 +160,7 @@ function openFile(name, focus = true) {
   space.active = name;
   $("#code").hidden = name === null;
   $("#no-file").hidden = name !== null;
+  $("#no-file").textContent = Object.keys(files).length ? "Open a file from the list, or make a new one." : "This workspace is empty. Use New or Open to add files.";
   if (name !== null) {
     if (!space.tabs.includes(name)) space.tabs.push(name);
     const fresh = !docs[name];
@@ -196,7 +204,7 @@ function drawFiles() {
   $("#file-list").innerHTML = names.map(name => `<li class="${name === space.active ? "current" : ""}">
     <button class="file-name" type="button" data-open="${esc(name)}" title="${esc(name)}">${esc(name)}</button>
     <button class="file-more" type="button" data-more="${esc(name)}" aria-haspopup="menu" aria-label="More for ${esc(name)}">⋮</button></li>`).join("");
-  $("#tabs").innerHTML = space.tabs.map(name => `<div class="tab${name === space.active ? " current" : ""}">
+  $("#tabs").innerHTML = space.tabs.map(name => `<div class="tab${name === space.active ? " current" : ""}" data-tab="${esc(name)}">
     <button class="tab-name" type="button" data-open="${esc(name)}"${name === space.active ? ' aria-current="true"' : ""}>${esc(name)}</button>
     <button class="tab-close" type="button" data-close="${esc(name)}" aria-label="Close ${esc(name)}" title="Close">×</button></div>`).join("");
   const current = $("#tabs .current");
@@ -205,6 +213,59 @@ function drawFiles() {
   $("#space-name").textContent = spaceName();
   document.title = `${spaceName()} - PyTrail IDE`;
 }
+
+/** Move a tab to another place in the row. */
+function moveTab(name, to) {
+  const from = space.tabs.indexOf(name);
+  if (from < 0 || to < 0 || to >= space.tabs.length || to === from) return;
+  space.tabs.splice(to, 0, ...space.tabs.splice(from, 1));
+  drawFiles();
+  changed();
+}
+
+// Dragging a tab moves it past each neighbor once the pointer is over the neighbor's far half, so tabs of
+// different widths don't flicker back and forth. With touch, dragging scrolls the row of tabs instead.
+const tabRow = $("#tabs");
+let dragged = null;   // { name, x, moving }: the tab under the pointer, and where it was pressed
+
+tabRow.addEventListener("pointerdown", e => {
+  const name = e.target.closest(".tab-name");
+  if (name && e.button === 0 && e.pointerType !== "touch") dragged = { name: name.dataset.open, x: e.clientX, moving: false };
+});
+tabRow.addEventListener("pointermove", e => {
+  if (!dragged) return;
+  if (!dragged.moving) {
+    if (Math.abs(e.clientX - dragged.x) < 6) return;   // still a click
+    dragged.moving = true;
+    tabRow.setPointerCapture(e.pointerId);             // which also keeps the end of the drag from being a click
+    tabRow.classList.add("moving");
+  }
+  const at = space.tabs.indexOf(dragged.name);
+  const middles = [...tabRow.children].map(tab => { const { left, width } = tab.getBoundingClientRect(); return left + width / 2; });
+  let to = at;
+  while (to + 1 < middles.length && e.clientX > middles[to + 1]) to++;
+  while (to > 0 && e.clientX < middles[to - 1]) to--;
+  moveTab(dragged.name, to);
+  const tab = tabRow.children[space.tabs.indexOf(dragged.name)];
+  if (tab) tab.classList.add("moving");
+});
+for (const type of ["pointerup", "pointercancel"]) {
+  addEventListener(type, () => {
+    if (dragged && dragged.moving) {
+      tabRow.classList.remove("moving");
+      drawFiles();
+    }
+    dragged = null;
+  });
+}
+tabRow.addEventListener("keydown", e => {
+  const step = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+  const name = e.target.dataset.open;
+  if (!step || !e.shiftKey || !name) return;
+  e.preventDefault();
+  moveTab(name, space.tabs.indexOf(name) + step);
+  $(`[data-open="${CSS.escape(name)}"]`, tabRow).focus();
+});
 
 /* ---------- making, renaming, and deleting files ---------- */
 
@@ -302,7 +363,7 @@ $("#new-button").addEventListener("click", newFile);
 
 /* ---------- opening and downloading files ---------- */
 
-/** Add files from the computer to the workspace, asking before replacing any that are different. */
+/** Add files from the computer to the workspace, asking before replacing any. */
 async function openFromComputer(list) {
   const opened = {}, refused = [];
   for (const file of list) {
@@ -316,7 +377,7 @@ async function openFromComputer(list) {
   if (refused.length) {
     await ask({ title: "Some files can't be opened", text: `The IDE opens only text files, up to 1 MB: ${refused.map(name => `\`${name}\``).join(", ")}`, button: "OK", only: true });
   }
-  const clash = Object.keys(opened).filter(name => name in files && files[name].trim() && files[name] !== opened[name]);
+  const clash = Object.keys(opened).filter(name => name in files);
   if (clash.length && !await ask({
     title: clash.length > 1 ? "Replace files" : "Replace file",
     text: `This workspace already has ${clash.map(name => `\`${name}\``).join(", ")}. Replace ${clash.length > 1 ? "them" : "it"}? This can't be undone.`,
@@ -395,8 +456,6 @@ const downloadAll = () => download(`${spaceName().replace(/[\\/:*?"<>|]/g, "-")}
 
 /* ---------- workspaces ---------- */
 
-const spaceName = () => (index.spaces.find(s => s.id === index.current) || { name: "" }).name;
-
 /** Show another workspace. With keep false, unsaved changes to this one are dropped, since it was deleted. */
 async function switchTo(id, keep = true) {
   turns++;   // cancels a run that is waiting for another program to stop
@@ -409,7 +468,7 @@ async function switchTo(id, keep = true) {
   index.current = id;
   for (const name of Object.keys(docs)) delete docs[name];
   space.active = null;
-  fillSpace(Object.assign(newSpace(), read(spaceKey())));
+  loadSpace();
   clearShell();
   recalled = null;
   shellInput.setValue("");
@@ -449,7 +508,7 @@ async function deleteWorkspace() {
     danger: true,
   })) return;
   const others = index.spaces.filter(s => s.id !== id);
-  const next = others.length ? others[0].id : addSpace(others, "My files");
+  const next = others.length ? others[0].id : addSpace(others, FIRST_SPACE);
   index.spaces.push(...others.filter(s => !index.spaces.includes(s)));
   await switchTo(next, false);
   index.spaces = index.spaces.filter(s => s.id !== id);
@@ -644,22 +703,29 @@ stdin.addEventListener("keydown", e => {
   const line = stdin.value, give = answer;
   stdin.hidden = true;
   answer = null;
-  print(line + "\n");
   draw();
+  const row = addLine(tail.dataset.text || "");   // the prompt, which this finishes
+  tail.dataset.text = tail.textContent = "";
+  row.insertAdjacentHTML("beforeend", `<span class="typed">${esc(line)}</span>`);
+  atEnd();
   give(line);
 });
 
 let last = Promise.resolve();   // settled when the code that is running ends
 let turns = 0;
 
-/** Stop whatever is running, then run something else. If asked again before it starts, only the newest runs. */
-async function execute(command, start) {
+/**
+ * Stop whatever is running, then run something else, with a clear shell if asked. If this is called again before
+ * the last program has stopped, only the newest runs.
+ */
+async function execute(command, start, clear = false) {
   const turn = ++turns;
   session.stop();
   await last;
   if (turn !== turns) return;
   let done;
   last = new Promise(resolve => { done = resolve; });
+  if (clear) clearShell();
   command.split("\n").forEach((line, i) => addLine((i ? "... " : ">>> ") + line, "command"));
   editor.clearError();
   showRunning(true);
@@ -687,7 +753,7 @@ function runFile() {
   if ($("#run-button").disabled) return;
   const name = space.active;
   save();
-  execute(`%Run ${name}`, () => session.run(name));
+  execute(`%Run ${name}`, () => session.run(name), true);
 }
 
 $("#run-button").addEventListener("click", runFile);
@@ -833,6 +899,7 @@ $("#help-button").addEventListener("click", () => {
       <dt><kbd>Ctrl+/</kbd></dt><dd>Comment or uncomment the selected lines</dd>
       <dt><kbd>Ctrl+S</kbd></dt><dd>Save now (it also saves as you type)</dd>
       <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Earlier and later commands, in the shell</dd>
+      <dt>Drag a tab</dt><dd>Move it (or <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> on the tab)</dd>
       <dt><kbd>Shift+Enter</kbd></dt><dd>Start a new line in the shell</dd>
     </dl>
     <p><b>Your files are saved only in this browser, on this computer.</b> Clearing the browser's data erases them,
