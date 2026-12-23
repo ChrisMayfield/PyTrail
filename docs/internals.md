@@ -4,6 +4,8 @@ How the app's code is organized, and how it runs Python.
 
 ## Inside the app
 
+- `common.js` has what the app's pages share: `$` and `esc`, `makeEditor()` (CodeMirror with PyTrail's
+  settings), `download()`, Indy's picture, and the light/dark button. It loads before `app.js`.
 - `CHAPTERS` (from `levels.js`) is flattened into `LEVELS`, with `BY_ID` for lookups by id.
 - The light/dark choice, if the student made one, is `"light"` or `"dark"` in `localStorage` under
   `pytrail-theme`; a tiny script in `index.html` applies it before the page is drawn. Reset
@@ -42,9 +44,9 @@ How the app's code is organized, and how it runs Python.
   version, as `LEVELS_VERSION` in `levels.js` and `version` in `grader/levels.json`. It's a hash of the autograder's list of levels (each one's id, title, chapter,
   week, type, starter code, and former ids), so it changes when what is scored changes, but not for a
   change to a lesson, hint, solution, or check. It also adds a hash
-  of each file to its link in `index.html` (`app.js?v=...`), so that browsers load the new version after a
-  change instead of a cached one; run `python build.py` after changing `app.js`, `python.js`, or
-  `style.css` (`pytest` checks).
+  of each file to its link in each page (`PAGES` in `build.py`) (`app.js?v=...`), so that browsers load the new version after a
+  change instead of a cached one; run `python build.py` after changing a script or
+  stylesheet (`pytest` checks).
 - **CodeMirror on phones** uses its default input for phones, which edits a `contenteditable` element
   instead of a hidden textarea. On Android, Chrome's "Select all" (from the long-press menu) shows the code
   highlighted but doesn't change the page's selection, so CodeMirror never sees it: Backspace deletes one

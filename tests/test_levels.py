@@ -4,7 +4,7 @@ The Write and Fill solutions are run twice: with real Python here, and with
 Skulpt in Node (as the app runs them) when Node is installed. The helpers below
 mirror python.js, so that a level is checked the same way in both. The file also
 tests build.py (links, trace tables, difficulty, the changelog, released ids, and
-index.html's links) and python.js (the rule against returning True or False from
+the links in the app's pages) and python.js (the rule against returning True or False from
 an if, and csv.reader).
 """
 
@@ -317,11 +317,12 @@ def test_a_vanished_level_is_caught():
     assert build.missing_released(CHAPTERS, released) == ["gone-level"]
 
 
-def test_index_links_are_current():
-    # Run build.py after changing app.js, python.js, or style.css, so browsers fetch the new version
-    with open(os.path.join(APP, "index.html"), encoding="utf-8") as file:
+@pytest.mark.parametrize("path", build.PAGES, ids=os.path.basename)
+def test_page_links_are_current(path):
+    # Run build.py after changing a script or stylesheet in app/, so browsers fetch the new version
+    with open(path, encoding="utf-8") as file:
         page = file.read()
-    assert build.stamped(page) == page, "index.html links to an old file; run python build.py"
+    assert build.stamped(page) == page, f"{path} links to an old file; run python build.py"
 
 
 def test_difficulty_rules():

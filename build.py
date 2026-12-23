@@ -4,8 +4,8 @@
 Each chapter is one Markdown file. Its front matter names the chapter, and each level is a
 "## Title" section. The build computes the answers to Predict levels and trace tables with real
 Python, so they can't contain typos, rates each level's difficulty, resolves links between levels,
-records new level ids in levels/released.txt, and stamps each file's hash into its link in
-index.html. Run "python build.py" after editing a chapter, the changelog, or the app, and "pytest"
+records new level ids in levels/released.txt, and stamps each file's hash into its links in
+the pages. Run "python build.py" after editing a chapter, the changelog, or the app, and "pytest"
 to check that every model solution passes its own checks.
 """
 
@@ -26,9 +26,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LEVELS = os.path.join(HERE, "levels")
 APP = os.path.join(HERE, "app")                          # the folder published as the website
 OUTPUT = os.path.join(APP, "levels.js")
-GRADER = os.path.join(HERE, "grader", "levels.json")   # the levels the autograder scores
+GRADER = os.path.join(HERE, "grader", "levels.json")     # the levels the autograder scores
 RELEASED = os.path.join(LEVELS, "released.txt")          # every level id ever built
-INDEX = os.path.join(APP, "index.html")
+PAGES = [os.path.join(APP, "index.html")]                # the pages that link to the app's files
 CHANGELOG = os.path.join(HERE, "CHANGELOG.md")
 # A release's heading in the changelog, such as ## [1.4.0] - 2026-11-07
 RELEASE = re.compile(r"^## \[(\d+\.\d+\.\d+)\] - (\d{4})-(\d{2})-(\d{2})$", re.M)
@@ -747,24 +747,25 @@ def stamped(page):
     """Add a hash of each file to its link in a page, so browsers notice when the file changes.
 
     Args:
-        page (str): The HTML of index.html.
+        page (str): The HTML of one of the app's pages.
 
     Returns:
         str: The HTML, with each link ending in ?v= and the file's current hash.
     """
-    for name in ("style.css", "levels.js", "python.js", "app.js"):
+    for name in ("style.css", "levels.js", "python.js", "common.js", "app.js"):
         with open(os.path.join(APP, name), "rb") as file:
             digest = hashlib.sha256(file.read()).hexdigest()[:8]
         page = re.sub(rf'"{re.escape(name)}(\?v=\w+)?"', f'"{name}?v={digest}"', page)
     return page
 
 
-def stamp_index():
-    """Update the hashes in index.html's links."""
-    with open(INDEX, encoding="utf-8") as file:
-        page = file.read()
-    with open(INDEX, "w", encoding="utf-8") as file:
-        file.write(stamped(page))
+def stamp_pages():
+    """Update the hashes in the links of every page."""
+    for path in PAGES:
+        with open(path, encoding="utf-8") as file:
+            page = file.read()
+        with open(path, "w", encoding="utf-8") as file:
+            file.write(stamped(page))
 
 
 def grader_outline(chapters):
@@ -843,7 +844,7 @@ def main():
     with open(GRADER, "w", encoding="utf-8") as file:
         json.dump({"version": version, "levels": outline}, file, indent=1, ensure_ascii=False)
         file.write("\n")
-    stamp_index()
+    stamp_pages()
     count = sum(len(c["levels"]) for c in chapters)
     print(f"Wrote {count} levels in {len(chapters)} chapters to app/levels.js")
 

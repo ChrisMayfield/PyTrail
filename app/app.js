@@ -1,4 +1,5 @@
-/* PyTrail: levels come from levels.js (built by build.py), and Python runs through python.js. */
+/* PyTrail: levels come from levels.js (built by build.py), Python runs through
+ * python.js, and common.js has what the app's pages share. */
 "use strict";
 
 const APP = "pytrail";
@@ -26,26 +27,6 @@ const BY_ID = Object.fromEntries(LEVELS.map(level => [level.id, level]));
 const RENAMED = Object.fromEntries(LEVELS.flatMap(level => (level.formerly || []).map(old => [old, level.id])));
 const FORMAT = 2;   // of the saved progress; migrate() brings older saves up to date
 
-const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true"><title>Indy, your trail guide</title>
-  <g fill="none" stroke-linecap="round">
-    <path d="M8 40 C8 35.5 40 35.5 40 39" stroke="var(--snake-dark)" stroke-width="5.5"/>
-    <path d="M8 40 C8 35.5 40 35.5 40 39" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-dashoffset="2"/>
-    <path d="M13 34 C13 30.5 26 29.5 30 31" stroke="var(--snake-dark)" stroke-width="5"/>
-    <path d="M13 34 C13 30.5 26 29.5 30 31" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-dashoffset="2"/>
-    <path d="M40 39 C40 36.5 37 35 35 34" stroke="var(--snake)" stroke-width="5.2"/>
-    <path d="M40 39 C40 36.5 37 35 35 34" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-dashoffset="2"/>
-    <path d="M38 45.2 C42 44.8 44.5 44 46.5 42" stroke="var(--snake)" stroke-width="3"/>
-    <path d="M38 45.2 C28 46.8 9 46 8 40" stroke="var(--snake)" stroke-width="5.5"/>
-    <path d="M38 45.2 C28 46.8 9 46 8 40" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-dashoffset="2"/>
-    <path d="M35 34 C35 38.5 13 38.5 13 34" stroke="var(--snake)" stroke-width="5"/>
-    <path d="M35 34 C35 38.5 13 38.5 13 34" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-dashoffset="2"/>
-    <path d="M30 31 C35 27 18 24 22 16 C24 12 27 13 27 13" stroke="var(--snake)" stroke-width="5"/>
-    <path d="M30 31 C35 27 18 24 22 16 C24 12 27 13 27 13" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="0.1 4" stroke-dashoffset="2"/>
-  </g>
-  <ellipse cx="27" cy="11" rx="7" ry="5.5" fill="var(--snake)"/>
-  <circle cx="29" cy="9.5" r="2.1" fill="#fff"/><circle cx="29.6" cy="9.6" r="1.1" fill="#1D1A24"/>
-  <path d="M33.5 12.5 l3.4 1.3 m-3.4 -1.3 l2.3 2.6" stroke="var(--bad)" stroke-width="1.2" stroke-linecap="round" fill="none"/>
-</svg>`;
 const CLOSE_X = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"
   stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
 const PRAISE = ["Nice work!", "That's it!", "Exactly right.", "Well done!", "Correct!", "You've got it."];
@@ -215,8 +196,6 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 /** Whether a key event comes from a place the student types in, where keys like / and . are text. */
 const isTyping = e => !!(e.target.closest && e.target.closest("input, textarea, .CodeMirror"));
 
-const $ = (sel, root = document) => root.querySelector(sel);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 /**
  * Text with `code` in backticks, as HTML. The checks mark values with \x02 and \x03 instead, since a value
  * may hold a backtick; those keep every space (Ex: two spaces between words).
@@ -1023,45 +1002,6 @@ function autoFocus(el, focus = () => el.focus({ preventScroll: true })) {
   if (top + Math.min(el.offsetHeight, 40) <= window.innerHeight) focus();
 }
 
-/** Backspace in the spaces that indent a line deletes back to the previous tab stop (one level). */
-function unindent(cm) {
-  if (cm.somethingSelected() || cm.listSelections().length > 1) return CodeMirror.Pass;
-  const { line, ch } = cm.getCursor();
-  if (ch === 0 || /[^ ]/.test(cm.getLine(line).slice(0, ch))) return CodeMirror.Pass;
-  cm.replaceRange("", { line, ch: Math.floor((ch - 1) / 4) * 4 }, { line, ch });
-}
-
-function makeEditor(host, value, oneLine, onChange) {
-  const cm = CodeMirror(host, {
-    value,
-    mode: "python",
-    theme: "pytrail",
-    lineNumbers: !oneLine,
-    indentUnit: 4,
-    tabSize: 4,
-    indentWithTabs: false,
-    matchBrackets: true,
-    viewportMargin: Infinity,
-    extraKeys: {
-      Tab: c => (c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection("    ", "end")),
-      "Shift-Tab": "indentLess",
-      Backspace: unindent,
-      Enter: oneLine ? () => doCheck() : "newlineAndIndent",
-    },
-  });
-  let marked = null;
-  cm.on("change", () => {
-    if (marked !== null) { cm.removeLineClass(marked, "background", "error-line"); marked = null; }
-    onChange(cm.getValue());
-  });
-  cm.markError = line => {
-    if (line === null || line === undefined) return;
-    marked = cm.getLineHandle(line - 1);
-    if (marked) cm.addLineClass(marked, "background", "error-line");
-  };
-  return cm;
-}
-
 /** The output a Write or Fill level's code must print, if it has one. */
 const expectedHtml = level => (level.output === undefined ? "" : `<div class="expected"><div class="label">Expected output</div>
   <pre><code class="language-text">${esc(level.output)}</code></pre></div>`);
@@ -1091,11 +1031,15 @@ function writeSpace(level, r, el) {
     <div><div class="label">Your code${oneLine ? " (one line; press Enter to check)" : ""}</div><div class="editor${oneLine ? " one-line" : ""}" id="editor"></div></div>`;
   // A blank draft (Ex: the starter code was deleted) brings the starter code back
   const draft = typeof r.draft === "string" && r.draft.trim() ? r.draft : null;
-  const cm = makeEditor($("#editor", el), draft ?? startCode(level.starter), oneLine, value => {
-    edited();
-    r.draft = value;
-    clearTimeout(writeSpace.timer);
-    writeSpace.timer = setTimeout(save, 500);
+  const cm = makeEditor($("#editor", el), draft ?? startCode(level.starter), {
+    oneLine,
+    onEnter: doCheck,
+    onChange: value => {
+      edited();
+      r.draft = value;
+      clearTimeout(writeSpace.timer);
+      writeSpace.timer = setTimeout(save, 500);
+    },
   });
   cm.setCursor(cm.lastLine(), cm.getLine(cm.lastLine()).length);   // after any starter code or draft
   // A few characters past the editor's edge just scroll, but code much wider than the editor puts the task
@@ -1782,17 +1726,6 @@ function importData(data) {
   return taken;
 }
 
-function download(name, text) {
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 const dialog = $("#dialog");
 
 /** The six boxes of totals in the Progress dialog. */
@@ -1943,38 +1876,6 @@ window.addEventListener("pagehide", () => { if (dialog.open && $("#f-name", dial
 let pressedOutside = false;
 dialog.addEventListener("pointerdown", e => { pressedOutside = e.target === dialog; });
 dialog.addEventListener("click", e => { if (pressedOutside && e.target === dialog) dialog.close(); });
-
-/* ---------- theme ---------- */
-
-// The page follows the system's light or dark setting until the student picks one with this button
-const THEME = "pytrail-theme";
-const SUN = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-  <circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>`;
-const MOON = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-  <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>`;
-const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-
-function isDark() {
-  const chosen = document.documentElement.dataset.theme;
-  return chosen ? chosen === "dark" : systemDark.matches;
-}
-
-function paintThemeButton() {
-  const button = $("#theme-button");
-  const label = isDark() ? "Switch to the light theme" : "Switch to the dark theme";
-  button.innerHTML = isDark() ? SUN : MOON;
-  button.title = label;
-  button.setAttribute("aria-label", label);
-}
-
-$("#theme-button").addEventListener("click", () => {
-  const theme = isDark() ? "light" : "dark";
-  document.documentElement.dataset.theme = theme;
-  try { localStorage.setItem(THEME, theme); } catch (e) { /* the choice lasts until the page is closed */ }
-  paintThemeButton();
-});
-systemDark.addEventListener("change", paintThemeButton);
-paintThemeButton();
 
 /* ---------- start ---------- */
 
