@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SAMPLE = process.argv.includes("--sample");
 const HTTP_PORT = 8149, CDP_PORT = 9333;
+const CHROME_WAIT = 60000;   // how long to wait for Chrome to start, in ms
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function findChrome() {
@@ -41,7 +42,9 @@ for (const port of [HTTP_PORT, CDP_PORT]) {
 const profile = mkdtempSync(join(tmpdir(), "pytrail-chrome-"));
 const server = spawn("python3", ["-m", "http.server", String(HTTP_PORT), "--bind", "127.0.0.1"], { cwd: join(ROOT, "app"), stdio: "ignore" });
 const chrome = spawn(findChrome(), ["--headless=new", `--remote-debugging-port=${CDP_PORT}`, `--user-data-dir=${profile}`,
-  "--window-size=1280,900", "--no-first-run", "about:blank"], { stdio: "ignore" });
+  "--window-size=1280,900", "--no-first-run", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+let chromeErrors = "";   // the end of what Chrome printed, to report if it doesn't start
+chrome.stderr.on("data", data => { chromeErrors = (chromeErrors + data).slice(-4000); });
 
 let ws, cleaned = false;
 function cleanUp() {
@@ -65,11 +68,21 @@ process.stdout.on("error", e => { if (e.code === "EPIPE") stop(1); else throw e;
 process.on("exit", () => { chrome.kill(); server.kill(); });   // a last resort, if Node exits any other way
 
 try {
-  let targets;
-  for (let i = 0; i < 40 && !targets; i++) {
-    try { targets = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json`)).json(); } catch { await sleep(250); }
+  // Chrome usually starts in a second or two, but can take much longer on a busy GitHub runner
+  let page;
+  const deadline = Date.now() + CHROME_WAIT;
+  while (!page && Date.now() < deadline && chrome.exitCode === null && chrome.signalCode === null) {
+    try {
+      const response = await fetch(`http://127.0.0.1:${CDP_PORT}/json`, { signal: AbortSignal.timeout(5000) });
+      page = (await response.json()).find(t => t.type === "page");
+    } catch { /* not ready yet */ }
+    if (!page) await sleep(250);
   }
-  ws = new WebSocket(targets.find(t => t.type === "page").webSocketDebuggerUrl);
+  if (!page) {
+    const why = Date.now() < deadline ? "it exited early" : `no answer after ${CHROME_WAIT / 1000} seconds`;
+    throw new Error(`Chrome didn't start (${why}). It printed:\n${chromeErrors.trim() || "(nothing)"}`);
+  }
+  ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise(r => ws.addEventListener("open", r));
   let id = 0;
   const pending = new Map();
