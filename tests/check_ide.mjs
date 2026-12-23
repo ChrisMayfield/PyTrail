@@ -44,11 +44,12 @@ async function waitFor(expr, what = expr) {
 }
 const idle = async () => { await waitFor("!session.isRunning() && $('#stop-button').disabled", "the program to end"); };
 const output = () => js("[...out.children].map(e => e.textContent)");
-const clear = () => click("#clear-button");
+const reset = async () => { await click("#reset-button"); await js("last"); await sleep(20); };
+const clear = () => js("clearShell()");   // only the text, not the variables
 const setCode = code => js(`editor.setValue(${JSON.stringify(code)})`);
 const pressRun = async () => { await press("F5"); await sleep(30); };
 async function runCode(code) {
-  await clear();
+  await reset();
   await setCode(code);
   await pressRun();
   await idle();
@@ -102,6 +103,34 @@ try {
   await shell("def f(a, b): return a");
   check("It groups names by kind, and keeps up with the shell.", await names(), ["Variables", "x 5", "tag '<b>'", "Functions", "f(a, b)", "Imported", "math"]);
 
+  check("The files and globals panes are both the full height.",
+    await js("['.files-pane', '.globals-pane'].map(s => $(s).getBoundingClientRect()).every(r => r.top === $('.ide-main').getBoundingClientRect().top && r.bottom === innerHeight)"), true);
+
+  check("The panes' titles look the same.", await js(`new Set([...document.querySelectorAll(".pane-title")].map(e => {
+    const { height, backgroundColor, paddingLeft } = getComputedStyle(e);
+    return [height, backgroundColor, paddingLeft].join();
+  })).size`), 1);
+
+  // The toolbar, in a window just wide enough for the laptop layout
+  await send("Emulation.setDeviceMetricsOverride", { width: 720, height: 660, deviceScaleFactor: 1, mobile: false });
+  await sleep(50);
+  check("The toolbar fits on one row in a narrow window.", await js("$('.ide-top').offsetHeight < 60"), true);
+  await send("Emulation.clearDeviceMetricsOverride");
+
+  // Resizing each pane, and resetting the layout from the help
+  const sizes = () => js("[$('.files-pane').offsetWidth, $('.globals-pane').offsetWidth, $('.shell-pane').offsetHeight]");
+  const defaults = await sizes();
+  await js(`for (const [name, key] of [["files", "ArrowRight"], ["globals", "ArrowLeft"], ["shell", "ArrowUp"]]) {
+    $("#" + name + "-splitter").dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+  }`);
+  check("The dividers change the panes' sizes.", await sizes(), defaults.map(size => size + 20));
+  await click("#help-button");
+  await js("$('#layout-button').scrollIntoView()");
+  await click("#layout-button");
+  await js("save()");
+  check("Reset layout restores the panes' sizes, and saves that.",
+    [await sizes(), await js("[dialog.open, JSON.parse(localStorage.getItem('pytrail-ide')).panes]")], [defaults, [false, {}]]);
+
   // A block typed in the shell: each Enter starts a new line until a blank one
   await clear();
   await js("shellInput.focus()");
@@ -123,7 +152,7 @@ try {
   [true, false, true, false, true, true, false, false, false, true, false, true, false]);
 
   // input() waits in the shell, after the prompt
-  await clear();
+  await reset();
   await setCode("name = input('Name? ')\nprint('Hi', name)\nprint('no newline', end='')");
   await pressRun();
   await waitFor("!stdin.hidden", "input()");
@@ -138,7 +167,7 @@ try {
     [[">>> %Run main.py", "Name? Ada", "Hi Ada", "no newline"], ["Ada"], true]);
 
   // Stop, and running again while a program waits
-  await clear();
+  await reset();
   await setCode("n = 0\nwhile True:\n    n += 1\n    print(n)");
   await pressRun();
   await sleep(700);
@@ -146,7 +175,7 @@ try {
   await click("#stop-button");
   await idle();
   check("Stop ends an endless loop, which prints only so many lines.", [lines <= 2001, (await output()).at(-1)], [true, "Stopped."]);
-  await clear();
+  await reset();
   await setCode("input('? ')");
   await pressRun();
   await waitFor("!stdin.hidden");
@@ -165,8 +194,23 @@ try {
   check("Its links go to the line.", await js("[editor.getCursor().line, document.querySelectorAll('.error-line').length > 0]"), [1, true]);
   check("Output isn't treated as HTML.", (await runCode("print('<b>&amp;</b>')"))[1], "<b>&amp;</b>");
 
+  // Reset, after a program ends and while one is running
+  await setCode("x = 5\nwhile True:\n    pass");
+  await press("Enter", CTRL);
+  await sleep(200);
+  const wasRunning = await js("session.isRunning()");
+  await reset();
+  check("Reset stops the program, and clears the shell and the globals.",
+    [wasRunning, await js("[session.isRunning(), out.childElementCount, $('#globals').textContent, $('#stop-button').disabled]"), await names()],
+    [true, [false, 0, "Run your program to see the names it creates.", true], []]);
+  await shell("x");
+  check("The shell works after Reset, without the old variables.", (await output()).includes("NameError: name 'x' is not defined"), true);
+  await shell("y = 1");
+  check("New names appear after Reset.", await names(), ["Variables", "y 1"]);
+  check("Reset keeps the files and the shell's history.", await js("[files[space.active].startsWith('x = 5'), space.history.length > 3]"), [true, true]);
+
   // Tests
-  await clear();
+  await reset();
   await setCode("def double(n):\n    print('n is', n)\n    return n * 2\n\ndef test_good():\n    assert double(2) == 4\n\ndef test_bad():\n    assert double(3) == 7\n");
   await press("Enter", CTRL + SHIFT);
   await sleep(30);
@@ -284,7 +328,7 @@ try {
   await open();
   const after = await js(look);
   check("Reopening the page restores the files, tabs, cursor, scrolling, history, and panes.", after, before);
-  check("Reopening restored something worth restoring.", [before.top > 500, before.history.length > 1, before.width], [true, true, 210]);
+  check("Reopening restored something worth restoring.", [before.top > 500, before.history.length > 1, before.width], [true, true, defaults[0] + 20]);
   check("The levels' progress is unchanged.", await js("localStorage.getItem('pytrail')"), progress);
 
   // Another tab saves the same workspace
@@ -426,7 +470,7 @@ try {
       await shot(theme);
       await js("closeMenu()");
     }
-    await click("#help-button"); await sleep(150); await shot("help"); await js("dialog.close()");
+    await click("#help-button"); await sleep(150); await shot("help"); await js("$('#layout-button').scrollIntoView()"); await sleep(50); await shot("help-end"); await js("dialog.close()");
     await click("#new-button"); await type("random"); await sleep(100); await shot("new"); await js("dialog.close()");
     await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 780, deviceScaleFactor: 1, mobile: true });
     await sleep(200); await shot("phone");

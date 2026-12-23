@@ -210,6 +210,7 @@ function drawFiles() {
   if (current) current.scrollIntoView({ block: "nearest", inline: "nearest" });
   $("#run-button").disabled = $("#test-button").disabled = space.active === null || !isPython(space.active);
   $("#space-name").textContent = spaceName();
+  $("#space-button").title = `Workspace: ${spaceName()}`;   // the whole name, in case it's cut off
   document.title = `${spaceName()} - PyTrail IDE`;
 }
 
@@ -677,11 +678,6 @@ function clearShell() {
   out.textContent = "";
 }
 
-$("#clear-button").addEventListener("click", () => {
-  clearShell();
-  if (!session.isRunning()) shellInput.focus();
-});
-
 /* ---------- the globals pane ---------- */
 
 /** List the names that the program and the shell have created, by kind. */
@@ -768,6 +764,21 @@ async function execute(command, start, clear = false, finish = () => {}) {
   atEnd();
   done();
 }
+
+/** Start over with an empty shell and no variables, stopping the program if it's running. */
+async function resetShell() {
+  const turn = ++turns;
+  session.stop();
+  await last;
+  if (turn !== turns) return;   // something else was started, which begins with no variables anyway
+  session.reset();
+  drawGlobals();
+  clearShell();
+  editor.clearError();
+  shellInput.focus();
+}
+
+$("#reset-button").addEventListener("click", resetShell);
 
 function showRunning(running) {
   $("#stop-button").disabled = !running;
@@ -950,9 +961,19 @@ function makeSplitter(splitter, name, measure, keys) {
   });
 }
 
+/** Set the panes' sizes. One that hasn't been changed has its default size, from ide.css. */
 function applyPanes() {
-  for (const [name, size] of Object.entries(index.panes)) document.body.style.setProperty(`--${name}`, `${size}px`);
+  for (const name of ["files", "globals", "shell"]) {
+    if (name in index.panes) document.body.style.setProperty(`--${name}`, `${index.panes[name]}px`);
+    else document.body.style.removeProperty(`--${name}`);
+  }
   editor.refresh();
+}
+
+function resetLayout() {
+  index.panes = {};
+  applyPanes();
+  changed();
 }
 
 const filesPane = $(".files-pane"), shellPane = $(".shell-pane");
@@ -977,7 +998,7 @@ $("#help-button").addEventListener("click", () => {
     <h2>PyTrail IDE</h2>
     <p>Write Python programs and run them in your browser. After a program ends, the Globals pane shows the names
       it created, and you can use them in the shell. A function's local variables aren't shown, since they're gone
-      once the function returns.</p>
+      once the function returns. <b>Reset</b> clears the shell and all of these names, but not your files.</p>
     <dl class="shortcuts">
       <dt><kbd>F5</kbd> or <kbd>Ctrl+Enter</kbd></dt><dd>Run the current file</dd>
       <dt><kbd>Ctrl+Shift+Enter</kbd></dt><dd>Run the tests in the current file</dd>
@@ -986,13 +1007,14 @@ $("#help-button").addEventListener("click", () => {
       <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Earlier and later commands, in the shell</dd>
       <dt>Drag a tab</dt><dd>Move it (or <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> on the tab)</dd>
       <dt><kbd>Shift+Enter</kbd></dt><dd>Start a new line in the shell</dd>
+      <dt>Drag a divider</dt><dd>Change the size of a pane (<b>Reset layout</b>, below, undoes this)</dd>
     </dl>
     <p><b>Test</b> calls each function in the current file whose name starts with <code>test_</code>, like pytest, and
       shows which ones pass. You can import <code>approx</code>, <code>raises</code>, and
       <code>mark.parametrize</code> from <code>pytest</code>, but it has no fixtures.</p>
     <p><b>Your files are saved only in this browser, on this computer.</b> Clearing the browser's data erases them,
       and so does closing a private window. To keep a copy, or to move them to another computer, download them from
-      the workspace menu at the top.</p>
+      the workspace menu in the Files pane.</p>
     <p>PyTrail runs most of the Python in a first course, with some differences:</p>
     <ul>
       <li>There is no <code>match</code>, <code>:=</code>, <code>nonlocal</code>, <code>eval()</code>, or <code>help()</code>.</li>
@@ -1000,8 +1022,10 @@ $("#help-button").addEventListener("click", () => {
         <code>os</code>, and <code>csv</code> has only <code>reader</code>.</li>
       <li>Some decimals print differently: <code>0.1 + 0.2</code> shows <code>0.3</code>.</li>
     </ul>
-    <div class="row"><button class="btn primary" value="close">Close</button></div>
+    <div class="row"><button class="btn primary" value="close">Close</button>
+      <button class="btn" id="layout-button" value="layout" title="Return the panes to their original sizes">Reset layout</button></div>
   </form>`;
+  $("#layout-button").addEventListener("click", resetLayout);
   dialog.showModal();
 });
 

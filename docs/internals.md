@@ -129,7 +129,8 @@ it with real Python. It differs from `Py.run()`, which the levels use:
 `ide.html` is a page of its own, which doesn't load the levels or read their progress. `ide.js` has:
 
 - **Saved files**, in `localStorage`. `pytrail-ide` has the `format` (`FORMAT`), the list of workspaces
-  (`spaces`, each with an `id` and a `name`), the `current` one, and the sizes of the `panes`.
+  (`spaces`, each with an `id` and a `name`), the `current` one, and the sizes of any `panes`
+  that were changed (`resetLayout()` forgets them).
   `pytrail-ide:<id>` has one workspace: its `files` (each name and its text), open `tabs`, the `active` file,
   `cursors`, and shell `history`. It's saved half a second after a change, before each run, and when the page
   is hidden or closed. Nothing is saved past `MAX_SAVED` characters, since the levels' progress shares the
@@ -146,3 +147,6 @@ it with real Python. It differs from `Py.run()`, which the levels use:
 - **The shell:** output is collected and drawn every `DRAW_MS`, and only the last `MAX_LINES` lines are kept,
   so a program that prints forever doesn't slow the page down. `needsMore()` decides whether Enter runs a
   command or starts a new line.
+- **Stop and Reset:** Stop ends the code that is running and keeps its variables, so it's enabled only while
+  something runs. Reset (`resetShell()`) also clears the shell and the variables. There is no button to clear
+  only the text, since an empty shell with old variables would be confusing.
