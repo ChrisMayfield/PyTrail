@@ -195,7 +195,12 @@
       return { name, message, frames, hint: hint(name, message) };
     }
 
-    return { run, shell, stop, isRunning: () => running !== null };
+    /** Forget the program's variables. */
+    function reset() {
+      main = null;
+    }
+
+    return { run, shell, stop, reset, isRunning: () => running !== null };
   }
 
   /** An error's message in Python's words, where Skulpt's are different. */

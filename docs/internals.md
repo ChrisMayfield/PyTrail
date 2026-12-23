@@ -122,7 +122,12 @@ differs from `Py.run()`, which the levels use:
   is hidden or closed. Nothing is saved past `MAX_SAVED` characters, since the levels' progress shares the
   browser's limit of about 5 MB.
 - **Two browser tabs:** when one saves, a `storage` event updates the other, so neither overwrites the
-  other's work with an old copy.
+  other's work with an old copy. Each keeps its own current workspace and open files, and moves to another
+  workspace if its own is deleted.
+- **Workspaces:** `switchTo()` stops the program, saves, and replaces the contents of `files`, which is always
+  the same object, since the session reads and writes it.
+- **Moving files:** Open and drag and drop accept only text (`openFromComputer()`), and change names to ones
+  that could be typed in the IDE. `makeZip()` writes a zip without compression, so it needs no library.
 - **The editor:** one CodeMirror with a document (`docs`) for each open file, which keeps its own undo history.
 - **The shell:** output is collected and drawn every `DRAW_MS`, and only the last `MAX_LINES` lines are kept,
   so a program that prints forever doesn't slow the page down. `needsMore()` decides whether Enter runs a

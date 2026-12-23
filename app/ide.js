@@ -10,6 +10,7 @@ const MAX_LINES = 2000;         // lines kept in the shell
 const MAX_WIDTH = 5000;         // characters shown of one line of output
 const MAX_HISTORY = 50;         // shell commands kept
 const BIG_FILE = 50000;         // characters in a file before the editor draws only the lines on the screen
+const MAX_OPEN = 1000000;       // characters in a file opened from the computer
 // Modules a student's file could hide by having the same name
 const MODULES = ["collections", "copy", "csv", "datetime", "json", "math", "operator", "pytest", "random", "re", "string", "sys", "time"];
 
@@ -23,14 +24,28 @@ function newSpace() {
   return { files: { "main.py": "" }, tabs: ["main.py"], active: "main.py", cursors: {}, history: [] };
 }
 
-let index = read(STORE);
-if (!index) {
-  const id = Date.now().toString(36);
-  index = { format: FORMAT, current: id, spaces: [{ id, name: "My files" }], panes: {} };
+/** Add a workspace to a list of them, and return its id. */
+function addSpace(spaces, name) {
+  let id = Date.now().toString(36);
+  while (spaces.some(s => s.id === id)) id += "x";
+  spaces.push({ id, name });
+  return id;
 }
-const spaceKey = () => `${STORE}:${index.current}`;
-const space = Object.assign(newSpace(), read(spaceKey()));
-const files = space.files;   // always this same object, since the session reads and writes it
+
+const index = read(STORE) || { format: FORMAT, current: null, spaces: [], panes: {} };
+if (!index.spaces.some(s => s.id === index.current)) index.current = index.spaces.length ? index.spaces[0].id : addSpace(index.spaces, "My files");
+const keyOf = id => `${STORE}:${id}`;
+const spaceKey = () => keyOf(index.current);
+const files = {};              // the current workspace's; always this object, since the session reads and writes it
+const space = { files };
+
+/** Put the saved form of a workspace into space and files. */
+function fillSpace(saved) {
+  for (const name of Object.keys(files)) delete files[name];
+  Object.assign(files, saved.files);
+  Object.assign(space, saved, { files });
+}
+fillSpace(Object.assign(newSpace(), read(spaceKey())));
 
 let unsaved = false, saveTimer = null;
 
@@ -54,7 +69,7 @@ function save() {
   const text = JSON.stringify(space);
   try {
     let size = text.length;
-    for (const { id } of index.spaces) if (id !== index.current) size += (localStorage.getItem(`${STORE}:${id}`) || "").length;
+    for (const { id } of index.spaces) if (id !== index.current) size += (localStorage.getItem(keyOf(id)) || "").length;
     if (size > MAX_SAVED) {
       showStatus("Not saved: your files are too big. Delete some to make room.", true);
       return;
@@ -71,16 +86,24 @@ function save() {
 addEventListener("pagehide", save);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
 
-// Another browser tab saved this workspace, so show its version instead of overwriting it later
+// Another browser tab saved something, so show its version instead of overwriting it later. Each tab keeps its
+// own current workspace and its own open files.
 addEventListener("storage", e => {
-  if (e.key !== spaceKey() || !e.newValue) return;
+  if (!e.newValue) return;
   const theirs = read(e.key);
-  if (!theirs) return;
+  if (e.key === STORE && theirs) {
+    index.spaces = theirs.spaces;
+    if (index.spaces.some(s => s.id === index.current)) drawFiles();
+    else {   // it was deleted
+      unsaved = false;
+      switchTo(index.spaces[0].id, false);
+    }
+  }
+  if (e.key !== spaceKey() || !theirs) return;
   clearTimeout(saveTimer);
   unsaved = false;
-  for (const name of Object.keys(files)) if (!(name in theirs.files)) delete files[name];
-  Object.assign(files, theirs.files);
-  space.history = theirs.history;
+  const { tabs, active, cursors } = space;
+  fillSpace(Object.assign(newSpace(), theirs, { tabs, active, cursors }));
   for (const name of Object.keys(docs)) {
     if (!(name in files)) delete docs[name];
     else syncDoc(name);
@@ -179,6 +202,8 @@ function drawFiles() {
   const current = $("#tabs .current");
   if (current) current.scrollIntoView({ block: "nearest", inline: "nearest" });
   $("#run-button").disabled = space.active === null || !isPython(space.active);
+  $("#space-name").textContent = spaceName();
+  document.title = `${spaceName()} - PyTrail IDE`;
 }
 
 /* ---------- making, renaming, and deleting files ---------- */
@@ -188,9 +213,11 @@ dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close();
 
 /**
  * Ask for a name, or just for confirmation if there's no label. Resolves to the name (or true), or to null if
- * canceled. check(text) returns { error } to refuse a name, or { note } to say something about it.
+ * canceled. check(text) returns { error } to refuse a name, or { note } to say something about it. With stem,
+ * a file name's extension isn't selected, so that typing replaces only the part before it. With only, there's
+ * no Cancel button.
  */
-function ask({ title, text = "", label = "", value = "", button, danger = false, check = () => ({}) }) {
+function ask({ title, text = "", label = "", value = "", stem = false, button, danger = false, only = false, check = () => ({}) }) {
   dialog.innerHTML = `<form method="dialog" class="dialog-body">
     <h2>${esc(title)}</h2>
     ${text ? `<p>${inline(text)}</p>` : ""}
@@ -198,7 +225,7 @@ function ask({ title, text = "", label = "", value = "", button, danger = false,
       <input id="ask-name" type="text" value="${esc(value)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="ask-note">
       <span class="help" id="ask-note" role="status"></span></div>` : ""}
     <div class="row"><button class="btn ${danger ? "danger" : "primary"}" id="ask-yes" value="yes">${esc(button)}</button>
-      <button class="btn" id="ask-no" type="button">Cancel</button></div>
+      <button class="btn" id="ask-no" type="button"${only ? " hidden" : ""}>Cancel</button></div>
   </form>`;
   const input = $("#ask-name", dialog), yes = $("#ask-yes", dialog);
   const look = () => {
@@ -213,7 +240,7 @@ function ask({ title, text = "", label = "", value = "", button, danger = false,
     input.addEventListener("input", look);
     look();
     input.focus();
-    input.setSelectionRange(0, value.lastIndexOf(".") > 0 ? value.lastIndexOf(".") : value.length);
+    input.setSelectionRange(0, stem && value.lastIndexOf(".") > 0 ? value.lastIndexOf(".") : value.length);
   }
   return new Promise(resolve => dialog.addEventListener("close", () => {
     resolve(dialog.returnValue === "yes" ? (input ? input.value : true) : null);
@@ -244,7 +271,7 @@ async function newFile() {
 }
 
 async function renameFile(old) {
-  const typed = await ask({ title: "Rename file", label: "New name", value: old, button: "Rename", check: text => checkName(text, old) });
+  const typed = await ask({ title: "Rename file", label: "New name", value: old, stem: true, button: "Rename", check: text => checkName(text, old) });
   const name = typed === null ? old : fullName(typed);
   if (name === old || !(old in files)) return;
   keepCursor();
@@ -273,7 +300,179 @@ async function deleteFile(name) {
 
 $("#new-button").addEventListener("click", newFile);
 
-const menu = $("#file-menu");
+/* ---------- opening and downloading files ---------- */
+
+/** Add files from the computer to the workspace, asking before replacing any that are different. */
+async function openFromComputer(list) {
+  const opened = {}, refused = [];
+  for (const file of list) {
+    // A name with spaces or accents changes to one that could be typed, and imported
+    const name = file.name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w.-]/g, "_").replace(/^[.-]+/, "");
+    let text = null;
+    try { if (file.size <= MAX_OPEN) text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer()); } catch (e) { /* a folder, or not text */ }
+    if (!name || text === null || text.includes("\0")) refused.push(file.name);
+    else opened[name] = text.replace(/\r\n?/g, "\n");
+  }
+  if (refused.length) {
+    await ask({ title: "Some files can't be opened", text: `The IDE opens only text files, up to 1 MB: ${refused.map(name => `\`${name}\``).join(", ")}`, button: "OK", only: true });
+  }
+  const clash = Object.keys(opened).filter(name => name in files && files[name].trim() && files[name] !== opened[name]);
+  if (clash.length && !await ask({
+    title: clash.length > 1 ? "Replace files" : "Replace file",
+    text: `This workspace already has ${clash.map(name => `\`${name}\``).join(", ")}. Replace ${clash.length > 1 ? "them" : "it"}? This can't be undone.`,
+    button: "Replace",
+    danger: true,
+  })) return;
+  const names = Object.keys(opened);
+  if (!names.length) return;
+  Object.assign(files, opened);
+  names.forEach(syncDoc);
+  for (const name of names) if (!space.tabs.includes(name)) space.tabs.push(name);
+  openFile(names[0]);
+  save();
+}
+
+$("#open-button").addEventListener("click", () => $("#open-input").click());
+$("#open-input").addEventListener("change", e => {
+  const list = [...e.target.files];
+  e.target.value = "";   // so opening the same file again still counts as a change
+  openFromComputer(list);
+});
+
+// Dropping works anywhere on the page. These come first, or CodeMirror would insert a file's text in the editor.
+const hasFiles = e => e.dataTransfer && e.dataTransfer.types.includes("Files");
+document.addEventListener("dragover", e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  $("#drop-here").hidden = dialog.open;
+}, { capture: true });
+document.addEventListener("dragleave", e => { if (!e.relatedTarget) $("#drop-here").hidden = true; });
+document.addEventListener("drop", e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  $("#drop-here").hidden = true;
+  if (!dialog.open) openFromComputer([...e.dataTransfer.files]);
+}, { capture: true });
+
+const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, n) => {
+  for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1;
+  return n;
+});
+
+/**
+ * Make a zip file, without compression, from an object that maps names to text. Each file has a header and then
+ * its data, and the end of the zip lists them all: https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT
+ */
+function makeZip(contents, now = new Date()) {
+  const time = now.getHours() << 11 | now.getMinutes() << 5 | now.getSeconds() >> 1;
+  const date = now.getFullYear() - 1980 << 9 | now.getMonth() + 1 << 5 | now.getDate();
+  const encoder = new TextEncoder(), parts = [], listing = [];
+  let offset = 0, listed = 0;
+  // Each field is [how many bytes, value], with the lowest byte first
+  const pack = fields => Uint8Array.from(fields.flatMap(([size, value]) => Array.from({ length: size }, (_, i) => value >>> (8 * i) & 255)));
+  for (const [name, text] of Object.entries(contents)) {
+    const path = encoder.encode(name.replace(/[/\\]/g, "_")), data = encoder.encode(text);
+    let crc = 0xFFFFFFFF;
+    for (const byte of data) crc = CRC_TABLE[(crc ^ byte) & 255] ^ (crc >>> 8);
+    // The version needed, a flag for UTF-8 names, no compression, and what is the same in both headers
+    const shared = [[2, 20], [2, 0x800], [2, 0], [2, time], [2, date], [4, ~crc], [4, data.length], [4, data.length], [2, path.length], [2, 0]];
+    const header = pack([[4, 0x04034B50], ...shared]);
+    const entry = pack([[4, 0x02014B50], [2, 20], ...shared, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]]);
+    parts.push(header, path, data);
+    listing.push(entry, path);
+    offset += header.length + path.length + data.length;
+    listed += entry.length + path.length;
+  }
+  const count = Object.keys(contents).length;
+  return new Blob([...parts, ...listing, pack([[4, 0x06054B50], [2, 0], [2, 0], [2, count], [2, count], [4, listed], [4, offset], [2, 0]])]);
+}
+
+const BYTES = "application/octet-stream";   // so that the browser keeps the file's own extension
+const downloadFile = name => download(name, files[name], BYTES);
+const downloadAll = () => download(`${spaceName().replace(/[\\/:*?"<>|]/g, "-")}.zip`, makeZip(files), "application/zip");
+
+/* ---------- workspaces ---------- */
+
+const spaceName = () => (index.spaces.find(s => s.id === index.current) || { name: "" }).name;
+
+/** Show another workspace. With keep false, unsaved changes to this one are dropped, since it was deleted. */
+async function switchTo(id, keep = true) {
+  turns++;   // cancels a run that is waiting for another program to stop
+  session.stop();
+  await last;
+  if (keep) save();
+  clearTimeout(saveTimer);
+  unsaved = false;
+  session.reset();
+  index.current = id;
+  for (const name of Object.keys(docs)) delete docs[name];
+  space.active = null;
+  fillSpace(Object.assign(newSpace(), read(spaceKey())));
+  clearShell();
+  recalled = null;
+  shellInput.setValue("");
+  openFile(space.active in files ? space.active : space.tabs[0] || null);
+  save();
+}
+
+function checkSpace(typed, old = null) {
+  const name = typed.trim();
+  if (!name) return { error: "" };
+  if (name.length > 40) return { error: "That name is too long." };
+  return index.spaces.some(s => s.id !== old && s.name.toLowerCase() === name.toLowerCase()) ? { error: `There is already a workspace named ${name}.` } : {};
+}
+
+async function newWorkspace() {
+  const name = await ask({ title: "New workspace", text: "A workspace has its own set of files, such as for one week, assignment, or quiz.", label: "Name (Ex: Week 5)", button: "Create", check: checkSpace });
+  if (name !== null) await switchTo(addSpace(index.spaces, name.trim()));
+}
+
+async function renameWorkspace() {
+  const id = index.current;
+  const name = await ask({ title: "Rename workspace", label: "New name", value: spaceName(), button: "Rename", check: text => checkSpace(text, id) });
+  const found = index.spaces.find(s => s.id === id);
+  if (name === null || !found) return;
+  found.name = name.trim();
+  drawFiles();
+  changed();
+  save();
+}
+
+async function deleteWorkspace() {
+  const id = index.current, count = Object.keys(files).length;
+  if (!await ask({
+    title: "Delete workspace",
+    text: `Delete \`${spaceName()}\` and ${count === 1 ? "its file" : `all ${count} of its files`}? This can't be undone. To keep a copy, cancel and download it first.`,
+    button: "Delete",
+    danger: true,
+  })) return;
+  const others = index.spaces.filter(s => s.id !== id);
+  const next = others.length ? others[0].id : addSpace(others, "My files");
+  index.spaces.push(...others.filter(s => !index.spaces.includes(s)));
+  await switchTo(next, false);
+  index.spaces = index.spaces.filter(s => s.id !== id);
+  try { localStorage.removeItem(keyOf(id)); } catch (e) { /* it was never saved */ }
+  changed();
+  save();
+}
+
+function openSpaceMenu(button) {
+  const sorted = [...index.spaces].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  openMenu(button, [
+    ...sorted.map(({ id, name }) => ({ label: name, checked: id === index.current, act: () => { if (id !== index.current) switchTo(id); } })),
+    null,
+    { label: "New workspace…", act: newWorkspace },
+    { label: "Rename…", act: renameWorkspace },
+    { label: "Download all files (.zip)", act: downloadAll },
+    { label: "Delete…", act: deleteWorkspace },
+  ]);
+}
+
+/* ---------- menus ---------- */
+
+const menu = $("#menu");
 let menuFor = null;   // the button that opened the menu
 
 function closeMenu() {
@@ -282,22 +481,32 @@ function closeMenu() {
   if (menu.contains(document.activeElement) && menuFor.isConnected) menuFor.focus();
 }
 
-function openMenu(button) {
-  const name = button.dataset.more;
+/** Open a menu under a button. Each item is { label, act, checked }, or null for a line between items. */
+function openMenu(button, items) {
   menuFor = button;
-  menu.innerHTML = '<button type="button" role="menuitem">Rename…</button><button type="button" role="menuitem">Delete…</button>';
-  const [rename, remove] = menu.children;
-  rename.addEventListener("click", () => { closeMenu(); renameFile(name); });
-  remove.addEventListener("click", () => { closeMenu(); deleteFile(name); });
+  menu.innerHTML = "";
+  for (const item of items) {
+    if (!item) {
+      menu.append(document.createElement("hr"));
+      continue;
+    }
+    const choice = document.createElement("button");
+    choice.type = "button";
+    choice.textContent = item.label;
+    choice.setAttribute("role", item.checked === undefined ? "menuitem" : "menuitemradio");
+    if (item.checked !== undefined) choice.setAttribute("aria-checked", String(item.checked));
+    choice.addEventListener("click", () => { closeMenu(); item.act(); });
+    menu.append(choice);
+  }
   menu.hidden = false;
   const at = button.getBoundingClientRect();
-  menu.style.left = `${Math.min(at.left, innerWidth - menu.offsetWidth - 8)}px`;
-  menu.style.top = `${Math.min(at.bottom, innerHeight - menu.offsetHeight - 8)}px`;
-  rename.focus();
+  menu.style.left = `${Math.max(8, Math.min(at.left, innerWidth - menu.offsetWidth - 8))}px`;
+  menu.style.top = `${Math.max(8, Math.min(at.bottom, innerHeight - menu.offsetHeight - 8))}px`;
+  (menu.querySelector('[aria-checked="true"]') || menu.querySelector("button")).focus();
 }
 
 menu.addEventListener("keydown", e => {
-  const items = [...menu.children], step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+  const items = [...menu.querySelectorAll("button")], step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
   if (step) {
     e.preventDefault();
     items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
@@ -308,14 +517,21 @@ menu.addEventListener("keydown", e => {
 });
 
 document.addEventListener("click", e => {
-  const button = e.target.closest("[data-open], [data-more], [data-close], [data-line]");
-  if (!button || !button.dataset.more || !menu.hidden) closeMenu();
-  if (!button) return;
+  const button = e.target.closest("#space-button, [data-open], [data-more], [data-close], [data-line]");
+  const again = !menu.hidden && button === menuFor;   // a second click on the button closes its menu
+  if (!menu.contains(e.target)) closeMenu();
+  if (!button || again) return;
   const { open, more, close, line, file } = button.dataset;
   if (open) openFile(open);
   else if (close) closeTab(close);
   else if (line) goTo(file, Number(line));
-  else openMenu(button);
+  else if (more) {
+    openMenu(button, [
+      { label: "Rename…", act: () => renameFile(more) },
+      { label: "Download", act: () => downloadFile(more) },
+      { label: "Delete…", act: () => deleteFile(more) },
+    ]);
+  } else openSpaceMenu(button);
 });
 
 /* ---------- the shell's output ---------- */
@@ -388,9 +604,13 @@ function showError({ name, message, frames, hint }) {
   if (last && last.file === space.active) editor.markError(last.line);
 }
 
-$("#clear-button").addEventListener("click", () => {
+function clearShell() {
   draw();
   out.textContent = "";
+}
+
+$("#clear-button").addEventListener("click", () => {
+  clearShell();
   if (!session.isRunning()) shellInput.focus();
 });
 
@@ -616,7 +836,8 @@ $("#help-button").addEventListener("click", () => {
       <dt><kbd>Shift+Enter</kbd></dt><dd>Start a new line in the shell</dd>
     </dl>
     <p><b>Your files are saved only in this browser, on this computer.</b> Clearing the browser's data erases them,
-      and so does closing a private window.</p>
+      and so does closing a private window. To keep a copy, or to move them to another computer, download them from
+      the workspace menu at the top.</p>
     <p>PyTrail runs most of the Python in a first course, with some differences:</p>
     <ul>
       <li>There is no <code>match</code>, <code>:=</code>, <code>nonlocal</code>, <code>eval()</code>, or <code>help()</code>.</li>

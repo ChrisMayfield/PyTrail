@@ -5,7 +5,9 @@
  *
  * See chrome.mjs for what it needs. How programs run is checked in more detail by test_ide.py.
  */
-import { writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sleep, startChrome } from "./chrome.mjs";
 
@@ -13,6 +15,7 @@ const SHOTS = process.argv[2];
 const chrome = await startChrome(8150, 9334);
 const { js, send } = chrome;
 let fails = 0;
+const scratch = mkdtempSync(join(tmpdir(), "pytrail-files-"));   // for files the page opens and downloads
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function check(what, actual, expected = true) {
@@ -178,19 +181,19 @@ try {
     ["one\n", "two\n", true]);
 
   await click('[data-more="helper.py"]');
-  await click('#file-menu button');
+  await click('#menu button');
   await type("tools");
   await press("Enter");
   await waitFor("'tools.py' in files");
   check("Rename keeps the text and the tab.", await js("[Object.keys(files).sort(), space.tabs, files['tools.py']]"),
     [["main.py", "out.txt", "tools.py"], ["main.py", "tools.py", "out.txt"], "SIZE = 3"]);
   await click('[data-more="out.txt"]');
-  await click('#file-menu button:last-child');
+  await click('#menu button:last-child');
   await click("#ask-no");
   await sleep(50);
   const kept = await js("'out.txt' in files");
   await click('[data-more="out.txt"]');
-  await click('#file-menu button:last-child');
+  await click('#menu button:last-child');
   await click("#ask-yes");
   await waitFor("!('out.txt' in files)");
   check("Delete asks first, and closes the tab.", [kept, await js("[space.tabs, space.active]")], [true, [["main.py", "tools.py"], "tools.py"]]);
@@ -248,7 +251,102 @@ try {
   await click('#tabs [data-close="main.py"]');
   check("Closing the last tab leaves an empty editor.", await js("[space.active, $('#no-file').hidden, $('#run-button').disabled, 'main.py' in files]"), [null, false, true, true]);
 
+  // Opening files from the computer
+  const put = (name, data) => { writeFileSync(join(scratch, name), data); return join(scratch, name); };
+  await js("files['main.py'] = 'old'; syncDoc('main.py')");
+  const paths = [put("main.py", "print(open('my_data.csv').read())"), put("my data.csv", "\uFEFFa,b\r\n1,é\r\n"), put("photo.png", Buffer.from([137, 80, 78, 71, 0, 255]))];
+  const { result: { root } } = await send("DOM.getDocument");
+  const { result: { nodeId } } = await send("DOM.querySelector", { nodeId: root.nodeId, selector: "#open-input" });
+  await send("DOM.setFileInputFiles", { nodeId, files: paths });
+  await waitFor("dialog.open");
+  const refusal = await js("dialog.textContent.includes('photo.png')");
+  await click("#ask-yes");
+  await waitFor("dialog.open && dialog.textContent.includes('Replace')");
+  const untouched = await js("files['main.py']");
+  await click("#ask-yes");
+  await waitFor("!dialog.open && 'my_data.csv' in files");
+  check("Open refuses files that aren't text, asks before replacing a file, and fixes names.",
+    [refusal, untouched, await js("[files['main.py'], files['my_data.csv'], space.active, 'photo.png' in files]")],
+    [true, "old", ["print(open('my_data.csv').read())", "a,b\n1,é\n", "main.py", false]]);
+  await js(`(() => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File(["dropped = 1\\n"], "dropped.py"));
+    $("#code .CodeMirror-scroll").dispatchEvent(new DragEvent("drop", { dataTransfer, bubbles: true, cancelable: true }));
+  })()`);
+  await waitFor("space.active === 'dropped.py'");
+  check("Files can be dropped on the page, even on the editor.", await js("[files['dropped.py'], files['main.py']]"), ["dropped = 1\n", "print(open('my_data.csv').read())"]);
+
+  // Downloads, checked with Python's own zipfile
+  await send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: scratch });
+  const arrive = async name => { for (let i = 0; i < 100 && !existsSync(join(scratch, name)); i++) await sleep(50); await sleep(100); };
+  await click('[data-more="dropped.py"]');
+  await click('#menu button:nth-child(2)');
+  await arrive("dropped.py");
+  check("Download saves one file.", readFileSync(join(scratch, "dropped.py"), "utf-8"), "dropped = 1\n");
+  await js("index.spaces[0].name = 'Week 1/2: é'; downloadAll()");
+  await arrive("Week 1-2- é.zip");
+  const unzip = "import json, sys, time, zipfile\nz = zipfile.ZipFile(sys.argv[1])\nassert z.testzip() is None\n"
+    + "assert abs(time.mktime(z.infolist()[0].date_time + (0, 0, -1)) - time.time()) < 100\n"
+    + "print(json.dumps({n: z.read(n).decode() for n in z.namelist()}))";
+  check("The zip holds every file, and Python can read it.",
+    JSON.parse(execFileSync("python3", ["-I", "-c", unzip, join(scratch, "Week 1-2- é.zip")], { encoding: "utf-8" })), await js("files"));
+
+  // Workspaces
+  const menuItem = async label => {
+    await click("#space-button");
+    await js(`[...menu.querySelectorAll("button")].find(b => b.textContent.startsWith(${JSON.stringify(label)})).click()`);
+  };
+  const firstFiles = await js("({ ...files })");
+  await runCode("secret = 1");
+  await menuItem("New workspace");
+  await type("Quiz 3");
+  await press("Enter");
+  await waitFor("spaceName() === 'Quiz 3' && $('#space-name').textContent === 'Quiz 3'");
+  check("A new workspace starts empty.", await js("[files, space.history, out.childElementCount, editor.getValue()]"), [{ "main.py": "" }, [], 0, ""]);
+  check("It doesn't share variables with the last one.", (await shell("secret")).includes("NameError: name 'secret' is not defined"));
+  await setCode("quiz = 3");
+  await menuItem("New workspace");
+  check("Workspace names must be different.", await js(`["quiz 3", " ", "Quiz 4"].map(n => checkSpace(n).error !== undefined)`), [true, true, false]);
+  await js("dialog.close()");
+
+  await setCode("while True:\n    pass");
+  await pressRun();
+  await menuItem("Week 1");
+  await waitFor("spaceName().startsWith('Week 1')");
+  check("Switching stops the program, and brings back the other files.", await js("[session.isRunning(), files]"), [false, { ...firstFiles, "main.py": firstFiles["main.py"], "dropped.py": "secret = 1" }]);
+  await menuItem("Quiz 3");
+  await waitFor("spaceName() === 'Quiz 3'");
+  await menuItem("Rename");
+  await type("Quiz 03");
+  await press("Enter");
+  await waitFor("spaceName() === 'Quiz 03'");
+  await open();
+  check("Reopening the page returns to the same workspace.", await js("[spaceName(), document.title, editor.getValue()]"), ["Quiz 03", "Quiz 03 - PyTrail IDE", "while True:\n    pass"]);
+
+  // Another tab deletes this workspace, and then this tab deletes the last one
+  const gone = await js("spaceKey()");
+  await js(`(() => {
+    const theirs = JSON.parse(localStorage.getItem(STORE));
+    theirs.spaces = theirs.spaces.filter(s => s.id !== index.current);
+    theirs.current = theirs.spaces[0].id;
+    localStorage.removeItem(spaceKey());
+    const newValue = JSON.stringify(theirs);
+    localStorage.setItem(STORE, newValue);
+    editor.setValue("not saved yet");
+    dispatchEvent(new StorageEvent("storage", { key: STORE, newValue }));
+  })()`);
+  await waitFor("spaceName().startsWith('Week 1')");
+  await sleep(600);
+  check("A workspace deleted in another tab stays deleted.", await js(`[localStorage.getItem(${JSON.stringify(gone)}), index.spaces.length]`), [null, 1]);
+  await menuItem("Delete");
+  await click("#ask-yes");
+  await waitFor("spaceName() === 'My files'");
+  check("Deleting the last workspace starts a new one.", await js("[files, index.spaces.length, Object.keys(localStorage).filter(k => k.startsWith(STORE)).length]"), [{ "main.py": "" }, 1, 2]);
+  check("The levels' progress is still unchanged.", await js("localStorage.getItem('pytrail')"), progress);
+
   if (SHOTS) {
+    for (const name of ["Week 1", "Week 2", "Quiz 3"]) await js(`switchTo(addSpace(index.spaces, ${JSON.stringify(name)}))`);
+    await js("Object.assign(files, { 'scores.csv': '', 'test_main.py': '' })");
     await click('[data-open="main.py"]');
     await runCode('"""Average some scores."""\n\n\ndef average(scores):\n    total = 0\n    for score in scores:\n        total += score\n    return total / len(scores)\n\n\nscores = [88, 92.5, 71]\nprint("Average:", average(scores))\n');
     await js("shellInput.focus()"); await type("average([1, 2])"); await press("Enter"); await sleep(100); await idle();
@@ -256,7 +354,9 @@ try {
     for (const theme of ["light", "dark"]) {
       await js(`document.documentElement.dataset.theme = "${theme}"`);
       await sleep(200);
+      await click("#space-button");
       await shot(theme);
+      await js("closeMenu()");
     }
     await click("#help-button"); await sleep(150); await shot("help"); await js("dialog.close()");
     await click("#new-button"); await type("random"); await sleep(100); await shot("new"); await js("dialog.close()");
@@ -271,4 +371,5 @@ try {
   process.exitCode = 2;
 } finally {
   chrome.stop();
+  rmSync(scratch, { recursive: true, force: true });
 }
