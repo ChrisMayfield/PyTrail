@@ -9,6 +9,33 @@ fixed. PyTrail then moved from the course's repository to its own (see the [READ
 
 Nothing else is planned. The sections below are ideas for a future revision.
 
+## Remove the week numbers
+
+Each chapter has a `week:`, the week when CS 149 taught its topics in Fall 2026. Consider removing it, and
+using chapter numbers instead.
+
+**Why:**
+
+- The numbers will go out of date, since future semesters are likely to change the order of topics.
+- They mean nothing to students at other schools, or to anyone learning on their own.
+- Nothing depends on them: chapters are ordered by file name, and scoring counts levels, not weeks.
+- The [objectives](docs/objectives.md) are already grouped by chapter.
+
+**What would change:**
+
+- **App:** the search results, the Levels panel, the banner above each level, and the toolbox show "Week N",
+  and the start page says to follow PyTrail "week by week".
+- **Build:** `week:` in each `levels/*.md`, and `build.py`, which copies it into `levels.js` and
+  `grader/levels.json`.
+- **Autograder:** the first line of the achievement feedback ("levels from Weeks 2–12").
+- **Docs:** the pace table in [grading.md](docs/grading.md#suggested-pace), which `test_grader.py` checks by
+  week, and the rules in [levels.md](docs/levels.md#matching-the-course) and [design.md](docs/design.md) for
+  what a level may use, which should name chapters.
+
+**Before releasing it:** `week` is part of the levels' version, so removing it changes the version. Teachers
+would need the new autograder, and students with an older progress file would be asked to reload the app and
+download it again. No one would lose progress or credit, but it's best done between semesters.
+
 ## Topics to add
 
 Building blocks of CS1 Python that no level covers yet, found by comparing the levels with the course's
@@ -26,7 +53,7 @@ added that way.
 3. **`zip()` for parallel lists.** Common in Python, but the course loops over the indexes
    (`parallel-lists`), so at most a mention.
 
-**Probably leave out** (not in the objectives, or not something the app can practice):
+**Probably leave out** (not in the [objectives](docs/objectives.md), or not something the app can practice):
 
 - Conditional expressions (`"even" if n % 2 == 0 else "odd"`).
 - `raise` and `finally`.

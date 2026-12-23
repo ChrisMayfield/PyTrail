@@ -108,8 +108,7 @@ These were settled by the author (Chris Mayfield) during development:
 - **Scope:** the levels review the whole course (Weeks 2–12), so the app is useful all semester and before
   the final, at about 14 levels per week. Week 1 (tools) has no chapter. PyTrail is kept at 150 levels, so
   a new level replaces one (see [Topics to cut](../TODO.md#topics-to-cut)).
-- **Course objectives first:** levels follow
-  [CS 149's learning objectives](https://w3.cs.jmu.edu/cs149/f26/about/objectives/) and general CS1
+- **Course objectives first:** levels follow the [learning objectives](objectives.md) and general CS1
   practice, not only one instructor's materials. Each chapter uses only the constructs taught by its week (see
   [Matching the course](levels.md#matching-the-course)).
 - **Vocabulary matters:** task wording follows exam wording ("Write a function named `x` that takes ...

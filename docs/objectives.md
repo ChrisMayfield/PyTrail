@@ -1,0 +1,111 @@
+# PyTrail: learning objectives
+
+What a student should be able to do after finishing PyTrail. The levels are based on these objectives,
+which come from CS 149, the Python CS1 course at James Madison University, as taught in Fall 2026. They are
+grouped by PyTrail's chapters, not by week, since a course may teach the topics in a different order.
+
+## Values, input, and output (Chapters 1–2)
+
+- Assign values to variables, and update them.
+- Read input with `input()`, and convert it to the type you need.
+- Print output with `print()` that matches a required format exactly.
+- Import a standard library module, such as `math`, and use its functions.
+- Tell apart errors caught before the code runs (Ex: `SyntaxError`), errors that happen while it runs
+  (Ex: `ValueError`), and style violations.
+
+## Expressions (Chapter 3)
+
+- Predict the type and value of an arithmetic expression that uses `+`, `-`, `*`, `/`, `//`, `%`, and `**`.
+- Predict the result of string concatenation, repetition, and indexing a single character.
+- Write expressions and f-strings that turn given inputs into a required number or formatted result.
+- Explain why an expression fails, and name the type of error.
+- Use `help()` to read the documentation of a built-in function.
+
+## Decisions (Chapter 4)
+
+- Predict the value of a Boolean expression that uses comparison operators, `and`, `or`, and `not`,
+  including precedence and short-circuiting.
+- Trace and write `if`, `elif`, and `else` statements, including nested ones, and say which branch runs.
+- Identify which values Python treats as true or false in a condition.
+
+## Functions and tuples (Chapters 5–6)
+
+- Define and call functions with parameters, arguments, and return values.
+- Trace how control passes from a call into a function and back.
+- Explain the difference between local and global scope.
+- Write a docstring that describes a function's arguments and return value.
+- Try out a function in an `if __name__ == "__main__":` block.
+- Group a small, fixed set of values in a tuple, such as an `(x, y)` point.
+- Return several values from a function, and unpack them into variables.
+
+## Lists and for loops (Chapters 7–8)
+
+- Trace and write a `for` loop over the values of a list, or over a `range()` with one, two, or three
+  arguments.
+- Predict how many times a loop runs, and what it produces.
+- Choose between looping over values and looping over indexes.
+- Use a loop to accumulate a total, find a maximum or minimum, or filter values into a new list.
+- Change a list in place with `append()`, `insert()`, `pop()`, `remove()`, `sort()`, and index assignment, and
+  say what each one returns.
+
+## Type hints and testing (Chapters 9–10)
+
+- Add type hints to a function's parameters and return value.
+- Write tests that check a function with ordinary inputs and edge cases.
+
+## Strings and counting (Chapters 11–12)
+
+- Trace and write a `for` loop over the characters of a string, by value or by index, to count, search, or
+  build a new string.
+- Use string methods that test a character, such as `isalpha()` and `isspace()`.
+- Create a dictionary, and set, get, and update its values by key.
+- Use a dictionary to count or tally values, checking whether a key is present first.
+- Say what happens when a key is missing.
+
+## While loops and sets (Chapters 13–14)
+
+- Trace and write a `while` loop for a job with an unknown number of repetitions, such as validating input
+  or waiting for a random event.
+- Identify a loop's initialization, condition, and update, and use them to explain whether it ends.
+- Recognize when a `for` loop is a better choice than a `while` loop.
+- Create a set, and test membership with `in`.
+- Use a set to remove duplicates, or to track what has already been seen.
+
+## Strings, lists, and files (Chapters 15–16)
+
+- Slice a string or list, with or without a start, stop, and step.
+- Use string methods such as `split()`, `strip()`, `join()`, `startswith()`, `upper()`, and `lower()` to take
+  text apart and transform it.
+- Explain why a string method returns a new string instead of changing the original.
+- Predict what happens to a list when a function changes it in place.
+- Read a text file one line at a time, using a `with` statement.
+- Write lines to a new file, and append lines to an existing one.
+
+## Dictionaries and comprehensions (Chapters 17–18)
+
+- Compare looking up a key in a dictionary with testing membership in a set.
+- Use dictionary methods such as `get()`, `keys()`, `values()`, and `items()`.
+- Add, replace, and remove a dictionary's entries.
+- Loop over a dictionary's keys, values, or items to group and summarize data.
+- Read and write basic list, set, and dictionary comprehensions.
+- Rewrite a short accumulator loop as a comprehension, and say when a loop is clearer.
+
+## Nested data (Chapter 19)
+
+- Store rows and columns in a list of lists, and process them with nested loops.
+- Navigate lists of dictionaries, dictionaries of lists, and similar combinations, and say the type at
+  each step of an expression such as `data[2]["scores"][0]`.
+- Read data from JSON and CSV files, and explain how the two formats differ.
+- Given a description of how data is structured, write code to filter it and compute a result.
+
+## Final review (Chapter 20)
+
+- Choose the right tools for a problem that doesn't say which ones to use.
+
+## Not covered
+
+These were objectives of the course too, but the app can't practice them or leaves them to a project:
+
+- Using an editor, a debugger, the command line, `ssh`, `git`, or a test runner such as `pytest`.
+- Planning, organizing, documenting, and presenting a larger program.
+- Reflecting on how you learn, and on how you use AI.

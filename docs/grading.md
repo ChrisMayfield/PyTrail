@@ -111,6 +111,31 @@ of the repository. `jmu_pytest_utils build` names the zip after its folder, henc
     python build.py
     cd grader && jmu_pytest_utils build && mv autograder_grader.zip ../autograder_pytrail.zip
 
+### Instructions for students
+
+Copy these instructions into your assignment, and change them to fit your course:
+
+> PyTrail saves your progress only in the browser you are using. Download a progress file regularly, so that
+> you don't lose your work and can use another computer.
+>
+> **To save your progress:**
+>
+> 1. Open [pytrail.org](https://pytrail.org), and click **Progress**.
+> 2. Enter your name, and the same email address that you use for Gradescope.
+> 3. Click **Download progress file**, and keep the file somewhere safe, replacing the old one.
+>
+> **To continue on another computer:**
+>
+> 1. Copy `pytrail.json` to that computer.
+> 2. In PyTrail, click **Progress**, and enter the same email address as before.
+> 3. Click **Load a progress file**, and choose `pytrail.json`.
+>
+> **To submit your progress:** upload `pytrail.json` to Gradescope. The file must have exactly that name. If
+> your browser named it `pytrail (1).json` or similar, rename it first. You can submit again whenever you
+> have made more progress.
+
+### Testing the autograder
+
 `grader/pytrail.json` is a sample made by the app itself (`node tests/check_browser.mjs --sample`), so
 its checksum is real. `test_grader.py` scores only the levels in it, so it needn't be remade for every new
 level.

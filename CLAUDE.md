@@ -8,6 +8,7 @@ PyTrail (<https://pytrail.org>) is a static web app that teaches the building bl
 levels, for students in a first programming course. `README.md` lists every file and what it's for. Read the
 page in `docs/` that covers your task before changing anything:
 
+- `docs/objectives.md` for the learning objectives that the levels are based on
 - `docs/levels.md` to write or change levels: the Markdown format, how each type is checked, and the rules
 - `docs/internals.md` to change `app/app.js` or `app/python.js`, including the gaps in Skulpt to avoid
 - `docs/design.md` for how the app should behave for students, and the decisions already made

@@ -91,6 +91,7 @@ publishing. See `.github/workflows/deploy.yml`.
 | --- | --- |
 | [`TODO.md`](TODO.md) | see where the project stands, the topics to add, and the topics to cut |
 | [`docs/design.md`](docs/design.md) | learn how the app works for students, and why it was designed that way |
+| [`docs/objectives.md`](docs/objectives.md) | see what students should be able to do after each group of chapters |
 | [`docs/levels.md`](docs/levels.md) | write or change levels, and match them to what a course teaches |
 | [`docs/internals.md`](docs/internals.md) | change the app itself, or understand how it runs Python |
 | [`docs/grading.md`](docs/grading.md) | understand the progress file, or set up the Gradescope autograder |
