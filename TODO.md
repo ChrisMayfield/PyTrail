@@ -7,7 +7,15 @@ Built during Week 10 of Fall 2026, extended to cover the gaps found in the homew
 and CS 149 used the app in Fall 2026. It has been piloted from start to finish, and the issues found were
 fixed. PyTrail then moved from the course's repository to its own (see the [README](README.md)).
 
+The [IDE](docs/ide.md) is new in 1.6 (see [plan5.md](docs/plan5.md)).
+
 Nothing else is planned. The sections below are ideas for a future revision.
+
+## Ideas for the IDE
+
+- **Exam mode:** hide other workspaces and the links to the levels during a quiz or exam.
+- **Host everything on pytrail.org:** CodeMirror, Skulpt, and the fonts come from CDNs, which a lockdown browser
+  or a school's network may block.
 
 ## Remove the week numbers
 

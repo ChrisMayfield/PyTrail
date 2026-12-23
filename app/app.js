@@ -676,6 +676,8 @@ function renderStart() {
           and the level counts as half credit. To look up a word or a topic, search in <strong>Levels</strong>, or browse the reference pages in your <strong>Toolbox</strong>.</p></div>
         <div><h3>Your progress</h3><p>Your progress is saved in this browser only. If you're taking CS&nbsp;149, enter your name and email in <strong>Progress</strong>,
           then download and submit your progress file. To keep working on another computer, load the file there.</p></div>
+        <div><h3>Your own programs</h3><p>To write and run whole programs, open the <a href="ide.html">PyTrail IDE</a>. It has files, a shell, and a way to run tests,
+          and it works on any computer with a browser, with nothing to install.</p></div>
         <div><h3>Keyboard shortcuts</h3><ul class="keys-list">
           <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks your answer</li>
           <li><kbd>,</kbd> and <kbd>.</kbd> go to the previous and next level</li>
@@ -1764,6 +1766,7 @@ function openProgress() {
       <div class="confirm" id="reset-confirm" hidden>
         <p><strong>Erase all your progress in this browser?</strong> This removes every level you've finished,
         your attempts and active time, your toolbox, and your name and email. It can't be undone.
+        Your files in the PyTrail IDE are kept.
         If you might need your progress for credit, download your progress file first.</p>
         <div class="field">
           <label for="reset-word">To confirm, type <kbd>erase</kbd> below.</label>

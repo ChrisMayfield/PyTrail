@@ -126,6 +126,8 @@ it with real Python. It differs from `Py.run()`, which the levels use:
 
 ## Inside the IDE
 
+See [ide.md](ide.md) for how it works for students.
+
 `ide.html` is a page of its own, which doesn't load the levels or read their progress. `ide.js` has:
 
 - **Saved files**, in `localStorage`. `pytrail-ide` has the `format` (`FORMAT`), the list of workspaces

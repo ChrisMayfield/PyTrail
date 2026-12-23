@@ -375,7 +375,7 @@ mark { background: var(--gold-soft); color: var(--ink); border-radius: 2px; padd
 .changelog .nowrap { white-space: nowrap; }
 .on-start .foot-version, body:not(.on-start) .foot-credit { display: none; }
 .foot { border-top: 1px solid var(--line); padding: 14px 20px; text-align: center; font-size: 0.85rem; color: var(--muted); }
-.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: 0.9rem; }
+.notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; font-size: 0.9rem; }
 
 /* Toolbox */
 .toolbox-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 16px; }
@@ -476,6 +476,8 @@ dialog::backdrop { background: rgba(20, 10, 30, 0.45); }
   .controls .keys { display: none; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .brand .word { display: none; }
+  .top .actions { gap: 6px; }
+  .top .actions .btn { padding-inline: 9px; }
 }
 
 @media print {

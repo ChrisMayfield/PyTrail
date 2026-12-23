@@ -7,7 +7,7 @@ How the app works for students, and the decisions behind it.
 - **Start page:** a banner of a mountain whose trail climbs past the four difficulty signs, with one
   button, "Get started" (or "Continue: *level*" once there is progress). Below it come a sentence about
   PyTrail and three sections: how a level works (learn, practice, collect), the trail ratings, and notes on
-  hints, saving progress, and keyboard shortcuts. It asks for nothing, so no one skips past a form.
+  hints, saving progress, the IDE, and keyboard shortcuts. It asks for nothing, so no one skips past a form.
 - **Name and email:** after a student finishes three levels, the next level they open brings up the
   Progress dialog once, asking for a name and email "so your progress can count toward your course" (and
   telling anyone not taking a course that everything works without them). Closing the dialog counts as an
@@ -75,7 +75,7 @@ How the app works for students, and the decisions behind it.
   email, and a checksum that matches). Levels taken from a loaded file stay marked with their source, and
   the app keeps a history of the email, so the autograder can point out work that came from someone else
   even if the email was changed (see [grading.md](grading.md)). **Reset progress** erases everything the
-  app has saved in the browser, after a confirmation that suggests downloading the progress file first and
+  levels have saved in the browser (but not the IDE's files), after a confirmation that suggests downloading the progress file first and
   asks the student to type `erase`, so that a stray click or tap can't erase it.
 - **Search:** the Levels panel has a search box, which has the focus when the panel opens (except on touch
   screens, where it would open the keyboard). It looks through each level's title, vocabulary, chapter,
@@ -86,6 +86,8 @@ How the app works for students, and the decisions behind it.
   whole term, a whole word of it ("if" finds *if statement*), or once the search has 3 letters, the start
   of any word ("hint" finds *type hint*). It shows at most 3, best first, and says how many more there
   are.
+- **IDE:** a button in the header, and a note on the start page, open the IDE, a separate page for writing whole
+  programs (see [ide.md](ide.md)). Its name links back to PyTrail.
 - **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level, as on the course
   website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing). `Enter` checks
   in a one-line editor or a blank, and moves to the next empty box (or checks) in a list of Predict items.

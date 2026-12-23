@@ -1,0 +1,72 @@
+# PyTrail: the IDE
+
+The PyTrail IDE (<https://pytrail.org/ide>) is a page for writing and running whole programs. It works like a
+small version of [Thonny](https://thonny.org/), but in a browser, so it needs no installation and runs on a
+Chromebook. For how the code works, see [Whole programs](internals.md#whole-programs) and
+[Inside the IDE](internals.md#inside-the-ide).
+
+## How it works for students
+
+- **Workspaces:** each is a separate set of files, such as one for each week, assignment, or quiz. The menu in
+  the Files pane switches, creates, renames, and deletes them. The first visit makes "My files" with an empty
+  `main.py`; any other workspace starts empty.
+- **Files:** New makes a file, and Open (or dropping files on the page) copies files from the computer, asking
+  before it replaces any. The ⋮ menu renames, deletes, or downloads a file, and the workspace menu downloads
+  all of them as a zip. Text files such as `.csv` sit beside the code, and files that a program writes appear
+  in the list.
+- **Run** (`F5` or `Ctrl+Enter`) clears the shell and the old variables, and then runs the current file. There
+  is no time limit. **Stop** ends the program, and is enabled only while one is running.
+- **Shell:** works before any program has run, and afterward has the program's variables and functions, even if
+  it crashed or was stopped. `input()` is typed here too, in blue. **Reset** clears the shell and all the
+  variables.
+- **Errors** show Python's traceback, with a link to each line, and then a hint in plain language.
+- **Globals** lists the variables, functions, classes, and imported names that exist after a program or shell
+  command ends. It can't show a function's local variables, since they're gone once the function returns.
+- **Test** (`Ctrl+Shift+Enter`) runs the tests in the current file, as pytest does. For an assert that fails, it
+  shows the values that were compared, such as `assert 3 == 4`. Any other error fails the test, too. An
+  error while the file is loading, such as from calling `test_add()` at the bottom, is reported before any
+  tests run.
+- **Saving:** everything is saved in the browser as the student types. Reopening the page restores the
+  workspace, tabs, cursors, pane sizes, and shell history, but not the variables or the shell's output.
+- **Help** (the **?** button) lists the shortcuts and the differences from Python. It also has **Reset
+  layout**, which returns the panes to their original sizes.
+
+## For teachers
+
+- **Files are only in that browser, on that computer.** Students should download their work to submit it or keep
+  it. Clearing the browser's data, or closing a private window, erases it. Lab computers may do this when a
+  student logs out.
+- **There is no exam mode.** Students can see their other workspaces, the levels, and the rest of the web, so an
+  exam needs its own proctoring, such as screen recording.
+- **It needs the internet** to load, since Skulpt, CodeMirror, and the fonts come from CDNs. Once the page has
+  loaded and run something, programs run in the browser.
+- **IDE work isn't graded or tracked.** It's separate from the levels' progress, isn't in the progress file, and
+  is kept when a student uses Reset progress.
+
+## What it can't do
+
+Python runs with Skulpt, so some of the language is missing or different (see
+[Python in the browser](internals.md#python-in-the-browser)):
+
+- There is no `match`, `:=`, `nonlocal`, `eval()`, or `help()`.
+- Only some modules are available. Missing ones include `dataclasses`, `typing`, and `os`; `csv` has only
+  `reader`.
+- `pytest` has only `approx`, `raises`, `fail`, and `mark.parametrize`. There are no fixtures.
+- Some decimals print differently: `0.1 + 0.2` shows `0.3`.
+- One huge operation, such as `"x" * 10**9`, can freeze the page. The files are saved before each run.
+- Files total at most about 2 MB, so they can't use up the space that the levels' progress needs.
+
+## Design decisions
+
+These were settled by the author (Chris Mayfield) while it was built. The plan is in [plan5.md](plan5.md).
+
+- **Simple on purpose:** no debugger, folders, packages, turtle graphics, find and replace, or linting.
+- **Workspaces are flat,** so every import is a file in the same list.
+- **Run and Test use only the current file,** so it's always clear which code ran.
+- **The pane is called Globals,** not Variables, because it can't show local variables, and it lists functions
+  and imports too.
+- **No duplicate controls:** each action has one button. New and Open are in the toolbar, as in most apps, and
+  the workspace menu is in the Files pane, since a workspace is a set of files.
+- **Reset, not Clear:** an empty shell with old variables still in it would be confusing. Stop doesn't reset
+  anything, so that students can look at the variables after they stop an infinite loop.
+- **Nothing is overwritten without asking,** including files opened from the computer.

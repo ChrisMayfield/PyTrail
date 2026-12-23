@@ -5,17 +5,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this repository is
 
 PyTrail (<https://pytrail.org>) is a static web app that teaches the building blocks of Python in 150 short
-levels, for students in a first programming course. `README.md` lists every file and what it's for. Read the
-page in `docs/` that covers your task before changing anything:
+levels, for students in a first programming course. It also has an IDE, at `/ide`, for writing whole programs.
+`README.md` lists every file and what it's for. Read the page in `docs/` that covers your task before changing
+anything:
 
 - `docs/objectives.md` for the learning objectives that the levels are based on
 - `docs/levels.md` to write or change levels: the Markdown format, how each type is checked, and the rules
-- `docs/internals.md` to change `app/app.js` or `app/python.js`, including the gaps in Skulpt to avoid
+- `docs/internals.md` to change the JavaScript in `app/`, including the gaps in Skulpt to avoid
 - `docs/design.md` for how the app should behave for students, and the decisions already made
+- `docs/ide.md` for how the IDE should behave, and the decisions already made
 - `docs/grading.md` for the progress file and the Gradescope autograder
 - `docs/archive.md` to retire a level or restore one; it keeps the Markdown of the retired levels
 
-`docs/plan1.md` to `plan4.md` are historical records. Don't update them to match the current code.
+`docs/plan1.md` to `plan5.md` are historical records. Don't update them to match the current code.
 
 ## Commands
 
@@ -51,6 +53,8 @@ Students have saved progress in their browsers and in downloaded files:
   merged into another level). Never remove a published level's line from `released.txt`.
 - **`SALT`** in `app/app.js` and `grader/test_pytrail.py` must match, and changing it would make every
   existing progress file look edited. It still says `cs149` for that reason.
+- **The IDE's files:** students' programs are in `localStorage`, under `pytrail-ide` and `pytrail-ide:<id>`. Keep
+  reading what is already saved there.
 - **The saved format:** to change it, add a step to `migrate()` and raise `FORMAT` (see `docs/internals.md`).
 
 ## Conventions

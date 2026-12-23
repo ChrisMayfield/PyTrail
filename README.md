@@ -11,6 +11,9 @@ Each finished level adds a code example to the **Toolbox**, a reference page gro
 can go in order, jump around, or come back to review before an exam. There are no accounts: progress stays
 in the student's browser.
 
+The **[PyTrail IDE](https://pytrail.org/ide)** is a page for writing and running whole programs, with files, a
+shell, and a test runner. It needs no installation, so it works on Chromebooks. See [docs/ide.md](docs/ide.md).
+
 ## For teachers
 
 You can send students to [pytrail.org](https://pytrail.org) with nothing to set up. The chapters follow
@@ -39,9 +42,9 @@ extension works too: **Go Live** opens `app/`.
 To change the levels or the app, you also need:
 
 - **Python 3**, with the packages in `requirements.txt`.
-- **Node.js 22 or later**, for the Skulpt tests and the browser check. Without Node, the Skulpt tests are
+- **Node.js 22 or later**, for the Skulpt tests and the browser checks. Without Node, the Skulpt tests are
   skipped.
-- **Google Chrome or Chromium**, for the browser check only.
+- **Google Chrome or Chromium**, for the browser checks only.
 - **An internet connection.** The app loads CodeMirror, Skulpt, and fonts from CDNs, and the tests
   download Skulpt into `.cache/` (ignored by git) the first time.
 
@@ -63,7 +66,7 @@ the browser's `localStorage`, so use a private window for a fresh start.
 
 ## Deployment
 
-Each push to `main` runs the tests and the browser check, and if they pass, publishes `app/` to
+Each push to `main` runs the tests and both browser checks, and if they pass, publishes `app/` to
 [pytrail.org](https://pytrail.org) with GitHub Pages, along with a freshly built
 [autograder](https://pytrail.org/autograder_pytrail.zip). Pull requests run the same checks without
 publishing. See `.github/workflows/deploy.yml`.
@@ -99,14 +102,15 @@ publishing. See `.github/workflows/deploy.yml`.
 | --- | --- |
 | [`TODO.md`](TODO.md) | see where the project stands, the topics to add, and the topics to cut |
 | [`docs/design.md`](docs/design.md) | learn how the app works for students, and why it was designed that way |
+| [`docs/ide.md`](docs/ide.md) | learn how the IDE works, what it can't do, and what to know before using it in a course |
 | [`docs/objectives.md`](docs/objectives.md) | see what students should be able to do after each group of chapters |
 | [`docs/levels.md`](docs/levels.md) | write or change levels, and match them to what a course teaches |
 | [`docs/internals.md`](docs/internals.md) | change the app itself, or understand how it runs Python |
 | [`docs/grading.md`](docs/grading.md) | understand the progress file, or set up the Gradescope autograder |
 | [`docs/archive.md`](docs/archive.md) | find a retired level, so it can be restored |
 
-The plans are kept as a record of how decisions were made. They were written while PyTrail was part of the
-CS 149 course repository, which is private, so some of the files they mention aren't here:
+The plans are kept as a record of how decisions were made. The first four were written while PyTrail was part
+of the CS 149 course repository, which is private, so some of the files they mention aren't here:
 
 | File | What it planned |
 | --- | --- |
@@ -114,6 +118,7 @@ CS 149 course repository, which is private, so some of the files they mention ar
 | [`docs/plan2.md`](docs/plan2.md) | new levels for gaps found in the homework and quizzes |
 | [`docs/plan3.md`](docs/plan3.md) | changes from testing Chapters 9–20 on a phone |
 | [`docs/plan4.md`](docs/plan4.md) | changes from reviewing every toolbox |
+| [`docs/plan5.md`](docs/plan5.md) | the IDE |
 
 ## Releases
 

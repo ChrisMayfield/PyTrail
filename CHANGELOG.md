@@ -7,6 +7,9 @@ and the README says how to add to it.
 
 ### Added
 
+- The **PyTrail IDE**, a page for writing and running your own programs, with nothing to install. It has files, a
+  shell, a list of your program's variables and functions, and a button that runs your tests. Open it with
+  the IDE button at the top.
 - `sys.exit()`, and annotations such as `counts: dict[str, int] = {}`, now work.
 
 ### Fixed

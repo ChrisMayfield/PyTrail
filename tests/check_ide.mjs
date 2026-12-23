@@ -476,6 +476,30 @@ try {
     await sleep(200); await shot("phone");
     await click("#files-button"); await sleep(100); await shot("phone-files"); await click("#globals-button"); await sleep(100); await shot("phone-globals");
   }
+  await send("Emulation.clearDeviceMetricsOverride");
+
+  // From the levels: the IDE button, and Reset progress, which keeps the IDE's files
+  await js("save()");
+  const ideStorage = () => js("JSON.stringify(Object.entries(localStorage).filter(([key]) => key.startsWith('pytrail-ide')).sort())");
+  await chrome.go("index.html#/start");
+  await waitFor("document.querySelector('#start-button')");
+  const savedFiles = await ideStorage();
+  await click("#progress-button");
+  await js("$('#reset-button').click(); $('#reset-word').value = 'erase'; $('#reset-word').dispatchEvent(new Event('input')); $('#reset-yes').click()");
+  check("Reset progress keeps the IDE's files.", [await ideStorage(), savedFiles.length > 100, await js("Object.keys(state.levels).length")], [savedFiles, true, 0]);
+  if (SHOTS) {
+    await sleep(100); await shot("start");
+    await js("[...document.querySelectorAll('h2')].at(-1).scrollIntoView()"); await sleep(100); await shot("start-notes");
+    await js("scrollTo(0, 0)");
+  }
+  await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 780, deviceScaleFactor: 1, mobile: true });
+  await sleep(200);
+  check("The header's buttons fit on a phone.", await js("$(\"header a[href='ide.html']\").getBoundingClientRect().right <= 360 - 8"), true);
+  await shot("start-phone");
+  await send("Emulation.clearDeviceMetricsOverride");
+  await click("header a[href='ide.html']");
+  await waitFor("location.pathname === '/ide.html' && document.querySelector('#run-button')");
+  check("The IDE button opens the IDE.", await js("document.title.endsWith('PyTrail IDE')"), true);
   check("The page had no errors.", chrome.errors, []);
   process.exitCode = fails ? 1 : 0;
 } catch (e) {
