@@ -154,6 +154,74 @@ SCENARIOS = {
         "files": {"main.py": "def f():\n    n = 1\n    def g():\n        nonlocal n\n        n = 2\n    g()\n"},
         "steps": [["run", "main.py"]],
     },
+    "globals": {
+        "files": {
+            "main.py": """
+import math
+import random as r
+from math import sqrt, floor as down
+from helper import (SIZE,  # a comment
+                    go)
+from math import pi
+from helper import *
+
+pi = 3
+name = "Ada"
+scores = [90, (1,), {"a": 2.5}]
+
+
+class Dog:
+    def __init__(self, age):
+        self.age = age
+
+    def __repr__(self):
+        print("not shown")
+        return f"Dog({self.age})"
+
+
+class Bad:
+    def __repr__(self):
+        return 1 / 0
+
+
+class Slow:
+    def __repr__(self):
+        while True:
+            pass
+
+
+def add(a, b=2):
+    local = a + b
+    return local
+
+
+def many(name, *args, key=1, **kwargs):
+    pass
+
+
+def nothing():
+    pass
+
+
+rex = Dog(3)
+bad = Bad()
+slow = Slow()
+square = lambda x: x * x
+kind = int
+none = None
+big = list(range(100000))
+text = "x" * 100000
+table = {i: i for i in range(1000)}
+loop = [1]
+loop.append(loop)
+squares = [n * n for n in range(3)]
+""",
+            "helper.py": "SIZE = 7\nextra = 8\n\ndef go(z):\n    return z\n",
+        },
+        "steps": [["globals"], ["run", "main.py"], ["globals"], ["shell", "new = 1"], ["shell", "from math import cos"],
+                  ["shell", "del rex"], ["globals"]],
+    },
+    "globals after a crash": {"files": {"main.py": "a = 1\nb = a / 0\n"}, "steps": [["run", "main.py"], ["globals"]]},
     "missing module": {"files": {"main.py": "import numpy\n"}, "steps": [["run", "main.py"]]},
     "exit message": {"files": {"main.py": 'import sys\nsys.exit("bye")\n'}, "steps": [["run", "main.py"]]},
 }
@@ -267,6 +335,41 @@ def test_hints(results):
     assert error("nonlocal")["hint"] == "PyTrail can't run this part of Python."
     assert "only some of Python's modules" in error("missing module")["hint"]
     assert "`z`" in results["crash:while importing"]["results"][0]["error"]["hint"]
+
+
+def test_globals(results):
+    before, run, found, _, _, _, later = results["globals"]["results"]
+    assert run["status"] == "ok", run
+    assert run["output"] == found["output"] == ""
+    assert "variables" not in before
+    values = {v["name"]: v["value"] for v in found["variables"]}
+    assert list(values) == ["pi", "name", "scores", "rex", "bad", "slow", "kind", "none", "big", "text", "table", "loop",
+                            "squares"]
+    assert values["pi"] == "3"
+    assert values["name"] == "'Ada'"
+    assert values["scores"] == "[90, (1,), {'a': 2.5}]"
+    assert values["rex"] == "Dog(3)"
+    assert values["bad"] == "<Bad object>"
+    assert values["slow"] == "<Slow object>"
+    assert values["kind"] == "<class 'int'>"
+    assert values["none"] == "None"
+    assert values["table"] == "{… 1000 items …}"
+    assert values["loop"].startswith("[1, [1, [1, ")
+    assert values["squares"] == "[0, 1, 4]"
+    assert values["big"].startswith("[0, 1, 2, ")
+    assert len(values["big"]) == len(values["text"]) == 201   # with the ellipsis
+    assert {v["name"]: v["type"] for v in found["variables"]}["rex"] == "Dog"
+    assert found["functions"] == [{"name": "add", "params": "a, b"}, {"name": "many", "params": "name, *args, key, **kwargs"},
+                                  {"name": "nothing", "params": ""}, {"name": "square", "params": "x"}]
+    assert found["classes"] == [{"name": "Dog"}, {"name": "Bad"}, {"name": "Slow"}]
+    assert found["imported"] == [
+        {"name": "math", "note": ""}, {"name": "r", "note": "random"}, {"name": "sqrt", "note": "from math"},
+        {"name": "down", "note": "from math"}, {"name": "SIZE", "note": "from helper"}, {"name": "go", "note": "from helper"},
+        {"name": "extra", "note": "from helper"}]
+    assert later["variables"][-1] == {"name": "new", "value": "1", "type": "int"}
+    assert "rex" not in [v["name"] for v in later["variables"]]
+    assert later["imported"][-1] == {"name": "cos", "note": "from math"}
+    assert [v["name"] for v in results["globals after a crash"]["results"][1]["variables"]] == ["a"]
 
 
 def test_long_traceback_is_shortened(results):

@@ -175,8 +175,7 @@ function openFile(name, focus = true) {
     editor.refresh();
     if (focus) editor.focus();
   }
-  document.body.classList.remove("show-files");
-  $("#files-button").setAttribute("aria-expanded", "false");
+  showPane(null);
   drawFiles();
   changed();
 }
@@ -465,6 +464,7 @@ async function switchTo(id, keep = true) {
   clearTimeout(saveTimer);
   unsaved = false;
   session.reset();
+  drawGlobals();
   index.current = id;
   for (const name of Object.keys(docs)) delete docs[name];
   space.active = null;
@@ -673,6 +673,22 @@ $("#clear-button").addEventListener("click", () => {
   if (!session.isRunning()) shellInput.focus();
 });
 
+/* ---------- the globals pane ---------- */
+
+/** List the names that the program and the shell have created, by kind. */
+function drawGlobals() {
+  const found = session.globals();
+  const section = (title, kind, rows) => (rows.length ? `<h3>${title}</h3><ul class="${kind}">${rows.join("")}</ul>` : "");
+  const html = found ? [
+    section("Variables", "variables", found.variables.map(({ name, value, type }) => `<li title="${esc(`${name} (${type}): ${value}`)}">
+      <span class="name">${esc(name)}</span> <span class="value">${esc(value)}</span></li>`)),
+    section("Functions", "functions", found.functions.map(({ name, params }) => `<li title="${esc(`${name}(${params})`)}"><span class="name">${esc(`${name}(${params})`)}</span></li>`)),
+    section("Classes", "classes", found.classes.map(({ name }) => `<li><span class="name">${esc(name)}</span></li>`)),
+    section("Imported", "imported", found.imported.map(({ name, note }) => `<li><span class="name">${esc(name)}</span> <span class="value note">${esc(note)}</span></li>`)),
+  ].join("") : "";
+  $("#globals").innerHTML = html || `<p>${found ? "No names have been created." : "Run your program to see the names it creates."}</p>`;
+}
+
 /* ---------- running programs ---------- */
 
 const stdin = $("#stdin");
@@ -736,6 +752,7 @@ async function execute(command, start, clear = false) {
   endLine();
   if (result.status === "stopped") addLine("Stopped.", "note");
   if (result.error) showError(result.error);
+  drawGlobals();
   showRunning(false);
   if (typing) shellInput.focus();
   atEnd();
@@ -744,6 +761,7 @@ async function execute(command, start, clear = false) {
 
 function showRunning(running) {
   $("#stop-button").disabled = !running;
+  $("#globals").classList.toggle("old", running);
   $("#shell-prompt").hidden = $("#shell-input").hidden = running;
   if (!running) shellInput.refresh();
   atEnd();
@@ -884,16 +902,25 @@ const filesPane = $(".files-pane"), shellPane = $(".shell-pane");
 makeSplitter($("#files-splitter"), "files", { at: e => e.clientX, size: () => filesPane.offsetWidth }, { ArrowLeft: -20, ArrowRight: 20 });
 makeSplitter($("#shell-splitter"), "shell", { at: e => innerHeight - e.clientY, size: () => shellPane.offsetHeight }, { ArrowUp: 20, ArrowDown: -20 });
 
-$("#files-button").addEventListener("click", () => {
-  const open = document.body.classList.toggle("show-files");
-  $("#files-button").setAttribute("aria-expanded", String(open));
-});
+makeSplitter($("#globals-splitter"), "globals", { at: e => innerWidth - e.clientX, size: () => $(".globals-pane").offsetWidth }, { ArrowLeft: 20, ArrowRight: -20 });
+
+/** On a small screen, show the files or the globals over the editor, or neither (null). */
+function showPane(name) {
+  for (const pane of ["files", "globals"]) {
+    document.body.classList.toggle(`show-${pane}`, pane === name);
+    $(`#${pane}-button`).setAttribute("aria-expanded", String(pane === name));
+  }
+}
+for (const pane of ["files", "globals"]) {
+  $(`#${pane}-button`).addEventListener("click", () => showPane(document.body.classList.contains(`show-${pane}`) ? null : pane));
+}
 
 $("#help-button").addEventListener("click", () => {
   dialog.innerHTML = `<form method="dialog" class="dialog-body">
     <h2>PyTrail IDE</h2>
-    <p>Write Python programs and run them in your browser. After a program ends, use the shell to try out its
-      variables and functions.</p>
+    <p>Write Python programs and run them in your browser. After a program ends, the Globals pane shows the names
+      it created, and you can use them in the shell. A function's local variables aren't shown, since they're gone
+      once the function returns.</p>
     <dl class="shortcuts">
       <dt><kbd>F5</kbd> or <kbd>Ctrl+Enter</kbd></dt><dd>Run the current file</dd>
       <dt><kbd>Ctrl+/</kbd></dt><dd>Comment or uncomment the selected lines</dd>
@@ -921,6 +948,7 @@ $("#help-button").addEventListener("click", () => {
 
 for (const svg of document.querySelectorAll("[data-indy]")) svg.outerHTML = INDY;
 applyPanes();
+drawGlobals();
 openFile(space.active in files ? space.active : space.tabs[0] || null);
 showStatus("");
 Py.load().catch(() => { /* reported when the student first runs something */ });

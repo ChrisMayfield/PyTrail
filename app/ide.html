@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="style.css?v=9d40423d">
-<link rel="stylesheet" href="ide.css?v=222ca72b">
+<link rel="stylesheet" href="ide.css?v=889a5f09">
 <script>/* apply the saved theme before the page is drawn */ try { const t = localStorage.getItem("pytrail-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body class="ide">
@@ -27,6 +27,7 @@
   </div>
   <span id="save-status" role="status"></span>
   <button class="btn" id="files-button" type="button" aria-expanded="false">Files</button>
+  <button class="btn" id="globals-button" type="button" aria-expanded="false">Globals</button>
   <button class="btn icon" id="help-button" type="button" title="Help" aria-label="Help">?</button>
   <button class="btn icon" id="theme-button" type="button"></button>
 </header>
@@ -41,9 +42,18 @@
   </section>
   <div class="splitter across" id="files-splitter" role="separator" aria-orientation="vertical" aria-label="Width of the files pane" tabindex="0"></div>
   <div class="work-pane">
-    <div class="tabs" id="tabs"></div>
-    <div class="code-pane" id="code"></div>
-    <p class="no-file" id="no-file" hidden></p>
+    <div class="top-pane">
+      <div class="editor-pane">
+        <div class="tabs" id="tabs"></div>
+        <div class="code-pane" id="code"></div>
+        <p class="no-file" id="no-file" hidden></p>
+      </div>
+      <div class="splitter across" id="globals-splitter" role="separator" aria-orientation="vertical" aria-label="Width of the globals pane" tabindex="0"></div>
+      <section class="globals-pane" aria-label="Globals">
+        <div class="pane-title"><h2>Globals</h2></div>
+        <div id="globals"></div>
+      </section>
+    </div>
     <div class="splitter down" id="shell-splitter" role="separator" aria-orientation="horizontal" aria-label="Height of the shell" tabindex="0"></div>
     <section class="shell-pane" aria-label="Shell">
       <div class="pane-title"><h2>Shell</h2><button class="btn small" id="clear-button" type="button" title="Clear the shell's output">Clear</button></div>
@@ -69,9 +79,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
 <script src="python.js?v=fb5cca4b"></script>
-<script src="session.js?v=7615f93f"></script>
+<script src="session.js?v=fed89f2d"></script>
 <script src="common.js?v=e60901d5"></script>
-<script src="ide.js?v=de666f00"></script>
+<script src="ide.js?v=300d3ae2"></script>
 <script data-goatcounter="https://pytrail.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

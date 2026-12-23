@@ -94,6 +94,14 @@ try {
   check("Ctrl+Enter runs the file.", await output(), [">>> %Run main.py", "Hi"]);
   check("The shell shares the program's variables.", await shell("x * 2"), [">>> x * 2", "10"]);
 
+  // The globals pane
+  const names = () => js("[...document.querySelectorAll('#globals h3, #globals li')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())");
+  check("The globals pane shows the program's variables.", await names(), ["Variables", "x 5"]);
+  await shell("import math");
+  await shell("tag = '<b>'");
+  await shell("def f(a, b): return a");
+  check("It groups names by kind, and keeps up with the shell.", await names(), ["Variables", "x 5", "tag '<b>'", "Functions", "f(a, b)", "Imported", "math"]);
+
   // A block typed in the shell: each Enter starts a new line until a blank one
   await clear();
   await js("shellInput.focus()");
@@ -106,13 +114,9 @@ try {
   await idle();
   check("The shell takes a block, and runs it after a blank line.", await output(),
     [">>> for i in range(2):", "...     print(i + x)", "5", "6"]);
-  await press("ArrowUp");
-  await press("ArrowUp");
-  await press("ArrowUp");
+  for (let i = 0; i < 6; i++) await press("ArrowUp");
   const older = await js("shellInput.getValue()");
-  await press("ArrowDown");
-  await press("ArrowDown");
-  await press("ArrowDown");
+  for (let i = 0; i < 6; i++) await press("ArrowDown");
   check("The arrow keys recall earlier commands.", [older, await js("shellInput.getValue()")], ["x * 2", ""]);
   check("needsMore() knows when a command is finished.", await js(`["f(1,", "f(1)", "x = '''a", "if x: y", "if x:", "if x:\\n  y",
     "if x:\\n  y\\n", "'a: ' # b:", "d = {1:\\n 2}", "@f", "x = '('", "a \\\\", "s[1:]"].map(needsMore)`),
@@ -331,7 +335,8 @@ try {
   await type("Quiz 3");
   await press("Enter");
   await waitFor("spaceName() === 'Quiz 3' && $('#space-name').textContent === 'Quiz 3'");
-  check("A new workspace starts empty.", await js("[files, space.history, out.childElementCount, space.active, $('#no-file').hidden]"), [{}, [], 0, null, false]);
+  check("A new workspace starts empty.", await js("[files, space.history, out.childElementCount, space.active, $('#no-file').hidden, $('#globals').textContent]"),
+    [{}, [], 0, null, false, "Run your program to see the names it creates."]);
   await click("#new-button");
   await type("main");
   await press("Enter");
@@ -381,7 +386,7 @@ try {
     for (const name of ["Week 1", "Week 2", "Quiz 3"]) await js(`switchTo(addSpace(index.spaces, ${JSON.stringify(name)}))`);
     await js("Object.assign(files, { 'main.py': '', 'scores.csv': '', 'test_main.py': '' }); openFile('test_main.py')");
     await click('[data-open="main.py"]');
-    await runCode('"""Average some scores."""\n\n\ndef average(scores):\n    total = 0\n    for score in scores:\n        total += score\n    return total / len(scores)\n\n\nscores = [88, 92.5, 71]\nprint("Average:", average(scores))\n');
+    await runCode('"""Average some scores."""\n\nimport math\nfrom random import randint\n\n\ndef average(scores):\n    total = 0\n    for score in scores:\n        total += score\n    return total / len(scores)\n\n\nscores = [88, 92.5, 71]\nprint("Average:", average(scores))\n');
     await js("void session.shell('name = input(\"Name? \")')"); await waitFor("!stdin.hidden"); await type("Ada Lovelace"); await press("Enter"); await sleep(100);
     await js("shellInput.focus()"); await type("average([1, 2])"); await press("Enter"); await sleep(100); await idle();
     await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 660, deviceScaleFactor: 1, mobile: false });
@@ -396,7 +401,7 @@ try {
     await click("#new-button"); await type("random"); await sleep(100); await shot("new"); await js("dialog.close()");
     await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 780, deviceScaleFactor: 1, mobile: true });
     await sleep(200); await shot("phone");
-    await click("#files-button"); await sleep(100); await shot("phone-files");
+    await click("#files-button"); await sleep(100); await shot("phone-files"); await click("#globals-button"); await sleep(100); await shot("phone-globals");
   }
   check("The page had no errors.", chrome.errors, []);
   process.exitCode = fails ? 1 : 0;

@@ -7,6 +7,7 @@
   const MAIN = "<main>";       // what Skulpt calls the file being run, whatever its real name is
   const YIELD_MS = 100;        // how often a running program lets the page respond (Ex: to Stop)
   const BLOCKED_MS = 5000;     // how long code may run where Skulpt can't pause it (Ex: inside __str__)
+  const MAX_VALUE = 200;       // characters shown of a variable's value
   const MAX_FRAMES = 10;       // lines of a traceback before the middle is left out
 
   /** Thrown to abandon a program. It never enters the Python code, so an except can't catch it. */
@@ -195,12 +196,112 @@
       return { name, message, frames, hint: hint(name, message) };
     }
 
+    /** The names brought in by "from ... import" in the program or the shell: [name, module, its name there]. */
+    function importedNames() {
+      const found = [];
+      for (const [file, code] of Object.entries(sources)) {
+        if (!file.startsWith("<")) continue;   // another file, which has its own globals
+        for (const [, module, list] of code.matchAll(/^[ \t]*from[ \t]+([\w.]+)[ \t]+import[ \t]+(\([^)]*\)|[^\n#;]+)/gm)) {
+          for (const item of list.replace(/#.*/g, "").replace(/[()]/g, "").split(",")) {
+            const [there, as, name] = item.trim().split(/\s+/);
+            if (there === "*") found.push(...Object.keys(moduleVars(module)).map(key => [plainName(key), module, plainName(key)]));
+            else if (there) found.push([as === "as" ? name : there, module, there]);
+          }
+        }
+      }
+      return found;
+    }
+
+    function moduleVars(name) {
+      const module = Sk.sysmodules.quick$lookup(new Sk.builtin.str(name));
+      return module ? module.$d : {};
+    }
+
+    /**
+     * The program's global names, in the order they were created, or null if nothing has run:
+     * variables: { name, value, type }, functions: { name, params }, classes: { name }, and
+     * imported: { name, note }, where the note says where it's from if the name doesn't.
+     */
+    function globals() {
+      if (!main) return null;
+      const result = { variables: [], functions: [], classes: [], imported: [] };
+      const imports = importedNames();
+      quietly(() => {
+        for (const [key, value] of Object.entries(main.$d)) {
+          const name = plainName(key);
+          if (/^__.*__$/.test(name) || name.includes("$") || value === undefined) continue;
+          // An imported name that was assigned something else since then is a variable
+          const from = imports.find(([as, module, there]) => {
+            const vars = moduleVars(module);
+            return as === name && (vars[there] === value || vars[Sk.fixReserved(there)] === value);
+          });
+          if (value instanceof Sk.builtin.module) {
+            const real = String(Sk.ffi.remapToJs(value.$d.__name__));
+            result.imported.push({ name, note: real === name ? "" : real });
+          } else if (from) result.imported.push({ name, note: `from ${from[1]}` });
+          else if (value instanceof Sk.builtin.func) result.functions.push({ name, params: parameters(value) });
+          else if (value instanceof Sk.builtin.type && !Object.values(Sk.builtins).includes(value)) result.classes.push({ name });
+          else result.variables.push({ name, value: preview(value), type: Sk.abstr.typeName(value) });
+        }
+      });
+      return result;
+    }
+
     /** Forget the program's variables. */
     function reset() {
       main = null;
     }
 
-    return { run, shell, stop, reset, isRunning: () => running !== null };
+    return { run, shell, stop, reset, globals, isRunning: () => running !== null };
+  }
+
+  /** A name as the student wrote it. Skulpt changes some, such as name, which JavaScript uses. */
+  const plainName = key => Sk.unfixReserved(key);
+
+  /** Run code that may call a student's __repr__, without its output, and without letting it run for long. */
+  function quietly(work) {
+    const { output, execLimit } = Sk;
+    Sk.output = () => {};
+    Sk.execLimit = 200;
+    Sk.execStart = Sk.lastYield = new Date();
+    try {
+      work();
+    } finally {
+      Sk.output = output;
+      Sk.execLimit = execLimit;
+    }
+  }
+
+  /** The repr of a value, or the start of it if it's long. A huge list is cut short before all of it is used. */
+  function preview(value, room = MAX_VALUE, depth = 0) {
+    const kind = value.ob$type;
+    let text;
+    if (kind === Sk.builtin.list || kind === Sk.builtin.tuple) {
+      const [open, close] = kind === Sk.builtin.list ? "[]" : "()";
+      if (depth > 5) return `${open}...${close}`;   // a list may contain itself
+      text = open;
+      for (let i = 0; i < value.v.length && text.length <= room; i++) text += (i ? ", " : "") + preview(value.v[i], room - text.length, depth + 1);
+      if (text.length <= room) text += (kind === Sk.builtin.tuple && value.v.length === 1 ? "," : "") + close;
+    } else if (kind === Sk.builtin.str) {
+      text = Sk.misceval.objectRepr(value.v.length > room ? new Sk.builtin.str(value.v.slice(0, room + 1)) : value);
+    } else {
+      const size = [Sk.builtin.dict, Sk.builtin.set].includes(kind) ? value.sq$length() : 0;
+      if (size > MAX_VALUE) return `{… ${size} items …}`;
+      try {
+        text = Sk.misceval.objectRepr(value);
+      } catch (e) {
+        text = `<${Sk.abstr.typeName(value)} object>`;   // its __repr__ failed
+      }
+    }
+    return text.length > room ? text.slice(0, room) + "…" : text;
+  }
+
+  /** A function's parameters (Ex: "a, b"). Skulpt doesn't keep the names of *args and **kwargs. */
+  function parameters(func) {
+    const { co_varnames: names, co_argcount: count, co_kwonlyargcount: keywords, co_varargs: more, co_kwargs: moreKeywords } = func.func_code;
+    const all = (names || []).map(name => plainName(String(name.v ?? name)));
+    const split = keywords ? count : all.length;
+    return [...all.slice(0, split), ...(more ? ["*args"] : keywords ? ["*"] : []), ...all.slice(split), ...(moreKeywords ? ["**kwargs"] : [])].join(", ");
   }
 
   /** An error's message in Python's words, where Skulpt's are different. */

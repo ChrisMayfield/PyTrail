@@ -114,6 +114,10 @@ differs from `Py.run()`, which the levels use:
 - **Built-ins:** `open()`, `FileNotFoundError`, `OSError`, and `ModuleNotFoundError` are added to Skulpt's
   built-ins, so files that the program imports have them too, and there are no hidden lines in front.
 - **Errors** come with a traceback in Python's order, as data for the page to show, and a hint.
+- **Globals:** `globals()` groups the main module's names for the Globals pane. Skulpt doesn't record where a
+  name came from, so the `from ... import` lines are found in the code, and a name counts as imported only
+  while it still has the module's value. Showing a value may call a student's `__repr__`, so its output is
+  hidden and it has 0.2 seconds; long values are cut off (`MAX_VALUE`).
 
 ## Inside the IDE
 
