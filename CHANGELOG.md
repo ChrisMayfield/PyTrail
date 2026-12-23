@@ -5,9 +5,14 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+### Added
+
+- `sys.exit()`, and annotations such as `counts: dict[str, int] = {}`, now work.
+
 ### Fixed
 
 - Functions that take longer than a tenth of a second to run no longer lose their return value.
+- Using a file after closing it is an error, as in Python.
 
 ## [1.5.1] - 2026-12-07
 

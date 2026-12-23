@@ -18,7 +18,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import urllib.request
 from typing import Any
 
 import pytest
@@ -28,8 +27,6 @@ import build
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 APP = os.path.join(ROOT, "app")
-CACHE = os.path.join(ROOT, ".cache")
-SKULPT = "https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/"
 
 CHAPTERS = build.load_chapters()
 LEVELS = [level for chapter in CHAPTERS for level in chapter["levels"]]
@@ -129,33 +126,6 @@ def test_checks_catch_wrong_answers(level):
     assert passes(level, level["starter"] or "pass") is not None
     for code in level.get("wrong", []):
         assert passes(level, code) is not None, f"this ### Wrong answer passes:\n{code}"
-
-
-def skulpt_folder():
-    # Download Skulpt into .cache the first time, or None if that fails
-    os.makedirs(CACHE, exist_ok=True)
-    for name in ("skulpt.min.js", "skulpt-stdlib.js"):
-        target = os.path.join(CACHE, name)
-        if not os.path.exists(target):
-            try:
-                urllib.request.urlretrieve(SKULPT + name, target)
-            except OSError:
-                return None
-    return CACHE
-
-
-@pytest.fixture(scope="module")
-def node():
-    if not shutil.which("node"):
-        pytest.skip("Node is not installed")
-
-
-@pytest.fixture(scope="module")
-def skulpt(node):
-    folder = skulpt_folder()
-    if folder is None:
-        pytest.skip("couldn't download Skulpt")
-    return folder
 
 
 @pytest.fixture(scope="module")

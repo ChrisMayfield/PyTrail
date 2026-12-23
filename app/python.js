@@ -168,7 +168,9 @@ class approx:
   const IO_JS = `var $builtinmodule = function (name) {
   return {
     save: new Sk.builtin.func(function (n, t) {
-      Sk.pytrail.files[Sk.ffi.remapToJs(n)] = Sk.ffi.remapToJs(t);
+      var name = Sk.ffi.remapToJs(n), text = Sk.ffi.remapToJs(t);
+      Sk.pytrail.files[name] = text;
+      if (Sk.pytrail.onSave) Sk.pytrail.onSave(name, text);
       return Sk.builtin.none.none$;
     }),
     read: new Sk.builtin.func(function (n) {
@@ -195,7 +197,20 @@ class FileNotFoundError(IOError):
     pass
 
 
-class _ReadFile:
+class _File:
+    def _check(self):
+        if self.closed:
+            raise ValueError("I/O operation on closed file.")
+
+    def __enter__(self):
+        self._check()
+        return self
+
+    def __exit__(self, *args):
+        self.close()
+
+
+class _ReadFile(_File):
     def __init__(self, name):
         self.name = name
         parts = _io.read(name).split("\\n")
@@ -209,18 +224,21 @@ class _ReadFile:
         return self
 
     def __next__(self):
+        self._check()
         if self.pos >= len(self.lines):
             raise StopIteration
         self.pos += 1
         return self.lines[self.pos - 1]
 
     def readline(self):
+        self._check()
         if self.pos >= len(self.lines):
             return ""
         self.pos += 1
         return self.lines[self.pos - 1]
 
     def readlines(self):
+        self._check()
         rest = self.lines[self.pos:]
         self.pos = len(self.lines)
         return rest
@@ -231,47 +249,53 @@ class _ReadFile:
     def close(self):
         self.closed = True
 
-    def __enter__(self):
-        return self
 
-    def __exit__(self, *args):
-        self.close()
-
-
-class _WriteFile:
+class _WriteFile(_File):
     def __init__(self, name, mode):
         self.name = name
         self.parts = []
         self.closed = False
         if mode == "a" and _io.exists(name):
             self.parts.append(_io.read(name))
+        _io.save(name, "".join(self.parts))   # opening a file creates it, or empties it
 
     def write(self, text):
+        self._check()
         if not isinstance(text, str):
             raise TypeError("write() argument must be str, not " + type(text).__name__)
         self.parts.append(text)
         return len(text)
 
+    def writelines(self, lines):
+        for line in lines:
+            self.write(line)
+
     def close(self):
-        _io.save(self.name, "".join(self.parts))
+        if not self.closed:
+            _io.save(self.name, "".join(self.parts))
         self.closed = True
 
-    def __enter__(self):
-        return self
 
-    def __exit__(self, *args):
-        self.close()
-
-
-def open(name, mode="r", encoding=None):
-    if mode in ("w", "a"):
-        return _WriteFile(name, mode)
+def open(name, mode="r", encoding=None, newline=None):
+    if mode in ("w", "a", "wt", "at"):
+        return _WriteFile(name, mode[0])
     if mode not in ("r", "rt"):
         raise ValueError("this app can open files only with mode 'r', 'w', or 'a'")
     if not _io.exists(name):
         raise FileNotFoundError("[Errno 2] No such file or directory: " + repr(name))
     return _ReadFile(name)
 `;
+
+  // Skulpt's sys module has no exit()
+  const sysWithExit = code => `var $sys = (function () { ${code}
+  return $builtinmodule; })();
+var $builtinmodule = function (name) {
+  var sys = $sys(name);
+  sys.exit = new Sk.builtin.func(function (why) {
+    throw new Sk.builtin.SystemExit(why === undefined ? Sk.builtin.none.none$ : why);
+  });
+  return sys;
+};`;
 
   let ready = null;
 
@@ -288,6 +312,13 @@ def open(name, mode="r", encoding=None):
       compiled.code = compiled.code.replaceAll("$ret=susp.child.resume();", "$ret=susp.child.resume();Sk.lastYield=Date.now();");
       return compiled;
     };
+  }
+
+  /** Allow list[int], dict[str, int], and so on when annotating a variable; they mean the same as list and dict. */
+  function allowSubscripts() {
+    for (const type of ["list", "dict", "set", "tuple"]) {
+      Sk.builtin[type].mp$subscript = function () { return this; };
+    }
   }
 
   /** Load Skulpt (in the browser) and add the app's modules to its library. */
@@ -310,8 +341,10 @@ def open(name, mode="r", encoding=None):
       lib["src/lib/_open.py"] = OPEN_PY;
       lib["src/lib/pytest.py"] = PYTEST_PY;   // just pytest.approx
       lib["src/lib/csv.py"] = CSV_PY;         // just csv.reader, replacing Skulpt's stub
+      lib["src/builtin/sys.js"] = sysWithExit(lib["src/builtin/sys.js"]);
       Sk.pytrail = { files: {}, output: "" };
       fixPauses();
+      allowSubscripts();
     });
     return ready;
   }
@@ -464,6 +497,10 @@ def open(name, mode="r", encoding=None):
     return 0;
   }
 
+  // Hints for common errors, shared by the levels and the IDE
+  const SYNTAX_HINT = "Look for a missing colon, parenthesis, or quote, a misspelled keyword, or indentation that doesn't line up.";
+  const nameHint = name => `Is \`${name}\` spelled the same everywhere, and assigned before this line?`;
+
   /**
    * Explain an error the way Python names it, followed by a hint in plain language.
    * Skulpt's own wording is kept only where it matches CPython's; its syntax error
@@ -478,13 +515,12 @@ def open(name, mode="r", encoding=None):
     switch (error.name) {
       case "SyntaxError":
       case "IndentationError":
-        return { line: at, text: `${head}: Python couldn't understand ${inCode ? "this line" : "your code"}. ` +
-          "Look for a missing colon, parenthesis, or quote, a misspelled keyword, or indentation that doesn't line up." };
+        return { line: at, text: `${head}: Python couldn't understand ${inCode ? "this line" : "your code"}. ${SYNTAX_HINT}` };
       case "NameError": {
         const m = error.message.match(/name '(\w+)' is not defined/);
         const n = m ? m[1] : "a name";
         return { line: at, text: `${head}: name '${n}' is not defined. ` + (inCode
-          ? `Is \`${n}\` spelled the same everywhere, and assigned before this line?`
+          ? nameHint(n)
           : `Your code didn't create \`${n}\`; the name must be spelled exactly as in the task.`) };
       }
       case "TimeLimitError":
@@ -564,7 +600,7 @@ def open(name, mode="r", encoding=None):
     return { ok: true, output: first.output };
   }
 
-  const Py = { load, run, check, sameOutput, outputMessage, boolIf };
+  const Py = { load, run, check, sameOutput, outputMessage, boolIf, SYNTAX_HINT, nameHint };
   root.Py = Py;
   if (typeof module !== "undefined" && module.exports) module.exports = Py;
 })(typeof window !== "undefined" ? window : globalThis);

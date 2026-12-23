@@ -1,0 +1,40 @@
+/* Run programs through the IDE's session.js in Node. Used by test_ide.py.
+ * Usage: node tests/check_ide.js <folder with skulpt.min.js and skulpt-stdlib.js> < scenarios.json
+ * Reads a JSON object of scenarios, by name: { files, inputs, steps }. Each step is [method, argument] for the
+ * session, such as ["run", "main.py"] or ["shell", "x + 1"], with an optional third item: how many
+ * milliseconds to wait before calling stop(). Prints a JSON object with each scenario's results: one
+ * { status, error, output } per step, the files afterward, and the names of the files written.
+ */
+"use strict";
+global.window = global;
+const path = require("path");
+require(path.join(process.argv[2], "skulpt.min.js"));
+require(path.join(process.argv[2], "skulpt-stdlib.js"));
+require("../app/python.js");
+const createSession = require("../app/session.js");
+const scenarios = JSON.parse(require("fs").readFileSync(0, "utf8"));
+
+(async () => {
+  const all = {};
+  for (const [name, { files = {}, inputs = [], steps }] of Object.entries(scenarios)) {
+    let output = "";
+    const written = [], results = [];
+    const session = createSession({
+      files,
+      blockedMs: 1000,
+      onOutput: text => { output += text; },
+      // With no more input, wait forever, as for a student who never types anything
+      onInput: () => (inputs.length ? new Promise(r => setTimeout(() => r(inputs.shift()), 5)) : new Promise(() => {})),
+      onFileWrite: file => written.push(file),
+    });
+    for (const [method, argument, stopAfter] of steps) {
+      output = "";
+      if (stopAfter !== undefined) setTimeout(session.stop, stopAfter);
+      const result = await session[method](argument);
+      results.push({ ...result, output });
+    }
+    all[name] = { results, files, written };
+  }
+  console.log(JSON.stringify(all));
+  process.exit(0);   // a sleep() that was stopped still has a timer
+})();

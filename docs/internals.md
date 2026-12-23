@@ -65,6 +65,7 @@ code), and the app adds these modules to Skulpt's library:
 - `_check`: `expect` and `printed`, for checks.
 - `_open`: in-memory files. Skulpt can't write files, and in a browser its own `open()` reads from the
   web page, so all reading and writing (modes `r`, `w`, and `a`) goes through the app.
+- `sys`: Skulpt's own, plus the `exit()` it lacks.
 - `json`: `loads` and `load`, using the browser's `JSON.parse`. Skulpt has no `json` module.
 - `csv`: only `reader` (with `delimiter`), written in Python, for files with one line per row (a quoted
   field can hold commas and `""`, but not a newline). `test_levels.py` checks that it prints the same rows
@@ -78,16 +79,34 @@ statement that returns `True` or `False` where the condition itself could be ret
 
 Skulpt's other gaps, which levels avoid:
 
-- No `help()`, `eval()`, `OSError`, `csv.DictReader`, or `f"{x=}"`.
-- A variable annotation with a subscript, such as `counts: dict[str, int] = {}`, fails. Annotations on
-  function parameters work.
+- No `nonlocal`, `help()`, `eval()`, `OSError`, `csv.DictReader`, or `f"{x=}"`.
 - Some floats print differently from CPython: `0.1 + 0.2` shows `0.3`, and `round(2.675, 2)` gives
   `2.68`. Predict answers come from real Python, so they're right, but Write checks shouldn't depend on
   such values.
 - Its syntax error messages are vague ("bad input"), so the app reports `SyntaxError on line N` with its
   own hint instead.
 
+A variable annotation with a subscript, such as `counts: dict[str, int] = {}`, fails in Skulpt, so
+`allowSubscripts()` in `python.js` makes `dict[str, int]` mean the same as `dict` (and so on for `list`,
+`set`, and `tuple`).
+
 Skulpt also has a bug that `python.js` fixes (`fixPauses()`). It pauses a running program every 100 ms so
 the page can respond, and a function that was paused could lose its return value, with no error.
 
 Code runs with a 3-second time limit and stops after 500 lines of output, so infinite loops are caught.
+
+## Whole programs
+
+`session.js` runs whole programs for the IDE. `createSession()` returns `run(name)`, `shell(code)`, and
+`stop()`, and has no page code, so `test_ide.py` can run it in Node and compare it with real Python. It
+differs from `Py.run()`, which the levels use:
+
+- **No time limit.** `drive()` waits whenever Skulpt pauses the program (for `input()`, `sleep()`, or every
+  100 ms), and Stop abandons the program there. Skulpt can't pause code that it calls itself, such as
+  `__str__` or a sort key, so a loop that never ends there is an error after 5 seconds (`BLOCKED_MS`).
+- **The shell** runs its code with the main module's own dictionary of variables (`$d`), which exists even
+  if the program crashed. Skulpt's `retainGlobals` setting isn't used, since it mixes the variables of
+  imported files into the program's.
+- **Built-ins:** `open()`, `FileNotFoundError`, `OSError`, and `ModuleNotFoundError` are added to Skulpt's
+  built-ins, so files that the program imports have them too, and there are no hidden lines in front.
+- **Errors** come with a traceback in Python's order, as data for the page to show, and a hint.
