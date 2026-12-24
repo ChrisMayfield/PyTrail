@@ -119,6 +119,7 @@ of the CS 149 course repository, which is private, so some of the files they men
 | [`docs/plan3.md`](docs/plan3.md) | changes from testing Chapters 9–20 on a phone |
 | [`docs/plan4.md`](docs/plan4.md) | changes from reviewing every toolbox |
 | [`docs/plan5.md`](docs/plan5.md) | the IDE |
+| [`docs/plan6.md`](docs/plan6.md) | making the interpreter work more like Python, for 1.7 (not started) |
 
 ## Releases
 
