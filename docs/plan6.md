@@ -77,7 +77,7 @@ On the `pytrail-ide` branch, before it is merged:
 
 | Commit | Items | What it entails |
 | --- | --- | --- |
-| **F. Save open files** | 7 | `_open` keeps a list of the files open for writing, and `session.js` saves them when a program ends, crashes, or is stopped. Also adds `flush()`. As in Python, reading a file that hasn't been closed or flushed doesn't show what was written. |
+| **F. Save open files** | 7 | `_open` keeps a list of the files open for writing, and `session.js` saves them when a program ends, crashes, or is stopped. Also adds `flush()`. Opening a file again first saves what was written to it, since Python would have closed a file that a function left open. |
 | **Known differences** | | `ide.md` and the **?** help mention `random.seed()` and rounding, until 1.7 fixes them. |
 
 Neither needs a line in the changelog, since the IDE is new in 1.6. The code review, merge, and release are for another

@@ -112,8 +112,16 @@
         }
         return { status: "error", error: describe(e) };
       } finally {
+        saveOpenFiles();
         running = null;
       }
+    }
+
+    /** Save what the code wrote to files that it didn't close, as Python does when a program ends. */
+    function saveOpenFiles() {
+      if (!installed) return;
+      Sk.execStart = Sk.lastYield = new Date();
+      Sk.misceval.callsimArray(installed.save_all);
     }
 
     /** Skulpt's record of the main module, which exists even if the program crashed or was stopped. */

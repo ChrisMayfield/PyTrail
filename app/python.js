@@ -331,6 +331,16 @@ class FileNotFoundError(IOError):
     pass
 
 
+_unsaved = []   # the open files that have text that isn't saved yet
+
+
+def save_all(name=None):
+    # Save what was written to the files that were never closed: all of them, or only those with one name
+    for file in list(_unsaved):
+        if name is None or file.name == name:
+            file.flush()
+
+
 class _File:
     def _check(self):
         if self.closed:
@@ -342,6 +352,9 @@ class _File:
 
     def __exit__(self, *args):
         self.close()
+
+    def flush(self):
+        self._check()
 
 
 class _ReadFile(_File):
@@ -398,19 +411,29 @@ class _WriteFile(_File):
         if not isinstance(text, str):
             raise TypeError("write() argument must be str, not " + type(text).__name__)
         self.parts.append(text)
+        if self not in _unsaved:
+            _unsaved.append(self)
         return len(text)
 
     def writelines(self, lines):
         for line in lines:
             self.write(line)
 
+    def flush(self):
+        self._check()
+        if self in _unsaved:
+            _unsaved.remove(self)
+            _io.save(self.name, "".join(self.parts))
+
     def close(self):
         if not self.closed:
-            _io.save(self.name, "".join(self.parts))
+            self.flush()
         self.closed = True
 
 
 def open(name, mode="r", encoding=None, newline=None):
+    # Python closes a file once nothing refers to it, such as when a function ends. Skulpt can't tell when that is
+    save_all(name)
     if mode in ("w", "a", "wt", "at"):
         return _WriteFile(name, mode[0])
     if mode not in ("r", "rt"):

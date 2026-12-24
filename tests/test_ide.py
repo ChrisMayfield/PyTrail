@@ -42,6 +42,46 @@ PROGRAMS = {
     }, []),
     "closed file": ({"main.py": 'file = open("a.txt", "w")\nfile.close()\ntry:\n    file.write("x")\n'
                                 "except ValueError as error:\n    print(error)\n"}, []),
+    "files never closed": ({"main.py": """
+def save(names):
+    file = open("names.txt", "w")
+    for name in names:
+        file.write(name + "\\n")
+
+
+def load():
+    return open("names.txt").read().split()
+
+
+def log(message):
+    open("log.txt", "a").write(message + "\\n")
+
+
+save(["Ada", "Bo"])
+print(load())
+log("one")
+log("two")
+save(["Cy"])
+print(load(), file=open("copy.txt", "w"))
+last = open("last.txt", "w")
+last.write("a")
+print("b", file=last)
+"""}, []),
+    "flush": ({"main.py": """
+file = open("a.txt", "w")
+file.write("one")
+file.flush()
+print(open("a.txt").read())
+file.write(" two")
+file.close()
+reading = open("a.txt")
+reading.flush()
+print(reading.read())
+try:
+    file.flush()
+except ValueError as error:
+    print(error)
+"""}, []),
     "OSError": ({"main.py": 'try:\n    open("no.txt")\nexcept OSError as error:\n    print("caught", error)\n'}, []),
     "annotations": ({"main.py": "counts: dict[str, int] = {}\nnums: list[int] = [1]\n"
                                 "pairs: list[tuple[int, str]] = []\n"
@@ -287,6 +327,20 @@ SCENARIOS = {
         "files": {"main.py": 'import time\ntime.sleep(0.3)\nprint("after")\n'},
         # The shell command lasts past the end of the sleep, which must not wake the stopped program
         "steps": [["run", "main.py", 50], ["shell", "import time\ntime.sleep(0.5)"], ["shell", "1 + 1"]],
+    },
+    "crash with an open file": {
+        "files": {"main.py": 'file = open("a.txt", "w")\nfile.write("one")\n1 / 0\n'},
+        "steps": [["run", "main.py"], ["shell", 'file.write(" two")']],
+    },
+    "stop with an open file": {
+        "files": {"main.py": 'file = open("a.txt", "w")\nfile.write("one")\nwhile True:\n    pass\n'},
+        "steps": [["run", "main.py", 250]],
+    },
+    "exit with an open file": {
+        "files": {"main.py": 'import helper\nhelper.save()\n',
+                  "helper.py": 'import sys\n\ndef save():\n    file = open("a.txt", "w")\n'
+                               '    file.write("one")\n    sys.exit()\n'},
+        "steps": [["run", "main.py"]],
     },
     "loop that can't pause": {
         "files": {"main.py": "class A:\n    def __str__(self):\n        while True:\n            pass\n\nprint(A())\n"},
@@ -677,6 +731,16 @@ def test_stop(name, expected, results):
     assert first["status"] == "stopped"
     assert all(step["status"] == "ok" for step in rest)
     assert outputs(results, name) == expected
+
+
+@pytest.mark.parametrize("name, status, text", [
+    ("crash with an open file", "error", "one two"),
+    ("stop with an open file", "stopped", "one"),
+    ("exit with an open file", "ok", "one"),
+])
+def test_open_files_are_saved(name, status, text, results):
+    assert results[name]["results"][0]["status"] == status
+    assert results[name]["files"]["a.txt"] == text
 
 
 def test_hints(results):

@@ -112,6 +112,9 @@ it with real Python. It differs from `Py.run()`, which the levels use:
 - **The shell** runs its code with the main module's own dictionary of variables (`$d`), which exists even
   if the program crashed. Skulpt's `retainGlobals` setting isn't used, since it mixes the variables of
   imported files into the program's.
+- **Open files:** a file's text is saved when it is closed or flushed, and `guard()` saves the rest (`save_all()` in
+  `_open`) however the code ends. Opening a file first saves what was written to that name, because Python closes a
+  file once nothing refers to it (Ex: when a function returns), and Skulpt can't tell when that is.
 - **Built-ins:** `open()`, `FileNotFoundError`, `OSError`, and `ModuleNotFoundError` are added to Skulpt's
   built-ins, so files that the program imports have them too, and there are no hidden lines in front.
 - **Errors** come with a traceback in Python's order, as data for the page to show, and a hint.

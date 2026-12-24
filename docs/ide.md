@@ -13,7 +13,8 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
 - **Files:** New makes a file, and Open (or dropping files on the page) copies files from the computer, asking
   before it replaces any. The ⋮ menu renames, deletes, or downloads a file, and the workspace menu downloads
   all of them as a zip. Text files such as `.csv` sit beside the code, and files that a program writes appear
-  in the list.
+  in the list. If a program doesn't close a file, what it wrote is saved when the program ends, crashes, or is
+  stopped.
 - **Run** (`F5` or `Ctrl+Enter`) clears the shell and the old variables, and then runs the current file. There
   is no time limit. **Stop** ends the program, and is enabled only while one is running.
 - **Shell:** works before any program has run, and afterward has the program's variables and functions, even if
@@ -57,6 +58,8 @@ Python runs with Skulpt, so some of the language is missing or different (see
 - `pytest` has only `approx`, `raises`, `fail`, and `mark.parametrize`. There are no fixtures.
 - Some decimals print differently: `0.1 + 0.2` shows `0.3`.
 - One huge operation, such as `"x" * 10**9`, can freeze the page. The files are saved before each run.
+- Opening a file again shows what was written to it, even if it hasn't been closed. In Python, the text may be
+  missing.
 - Files total at most about 2 MB, so they can't use up the space that the levels' progress needs.
 
 ## Design decisions
