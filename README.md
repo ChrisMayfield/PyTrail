@@ -53,7 +53,7 @@ Run these commands from the root of the repository:
 ```sh
 pip install -r requirements.txt
 python build.py                         # after editing levels/*.md, CHANGELOG.md, or the app
-pytest                                  # levels, contrast, and autograder tests
+pytest                                  # levels, IDE, contrast, and autograder tests
 ruff check .                            # style of the Python files
 node tests/check_browser.mjs            # solve every level through the real app in headless Chrome
 node tests/check_browser.mjs --sample   # the same, and remake grader/pytrail.json
@@ -88,12 +88,12 @@ publishing. See `.github/workflows/deploy.yml`.
 | `grader/` | The Gradescope autograder, the list of levels it scores, and a sample progress file. |
 | `tests/test_levels.py`, `tests/check_levels.js` | Every solution passes in real Python and in Skulpt, and an empty answer and each `### Wrong` answer fail; also tests `build.py` and `python.js`'s own rules. |
 | `tests/test_ide.py`, `tests/check_ide.js` | Whole programs print the same output, write the same files, and report errors in the same places as in real Python, and tests pass or fail as in real pytest; also tests the shell and Stop. |
-| `tests/check_ide.mjs` | Uses the IDE in headless Chrome the way a student would. |
-| `tests/chrome.mjs` | Starts headless Chrome for both browser checks, which can run at the same time. |
-| `tests/conftest.py` | Downloads Skulpt for the tests that use it. |
 | `tests/test_grader.py` | The autograder's scoring, on variations of the sample. |
 | `tests/test_contrast.py` | Color contrast in both themes. |
+| `tests/conftest.py` | Downloads Skulpt for the tests that use it. |
 | `tests/check_browser.mjs` | Checks that every level rejects a wrong answer and accepts its solution, through the app in headless Chrome, and then checks the app's other features one at a time (each prints a line saying what it checked). |
+| `tests/check_ide.mjs` | Uses the IDE in headless Chrome the way a student would. |
+| `tests/chrome.mjs` | Starts headless Chrome for both browser checks, which can run at the same time. |
 | `CHANGELOG.md` | What's new in each version, for students; `build.py` puts it in `levels.js` for the "What's new" page. |
 
 ## Documentation

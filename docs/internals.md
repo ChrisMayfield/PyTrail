@@ -9,25 +9,26 @@ How the app's code is organized, and how it runs Python.
   before `app.js` or `ide.js`.
 - `CHAPTERS` (from `levels.js`) is flattened into `LEVELS`, with `BY_ID` for lookups by id.
 - The light/dark choice, if the student made one, is `"light"` or `"dark"` in `localStorage` under
-  `pytrail-theme`; a tiny script in `index.html` applies it before the page is drawn. Reset
-  progress removes it too.
+  `pytrail-theme`; a tiny script in each page applies it before the page is drawn. Reset progress removes
+  it too.
 - Progress is one JSON object in `localStorage` under the key `pytrail`. It has `install` (a
   random id for the browser), `student`, `current` (the level last opened), `days` (dates with activity),
   `active_ms`, and `levels`: one record per level opened, with `first_seen`, `finished`, `result`
   (`"solved"`, `"shown"`, or null), `hint`, `shown`, `active_ms`, `tries`, `misses` (different wrong
   answers, for Show me), `pasted` (see Pastes below), the last 20 `attempts`, a `draft` of the answer on
   the level's screen with `draftType`, the type of level it was saved for (the progress file carries the
-  draft, so loading it restores the answers), and `load` if the record came from a loaded file. `loads` lists those files' sources, `emails` the history of the
-  email (`setStudent()` records each change), and `asked` whether the Progress dialog has asked for a name
-  and email (it does once, after `ASK_AFTER` finished levels). See [grading.md](grading.md#the-progress-file).
+  draft, so loading it restores the answers), and `load` if the record came from a loaded file. `loads` lists
+  those files' sources, `emails` the history of the email (`setStudent()` records each change), and `asked`
+  whether the Progress dialog has asked for a name and email (it does once, after `ASK_AFTER` finished
+  levels). See [grading.md](grading.md#the-progress-file).
 - **Active time** grows by a second whenever the tab is visible and focused and the student has typed,
   clicked, or scrolled in the last 60 seconds.
 - **Routes** are hashes: `#/start`, `#/toolbox`, `#/changelog` (What's new), and `#/level/<id>`.
 - Each type of level has a "workspace" function (`writeSpace`, `fillSpace`, `predictSpace`, `clickSpace`,
-  `chooseSpace`; a Predict level with a trace table uses `traceSpace`) that draws it and returns `check()`, `answer()` (the text recorded in an attempt), and
-  `reveal()` (for Show me), plus `state()`, `restore()`, and `blank` for the Clear button; each calls
-  `edited()` when the student changes the answer. `doCheck()` records attempts and results, and
-  `showFeedback()` shows them.
+  `chooseSpace`; a Predict level with a trace table uses `traceSpace`) that draws it and returns `check()`,
+  `answer()` (the text recorded in an attempt), and `reveal()` (for Show me), plus `state()`, `restore()`, and
+  `blank` for the Clear button; each calls `edited()` when the student changes the answer. `doCheck()` records
+  attempts and results, and `showFeedback()` shows them.
 - Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `ASK_AFTER`,
   `IDLE_MS`, `MAX_ATTEMPTS`, `MAX_ANSWER`, `WIDE_CHARS`, and `FORMAT`, the version of the saved progress
   (now 2; see `unaliasLoads()`). `migrate()` brings saved progress up to date when it is loaded: it fills
@@ -42,19 +43,19 @@ How the app's code is organized, and how it runs Python.
   the newest release in `CHANGELOG.md`, which `build.py` copies into `levels.js` along with the changelog
   as HTML (`CHANGELOG`) for the "What's new" page; it's for people. `FORMAT` (above) is the version of the
   saved progress, and changes only when `migrate()` needs a new step. And `build.py` gives the levels a
-  version, as `LEVELS_VERSION` in `levels.js` and `version` in `grader/levels.json`. It's a hash of the autograder's list of levels (each one's id, title, chapter,
-  week, type, starter code, and former ids), so it changes when what is scored changes, but not for a
-  change to a lesson, hint, solution, or check. It also adds a hash
-  of each file to its link in each page (`PAGES` in `build.py`) (`app.js?v=...`), so that browsers load the new version after a
-  change instead of a cached one; run `python build.py` after changing a script or
-  stylesheet (`pytest` checks).
+  version, as `LEVELS_VERSION` in `levels.js` and `version` in `grader/levels.json`. It's a hash of the
+  autograder's list of levels (each one's id, title, chapter, week, type, starter code, and former ids), so it
+  changes when what is scored changes, but not for a change to a lesson, hint, solution, or check.
+- **Cached files:** `build.py` also adds a hash of each script and stylesheet to its link in each page (Ex:
+  `app.js?v=...`), so that browsers load the new version after a change. Run it after changing one (`pytest`
+  checks).
 - **CodeMirror on phones** uses its default input for phones, which edits a `contenteditable` element
   instead of a hidden textarea. On Android, Chrome's "Select all" (from the long-press menu) shows the code
   highlighted but doesn't change the page's selection, so CodeMirror never sees it: Backspace deletes one
   character, and typing adds to the end. Nothing in the page can see that selection, so the Clear button is
   the way around it. CodeMirror's textarea input does handle "Select all", but on a phone it weakens the
   keyboard's suggestions and loses long-press selection of a word, so the app keeps the default.
-- External libraries, pinned: CodeMirror 5.65.16 from cdnjs (in `index.html`), and Skulpt 1.2.0 from
+- External libraries, pinned: CodeMirror 5.65.16 from cdnjs (in both pages), and Skulpt 1.2.0 from
   jsDelivr (loaded by `python.js` on first use).
 
 ## Python in the browser
@@ -63,7 +64,7 @@ How the app's code is organized, and how it runs Python.
 `open()` and `FileNotFoundError` (line numbers in error messages are adjusted to match the student's
 code), and the app adds these modules to Skulpt's library:
 
-- `_check`: `expect` and `printed`, for checks.
+- `_check`: `expect`, `expect_output`, and `printed`, for checks.
 - `_open`: in-memory files. Skulpt can't write files, and in a browser its own `open()` reads from the
   web page, so all reading and writing (modes `r`, `w`, and `a`) goes through the app.
 - `sys`: Skulpt's own, plus the `exit()` it lacks.
@@ -80,12 +81,12 @@ statement that returns `True` or `False` where the condition itself could be ret
 [levels.md](levels.md)). A program may call `exit()`, but not where a check's asserts run after it, since they
 would be skipped.
 
-Skulpt's other gaps, which levels avoid:
+Levels avoid Skulpt's other gaps. [ide.md](ide.md#what-it-cant-do) lists the ones that students may notice, and
+these also matter when writing levels:
 
-- No `nonlocal`, `help()`, `eval()`, `OSError`, `csv.DictReader`, or `f"{x=}"`.
-- Some floats print differently from CPython: `0.1 + 0.2` shows `0.3`, and `round(2.675, 2)` gives
-  `2.68`. Predict answers come from real Python, so they're right, but Write checks shouldn't depend on
-  such values.
+- There is no `OSError` (except in the IDE), `csv.DictReader`, or `f"{x=}"`.
+- Some floats print differently. Predict answers come from real Python, so they're right, but Write checks
+  shouldn't depend on such values.
 - Its syntax error messages are vague ("bad input"), so the app reports `SyntaxError on line N` with its
   own hint instead.
 
@@ -105,9 +106,9 @@ Code runs with a 3-second time limit and stops after 500 lines of output, so inf
 
 ## Whole programs
 
-`session.js` runs whole programs for the IDE. `createSession()` returns `run(name)`, `test(name)`,
-`shell(code)`, `stop()`, and `globals()`. It has no page code, so `test_ide.py` can run it in Node and compare
-it with real Python. It differs from `Py.run()`, which the levels use:
+`session.js` runs whole programs for the IDE. `createSession()` returns `run(name)`, `test(name, onTest)`,
+`shell(code)`, `stop()`, `reset()`, `globals()`, and `isRunning()`. It has no page code, so `test_ide.py` can run it
+in Node and compare it with real Python. It differs from `Py.run()`, which the levels use:
 
 - **No time limit.** `drive()` waits whenever Skulpt pauses the program (for `input()`, `sleep()`, or every
   100 ms), and Stop abandons the program there. Skulpt can't pause code that it calls itself, such as
@@ -115,9 +116,9 @@ it with real Python. It differs from `Py.run()`, which the levels use:
 - **The shell** runs its code with the main module's own dictionary of variables (`$d`), which exists even
   if the program crashed. Skulpt's `retainGlobals` setting isn't used, since it mixes the variables of
   imported files into the program's.
-- **Open files:** a file's text is saved when it is closed or flushed, and `guard()` saves the rest (`save_all()` in
-  `_open`) however the code ends. Opening a file first saves what was written to that name, because Python closes a
-  file once nothing refers to it (Ex: when a function returns), and Skulpt can't tell when that is.
+- **Open files:** a file's text is saved when it is closed or flushed, and `guard()` saves the rest (`save_all()`
+  in `_open`) however the code ends. Opening a file first saves what was written to that name, because Python
+  closes a file once nothing refers to it (Ex: when a function returns), and Skulpt can't tell when that is.
 - **Built-ins:** `open()`, `FileNotFoundError`, `OSError`, and `ModuleNotFoundError` are added to Skulpt's
   built-ins, so files that the program imports have them too, and there are no hidden lines in front.
 - **Errors** come with a traceback in Python's order, as data for the page to show, and a hint.
@@ -138,11 +139,10 @@ See [ide.md](ide.md) for how it works for students.
 `ide.html` is a page of its own, which doesn't load the levels or read their progress. `ide.js` has:
 
 - **Saved files**, in `localStorage`. `pytrail-ide` has the `format` (`FORMAT`), the list of workspaces
-  (`spaces`, each with an `id` and a `name`), the `current` one, and the sizes of any `panes`
-  that were changed (`resetLayout()` forgets them).
-  `pytrail-ide:<id>` has one workspace: its `files` (each name and its text), open `tabs`, the `active` file,
-  `cursors`, and shell `history`. It's saved half a second after a change, before each run, and when the page
-  is hidden or closed. Nothing is saved past `MAX_SAVED` characters, since the levels' progress shares the
+  (`spaces`, each with an `id` and a `name`), the `current` one, and the sizes of any `panes` that were
+  changed. `pytrail-ide:<id>` has one workspace: its `files` (each name and its text), open `tabs`, the `active`
+  file, `cursors`, and shell `history`. It's saved half a second after a change, before each run, and when the
+  page is hidden or closed. Nothing is saved past `MAX_SAVED` characters, since the levels' progress shares the
   browser's limit of about 5 MB. `save()` returns whether it worked, so that closing the page or switching
   workspaces can ask first if work would be lost.
 - **Two browser tabs:** when one saves, a `storage` event updates the other, so neither overwrites the
@@ -157,6 +157,3 @@ See [ide.md](ide.md) for how it works for students.
 - **The shell:** output is collected and drawn every `DRAW_MS`, and only the last `MAX_LINES` lines are kept (and
   the first `MAX_WIDTH` characters of each), so a program that prints forever doesn't slow the page down. `needsMore()` decides whether Enter runs a
   command or starts a new line.
-- **Stop and Reset:** Stop ends the code that is running and keeps its variables, so it's enabled only while
-  something runs. Reset (`resetShell()`) also clears the shell and the variables. There is no button to clear
-  only the text, since an empty shell with old variables would be confusing.

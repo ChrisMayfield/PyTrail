@@ -79,11 +79,11 @@ wouldn't fix.
 
 `### Wrong` (as many as needed) holds a likely mistake that the level's checks must catch, as code (a Fill
 level's is completed code, like its `Solution`, and the level must have a `Check` or `Output`). The app
-never uses it; `test_levels.py` checks that each one fails, in real Python and in Skulpt, so a check that would catch the mistake can't
-be removed by accident. Use it where one check, or the data in one, is what catches the mistake (Ex:
-`t <= 0` for `t < 0` is caught only by a list with a `0` in it). Leave out a mistake that every check
-catches (such as one that raises an error on any input), and what `require`, `forbid`, or the rule about
-returning `True` or `False` already reject. Every level also gets a generic wrong answer in
+never uses it; `test_levels.py` checks that each one fails, in real Python and in Skulpt, so a check that
+would catch the mistake can't be removed by accident. Use it where one check, or the data in one, is what
+catches the mistake (Ex: `t <= 0` for `t < 0` is caught only by a list with a `0` in it). Leave out a mistake
+that every check catches (such as one that raises an error on any input), and what `require`, `forbid`, or the
+rule about returning `True` or `False` already reject. Every level also gets a generic wrong answer in
 `check_browser.mjs`.
 
 `### Files` lists files for the level, each as a `` `name`: `` line followed by a code block; they are

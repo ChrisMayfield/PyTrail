@@ -15,12 +15,13 @@ How the app works for students, and the decisions behind it.
   button has a small dot until both are filled in. An email address works for anyone; JMU students are
   asked for their @dukes.jmu.edu address, which the autograder compares with their Gradescope account.
   Both are saved when a field is left or the dialog is closed (the email only once it looks valid or is
-  emptied), so the email's history has no half-typed addresses, and a green "✓ Saved" confirms it. Changing an email that already has finished levels
-  shows a warning: the instructor will see the change, and only progress files saved with the new email
-  can be loaded in this browser. Emptying the field removes the email (for anyone who doesn't want it
-  saved), with a warning that the progress file can't be downloaded without one, and that Reset progress
-  erases the emails the browser remembers. If a file is refused because its email is different, the message says to
-  change the email first if the file's email is the right one. Downloading the progress file requires both.
+  emptied), so the email's history has no half-typed addresses, and a green "✓ Saved" confirms it. Changing
+  an email that already has finished levels shows a warning: the instructor will see the change, and only
+  progress files saved with the new email can be loaded in this browser. Emptying the field removes the email
+  (for anyone who doesn't want it saved), with a warning that the progress file can't be downloaded without
+  one, and that Reset progress erases the emails the browser remembers. If a file is refused because its email
+  is different, the message says to change the email first if the file's email is the right one. Downloading
+  the progress file requires both.
 - **Levels:** the lesson and its vocabulary are on the left; the task is on the right. There are five
   types of levels:
 
@@ -34,7 +35,8 @@ How the app works for students, and the decisions behind it.
 
   Each level shows its difficulty on the right of its title ("Difficulty: ◆"), with the symbols of ski
   trails (🟢 Beginner, 🟦 Intermediate, ◆ Advanced, ◆◆ Expert), which the start page explains; the name is
-  the symbol's tooltip, and the Levels panel shows it in each level's tooltip. See [levels.md](levels.md#difficulty) for how levels are rated.
+  the symbol's tooltip, and the Levels panel shows it in each level's tooltip. See
+  [levels.md](levels.md#difficulty) for how levels are rated.
 
 - **Focus:** a new level puts the cursor in its answer box, so the student can start typing, unless the
   box is below the screen (on a phone, where the lesson comes first); focusing it there would scroll past
@@ -64,9 +66,10 @@ How the app works for students, and the decisions behind it.
   all open or close every chapter. Finished levels are marked in gold with a ✓. The examples are in two
   columns at most (one on a phone), so that long lines have room. Printing opens every chapter, with the
   code in a smaller font, and an example with a line longer than `WIDE_TOOL` (40 characters) spans both
-  columns, so that no line wraps on letter or A4 paper. Each term in a drawer's glossary links to the level that defines it. A drawer whose levels have
-  saved answers ends with **Clear my answers…**, which asks first, and then erases those answers (so the
-  chapter can be worked through again) but keeps the levels' records and credit.
+  columns, so that no line wraps on letter or A4 paper. Each term in a drawer's glossary links to the level
+  that defines it. A drawer whose levels have saved answers ends with **Clear my answers…**, which asks first,
+  and then erases those answers (so the chapter can be worked through again) but keeps the levels' records and
+  credit.
 - **Progress** shows the student's totals and active time, downloads the progress file, and loads a
   progress file on another computer, merging it with what is there (for each level, whichever record is
   further along is kept). The result shows in green above the totals, which update right away, and each
@@ -75,8 +78,8 @@ How the app works for students, and the decisions behind it.
   email, and a checksum that matches). Levels taken from a loaded file stay marked with their source, and
   the app keeps a history of the email, so the autograder can point out work that came from someone else
   even if the email was changed (see [grading.md](grading.md)). **Reset progress** erases everything the
-  levels have saved in the browser (but not the IDE's files), after a confirmation that suggests downloading the progress file first and
-  asks the student to type `erase`, so that a stray click or tap can't erase it.
+  levels have saved in the browser (but not the IDE's files), after a confirmation that suggests downloading
+  the progress file first and asks the student to type `erase`, so that a stray click or tap can't erase it.
 - **Search:** the Levels panel has a search box, which has the focus when the panel opens (except on touch
   screens, where it would open the keyboard). It looks through each level's title, vocabulary, chapter,
   toolbox example, task, vocabulary meanings, and lesson, and ranks a match in a title
