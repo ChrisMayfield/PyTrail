@@ -1,7 +1,7 @@
 # PyTrail: plan for the IDE
 
-**Status:** done, on the `pytrail-ide` branch, with each commit reviewed before it was made. These changes were
-made along the way:
+**Status:** done, on the `pytrail-ide` branch, with each commit reviewed before it was made, and released as
+1.6.0. These changes were made along the way:
 
 - Bugs that also affected the levels were fixed: in Skulpt, functions that paused lost their return value, and
   a comprehension could change another variable of the same name; in PyTrail's `open()`, a closed file could

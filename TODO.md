@@ -10,7 +10,7 @@ fixed. PyTrail then moved from the course's repository to its own (see the [READ
 The [IDE](docs/ide.md) is new in 1.6 (see [plan5.md](plans/plan5.md)).
 
 Next is 1.7, which makes the interpreter work more like Python (see [plan6.md](plans/plan6.md)). One part of that
-plan, saving the files that a program leaves open, goes in 1.6.
+plan, saving the files that a program leaves open, is already in 1.6.
 
 Nothing else is planned. The sections below are ideas for a future revision.
 

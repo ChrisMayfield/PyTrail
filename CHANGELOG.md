@@ -5,16 +5,23 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-24
+
 ### Added
 
-- The **PyTrail IDE**, a page for writing and running your own programs, with nothing to install. It has files, a
-  shell, a list of your program's variables and functions, and a button that runs your tests. Open it with
-  the IDE button at the top.
-- `sys.exit()`, and annotations such as `counts: dict[str, int] = {}`, now work.
+- The [PyTrail IDE](https://pytrail.org/ide), a place to write longer programs, for a class or just for fun.
+  There's nothing to install, and your programs are saved in your browser. To open it, click **IDE** at the top
+  of the page.
+    - **Run** your program, and then keep using its variables and functions in the shell.
+    - **Test** your functions, and see which tests pass and why the others fail.
+    - The **Globals** pane shows the variables and functions that your program created.
+    - Keep each week or assignment in its own workspace, and download your files to submit them.
+- `sys.exit()`, and variables with type hints that have brackets, such as `counts: dict[str, int] = {}`, now work
+  in the levels.
 
 ### Fixed
 
-- Functions that take longer than a tenth of a second to run no longer lose their return value.
+- A function that takes longer than a tenth of a second no longer loses its return value.
 - A comprehension, such as `[i for i in nums]`, no longer changes another variable that has the same name.
 - Using a file after closing it is an error, as in Python.
 
