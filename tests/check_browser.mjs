@@ -4,10 +4,9 @@
  *
  * Usage: node tests/check_browser.mjs [--sample]
  *
- * Needs Node 22 or later (for the built-in fetch and WebSocket), Python 3 (to serve app/), and
- * Google Chrome or Chromium. With --sample, it also exports a progress file and saves it as
- * grader/pytrail.json, the sample the autograder tests use. Headless Chrome never has focus,
- * so the app's clock doesn't run; the sample gets made-up active times before it is exported.
+ * See chrome.mjs for what it needs. With --sample, it also exports a progress file and saves it as
+ * grader/pytrail.json, the sample the autograder tests use. Headless Chrome never has focus, so the
+ * app's clock doesn't run; the sample gets made-up active times before it is exported.
  */
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";

@@ -5,7 +5,7 @@ Skulpt in Node (as the app runs them) when Node is installed. The helpers below
 mirror python.js, so that a level is checked the same way in both. The file also
 tests build.py (links, trace tables, difficulty, the changelog, released ids, and
 the links in the app's pages) and python.js (the rule against returning True or False from
-an if, csv.reader, and the fix for functions that Skulpt pauses).
+an if, csv.reader, exit(), and the fix for functions that Skulpt pauses).
 """
 
 import contextlib
@@ -248,6 +248,17 @@ def test_trace_tables():
         build.trace_loop("n = 0\nwhile n < 20:\n    n += 1", ["n"], "a test")
 
 
+def run_skulpt(skulpt, call, data):
+    # The result of a call to one of python.js's functions (Py), which can use the data
+    script = ("global.window = global; require(process.argv[1] + '/skulpt.min.js');"
+              "require(process.argv[1] + '/skulpt-stdlib.js'); const Py = require('./python.js');"
+              "const data = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
+              f"{call}.then(r => process.stdout.write(JSON.stringify(r)));")
+    result = subprocess.run(["node", "-e", script, skulpt], input=json.dumps(data),
+                            capture_output=True, text=True, check=True, cwd=APP)
+    return json.loads(result.stdout)
+
+
 CSV_PROGRAM = """import csv
 with open("t.csv") as file:
     rows = csv.reader(file)
@@ -262,19 +273,13 @@ CSV_FILE = 'name,city,note\nAda,"London, UK","said ""hi"""\n\nBo,Paris,\n'
 
 def test_csv_module_matches_python(skulpt):
     # The app's csv.reader (in python.js) prints the same rows as Python's
-    script = ("global.window = global; require(process.argv[1] + '/skulpt.min.js');"
-              "require(process.argv[1] + '/skulpt-stdlib.js'); const Py = require('./python.js');"
-              "const [code, text] = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
-              "Py.run(code, [], {'t.csv': text}).then(r => process.stdout.write(r.error ? "
-              "JSON.stringify(r.error) : r.output));")
-    in_skulpt = subprocess.run(["node", "-e", script, skulpt], input=json.dumps([CSV_PROGRAM, CSV_FILE]),
-                               capture_output=True, text=True, check=True, cwd=APP).stdout
+    in_skulpt = run_skulpt(skulpt, "Py.run(data[0], [], {'t.csv': data[1]})", [CSV_PROGRAM, CSV_FILE])
     with tempfile.TemporaryDirectory() as scratch:
         with open(os.path.join(scratch, "t.csv"), "w", encoding="utf-8", newline="") as file:
             file.write(CSV_FILE)
         python = subprocess.run([sys.executable, "-c", CSV_PROGRAM], capture_output=True, text=True,
                                 check=True, cwd=scratch).stdout
-    assert in_skulpt == python
+    assert in_skulpt == {"output": python, "error": None}
 
 
 # Each call runs long enough for Skulpt to pause it more than once (every 100 ms)
@@ -299,14 +304,20 @@ print(slow.x, [wait(5)])
 
 
 def test_slow_functions_keep_their_results(skulpt):
-    # Skulpt loses the result of a function it paused, unless python.js fixes it (see fixPauses)
-    script = ("global.window = global; require(process.argv[1] + '/skulpt.min.js');"
-              "require(process.argv[1] + '/skulpt-stdlib.js'); const Py = require('./python.js');"
-              "Py.run(require('fs').readFileSync(0, 'utf8')).then(r => process.stdout.write(r.error ? "
-              "JSON.stringify(r.error) : r.output));")
-    result = subprocess.run(["node", "-e", script, skulpt], input=SLOW_PROGRAM,
-                            capture_output=True, text=True, check=True, cwd=APP)
-    assert result.stdout == "2 7\nmade\n1 [5]\n"
+    # Skulpt loses the result of a function it paused, unless python.js fixes it (see fixCompiled)
+    assert run_skulpt(skulpt, "Py.run(data)", SLOW_PROGRAM) == {"output": "2 7\nmade\n1 [5]\n", "error": None}
+
+
+@pytest.mark.parametrize("level, code, ok", [
+    ({"output": "a\n"}, "import sys\nprint('a')\nsys.exit()\nprint('b')", True),
+    ({"output": "a\n"}, "print('b')\nexit()", False),
+    # Exiting before the asserts isn't a way to pass them
+    ({"checks": ["expect('x', x, 2)"]}, "x = 1\nexit()", False),
+])
+def test_exit_in_a_level(level, code, ok, skulpt):
+    result = run_skulpt(skulpt, "Py.check(...data)", [level, code])
+    assert result["ok"] is ok, result
+    assert result["output"] == code.split("'")[1] + "\n" if "output" in level else "`exit()`" in result["message"]
 
 
 def test_released_levels_still_exist():

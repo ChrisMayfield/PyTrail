@@ -5,7 +5,8 @@ How the app's code is organized, and how it runs Python.
 ## Inside the app
 
 - `common.js` has what the app's pages share: `$`, `esc`, and `inline`, `makeEditor()` (CodeMirror with PyTrail's
-  settings), `download()`, Indy's picture, and the light/dark button. It loads before `app.js`.
+  settings), `download()`, `closeFromBackdrop()` for dialogs, Indy's picture, and the light/dark button. It loads
+  before `app.js` or `ide.js`.
 - `CHAPTERS` (from `levels.js`) is flattened into `LEVELS`, with `BY_ID` for lookups by id.
 - The light/dark choice, if the student made one, is `"light"` or `"dark"` in `localStorage` under
   `pytrail-theme`; a tiny script in `index.html` applies it before the page is drawn. Reset
@@ -76,7 +77,8 @@ code), and the app adds these modules to Skulpt's library:
 
 Before running the code, `check()` applies the level's `require` and `forbid`, and `boolIf()` rejects an if
 statement that returns `True` or `False` where the condition itself could be returned (see
-[levels.md](levels.md)).
+[levels.md](levels.md)). A program may call `exit()`, but not where a check's asserts run after it, since they
+would be skipped.
 
 Skulpt's other gaps, which levels avoid:
 
@@ -91,10 +93,11 @@ A variable annotation with a subscript, such as `counts: dict[str, int] = {}`, f
 `allowSubscripts()` in `python.js` makes `dict[str, int]` mean the same as `dict` (and so on for `list`,
 `set`, and `tuple`).
 
-`python.js` also fixes two bugs in Skulpt:
+`python.js` also fixes three bugs in Skulpt:
 
-- `fixPauses()`: Skulpt pauses a running program every 100 ms so the page can respond, and a function that
-  was paused could lose its return value, with no error.
+- `fixCompiled()`: Skulpt pauses a running program every 100 ms so the page can respond, and a function that
+  was paused could lose its return value, with no error. Also, an error that passed through a `with` or `try`
+  statement was listed twice in the traceback.
 - `scopeComprehensions()`: a list, set, or dict comprehension changed any variable outside it that had the
   same name. Its variables are now renamed after the program is parsed.
 
@@ -140,7 +143,8 @@ See [ide.md](ide.md) for how it works for students.
   `pytrail-ide:<id>` has one workspace: its `files` (each name and its text), open `tabs`, the `active` file,
   `cursors`, and shell `history`. It's saved half a second after a change, before each run, and when the page
   is hidden or closed. Nothing is saved past `MAX_SAVED` characters, since the levels' progress shares the
-  browser's limit of about 5 MB.
+  browser's limit of about 5 MB. `save()` returns whether it worked, so that closing the page or switching
+  workspaces can ask first if work would be lost.
 - **Two browser tabs:** when one saves, a `storage` event updates the other, so neither overwrites the
   other's work with an old copy. Each keeps its own current workspace and open files, and moves to another
   workspace if its own is deleted.
@@ -150,8 +154,8 @@ See [ide.md](ide.md) for how it works for students.
 - **Moving files:** Open and drag and drop accept only text (`openFromComputer()`), and change names to ones
   that could be typed in the IDE. `makeZip()` writes a zip without compression, so it needs no library.
 - **The editor:** one CodeMirror with a document (`docs`) for each open file, which keeps its own undo history.
-- **The shell:** output is collected and drawn every `DRAW_MS`, and only the last `MAX_LINES` lines are kept,
-  so a program that prints forever doesn't slow the page down. `needsMore()` decides whether Enter runs a
+- **The shell:** output is collected and drawn every `DRAW_MS`, and only the last `MAX_LINES` lines are kept (and
+  the first `MAX_WIDTH` characters of each), so a program that prints forever doesn't slow the page down. `needsMore()` decides whether Enter runs a
   command or starts a new line.
 - **Stop and Reset:** Stop ends the code that is running and keeps its variables, so it's enabled only while
   something runs. Reset (`resetShell()`) also clears the shell and the variables. There is no button to clear

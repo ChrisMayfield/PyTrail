@@ -161,6 +161,8 @@ class approx:
                 return False
             pairs = zip(actual, self.expected)
             return all([a == approx(e, self.rel, self.abs) for a, e in pairs])
+        if not isinstance(actual, (int, float)) or not isinstance(self.expected, (int, float)):
+            return actual == self.expected
         size = self.expected if self.expected >= 0 else -self.expected
         diff = actual - self.expected
         return (diff if diff >= 0 else -diff) <= max(self.rel * size, self.abs)
@@ -432,15 +434,18 @@ class _WriteFile(_File):
 
 
 def open(name, mode="r", encoding=None, newline=None):
+    path = str(name)
+    while path.startswith("./"):
+        path = path[2:]
     # Python closes a file once nothing refers to it, such as when a function ends. Skulpt can't tell when that is
-    save_all(name)
+    save_all(path)
     if mode in ("w", "a", "wt", "at"):
-        return _WriteFile(name, mode[0])
+        return _WriteFile(path, mode[0])
     if mode not in ("r", "rt"):
         raise ValueError("this app can open files only with mode 'r', 'w', or 'a'")
-    if not _io.exists(name):
+    if not _io.exists(path):
         raise FileNotFoundError("[Errno 2] No such file or directory: " + repr(name))
-    return _ReadFile(name)
+    return _ReadFile(path)
 `;
 
   // Skulpt's sys module has no exit()
@@ -457,16 +462,23 @@ var $builtinmodule = function (name) {
   let ready = null;
 
   /**
-   * Fix a bug in how Skulpt pauses a program, which it does every yieldLimit ms so the page can respond.
-   * When a paused function continues and then takes longer than that to return, the code that called it
-   * pauses again before using the result, and loses it. So the compiled code restarts the clock once the
-   * function comes back.
+   * Fix two bugs in the JavaScript that Skulpt compiles a program to.
+   *
+   * Skulpt pauses a program every yieldLimit ms so the page can respond. When a paused function continues and
+   * then takes longer than that to return, the code that called it pauses again before using the result, and
+   * loses it. So the compiled code restarts the clock once the function comes back.
+   *
+   * An error that passes through a with or try statement is thrown again at the end of it, which adds the same
+   * call to the traceback again. So the compiled code marks an error that it throws again, and doesn't add it.
    */
-  function fixPauses() {
+  function fixCompiled() {
     const compile = Sk.compile;
     Sk.compile = function (...args) {
       const compiled = compile.apply(this, args);
-      compiled.code = compiled.code.replaceAll("$ret=susp.child.resume();", "$ret=susp.child.resume();Sk.lastYield=Date.now();");
+      compiled.code = compiled.code
+        .replaceAll("$ret=susp.child.resume();", "$ret=susp.child.resume();Sk.lastYield=Date.now();")
+        .replace(/throw (\$err|\$finally_reraise\d+);/g, "{$1.$again=true;throw $1;}")
+        .replaceAll("err.traceback.push(", "if(err.$again)err.$again=false;else err.traceback.push(");
       return compiled;
     };
   }
@@ -547,7 +559,7 @@ var $builtinmodule = function (name) {
       lib["src/lib/csv.py"] = CSV_PY;         // just csv.reader, replacing Skulpt's stub
       lib["src/builtin/sys.js"] = sysWithExit(lib["src/builtin/sys.js"]);
       Sk.pytrail = { files: {}, output: "" };
-      fixPauses();
+      fixCompiled();
       scopeComprehensions();
       allowSubscripts();
     });
@@ -584,9 +596,16 @@ var $builtinmodule = function (name) {
     });
   }
 
+  /** What Python prints for an error from exit() (Ex: "bye\n" for exit("bye")), or null for any other error. */
+  function exitText(e) {
+    if (e.tp$name !== "SystemExit") return null;
+    const why = e.args && e.args.v[0];
+    return why instanceof Sk.builtin.str && why.v ? why.v + "\n" : "";
+  }
+
   /**
-   * Run a program. Returns {output, error}, where error is null or
-   * {name, message, line} with line counted in the program that ran.
+   * Run a program. Returns {output, error, exited}, where error is null or {name, message, line} with line
+   * counted in the program that ran, and exited is true if the program called exit().
    */
   async function run(code, inputs = [], files = {}) {
     await load();
@@ -602,6 +621,8 @@ var $builtinmodule = function (name) {
       if (Sk.pytrail.tooMuch) {
         return { output, error: { name: "TooMuchOutput", message: `printed more than ${MAX_LINES} lines`, line: null } };
       }
+      const text = exitText(e);
+      if (text !== null) return { output: output + text, error: null, exited: true };
       const name = e.tp$name || "Error";
       let message = "";
       try { message = e.args ? Sk.ffi.remapToJs(e.args).join(", ") : String(e); } catch (x) { message = String(e); }
@@ -801,11 +822,14 @@ var $builtinmodule = function (name) {
         const why = explain(result.error, start, length);
         return { ok: false, output: first.output, message: why.text, line: why.line, error: result.error.name };
       }
+      if (result.exited) {   // which skipped the asserts
+        return { ok: false, output: first.output, message: "Your code called `exit()`, so it couldn't be checked. Solve this one without it.", error: "Check" };
+      }
     }
     return { ok: true, output: first.output };
   }
 
-  const Py = { load, run, check, sameOutput, outputMessage, boolIf, SYNTAX_HINT, nameHint };
+  const Py = { load, run, check, sameOutput, outputMessage, boolIf, SYNTAX_HINT, nameHint, exitText };
   root.Py = Py;
   if (typeof module !== "undefined" && module.exports) module.exports = Py;
 })(typeof window !== "undefined" ? window : globalThis);

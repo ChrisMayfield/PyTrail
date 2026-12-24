@@ -69,9 +69,10 @@ function changed() {
   saveTimer = setTimeout(save, SAVE_MS);
 }
 
+/** Save now, if anything has changed. Returns false if it couldn't be saved. */
 function save() {
   clearTimeout(saveTimer);
-  if (!unsaved) return;
+  if (!unsaved) return true;
   keepCursor();
   const text = JSON.stringify(space);
   try {
@@ -79,17 +80,20 @@ function save() {
     for (const { id } of index.spaces) if (id !== index.current) size += (localStorage.getItem(keyOf(id)) || "").length;
     if (size > MAX_SAVED) {
       showStatus("Not saved: your files are too big. Delete some to make room.", true);
-      return;
+      return false;
     }
     localStorage.setItem(spaceKey(), text);
     localStorage.setItem(STORE, JSON.stringify(index));
     unsaved = false;
     showStatus("Saved");
+    return true;
   } catch (e) {
     showStatus("Not saved: the browser's storage is full or turned off.", true);
+    return false;
   }
 }
 
+addEventListener("beforeunload", e => { if (!save()) e.preventDefault(); });   // the browser asks before leaving
 addEventListener("pagehide", save);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
 
@@ -270,7 +274,7 @@ tabRow.addEventListener("keydown", e => {
 /* ---------- making, renaming, and deleting files ---------- */
 
 const dialog = $("#dialog");
-dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+closeFromBackdrop(dialog);
 
 /**
  * Ask for a name, or just for confirmation if there's no label. Resolves to the name (or true), or to null if
@@ -368,7 +372,9 @@ async function openFromComputer(list) {
   const opened = {}, refused = [];
   for (const file of list) {
     // A name with spaces or accents changes to one that could be typed, and imported
-    const name = file.name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w.-]/g, "_").replace(/^[.-]+/, "");
+    const fixed = file.name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w.-]/g, "_").replace(/^[.-]+/, "");
+    let name = fixed;
+    for (let n = 2; name in opened; n++) name = fixed.replace(/(\.[^.]*)?$/, `_${n}$1`);   // Ex: a b.txt and a_b.txt
     let text = null;
     try { if (file.size <= MAX_OPEN) text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer()); } catch (e) { /* a folder, or not text */ }
     if (!name || text === null || text.includes("\0")) refused.push(file.name);
@@ -456,12 +462,20 @@ const downloadAll = () => download(`${spaceName().replace(/[\\/:*?"<>|]/g, "-")}
 
 /* ---------- workspaces ---------- */
 
-/** Show another workspace. With keep false, unsaved changes to this one are dropped, since it was deleted. */
+/**
+ * Show another workspace. With keep false, unsaved changes to this one are dropped, since it was deleted.
+ * Otherwise, if they can't be saved, this asks first, and returns false if the student stays.
+ */
 async function switchTo(id, keep = true) {
   turns++;   // cancels a run that is waiting for another program to stop
   session.stop();
   await last;
-  if (keep) save();
+  if (keep && !save() && !await ask({
+    title: "Changes not saved",
+    text: `Your latest changes to \`${spaceName()}\` couldn't be saved, so switching now would lose them. To keep them, cancel, and then download your files or delete the ones you don't need.`,
+    button: "Switch anyway",
+    danger: true,
+  })) return false;
   clearTimeout(saveTimer);
   unsaved = false;
   session.reset();
@@ -475,6 +489,7 @@ async function switchTo(id, keep = true) {
   shellInput.setValue("");
   openFile(space.active in files ? space.active : space.tabs[0] || null);
   save();
+  return true;
 }
 
 function checkSpace(typed, old = null) {
@@ -486,7 +501,9 @@ function checkSpace(typed, old = null) {
 
 async function newWorkspace() {
   const name = await ask({ title: "New workspace", text: "A workspace has its own set of files, such as for one week, assignment, or quiz.", label: "Name (Ex: Week 5)", button: "Create", check: checkSpace });
-  if (name !== null) await switchTo(addSpace(index.spaces, name.trim()));
+  if (name === null) return;
+  const id = addSpace(index.spaces, name.trim());
+  if (!await switchTo(id)) index.spaces = index.spaces.filter(s => s.id !== id);
 }
 
 async function renameWorkspace() {
@@ -618,9 +635,9 @@ function draw() {
   if (waiting) {
     const lines = (tail.dataset.text || "").concat(waiting).split("\n");
     waiting = "";
-    const last = lines.pop();
-    tail.dataset.text = last;
-    tail.textContent = clip(last);
+    const unfinished = lines.pop().slice(0, MAX_WIDTH + 1);   // no more than clip() needs, or it could fill the memory
+    tail.dataset.text = unfinished;
+    tail.textContent = clip(unfinished);
     const box = document.createDocumentFragment();
     for (const line of lines.slice(-MAX_LINES)) {
       const div = document.createElement("div");
@@ -750,19 +767,23 @@ async function execute(command, start, clear = false, finish = () => {}) {
   command.split("\n").forEach((line, i) => addLine((i ? "... " : ">>> ") + line, "command"));
   editor.clearError();
   showRunning(true);
-  const result = await start();
-  const typing = !stdin.hidden || document.activeElement === document.body;   // where the focus is about to be lost
-  stdin.hidden = true;
-  answer = null;
-  endLine();
-  if (result.status === "stopped") addLine("Stopped.", "note");
-  if (result.error) showError(result.error);
-  else if (result.status === "ok") finish(result);
-  drawGlobals();
-  showRunning(false);
-  if (typing) shellInput.focus();
-  atEnd();
-  done();
+  let typing = false;
+  try {
+    const result = await start();
+    typing = !stdin.hidden || document.activeElement === document.body;   // where the focus is about to be lost
+    stdin.hidden = true;
+    answer = null;
+    endLine();
+    if (result.status === "stopped") addLine("Stopped.", "note");
+    if (result.error) showError(result.error);
+    else if (result.status === "ok") finish(result);
+    drawGlobals();
+  } finally {   // even if something above fails, or nothing else could run
+    showRunning(false);
+    if (typing) shellInput.focus();
+    atEnd();
+    done();
+  }
 }
 
 /** Start over with an empty shell and no variables, stopping the program if it's running. */
@@ -978,7 +999,6 @@ function resetLayout() {
 const filesPane = $(".files-pane"), shellPane = $(".shell-pane");
 makeSplitter($("#files-splitter"), "files", { at: e => e.clientX, size: () => filesPane.offsetWidth }, { ArrowLeft: -20, ArrowRight: 20 });
 makeSplitter($("#shell-splitter"), "shell", { at: e => innerHeight - e.clientY, size: () => shellPane.offsetHeight }, { ArrowUp: 20, ArrowDown: -20 });
-
 makeSplitter($("#globals-splitter"), "globals", { at: e => innerWidth - e.clientX, size: () => $(".globals-pane").offsetWidth }, { ArrowLeft: 20, ArrowRight: -20 });
 
 /** On a small screen, show the files or the globals over the editor, or neither (null). */

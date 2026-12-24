@@ -90,7 +90,7 @@ lines don't mix.
 
 | Commit | Items | What it entails |
 | --- | --- | --- |
-| **Split `python.js`** | | No change in behavior. `app/fixes.js` gets what corrects Skulpt (`fixPauses()`, `scopeComprehensions()`, `allowSubscripts()`), and `app/modules.js` gets the modules added to it. `python.js` keeps running and checking programs. |
+| **Split `python.js`** | | No change in behavior. `app/fixes.js` gets what corrects Skulpt (`fixCompiled()`, `scopeComprehensions()`, `allowSubscripts()`), and `app/modules.js` gets the modules added to it. `python.js` keeps running and checking programs. |
 | **A. Decimals** | 1, 2 | Replace how a float becomes text, and `round()`. Round ties to even in f-strings, `format()`, and `%`. |
 | **B. Integers** | 9 | Correct `//`, `%`, shifts, and bit operations for large integers, and `0**-1`. |
 | **C. Random** | 3 | Python's algorithms for `seed`, `choice`, `randint`, `randrange`, `shuffle`, `sample`, and `uniform`. |

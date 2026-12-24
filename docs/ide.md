@@ -31,7 +31,8 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
   error while the file is loading, such as from calling `test_add()` at the bottom, is reported before any
   tests run.
 - **Saving:** everything is saved in the browser as the student types. Reopening the page restores the
-  workspace, tabs, cursors, pane sizes, and shell history, but not the variables or the shell's output.
+  workspace, tabs, cursors, pane sizes, and shell history, but not the variables or the shell's output. If
+  something can't be saved, the toolbar says why, and closing the page or switching workspaces asks first.
 - **Help** (the **?** button) lists the shortcuts and the differences from Python. It also has **Reset
   layout**, which returns the panes to their original sizes.
 

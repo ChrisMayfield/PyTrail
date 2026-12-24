@@ -47,6 +47,13 @@ function download(name, data, type = "application/json") {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Close a dialog when its backdrop is clicked, but not at the end of a drag that began inside it (Ex: selecting text). */
+function closeFromBackdrop(dialog) {
+  let pressed = false;   // a click on the backdrop lands on the dialog itself; its content fills it everywhere else
+  dialog.addEventListener("pointerdown", e => { pressed = e.target === dialog; });
+  dialog.addEventListener("click", e => { if (pressed && e.target === dialog) dialog.close(); });
+}
+
 /* ---------- the code editor ---------- */
 
 /** Backspace in the spaces that indent a line deletes back to the previous tab stop (one level). */

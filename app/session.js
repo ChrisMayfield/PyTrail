@@ -105,9 +105,9 @@
         return { status: "ok", error: null };
       } catch (e) {
         if (e instanceof Stopped) return { status: "stopped", error: null };
-        if (e.tp$name === "SystemExit") {
-          const why = e.args && e.args.v[0];
-          if (why instanceof Sk.builtin.str && why.v) onOutput(why.v + "\n");
+        const text = Py.exitText(e);
+        if (text !== null) {
+          if (text) onOutput(text);
           return { status: "ok", error: null };
         }
         return { status: "error", error: describe(e) };
@@ -512,12 +512,18 @@
     const args = e.args instanceof Sk.builtin.tuple ? e.args.v : [];
     const repr = value => Sk.misceval.objectRepr(value);
     let text;
+    if (e.ob$type && e.ob$type.sk$klass && e.tp$str !== Sk.builtin.BaseException.prototype.tp$str) {   // its class has a __str__
+      quietly(() => {
+        try { text = new Sk.builtin.str(e).v; } catch (x) { text = "<exception str() failed>"; }
+      });
+      return text;
+    }
     if (!args.length) text = e.args ? "" : String(e.message || e);
     else if (args.length > 1) text = `(${args.map(repr).join(", ")})`;
     else text = name === "KeyError" ? repr(args[0]) : new Sk.builtin.str(args[0]).v;
     if (name === "SyntaxError" && text === "bad input") return "invalid syntax";
-    if (name === "ZeroDivisionError") return "division by zero";
-    if (name === "RecursionError") return "maximum recursion depth exceeded";
+    if (text === "integer division or modulo by zero") return "division by zero";
+    if (name === "RecursionError" && /^(Maximum call stack|too much recursion)/.test(text)) return "maximum recursion depth exceeded";
     return text;
   }
 

@@ -82,6 +82,9 @@ try:
 except ValueError as error:
     print(error)
 """}, []),
+    "path with ./": ({"main.py": 'with open("./a.txt", "w") as file:\n    file.write("one")\n'
+                                 'print(open("a.txt").read(), open("./a.txt").read())\n'
+                                 'try:\n    open("./no.txt")\nexcept FileNotFoundError as error:\n    print(error)\n'}, []),
     "OSError": ({"main.py": 'try:\n    open("no.txt")\nexcept OSError as error:\n    print("caught", error)\n'}, []),
     "annotations": ({"main.py": "counts: dict[str, int] = {}\nnums: list[int] = [1]\n"
                                 "pairs: list[tuple[int, str]] = []\n"
@@ -133,6 +136,17 @@ CRASHES = {
     "own exception": {"main.py": "class Oops(Exception):\n    pass\n\nraise Oops('no', 2)\n"},
     "no message": {"main.py": "raise ValueError\n"},
     "missing file": {"main.py": 'open("no.txt")\n'},
+    "in a with": {"main.py": 'with open("a.txt", "w") as file:\n    file.write("1")\n    int("x")\n'},
+    "in a try": {"main.py": 'def f():\n    try:\n        int("x")\n    except KeyError:\n        pass\n\nf()\n'},
+    "before a finally": {"main.py": 'def f():\n    try:\n        int("x")\n    finally:\n        print("done")\n\nf()\n'},
+    "in nested blocks": {"main.py": 'def f(n):\n    with open("a.txt", "w"):\n        try:\n            if n:\n'
+                                    '                f(n - 1)\n            int("x")\n        finally:\n            n = 0\n\n'
+                                    "try:\n    f(2)\nexcept KeyError:\n    pass\n"},
+    "raised again": {"main.py": 'try:\n    int("x")\nexcept ValueError:\n    raise\n'},
+    "raised again by name": {"main.py": 'try:\n    int("x")\nexcept ValueError as error:\n    raise error\n'},
+    "own message": {"main.py": 'raise ZeroDivisionError("count must not be 0")\n'},
+    "own __str__": {"main.py": "class Oops(Exception):\n    def __str__(self):\n"
+                               '        return f"bad value {self.args[0]}"\n\nraise Oops(3)\n'},
     "assert": {"main.py": "x = 1\nassert x == 2\n"},
     "assert message": {"main.py": 'assert 1 == 2, "not equal"\n'},
 }
@@ -210,6 +224,14 @@ def test_approx():
 
 def test_approx_fails():
     assert 1.5 == approx(1.6)
+
+def test_approx_none():
+    assert print() == approx(1.5)
+
+def test_approx_other_types():
+    assert None != approx(2)
+    assert "2" != approx(2)
+    assert [None] != approx([2])
 
 def test_raises():
     with pytest.raises(ValueError):
@@ -627,7 +649,7 @@ def test_tests_match_pytest(name, results, tmp_path):
     # The values of each comparison that failed are in pytest's explanation, too
     reasons = [t["error"]["compared"] for t in result["tests"] if t["error"] and t["error"].get("compared")]
     assert len(reasons) > 5
-    explained = re.sub(r"approx\(([\d.]+) ± [^)]*\)", r"approx(\1)", real.stdout)
+    explained = re.sub(r"^(E .*== )([\d.]+) ± \S+$", r"\1approx(\2)", real.stdout, flags=re.M)
     for reason in reasons:
         assert f"{reason}\n" in explained, reason
 

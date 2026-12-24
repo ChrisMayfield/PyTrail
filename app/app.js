@@ -1869,10 +1869,7 @@ $("#progress-button").addEventListener("click", openProgress);
 dialog.addEventListener("close", () => { if ($("#f-name", dialog)) readStudent(false, dialog); });
 // Closing the page (or leaving it on a phone) with the dialog open saves what was typed, too
 window.addEventListener("pagehide", () => { if (dialog.open && $("#f-name", dialog)) readStudent(false, dialog); });
-// A click on the backdrop lands on the dialog itself; its content fills it everywhere else
-let pressedOutside = false;
-dialog.addEventListener("pointerdown", e => { pressedOutside = e.target === dialog; });
-dialog.addEventListener("click", e => { if (pressedOutside && e.target === dialog) dialog.close(); });
+closeFromBackdrop(dialog);
 
 /* ---------- start ---------- */
 

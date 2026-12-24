@@ -193,6 +193,14 @@ try {
   await idle();
   check("Running again stops a program that is waiting, and clears the shell.", await output(), [">>> %Run main.py", "again"]);
 
+  await setCode("while True:\n    print('ab' * 5000, end='')");
+  await pressRun();
+  await sleep(500);
+  const unfinished = await js("tail.dataset.text.length");
+  await click("#stop-button");
+  await idle();
+  check("A line that never ends doesn't fill the memory.", [unfinished, (await output()).at(-1)], [5001, "Stopped."]);
+
   // Errors
   const crash = await runCode("def f(n):\n    return 1 / n\n\nf(0)");
   check("An error shows a traceback.", crash, [">>> %Run main.py", "Traceback (most recent call last):", '  File "main.py", line 4',
@@ -254,6 +262,18 @@ try {
   await waitFor("space.active === 'helper.py'");
   await type("SIZE = 3");
   check("New makes a file, adds .py, and opens it.", await js("[space.tabs, files['helper.py'], editor.hasFocus()]"), [["main.py", "helper.py"], "SIZE = 3", true]);
+  await click("#new-button");
+  await type("a_name");
+  const [boxLeft, boxY, edge] = await js("(() => { const r = $('#ask-name').getBoundingClientRect(); return [r.left + 30, r.top + r.height / 2, dialog.getBoundingClientRect().left]; })()");
+  const pointer = (type, x, buttons) => send("Input.dispatchMouseEvent", { type, x, y: boxY, button: "left", buttons, clickCount: 1 });
+  const stillOpen = async (from, to) => {
+    await pointer("mousePressed", from, 1);
+    await pointer("mouseMoved", to, 1);
+    await pointer("mouseReleased", to, 0);
+    return js("dialog.open");
+  };
+  check("Selecting text past the edge of a dialog doesn't close it, but a click outside does.",
+    [await stillOpen(boxLeft, edge - 40), await stillOpen(edge - 40, edge - 40)], [true, false]);
   check("Bad names are refused.", await js(`["", "a/b", "main", "MAIN.py", "é", ".py", "ok"].map(n => checkName(n).error !== undefined)`),
     [true, true, true, true, true, true, false]);
   await click('#tabs [data-open="main.py"]');
@@ -358,10 +378,19 @@ try {
     unsaved = true;
     save();
     const warned = [$("#save-status").textContent.startsWith("Not saved"), "big.txt" in read(spaceKey()).files];
-    delete files["big.txt"];
-    save();
-    return [...warned, $("#save-status").textContent];
-  })()`), [true, false, "Saved"]);
+    const leave = new Event("beforeunload", { cancelable: true });
+    dispatchEvent(leave);
+    return [...warned, leave.defaultPrevented];
+  })()`), [true, false, true]);
+  const spaces = await js("index.spaces.length");
+  await js("void switchTo(addSpace(index.spaces, 'Other'))");
+  await waitFor("dialog.open");
+  await click("#ask-no");
+  await sleep(50);
+  check("Switching workspaces asks before losing changes that couldn't be saved.",
+    await js("[spaceName(), 'big.txt' in files]"), ["My files", true]);
+  await js("delete files['big.txt']; index.spaces.pop(); save()");
+  check("They're saved once there's room.", await js("[$('#save-status').textContent, index.spaces.length]"), ["Saved", spaces]);
 
   await click('#tabs [data-close="main.py"]');
   check("Closing the last tab leaves an empty editor.", await js("[space.active, $('#no-file').hidden, $('#run-button').disabled, 'main.py' in files]"), [null, false, true, true]);
@@ -383,6 +412,9 @@ try {
   check("Open refuses files that aren't text, asks before replacing a file, and fixes names.",
     [refusal, untouched, await js("[files['main.py'], files['my_data.csv'], space.active, 'photo.png' in files]")],
     [true, "", ["print(open('my_data.csv').read())", "a,b\n1,é\n", "main.py", false]]);
+  await js("openFromComputer([new File(['one'], 'a b.txt'), new File(['two'], 'a_b.txt')])");
+  check("Two files whose names become the same are both kept.", await js("[files['a_b.txt'], files['a_b_2.txt']]"), ["one", "two"]);
+  await js("for (const name of ['a_b.txt', 'a_b_2.txt']) { closeTab(name); delete files[name]; }");
   await js(`(() => {
     const dataTransfer = new DataTransfer();
     dataTransfer.items.add(new File(["dropped = 1\\n"], "dropped.py"));
