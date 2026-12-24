@@ -1019,7 +1019,9 @@ $("#help-button").addEventListener("click", () => {
       <li>There is no <code>match</code>, <code>:=</code>, <code>nonlocal</code>, <code>eval()</code>, or <code>help()</code>.</li>
       <li>Only some modules are available. Missing ones include <code>dataclasses</code>, <code>typing</code>, and
         <code>os</code>, and <code>csv</code> has only <code>reader</code>.</li>
-      <li>Some decimals print differently: <code>0.1 + 0.2</code> shows <code>0.3</code>.</li>
+      <li>Some decimals print or round differently: <code>0.1 + 0.2</code> shows <code>0.3</code>, and
+        <code>round(2.675, 2)</code> gives <code>2.68</code>.</li>
+      <li><code>random.seed()</code> works, but gives a different sequence of numbers.</li>
     </ul>
     <div class="row"><button class="btn primary" value="close">Close</button>
       <button class="btn" id="layout-button" value="layout" title="Return the panes to their original sizes">Reset layout</button></div>

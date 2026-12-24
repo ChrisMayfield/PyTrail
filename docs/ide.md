@@ -56,7 +56,10 @@ Python runs with Skulpt, so some of the language is missing or different (see
 - Only some modules are available. Missing ones include `dataclasses`, `typing`, and `os`; `csv` has only
   `reader`.
 - `pytest` has only `approx`, `raises`, `fail`, and `mark.parametrize`. There are no fixtures.
-- Some decimals print differently: `0.1 + 0.2` shows `0.3`.
+- Some decimals print or round differently: `0.1 + 0.2` shows `0.3`, and `round(2.675, 2)` gives `2.68`. A
+  rounded result sometimes shows extra digits, such as `8.050000000000001` for `round(5 * 1.60934, 2)`.
+- `random.seed()` works, but gives a different sequence of numbers, so a program's output won't match a sample
+  made with real Python.
 - One huge operation, such as `"x" * 10**9`, can freeze the page. The files are saved before each run.
 - Opening a file again shows what was written to it, even if it hasn't been closed. In Python, the text may be
   missing.
