@@ -817,7 +817,7 @@ function testFile() {
       return;
     }
     const passed = count - failed;
-    addLine([failed && `${failed} failed`, passed && `${passed} passed`].filter(Boolean).join(", "), failed ? "failed" : "passed");
+    addLine([failed && `${failed} failed`, passed && `${passed} passed`].filter(Boolean).join(", "), failed ? "failed" : "passed total");
   });
 }
 
@@ -837,7 +837,6 @@ function showTest({ name, error, printed, loading }, mark) {
     addLine("It printed:", "note");
     printed.replace(/\n$/, "").split("\n").forEach(line => addLine("  " + clip(line), "printed"));
   }
-  addLine("");
 }
 
 $("#test-button").addEventListener("click", testFile);

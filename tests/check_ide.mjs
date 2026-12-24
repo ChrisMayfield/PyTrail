@@ -224,7 +224,7 @@ try {
   await sleep(30);
   await idle();
   check("Test shows which tests pass, and why the others fail.", await output(), [">>> %Test main.py", "✓ test_good", "✗ test_bad",
-    '  File "main.py", line 9', "    assert double(3) == 7", "    assert 6 == 7", "It printed:", "  n is 3", "", "1 failed, 1 passed"]);
+    '  File "main.py", line 9', "    assert double(3) == 7", "    assert 6 == 7", "It printed:", "  n is 3", "1 failed, 1 passed"]);
   check("The line of the first failure is marked.", await js("editor.lineInfo(8).bgClass"), "error-line");
   await shot("tests");
   await setCode("def test_a():\n    assert 1 == 1");
@@ -232,6 +232,7 @@ try {
   await sleep(30);
   await idle();
   check("The totals say when every test passes.", await output(), [">>> %Test main.py", "✓ test_a", "1 passed"]);
+  check("Only the total is bold.", await js("[...out.children].slice(-2).map(e => getComputedStyle(e).fontWeight)"), ["400", "600"]);
   await setCode("def add(a, b):\n    return a + b\n\ndef test_add():\n    assert add(1, 2) == 4\n\ntest_add()");
   await click("#test-button");
   await sleep(30);

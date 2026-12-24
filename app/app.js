@@ -676,8 +676,8 @@ function renderStart() {
           and the level counts as half credit. To look up a word or a topic, search in <strong>Levels</strong>, or browse the reference pages in your <strong>Toolbox</strong>.</p></div>
         <div><h3>Your progress</h3><p>Your progress is saved in this browser only. If you're taking CS&nbsp;149, enter your name and email in <strong>Progress</strong>,
           then download and submit your progress file. To keep working on another computer, load the file there.</p></div>
-        <div><h3>Your own programs</h3><p>To write and run whole programs, open the <a href="ide.html">PyTrail IDE</a>. It has files, a shell, and a way to run tests,
-          and it works on any computer with a browser, with nothing to install.</p></div>
+        <div><h3>Writing programs</h3><p>The <a href="ide.html"><strong>PyTrail IDE</strong></a> is a place to write longer programs, for a class or just for fun. Type your code, press <strong>Run</strong> or <strong>Test</strong>,
+          and see what happens. There's nothing to install, and your programs are saved in this browser.</p></div>
         <div><h3>Keyboard shortcuts</h3><ul class="keys-list">
           <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks your answer</li>
           <li><kbd>,</kbd> and <kbd>.</kbd> go to the previous and next level</li>
