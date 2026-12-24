@@ -288,11 +288,11 @@ commit only after they've been reviewed.
 
 Make the changes in seven commits, so each one can be reviewed on its own. Every commit should leave
 `pytest` passing, which means each one that adds, removes, or moves levels also updates the pace tables
-in [grading.md](grading.md#suggested-pace) and `website/docs/review/pytrail.md` (`test_grader.py`
+in [grading.md](../docs/grading.md#suggested-pace) and `website/docs/review/pytrail.md` (`test_grader.py`
 checks both against the levels) and rebuilds the autograder. For each commit:
 
 1. Edit the levels, then run `python build.py` and `pytest`.
-2. Rebuild the autograder (see [grading.md](grading.md#gradescope)), and update the pace tables.
+2. Rebuild the autograder (see [grading.md](../docs/grading.md#gradescope)), and update the pace tables.
 3. Run `node check_browser.mjs` (needed for a new kind of level or a change to `app.js`, and a good
    check after converting levels to another type).
 

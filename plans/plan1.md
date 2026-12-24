@@ -1,4 +1,4 @@
-# Plan: Python Refresher, a review app for CS 149
+# Python Refresher: a review app for CS 149
 
 > This is the original design plan, written and updated while the app was built, and kept as a record
 > of the decisions and why they were made. Details here may be out of date. For the current state of

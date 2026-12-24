@@ -1,15 +1,15 @@
 # PyTrail: status and next steps
 
 Built during Week 10 of Fall 2026, extended to cover the gaps found in the homework and quizzes (see
-[plan2.md](docs/plan2.md)), revised after testing every level on a phone (see
-[plan3.md](docs/plan3.md)), and revised again after a review of every toolbox (see
-[plan4.md](docs/plan4.md), released as 1.5.0). All 150 levels, in 20 chapters, are written and tested,
+[plan2.md](plans/plan2.md)), revised after testing every level on a phone (see
+[plan3.md](plans/plan3.md)), and revised again after a review of every toolbox (see
+[plan4.md](plans/plan4.md), released as 1.5.0). All 150 levels, in 20 chapters, are written and tested,
 and CS 149 used the app in Fall 2026. It has been piloted from start to finish, and the issues found were
 fixed. PyTrail then moved from the course's repository to its own (see the [README](README.md)).
 
-The [IDE](docs/ide.md) is new in 1.6 (see [plan5.md](docs/plan5.md)).
+The [IDE](docs/ide.md) is new in 1.6 (see [plan5.md](plans/plan5.md)).
 
-Next is 1.7, which makes the interpreter work more like Python (see [plan6.md](docs/plan6.md)). One part of that
+Next is 1.7, which makes the interpreter work more like Python (see [plan6.md](plans/plan6.md)). One part of that
 plan, saving the files that a program leaves open, goes in 1.6.
 
 Nothing else is planned. The sections below are ideas for a future revision.
@@ -87,7 +87,7 @@ have changed since this list was made. A level that is removed outright goes in
    longer be practiced.
 3. **Merge `mixed-types` into `type-conversion` (Expressions).** They overlap, as both evaluate
    expressions like `"Age: " + 19` and `int("3")`. But `mixed-types` was added on purpose to fill a gap
-   found in the homework and quizzes (see [docs/plan2.md](docs/plan2.md)), so the merged level
+   found in the homework and quizzes (see [plans/plan2.md](plans/plan2.md)), so the merged level
    would have to keep its "find each operand's type first" idea.
 
 Not to cut: `split-fields` (Slicing) and `parse-fields` (Files) look alike, but `parse-fields` adds

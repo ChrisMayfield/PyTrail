@@ -17,8 +17,8 @@ anything:
 - `docs/grading.md` for the progress file and the Gradescope autograder
 - `docs/archive.md` to retire a level or restore one; it keeps the Markdown of the retired levels
 
-`docs/plan1.md` to `plan5.md` are historical records. Don't update them to match the current code.
-`docs/plan6.md` is the plan for version 1.7, which hasn't been started; read it before changing how Python runs.
+`plans/plan1.md` to `plan5.md` are historical records. Don't update them to match the current code.
+`plans/plan6.md` is the plan for version 1.7, which hasn't been started; read it before changing how Python runs.
 
 ## Commands
 

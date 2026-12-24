@@ -67,7 +67,7 @@ Python runs with Skulpt, so some of the language is missing or different (see
 
 ## Design decisions
 
-These were settled by the author (Chris Mayfield) while it was built. The plan is in [plan5.md](plan5.md).
+These were settled by the author (Chris Mayfield) while it was built. The plan is in [plan5.md](../plans/plan5.md).
 
 - **Simple on purpose:** no debugger, folders, packages, turtle graphics, find and replace, or linting.
 - **Workspaces are flat,** so every import is a file in the same list.

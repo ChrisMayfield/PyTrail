@@ -114,12 +114,12 @@ of the CS 149 course repository, which is private, so some of the files they men
 
 | File | What it planned |
 | --- | --- |
-| [`docs/plan1.md`](docs/plan1.md) | the original design |
-| [`docs/plan2.md`](docs/plan2.md) | new levels for gaps found in the homework and quizzes |
-| [`docs/plan3.md`](docs/plan3.md) | changes from testing Chapters 9–20 on a phone |
-| [`docs/plan4.md`](docs/plan4.md) | changes from reviewing every toolbox |
-| [`docs/plan5.md`](docs/plan5.md) | the IDE |
-| [`docs/plan6.md`](docs/plan6.md) | making the interpreter work more like Python, for 1.7 (not started) |
+| [`plans/plan1.md`](plans/plan1.md) | the original design |
+| [`plans/plan2.md`](plans/plan2.md) | new levels for gaps found in the homework and quizzes |
+| [`plans/plan3.md`](plans/plan3.md) | changes from testing Chapters 9–20 on a phone |
+| [`plans/plan4.md`](plans/plan4.md) | changes from reviewing every toolbox |
+| [`plans/plan5.md`](plans/plan5.md) | the IDE |
+| [`plans/plan6.md`](plans/plan6.md) | making the interpreter work more like Python, for 1.7 (not started) |
 
 ## Releases
 

@@ -100,7 +100,7 @@ numbers below stay valid until then; commits also name each level by its id.
      `test_levels.py` and the browser check both confirm fail.
 7. **`def` lines in write levels.** Give a `### Starter` with type hints to every write-a-function level
    except 5.2, 9.3, 9.4, and 10.7 (see [Decisions](#decisions)), and add the rule to "Writing good levels" in
-   [levels.md](levels.md).
+   [levels.md](../docs/levels.md).
 
 ## Phase 3: content, Chapters 9–20
 
@@ -120,7 +120,7 @@ numbers below stay valid until then; commits also name each level by its id.
     - 13.1 (`while-parts`): show an example loop, different from the task, before the numbered list, and
       move *infinite loop* to 13.4 (`while-goal`).
     - 13.2 (`trace-while`): model a trace table in the lesson; the task becomes the table.
-    - Retire 13.3 (`while-indexes`) and move it to [archive.md](archive.md).
+    - Retire 13.3 (`while-indexes`) and move it to [archive.md](../docs/archive.md).
     - 13.5 (`validate-input`) and 13.7 (`roll-until-six`): start the variable at a value that fails the
       condition (`n = 0`, `die = 0`), so the loop body isn't written twice. `None` would need `is None`,
       which no level teaches yet, and `while True` comes in 13.8.
@@ -158,7 +158,7 @@ numbers below stay valid until then; commits also name each level by its id.
 ## Phase 4: platform features
 
 18. **Show me finishes the level as "shown".** For Click levels it reveals every step. Update
-    [design.md](design.md), and check that the grader's flags still make sense.
+    [design.md](../docs/design.md), and check that the grader's flags still make sense.
 19. **Click attempts count per task.** A correct step doesn't count as an attempt; a wrong step does, and so
     does finishing the task.
 20. **Clear my answers** for a level (on the level page) and for a chapter (in its toolbox drawer). This
@@ -194,8 +194,8 @@ numbers below stay valid until then; commits also name each level by its id.
       ("Show me now finishes the level"), with the details for faculty kept in the commits and docs.
     - **Going forward:** each commit that students would notice adds a line under `[Unreleased]`, and a
       release moves those lines under a new version and date. Add this to the README and
-      [levels.md](levels.md#changing-released-levels). The app's version is separate from the levels'
-      content hash (`LEVELS_VERSION`) and the saved-progress `FORMAT`; [internals.md](internals.md) says
+      [levels.md](../docs/levels.md#changing-released-levels). The app's version is separate from the levels'
+      content hash (`LEVELS_VERSION`) and the saved-progress `FORMAT`; [internals.md](../docs/internals.md) says
       how the three differ.
 
 ## Versions

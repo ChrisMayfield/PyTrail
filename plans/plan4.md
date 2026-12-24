@@ -6,7 +6,7 @@ from that review.
 
 Every batch runs `python build.py` and `pytest`, rebuilds `autograder_pytrail.zip` if the levels'
 version changed, adds lines under `[Unreleased]` in [CHANGELOG.md](../CHANGELOG.md), and checks each
-changed level against [Writing good levels](levels.md#writing-good-levels). Levels are named by number and
+changed level against [Writing good levels](../docs/levels.md#writing-good-levels). Levels are named by number and
 id, since Batch 2 renumbers Chapter 5.
 
 ## Findings
@@ -45,7 +45,7 @@ id, since Batch 2 renumbers Chapter 5.
    output (including a printed list, or `repr(line)`), `<class 'int'>`, and the messages of real errors.
    Answers in single quotes are still accepted.
 5. **Show me by chapter in the autograder.** Each chapter line adds the levels shown, when there are any:
-   `5. Functions: 6 of 8 (2 with Show me)`. Update `test_grader.py` and [grading.md](grading.md).
+   `5. Functions: 6 of 8 (2 with Show me)`. Update `test_grader.py` and [grading.md](../docs/grading.md).
 
 ## Batch 2: Chapters 2–7
 

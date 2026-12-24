@@ -15,7 +15,7 @@ made along the way:
 - The page isn't marked "beta".
 - The browser checks for the IDE are in their own file, `tests/check_ide.mjs`.
 
-See [ide.md](ide.md) for how it works now.
+See [ide.md](../docs/ide.md) for how it works now.
 
 ## Context
 
@@ -155,7 +155,7 @@ This has no page code, so Node can test it. It reuses `Py.load()` and the module
 ### 5. Docs and release
 
 - New `docs/ide.md`; updates to `README.md`, `CLAUDE.md`, `docs/internals.md`, and `docs/design.md`; and this
-  plan saved as `docs/plan5.md`, like the earlier ones.
+  plan saved as `plans/plan5.md`, like the earlier ones.
 - `CHANGELOG.md`: lines under `[Unreleased]`, moved to `[1.6.0]` when you decide to release. The IDE is marked
   "beta" on the page and in the changelog.
 
