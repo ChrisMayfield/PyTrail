@@ -86,8 +86,8 @@ Levels avoid Skulpt's other gaps. [ide.md](ide.md#what-it-cant-do) lists the one
 these also matter when writing levels:
 
 - There is no `OSError` (except in the IDE), `csv.DictReader`, or `f"{x=}"`.
-- Some floats print differently. Predict answers come from real Python, so they're right, but Write checks
-  shouldn't depend on such values.
+- The last digit of some `math` functions (Ex: `log10()` and `sin()`) can differ, because the browser calculates
+  them. Predict answers come from real Python, so they're right, but Write checks shouldn't depend on such values.
 - Its syntax error messages are vague ("bad input"), so the app reports `SyntaxError on line N` with its
   own hint instead.
 
@@ -95,13 +95,18 @@ A variable annotation with a subscript, such as `counts: dict[str, int] = {}`, f
 `allowSubscripts()` in `fixes.js` makes `dict[str, int]` mean the same as `dict` (and so on for `list`,
 `set`, and `tuple`).
 
-`fixes.js` also fixes three bugs in Skulpt:
+`fixes.js` also fixes these bugs in Skulpt:
 
 - `fixCompiled()`: Skulpt pauses a running program every 100 ms so the page can respond, and a function that
   was paused could lose its return value, with no error. Also, an error that passed through a `with` or `try`
   statement was listed twice in the traceback.
 - `scopeComprehensions()`: a list, set, or dict comprehension changed any variable outside it that had the
   same name. Its variables are now renamed after the program is parsed.
+- `fixFloats()`: floats were shown with 16 digits, though some need 17 (`0.1 + 0.2` printed `0.3`), and exact ties
+  rounded up instead of to the even digit. `floatRepr()` and `formatFloat()` replace how a float becomes text, for
+  `print()`, f-strings, `format()`, and `%`; and `scaled()` does all of the rounding, exactly, with a `BigInt`.
+  JavaScript's own `toFixed()` isn't changed, since the page uses it. Also, `1 // 0.1` was `10.0` instead of `9.0`.
+- `fixSum()`: since Python 3.12, `sum()` keeps track of the round-off errors of floats, so `sum([0.1] * 10)` is `1.0`.
 
 Code runs with a 3-second time limit and stops after 500 lines of output, so infinite loops are caught.
 

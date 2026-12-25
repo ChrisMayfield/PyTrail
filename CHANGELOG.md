@@ -5,6 +5,11 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+### Fixed
+
+- Decimals print and round exactly as in Python: `0.1 + 0.2` shows `0.30000000000000004`, `round(2.675, 2)` is
+  `2.67`, and `f"{4.25:.1f}"` is `4.2`.
+
 ## [1.6.0] - 2026-12-24
 
 ### Added

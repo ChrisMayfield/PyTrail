@@ -39,6 +39,6 @@ const scenarios = JSON.parse(require("fs").readFileSync(0, "utf8"));
     }
     all[name] = { results, files, written };
   }
-  console.log(JSON.stringify(all));
-  process.exit(0);   // a sleep() that was stopped still has a timer
+  // A sleep() that was stopped still has a timer, so exit, but not before all of a long output is written
+  process.stdout.write(JSON.stringify(all) + "\n", () => process.exit(0));
 })();

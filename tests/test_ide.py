@@ -67,6 +67,51 @@ last = open("last.txt", "w")
 last.write("a")
 print("b", file=last)
 """}, []),
+    "decimals": ({"main.py": """
+numbers = [0.0, -0.0, 0.07, 0.1 + 0.2, 2.675, 4.25, -4.25, 0.5, 1.5, 2.5, 1 / 3, 5 * 1.60934, 99.99, 9.995, -0.04,
+           0.0001, 0.00001, 1.5e-7, 5e-324, 999999.5, 1234567.891, 1e15, 1e16, 1.7e25, 1.7976931348623157e308]
+for x in numbers:
+    print(x, [x], str(x), round(x), round(x, 1), round(x, 2), round(x, -1), round(x, None))
+for x in numbers + [float("inf"), float("-inf"), float("nan"), 7, -1234567, 10**20]:
+    for spec in [".0f", ".1f", ".2f", "f", ".25f", "e", ".0E", ".3e", "g", ".3g", "G", ".2%", "%", "8.1f", "<8.1f|",
+                 "*^11.2f", "+.1f", " .1f", "08.1f", ",.2f", "015,.1f", "0=+12.1f", "#.0f", "#.3g"]:
+        if spec.endswith("|"):
+            print(x, spec, format(x, spec[:-1]) + "|")
+        else:
+            print(x, spec, format(x, spec))
+for x in numbers:
+    print(f"{x}, {x:} {x:,} {x:.3} {x:12}")
+    print("{:.1f} {:>9.2f}".format(x, x), "%f %.1f %.2f%% %8.1f %-8.1f| %+.1f %08.2f %e %.3G %s" % ((x,) * 10))
+print("%d %i %s %.1f %5s %x" % (3.9, -3.9, "50%", 2.25, "z", 255), "%(a).1f %(b)s" % {"a": 0.25, "b": 1}, "%.1f" % 0.35)
+for k in range(2000):
+    print(round(k / 1000, 2), f"{k / 80:.1f}", k * 1.1, k / 7)
+"""}, []),
+    "decimal errors": ({"main.py": """
+for attempt in [lambda: "%.1f" % "a", lambda: "%.1f %.1f" % (1.0,), lambda: round(float("inf")), lambda: round(float("nan")),
+                lambda: format(1.5, "d"), lambda: 1.0 // 0]:
+    try:
+        attempt()
+        print("no error")
+    except (TypeError, ValueError, OverflowError) as error:
+        print(type(error).__name__, error)
+    except ZeroDivisionError:
+        print("divided by zero")
+"""}, []),
+    "sums and division of floats": ({"main.py": """
+class Money:
+    def __init__(self, amount):
+        self.amount = amount
+
+    def __radd__(self, other):
+        return other + self.amount
+
+
+print(sum([0.1] * 10), sum([1, 2, 0.1, 0.2]), sum([1e100, 1, -1e100]), sum([0.1, 0.2], 0.3), sum([]), sum([1, 2]))
+print(sum(x / 10 for x in range(100)), sum([[1], [2]], []), sum([0.1, Money(0.2), 0.3]), sum([1.5, 2], start=1))
+for a in [1, 1.0, -1.0, 0.3, 7.5, -7.5, 1e17]:
+    for b in [0.1, -0.1, 0.3, 2.5, -2.0, 3]:
+        print(a // b, a % b, divmod(a, b))
+"""}, []),
     "flush": ({"main.py": """
 file = open("a.txt", "w")
 file.write("one")
