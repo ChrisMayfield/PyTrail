@@ -1,5 +1,5 @@
 /* Runs whole programs for the IDE, with a shell that shares their variables. It has no page code, so the
- * tests can run it in Node. Load it after python.js, which loads Skulpt and adds the app's modules to it. */
+ * tests can run it in Node. Load it after python.js, which loads Skulpt with the app's fixes and modules. */
 (function (root) {
   "use strict";
 

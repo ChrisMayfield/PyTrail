@@ -60,9 +60,10 @@ How the app's code is organized, and how it runs Python.
 
 ## Python in the browser
 
-`python.js` wraps Skulpt 1.2.0. Every run starts with three hidden lines that install the app's own
-`open()` and `FileNotFoundError` (line numbers in error messages are adjusted to match the student's
-code), and the app adds these modules to Skulpt's library:
+`python.js` wraps Skulpt 1.2.0. When it loads Skulpt, `fixes.js` corrects some of what Skulpt gets wrong, and
+`modules.js` adds to its library; both apply to the levels and the IDE. Every run starts with three hidden lines
+that install the app's own `open()` and `FileNotFoundError` (line numbers in error messages are adjusted to
+match the student's code), and `addModules()` in `modules.js` adds these to Skulpt's library:
 
 - `_check`: `expect`, `expect_output`, and `printed`, for checks.
 - `_open`: in-memory files. Skulpt can't write files, and in a browser its own `open()` reads from the
@@ -91,10 +92,10 @@ these also matter when writing levels:
   own hint instead.
 
 A variable annotation with a subscript, such as `counts: dict[str, int] = {}`, fails in Skulpt, so
-`allowSubscripts()` in `python.js` makes `dict[str, int]` mean the same as `dict` (and so on for `list`,
+`allowSubscripts()` in `fixes.js` makes `dict[str, int]` mean the same as `dict` (and so on for `list`,
 `set`, and `tuple`).
 
-`python.js` also fixes three bugs in Skulpt:
+`fixes.js` also fixes three bugs in Skulpt:
 
 - `fixCompiled()`: Skulpt pauses a running program every 100 ms so the page can respond, and a function that
   was paused could lose its return value, with no error. Also, an error that passed through a `with` or `try`

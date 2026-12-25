@@ -11,6 +11,8 @@ global.window = global;
 const path = require("path");
 require(path.join(process.argv[2], "skulpt.min.js"));
 require(path.join(process.argv[2], "skulpt-stdlib.js"));
+require("../app/fixes.js");
+require("../app/modules.js");
 require("../app/python.js");
 const createSession = require("../app/session.js");
 const scenarios = JSON.parse(require("fs").readFileSync(0, "utf8"));

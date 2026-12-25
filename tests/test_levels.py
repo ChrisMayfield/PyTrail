@@ -4,8 +4,8 @@ The Write and Fill solutions are run twice: with real Python here, and with
 Skulpt in Node (as the app runs them) when Node is installed. The helpers below
 mirror python.js, so that a level is checked the same way in both. The file also
 tests build.py (links, trace tables, difficulty, the changelog, released ids, and
-the links in the app's pages) and python.js (the rule against returning True or False from
-an if, csv.reader, exit(), and the fix for functions that Skulpt pauses).
+the links in the app's pages), python.js (the rule against returning True or False from
+an if, and exit()), modules.js (csv.reader), and fixes.js (functions that Skulpt pauses).
 """
 
 import contextlib
@@ -251,7 +251,8 @@ def test_trace_tables():
 def run_skulpt(skulpt, call, data):
     # The result of a call to one of python.js's functions (Py), which can use the data
     script = ("global.window = global; require(process.argv[1] + '/skulpt.min.js');"
-              "require(process.argv[1] + '/skulpt-stdlib.js'); const Py = require('./python.js');"
+              "require(process.argv[1] + '/skulpt-stdlib.js'); require('./fixes.js'); require('./modules.js');"
+              "const Py = require('./python.js');"
               "const data = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
               f"{call}.then(r => process.stdout.write(JSON.stringify(r)));")
     result = subprocess.run(["node", "-e", script, skulpt], input=json.dumps(data),
@@ -272,7 +273,7 @@ CSV_FILE = 'name,city,note\nAda,"London, UK","said ""hi"""\n\nBo,Paris,\n'
 
 
 def test_csv_module_matches_python(skulpt):
-    # The app's csv.reader (in python.js) prints the same rows as Python's
+    # The app's csv.reader (in modules.js) prints the same rows as Python's
     in_skulpt = run_skulpt(skulpt, "Py.run(data[0], [], {'t.csv': data[1]})", [CSV_PROGRAM, CSV_FILE])
     with tempfile.TemporaryDirectory() as scratch:
         with open(os.path.join(scratch, "t.csv"), "w", encoding="utf-8", newline="") as file:
@@ -304,7 +305,7 @@ print(slow.x, [wait(5)])
 
 
 def test_slow_functions_keep_their_results(skulpt):
-    # Skulpt loses the result of a function it paused, unless python.js fixes it (see fixCompiled)
+    # Skulpt loses the result of a function it paused, unless fixes.js corrects it (see fixCompiled)
     assert run_skulpt(skulpt, "Py.run(data)", SLOW_PROGRAM) == {"output": "2 7\nmade\n1 [5]\n", "error": None}
 
 

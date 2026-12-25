@@ -31,7 +31,7 @@ pytest                              # everything; or one file, e.g. pytest tests
 pytest tests/test_levels.py -k filter-odds     # the tests of one level
 ruff check .
 node tests/check_browser.mjs        # after changing the app, or adding a kind of level (needs Chrome)
-node tests/check_ide.mjs            # after changing the IDE (ide.*) or what it shares (session.js, python.js, common.js)
+node tests/check_ide.mjs            # after changing the IDE (ide.*, session.js) or what it shares with the levels
 python -m http.server -d app        # try the app at http://localhost:8000/
 ```
 
