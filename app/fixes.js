@@ -388,6 +388,37 @@
     });
   }
 
+  /** Make the string methods that look for letters accept those of any language. Skulpt's know only A to Z. */
+  function fixLetters() {
+    const { str } = Sk.builtin;
+    // A character that isn't one letter in upper case is only capitalized (Ex: a word that starts with ß gets Ss)
+    const capitalize = text => {
+      const [first = ""] = text;
+      const [start = "", ...more] = first.toUpperCase();
+      return start + more.join("").toLowerCase() + text.toLowerCase().slice(first.toLowerCase().length);
+    };
+    const methods = {
+      isalpha: text => /^\p{L}+$/u.test(text),
+      isalnum: text => /^[\p{L}\p{N}]+$/u.test(text),
+      islower: text => /\p{Lowercase}/u.test(text) && !/[\p{Uppercase}\p{Lt}]/u.test(text),
+      isupper: text => /\p{Uppercase}/u.test(text) && !/[\p{Lowercase}\p{Lt}]/u.test(text),
+      // Each group of letters, which an apostrophe also ends, is one upper case letter and then only lower case
+      istitle: text => (text.match(/\p{Cased}+/gu) || [""]).every(word => /^[\p{Uppercase}\p{Lt}]\p{Lowercase}*$/u.test(word)),
+      title: text => text.replace(/\p{Cased}+/gu, capitalize),
+      capitalize,
+      swapcase: text => text.replace(/\p{Cased}/gu, ch => (/\p{Uppercase}/u.test(ch) ? ch.toLowerCase() : ch.toUpperCase())),
+    };
+    for (const [name, work] of Object.entries(methods)) {
+      str.prototype[name] = new Sk.builtin.method_descriptor(str, {
+        ...str.prototype[name].d$def,
+        $meth() {
+          const result = work(this.v);
+          return typeof result === "string" ? new str(result) : new Sk.builtin.bool(result);
+        },
+      });
+    }
+  }
+
   /** Apply every fix. Call this only once, since each one wraps part of Skulpt. */
   function fixSkulpt() {
     fixCompiled();
@@ -396,6 +427,7 @@
     fixFloats();
     fixSum();
     fixInts();
+    fixLetters();
   }
 
   root.fixSkulpt = fixSkulpt;

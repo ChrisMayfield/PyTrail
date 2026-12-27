@@ -12,6 +12,8 @@ and the README says how to add to it.
 - Large integers work in every calculation (Ex: `2**40 >> 3`, `-10**17 // 7`), and so do `&`, `|`, and `^` with
   negative numbers. `0**-1` is an error.
 - `random.seed()` with a number gives the same "random" numbers as in Python, so your output can match a sample.
+- Accented letters, and letters of other alphabets, count as letters: `"Zoë".isalpha()` is `True`, and
+  `"élan".title()` is `"Élan"`.
 
 ## [1.6.0] - 2026-12-24
 

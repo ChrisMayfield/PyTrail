@@ -172,6 +172,17 @@ for attempt in [lambda: random.randint(5, 1), lambda: random.randint(1.5, 2), la
     except (ValueError, TypeError, IndexError) as error:
         print(type(error).__name__, error)
 """}, []),
+    "letters": ({"main.py": """
+words = ["", "Zoë", "élan", "ÉLAN", "Élan Vital", "naïve café", "it's bill's", "O'Brien-Smith", "2x", "ABC", "aB c",
+         "Ñandú", "ñ", "straße", "ß", "日本語", "½", "Ⅷ", " ", "a_b", "é1", "İstanbul", "Ωμέγα", "пРИВЕТ мир", "😀 a",
+         "Hello World", "Hello world", "don’t", "1st", "ʰ", "ª"]
+for word in words:
+    print(word, word.isalpha(), word.isalnum(), word.islower(), word.isupper(), word.istitle(), sep="|")
+    print(word.title(), word.capitalize(), word.swapcase(), word.upper(), word.lower(), sep="|")
+for code in range(0x250):
+    ch = chr(code)
+    print(code, ch.isalpha(), ch.isalnum(), ch.islower(), ch.isupper(), ch.istitle())
+"""}, []),
     "flush": ({"main.py": """
 file = open("a.txt", "w")
 file.write("one")

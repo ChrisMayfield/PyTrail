@@ -111,6 +111,8 @@ A variable annotation with a subscript, such as `counts: dict[str, int] = {}`, f
   JavaScript's own `toFixed()` isn't changed, since the page uses it. Also, `1 // 0.1` was `10.0` instead of `9.0`.
 - `fixInts()`: `&`, `|`, `^`, `~`, and `>>` were wrong past 32 bits (and for many negative numbers), `//` and `%`
   were wrong for large negative numbers, and `0**-1` was `0` instead of an error.
+- `fixLetters()`: `isalpha()`, `title()`, and the other string methods about letters knew only A to Z, so
+  `"Zoë".isalpha()` was `False`.
 - `fixSum()`: since Python 3.12, `sum()` keeps track of the round-off errors of floats, so `sum([0.1] * 10)` is `1.0`.
 
 Code runs with a 3-second time limit and stops after 500 lines of output, so infinite loops are caught.
