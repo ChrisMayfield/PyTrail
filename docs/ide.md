@@ -53,7 +53,8 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
 Python runs with Skulpt, so some of the language is missing or different (see
 [Python in the browser](internals.md#python-in-the-browser)):
 
-- There is no `match`, `:=`, `nonlocal`, or `eval()`.
+- There is no `match`, `:=`, `nonlocal`, or `eval()`. Nor is there `{**a}` for dictionaries (`a | b` works), `f"{x=}"`,
+  `f"{n:_}"`, or an f-string with its own kind of quotes inside the braces. The error says so, and what to use instead.
 - Only some modules are available. Missing ones include `dataclasses` and `os`.
 - `typing` has only names for hints, which nothing checks. It doesn't have `NamedTuple`, `TypedDict`, or `Protocol`.
 - `statistics` has only averages (Ex: `mean`, `median`, `mode`) and measures of spread (Ex: `stdev`, `variance`).

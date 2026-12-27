@@ -552,9 +552,12 @@
   function hint(name, message) {
     const missing = message.match(/^name '(\w+)' is not defined/);
     if (missing) return Py.nameHint(missing[1]);
+    if (message.startsWith("PyTrail can't")) return "";
+    if (/^(module '\w+' has no attribute|cannot import name) /.test(message)) {
+      return "Is the name spelled correctly? PyTrail's modules don't have everything that Python's have.";
+    }
     switch (name) {
       case "SyntaxError":
-        if (message.startsWith("Not implemented")) return "PyTrail can't run this part of Python.";
         return message === "invalid syntax" ? `Python couldn't understand this line. ${Py.SYNTAX_HINT}` : "";
       case "IndentationError":
       case "TabError":

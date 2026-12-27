@@ -97,7 +97,6 @@ would be skipped.
 Levels avoid Skulpt's other gaps. [ide.md](ide.md#what-it-cant-do) lists the ones that students may notice, and
 these also matter when writing levels:
 
-- There is no `f"{x=}"`.
 - The last digit of some `math` functions (Ex: `log10()` and `sin()`) can differ, because the browser calculates
   them. Predict answers come from real Python, so they're right, but Write checks shouldn't depend on such values.
 - For a syntax error, the levels say only `SyntaxError on line N`, with their own hint. The IDE shows Python's message.
@@ -143,6 +142,13 @@ the ones in a `def` line.) And `allowSubscripts()` makes `dict[str, int]` mean t
 - `explainSyntax()` finds why Skulpt couldn't read a program. It splits the program into tokens, and looks at the place
   where Skulpt stopped, for the usual mistakes: a bracket or quote that's never closed, a missing colon or comma,
   indentation, and `=` for `==`. It runs only after an error, so it can't break a program that works.
+
+Skulpt also can't run some syntax that is right in Python. The error then says "PyTrail can't run ..." and what to use
+instead, both in the IDE and in the levels. `unsupported()` has the syntax that Skulpt can't parse, and
+`findUnsupported()` has what it parses but can't compile. For anything else that Skulpt fails to compile, the error says
+only that PyTrail can't run part of the file, and the browser's console has the JavaScript error.
+`removeMissingModules()` removes the 200 modules that are in Skulpt's library only to say that they're missing, so that
+importing one is a `ModuleNotFoundError`.
 
 Code runs with a 3-second time limit and stops after 500 lines of output, so infinite loops are caught.
 

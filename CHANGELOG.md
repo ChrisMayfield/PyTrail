@@ -29,6 +29,8 @@ and the README says how to add to it.
 - `math` functions raise an error for numbers they can't use: `math.log2(0)` and `math.asin(2)` are a `ValueError`.
 - Error messages in the IDE have the same wording as in Python, such as `can only concatenate str (not "int") to str`.
 - An error for a bracket or quote that is never closed has the line where it starts, both in the levels and in the IDE.
+- For syntax that PyTrail can't run, such as `match` or `{**a, "b": 2}`, the error says so and what to use instead.
+- `f"{'\n'.join(words)}"` works.
 - `except LookupError` and `except ArithmeticError` work.
 - Using a format such as `:.2f` with `None` or a list is a `TypeError`, as in Python, and so is `abs("a")`.
 - All type hints on variables work, including `name: str` with no value and `count: int | None = None`.

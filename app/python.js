@@ -190,7 +190,9 @@
 
   // Hints for common errors, shared by the levels and the IDE
   const SYNTAX_HINT = "Look for a missing colon, parenthesis, or quote, a misspelled keyword, or indentation that doesn't line up.";
-  const nameHint = name => `Is \`${name}\` spelled the same everywhere, and assigned before this line?`;
+  const nameHint = name => (["breakpoint", "bytearray", "compile", "exec"].includes(name)
+    ? `PyTrail doesn't have \`${name}()\`.`
+    : `Is \`${name}\` spelled the same everywhere, and assigned before this line?`);
 
   /**
    * Explain an error the way Python names it, followed by a hint in plain language.
@@ -207,6 +209,7 @@
       case "SyntaxError":
       case "IndentationError":
       case "TabError":
+        if (error.message.startsWith("PyTrail can't")) return { line: at, text: `${head}: ${error.message}` };
         return { line: at, text: `${head}: Python couldn't understand ${inCode ? "this line" : "your code"}. ${SYNTAX_HINT}` };
       case "NameError": {
         const m = error.message.match(/name '(\w+)' is not defined/);

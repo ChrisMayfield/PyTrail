@@ -602,6 +602,22 @@ start = time.perf_counter()
 print(type(start), time.perf_counter() >= start, type(time.monotonic()))
 sys.stdout.write("written\\n")
 """}, []),
+    "f-strings with new lines": ({"main.py": """
+words = ["a", "b"]
+print(f"{'\\n'.join(words)}")
+print(f"One\\n{'\\n'}{'x\\ty'}{words[0] + '\\n'!r}")
+print(f'{"\\n".join(f"{i}: {word}" for i, word in enumerate(words))}')
+try:
+    print(f"{5:5q5}")
+except ValueError as error:
+    print(error)
+empty, shared = {}, {"a": 1} | {"b": 2}
+print(empty, shared)
+
+def later(): ...
+
+print(later())
+"""}, []),
     "error messages": ({"main.py": """
 import math
 
@@ -969,6 +985,33 @@ SIGNATURES = [
 ]
 SIGNATURE_CODE = 'text = "abcd"\nx = y = z = 1\n' + "".join(f"def f{i}{text}:\n    pass\n" for i, text in enumerate(SIGNATURES))
 
+# Programs that Python can run but PyTrail can't, with what the error's message mentions, and its line
+UNSUPPORTED = [
+    ("d = {'a': 1}\nd = {**d, 'b': 2}\n", "inside a dictionary's braces", 2),
+    ("d = {\"a\": 1}\nprint(f\"{d[\"a\"]}\")\n", "quotes", 2),
+    ("words = [\"a\", \"b\"]\nprint(f\"Words: {\", \".join(words)}.\")\n", "quotes", 2),
+    ("print(f\"{\"a\"}{\"it's\"}\")\n", "quotes", 1),
+    ("x = 5\nprint(f'{x=}')\n", "'=' at the end", 2),
+    ("x = 5\nprint(f'{x=:.2f}')\n", "'=' at the end", 2),
+    ("x = 5\nmatch x:\n    case 5:\n        print(x)\n", "'match'", 2),
+    ("if (n := 5) > 3:\n    print(n)\n", "':='", 1),
+    ("def f():\n    n = 1\n    def g():\n        nonlocal n\n        n = 2\n    g()\n", "'nonlocal'", 4),
+    ("x = 1\ncafé = x\n", "'caf\u00e9' as a name", 2),
+    ("def f(señal):\n    pass\n", "'se\u00f1al' as a name", 1),
+    ("x = 1\ny = ...\n", "'...'", 2),
+    ("point: tuple[int, int] = 1, 2\n", "parentheses", 1),
+    ("def f(a, /, b):\n    pass\n", "'/'", 1),
+    ("def first[T](items: list[T]) -> T:\n    return items[0]\n", "type parameters", 1),
+    ("type Grid = list[list[int]]\n", "type parameters", 1),
+    ("async def f():\n    pass\n", "'async'", 1),
+    ("try:\n    pass\nexcept* ValueError:\n    pass\n", "'except*'", 3),
+    ("with (open('a.txt', 'w') as file):\n    pass\n", "'with'", 1),
+    ("def f(items):\n    return *items, 1\n", "'*'", 2),
+    ("def f(items):\n    yield from items\n", "'yield from'", 2),
+    ("def f():\n    yield 1\n    return 2\n", "'return'", 3),
+    ("def f(*items):\n    yield 1\n", "'yield'", 1),
+]
+
 # Programs that Python can't read, whose error should have the same type, message, and line
 MISTAKES = [
     "print(\"hello\"\nx = 1\n",
@@ -1204,10 +1247,9 @@ SCENARIOS = {
     "indentation error": {"files": {"main.py": "if True:\nprint(1)\n"}, "steps": [["run", "main.py"]]},
     "syntax error in an import": {"files": {"main.py": "import helper\n", "helper.py": "\ndef f(:\n"},
                                   "steps": [["run", "main.py"]]},
-    "nonlocal": {
-        "files": {"main.py": "def f():\n    n = 1\n    def g():\n        nonlocal n\n        n = 2\n    g()\n"},
-        "steps": [["run", "main.py"]],
-    },
+    "missing built-in": {"files": {"main.py": "exec('x = 1')\n"}, "steps": [["run", "main.py"]]},
+    "missing function": {"files": {"main.py": "import re\nre.sub('a', 'b', 'a')\n"}, "steps": [["run", "main.py"]]},
+    "missing format": {"files": {"main.py": "print(f'{5000:_}')\n"}, "steps": [["run", "main.py"]]},
     "globals": {
         "files": {
             "main.py": """
@@ -1431,6 +1473,8 @@ def results(skulpt):
         scenarios["program:" + name] = {"files": files, "inputs": inputs, "steps": [["run", "main.py"]]}
     for name, files in TESTS.items():
         scenarios["tests:" + name] = {"files": files, "steps": [["test", "test_main.py"]]}
+    for number, (code, _, _) in enumerate(UNSUPPORTED):
+        scenarios[f"unsupported:{number}"] = {"files": {"main.py": code}, "steps": [["run", "main.py"]]}
     for number, code in enumerate(MISTAKES):
         scenarios[f"mistake:{number}"] = {"files": {"main.py": code}, "steps": [["run", "main.py"]]}
     for name, files in CRASHES.items():
@@ -1619,6 +1663,16 @@ def test_syntax_error_matches_python(number, results):
         type(raised.value).__name__, raised.value.msg, raised.value.lineno)
 
 
+@pytest.mark.parametrize("number", range(len(UNSUPPORTED)))
+def test_unsupported_syntax(number, results):
+    code, mentions, line = UNSUPPORTED[number]
+    compile(code, "main.py", "exec")   # Python has no problem with it
+    error = results[f"unsupported:{number}"]["results"][0]["error"]
+    assert error["name"] == "SyntaxError"
+    assert error["message"].startswith("PyTrail can't ") and mentions in error["message"]
+    assert (error["frames"][-1]["line"], error["hint"]) == (line, "")
+
+
 def test_hints(results):
     def error(name):
         return results[name]["results"][0]["error"]
@@ -1631,7 +1685,9 @@ def test_hints(results):
     assert "missing colon" in error("vague syntax error")["hint"]
     assert "line up" in error("indentation error")["hint"]
     assert [f["file"] for f in error("syntax error in an import")["frames"]] == ["main.py", "helper.py"]
-    assert error("nonlocal")["hint"] == "PyTrail can't run this part of Python."
+    assert error("missing built-in")["hint"] == "PyTrail doesn't have `exec()`."
+    assert "don't have everything" in error("missing function")["hint"]
+    assert error("missing format")["message"] == "PyTrail can't use '_' in a format. Use ',' instead."
     assert "only some of Python's modules" in error("missing module")["hint"]
     assert "`z`" in results["crash:while importing"]["results"][0]["error"]["hint"]
 

@@ -41,6 +41,10 @@
 
   // Skulpt's messages, and Python's. A function gets the groups
   const MESSAGES = [
+    [/^(\w+) is not yet implemented$/, "PyTrail can't run $1()"],
+    [/^Not implemented: nonlocal$/, "PyTrail can't run 'nonlocal'. Use a parameter and a return value instead."],
+    [/^unsupported operand type\(s\) for \|: 'type' and '(?:type|NoneType)'$/, "PyTrail can't combine types with '|', except in a type hint"],
+    [/^<native JS>\(\) takes no keyword arguments$/, "PyTrail can't call this function with keyword arguments"],
     [/^cannot concatenate 'str' and '(.+)' objects$/, `can only concatenate str (not "$1") to str`],
     [/^integer division or modulo by zero$/, "division by zero"],
     [/^0(?:\.0)? cannot be raised to a negative power$/, "zero to a negative power"],
@@ -199,6 +203,11 @@
       };
     }
 
+    // f"{value:format}", format(), and str.format()
+    wrap(abstr, "objectFormat", ValueError, (message, value, spec) => message === "Invalid format specifier" && new ValueError(
+      /_[bdoxXeEfFgG%]?$/.test(spec.v) ? "PyTrail can't use '_' in a format. Use ',' instead."
+        : `Invalid format specifier '${spec.v}' for object of type '${typeName(value)}'`));
+
     // How a function was called. Skulpt's own message has the parameters that are missing, but not in quotes
     const { $resolveArgs } = func.prototype;
     func.prototype.$resolveArgs = function (args, kwargs) {
@@ -238,11 +247,54 @@
   const OPERATOR = /\*\*=?|\/\/=?|>>=?|<<=?|->|:=|[-+*/%@&|^=<>!]=|[^\s]/uy;
 
   /**
+   * Where the f-string at an index ends, or -1. Since Python 3.12, the code in its braces can use the same quotes as
+   * the f-string (Ex: f"{d["a"]}"), but Skulpt ends the f-string at the first one.
+   */
+  function fStringEnd(source, at) {
+    const matchAt = (pattern, i) => {
+      pattern.lastIndex = i;
+      return pattern.exec(source);
+    };
+    const [prefix, quote] = matchAt(STRING, at), f = /f/i.test(prefix);
+
+    // After the } of the braces that start before i. A format can have braces of its own (Ex: f"{x:{width}}")
+    function afterBraces(i, format = false) {
+      for (let level = 0; i < source.length && source[i] !== "\n";) {
+        const string = !format && matchAt(STRING, i), name = !format && matchAt(NAME, i);
+        if (string) i = fStringEnd(source, i);
+        else if (name) i += name[0].length;
+        else if (source[i] === "}" && !level) return i + 1;
+        else if (format && source[i] === "{") i = afterBraces(i + 1);
+        else {
+          if (source[i] === ":" && !level) format = true;
+          else if ("([{".includes(source[i])) level++;
+          else if (")]}".includes(source[i])) level--;
+          i++;
+        }
+        if (i < 0 || level < 0) return -1;
+      }
+      return -1;
+    }
+
+    for (let i = at + prefix.length; i < source.length;) {
+      if (source.startsWith(quote, i)) return i + quote.length;
+      if (source[i] === "\n" && quote.length === 1) return -1;
+      if (source[i] === "\\" || (f && source.startsWith("{{", i))) i += 2;
+      else if (f && source[i] === "{") {
+        i = afterBraces(i + 1);
+        if (i < 0) return -1;
+      } else i++;
+    }
+    return -1;
+  }
+
+  /**
    * Split a program into logical lines: { line, indent, tokens }, where each token is { type, text, line, col, level }, and
    * level is the brackets it's inside. Also returns the brackets never closed, and the first mistake in the text
    * itself, such as a string that never ends, as { name, message, line }.
    */
   function scan(source) {
+    const sameQuotes = "PyTrail can't run an f-string that uses its own kind of quotes inside the braces. Use the other kind there.";
     const rows = [], open = [], indents = [0], lines = source.split("\n");
     let at = 0, line = 1, start = 0, row = null;   // start is where the current line starts
     const result = (message, where = line, name = "SyntaxError") => ({ rows, open, problem: { name, message, line: where } });
@@ -295,6 +347,10 @@
             : new RegExp(`(?:\\\\(?:\\r\\n|[^])|[^\\\\\\n${quote}])*${quote}`, "y");
           end.lastIndex = at + text.length;
           const rest = end.exec(source);
+          if (f) {
+            const nested = fStringEnd(source, at);
+            if (nested >= 0 && !(rest && nested === end.lastIndex)) return result(sameQuotes);
+          }
           if (!rest) {
             return quote.length === 3
               ? result(`unterminated triple-quoted ${f}string literal (detected at line ${lines.length - (lines.at(-1) ? 0 : 1)})`)
@@ -346,6 +402,30 @@
     return text === "]" ? "subscript" : undefined;
   }
 
+  /** What to say about a line that Python can run but Skulpt can't, or "". Skulpt stopped at token i. */
+  function unsupported(tokens, i) {
+    const texts = tokens.map(token => token.text), [first, second] = texts, text = texts[i], previous = texts[i - 1];
+    const top = (value, from = 0) => tokens.findIndex((token, j) => j >= from && token.text === value && !token.level);
+    const accented = tokens.find((token, j) => j <= i && token.type === "name" && /[^\0-~]/.test(token.text));
+    if (accented) return `PyTrail can't use '${accented.text}' as a name. Use only the letters a to z, without accents.`;
+    if (first === "match" && i === 1 && texts.at(-1) === ":") return "PyTrail can't run 'match'. Use 'if' and 'elif' instead.";
+    if (text === ":=" || previous === ":=") return "PyTrail can't run ':='. Assign the variable on a line of its own.";
+    if ([text, previous].some(word => word === "async" || word === "await")) return "PyTrail can't run 'async' or 'await'.";
+    if (first === "except" && second === "*") return "PyTrail can't run 'except*'. Use 'except' instead.";
+    if (first === "with" && second === "(" && (text === "as" || previous === "as")) {
+      return "PyTrail can't run 'with' followed by parentheses. Remove them, and put the whole 'with' on one line.";
+    }
+    if (first === "def" && text === "/") return "PyTrail can't run '/' in a list of parameters. Remove it.";
+    if ((/^(def|class)$/.test(first) && i === 2 && text === "[") || (first === "type" && i === 1 && texts[2] === "=")) {
+      return "PyTrail can't run 'type' or type parameters. Remove them.";
+    }
+    if (text === "*" && /^(return|in)$/.test(previous)) return "PyTrail can't run '*' here. Put parentheses around the values.";
+    if (text === "," && tokens[0].type === "name" && top(":") > 0 && top("=", top(":")) > 0 && top("=", top(":")) < i) {
+      return "PyTrail can't run a type hint with these values. Put parentheses around the values.";
+    }
+    return "";
+  }
+
   /**
    * Explain why Python can't read a program: { name, message, line }. The place is where Skulpt stopped, as [line, column],
    * or undefined at the end of the program.
@@ -384,6 +464,8 @@
     if (!row) return error("invalid syntax");
 
     const { tokens } = row, token = tokens[i], previous = tokens[i - 1], level = token ? token.level : 0;
+    const cannot = unsupported(tokens, i);
+    if (cannot) return error(cannot);
     if (previous && previous.text === "print" && startsValue(token) && token.type !== "open") {
       return error("Missing parentheses in call to 'print'. Did you mean print(...)?");
     }
@@ -408,10 +490,53 @@
     return error("invalid syntax");
   }
 
+  /**
+   * Look for what Skulpt can parse but not run, in a list of statements or anything in one, and raise a SyntaxError
+   * for it. The generator is the function around the node, if it has a yield.
+   */
+  function findUnsupported(node, filename, generator) {
+    if (Array.isArray(node)) return node.forEach(child => findUnsupported(child, filename, generator));
+    if (!node || node._astname === undefined) return;
+    const fail = message => { throw new Sk.builtin.SyntaxError(message, filename, node.lineno); };
+    const kind = node._astname;
+    if (kind === "Dict" && node.keys && node.keys.includes(null)) {
+      fail("PyTrail can't run '**' inside a dictionary's braces. Use '|' to combine dictionaries, or update().");
+    }
+    if (kind === "Expr" && node.value._astname === "Ellipsis") return;   // used like pass
+    if (kind === "Ellipsis") fail("PyTrail can't use '...' as a value. Use None instead.");
+    if (kind === "YieldFrom") fail("PyTrail can't run 'yield from'. Use a loop with 'yield' instead.");
+    if (kind === "Return" && generator && node.value) fail("PyTrail can't run 'return' with a value in a function that has 'yield'.");
+    if (kind === "FunctionDef") {
+      const { args, kwonlyargs, vararg, kwarg } = node.args;
+      const names = [...args, vararg, ...kwonlyargs, kwarg].filter(Boolean).map(param => param.arg.v);
+      const twice = names.find((name, i) => names.indexOf(name) < i);
+      if (twice) fail(`duplicate argument '${twice}' in function definition`);
+      generator = hasYield(node.body);
+      if (generator && (vararg || kwarg)) fail("PyTrail can't run a function that has 'yield' and also '*' or '**' parameters.");
+    } else if (kind === "Lambda" || kind === "ClassDef") generator = false;
+    for (const key of Object.keys(node)) {
+      if (!["annotation", "returns"].includes(key) && typeof node[key] === "object") findUnsupported(node[key], filename, generator);
+    }
+  }
+
+  /** Whether statements have a yield, other than in a function inside them. */
+  function hasYield(node) {
+    if (Array.isArray(node)) return node.some(hasYield);
+    if (!node || node._astname === undefined || ["FunctionDef", "Lambda", "ClassDef"].includes(node._astname)) return false;
+    return ["Yield", "YieldFrom"].includes(node._astname) || Object.keys(node).some(key => typeof node[key] === "object" && hasYield(node[key]));
+  }
+
+  /** What's wrong with the code in an f-string's braces, which Skulpt parses by itself, in parentheses. */
+  function explainBraces(source, place) {
+    if (/[^=!<>]=\s*\)$/.test(source)) return "PyTrail can't run '=' at the end of an f-string's braces. Write the name before the braces instead.";
+    return explainSyntax(source, place).message.replace("closing parenthesis ')'", "closing parenthesis '}'");
+  }
+
   /** Give a syntax error Python's message and line, by looking for the mistake in the program. */
   function explainSyntaxErrors() {
-    const { parse, Parser } = Sk;
+    const { astFromParse, compile, parse, Parser } = Sk;
     const { addtoken } = Parser.prototype;
+    let program = "";   // the last one parsed
     Parser.prototype.addtoken = function (type, value, context) {
       try {
         return addtoken.call(this, type, value, context);
@@ -421,14 +546,52 @@
       }
     };
     Sk.parse = function (filename, source) {
+      const braces = filename === "<fstring>";
+      // Skulpt has already changed \n to a new line (Ex: f"{'\n'.join(words)}")
+      if (braces) source = source.replace(/(["'])(?:(?!\1)[^])*\1/g, string => string.replaceAll("\n", "\\n"));
+      else program = source;
       try {
         return parse.call(this, filename, source);
       } catch (e) {
-        if (!(e instanceof Sk.builtin.BaseException) || filename === "<fstring>") throw e;
+        if (!(e instanceof Sk.builtin.BaseException)) throw e;
+        if (braces) throw new Sk.builtin.SyntaxError(explainBraces(source, e.$place), filename, 1);
         const { name, message, line } = explainSyntax(source, e.$place);
         throw new Sk.builtin[name](message, filename, line);
       }
     };
+    Sk.astFromParse = function (cst, filename, ...rest) {
+      try {
+        const tree = astFromParse.call(this, cst, filename, ...rest);
+        findUnsupported(tree.body, filename, false);
+        return tree;
+      } catch (e) {
+        const message = String(e.args ? e.args.v[0].v : e.message);
+        const { problem } = filename !== "<fstring>" && message.startsWith("f-string: ") ? scan(program) : {};
+        if (problem) throw new Sk.builtin.SyntaxError(problem.message, filename, problem.line);
+        throw e;
+      }
+    };
+    // Any other error of Skulpt's own, instead of its JavaScript message
+    Sk.compile = function (source, filename, ...rest) {
+      try {
+        return compile.call(this, source, filename, ...rest);
+      } catch (e) {
+        if (e instanceof Sk.builtin.BaseException || e instanceof RangeError) throw e;
+        if (e instanceof SyntaxError) throw new Sk.builtin.SyntaxError(e.message, filename);   // one of its f-string errors
+        console.error(e);   // for whoever looks into it
+        throw new Sk.builtin.SyntaxError("PyTrail can't run part of this file", filename);
+      }
+    };
+  }
+
+  /** Remove the modules that say only that Skulpt lacks them, so that importing one is a ModuleNotFoundError. */
+  function removeMissingModules() {
+    const { files } = Sk.builtinFiles;
+    for (const path of Object.keys(files)) {
+      if (/^src\/lib\/[^_]/.test(path) && /^raise NotImplementedError\("[\w.]+ is not yet implemented in Skulpt"\)\s*$/.test(files[path])) {
+        delete files[path];
+      }
+    }
   }
 
   function fixErrors() {
@@ -436,6 +599,7 @@
     rewordErrors();
     describeValues();
     explainSyntaxErrors();
+    removeMissingModules();
   }
 
   root.fixErrors = fixErrors;
