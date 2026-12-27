@@ -112,6 +112,42 @@ for a in [1, 1.0, -1.0, 0.3, 7.5, -7.5, 1e17]:
     for b in [0.1, -0.1, 0.3, 2.5, -2.0, 3]:
         print(a // b, a % b, divmod(a, b))
 """}, []),
+    "integers": ({"main.py": """
+numbers = [0, 1, -1, 2, -3, 7, 10, 255, -256, 2**31, -2**31 - 1, 2**40 + 12345, 2**53 - 1, 2**53 + 1, -10**17, 3 * 10**20 + 7]
+for a in numbers:
+    print(a, ~a, -a, abs(a), a.bit_length(), bool(a), bool(a * 0), [5][a * 0], round(a, -1), round(a, -17), round(a, 2))
+    for b in numbers:
+        print(a, b, a & b, a | b, a ^ b)
+        if b:
+            print(a // b, a % b, divmod(a, b), a / b, float(a % b))
+    for n in [0, 1, 5, 31, 32, 40, 64]:
+        print(a << n, a >> n)
+    for n in [-2, -1, 0, 1, 2, 5]:
+        if a or n >= 0:
+            print(a**n, pow(a, n), pow(a, n, 97) if n >= 0 else "", pow(a, n, -10**18) if n >= 0 else "")
+print(10**400 / 10**399, 5**300 / 3, 3 / 5**300, 2**40 >> 3, pow(7, 2**70, 10**9 + 7), (2**64) ** 0 == [1][0])
+print(True & False, True | False, True ^ True, True & 3, {1, 2} & {2}, True << 40)
+
+value = 5381
+for ch in "hello world":
+    value = ((value << 5) + value + ord(ch)) & 0xffffffff
+print(value, value ^ (value >> 16))
+value >>= 2
+value |= 2**40
+value &= ~1
+print(value)
+
+for attempt in [lambda: 0**-1, lambda: 10**400 / 3, lambda: 1 << -1, lambda: 1 >> -1]:
+    try:
+        print(attempt())
+    except (ZeroDivisionError, OverflowError, ValueError) as error:
+        print(type(error).__name__, error)
+for attempt in [lambda: 2**70 // 0, lambda: 2**70 % 0, lambda: 2**70 / 0, lambda: 1 & 1.5, lambda: 1 | "a"]:
+    try:
+        print(attempt())
+    except (ZeroDivisionError, TypeError) as error:
+        print(type(error).__name__)
+"""}, []),
     "flush": ({"main.py": """
 file = open("a.txt", "w")
 file.write("one")

@@ -9,6 +9,8 @@ and the README says how to add to it.
 
 - Decimals print and round exactly as in Python: `0.1 + 0.2` shows `0.30000000000000004`, `round(2.675, 2)` is
   `2.67`, and `f"{4.25:.1f}"` is `4.2`.
+- Large integers work in every calculation (Ex: `2**40 >> 3`, `-10**17 // 7`), and so do `&`, `|`, and `^` with
+  negative numbers. `0**-1` is an error.
 
 ## [1.6.0] - 2026-12-24
 

@@ -293,6 +293,101 @@
     };
   }
 
+  /**
+   * Correct the operations on integers that Skulpt gets wrong. It used JavaScript's bitwise operators, which keep only
+   * 32 bits (and made -1 & -1 a positive number), and rounded the // of large integers toward zero.
+   */
+  function fixInts() {
+    const { int_, float_, ZeroDivisionError } = Sk.builtin;
+    const int = int_.prototype;
+    // Skulpt keeps an integer in v, as a BigInt only if it's too large for a number to be exact
+    const make = value => new int_(typeof value === "bigint" && BigInt.asIntN(53, value) === value ? Number(value) : value);
+    const isSmall = value => typeof value === "number" && value === (value | 0);
+    const bitLength = value => (value ? BigInt(value).toString(2).replace("-", "").length : 0);
+
+    /** Replace a method, given what to do for two integers. Anything else is left to Skulpt, including its errors. */
+    function replace(name, work, isError = () => false) {
+      const old = int[name];
+      int[name] = function (other, ...rest) {
+        return other instanceof int_ && !isError(other.v) ? work(this.v, other.v) : old.call(this, other, ...rest);
+      };
+    }
+    const isZero = value => !value;
+
+    replace("nb$floor_divide", (a, b) => {
+      if (typeof a !== typeof b) [a, b] = [BigInt(a), BigInt(b)];
+      const left = a % b, quotient = (a - left) / b;   // exact, even where a / b would be rounded
+      return make(left && (left < 0) !== (b < 0) ? (typeof a === "bigint" ? quotient - 1n : quotient - 1) : quotient || 0);
+    }, isZero);
+    replace("nb$remainder", (a, b) => {
+      if (typeof a !== typeof b) [a, b] = [BigInt(a), BigInt(b)];
+      const left = a % b;
+      return make(left && (left < 0) !== (b < 0) ? left + b : left || 0);
+    }, isZero);
+
+    /** Divide integers of any size, and round only once, by keeping at least 55 bits and whether anything was left. */
+    replace("nb$divide", (a, b) => {
+      if (typeof a === "number" && typeof b === "number") return new float_(a / b);
+      const negative = (a < 0) !== (b < 0);
+      [a, b] = [a, b].map(value => (value < 0 ? -BigInt(value) : BigInt(value)));
+      const shift = 55 - (bitLength(a) - bitLength(b));
+      if (shift > 0) a <<= BigInt(shift);
+      else b <<= BigInt(-shift);
+      const half = Math.trunc(-shift / 2);   // 2 ** -shift alone could be too large or too small
+      const result = Number((a / b) | (a % b ? 1n : 0n)) * 2 ** half * 2 ** (-shift - half);
+      if (result === Infinity) throw new Sk.builtin.OverflowError("integer division result too large for a float");
+      return new float_(negative ? -result : result);
+    }, isZero);
+
+    for (const [name, work] of [["nb$and", (a, b) => a & b], ["nb$or", (a, b) => a | b], ["nb$xor", (a, b) => a ^ b]]) {
+      replace(name, (a, b) => (isSmall(a) && isSmall(b) ? new int_(work(a, b)) : make(work(BigInt(a), BigInt(b)))));
+    }
+    replace("nb$rshift", (a, b) => (isSmall(a) && b < 32 ? new int_(a >> b) : make(BigInt(a) >> BigInt(b))), count => count < 0);
+    int.nb$invert = function () {
+      return make(-BigInt(this.v) - 1n);
+    };
+
+    // Skulpt left a small result of these as a BigInt, so 2 ** 64 * 0 counted as True, and couldn't be an index
+    const { nb$multiply, nb$power } = int;
+    int.nb$multiply = function (other) {
+      const result = nb$multiply.call(this, other);
+      return result instanceof int_ ? make(result.v) : result;
+    };
+    int.nb$power = function (other, modulus) {
+      if (!(other instanceof int_)) return nb$power.call(this, other, modulus);
+      if (modulus instanceof int_ && modulus.v && other.v >= 0) {
+        const size = BigInt(modulus.v < 0 ? -modulus.v : modulus.v);
+        let result = 1n % size, base = BigInt(this.v) % size;
+        for (let power = BigInt(other.v); power; power >>= 1n) {
+          if (power & 1n) result = (result * base) % size;
+          base = (base * base) % size;
+        }
+        return make(result).nb$remainder(modulus);   // for its sign
+      }
+      if (other.v < 0 && (modulus === undefined || Sk.builtin.checkNone(modulus))) {
+        if (!this.v) throw new ZeroDivisionError("zero to a negative power");
+        return this.nb$float().nb$power(other.nb$float());
+      }
+      const result = nb$power.call(this, other, modulus);
+      return result instanceof int_ ? make(result.v) : result;
+    };
+
+    int.round$ = function (places) {
+      const digits = places === undefined || Sk.builtin.checkNone(places) ? 0 : Sk.misceval.asIndexSized(places);
+      if (digits >= 0) return make(this.v);
+      if (-digits > String(this.v).length) return new int_(0);
+      const value = BigInt(this.v), unit = 10n ** BigInt(-digits), size = value < 0n ? -value : value;
+      const whole = size / unit, twice = 2n * (size % unit);
+      const rounded = (twice > unit || (twice === unit && whole % 2n) ? whole + 1n : whole) * unit;
+      return make(value < 0n ? -rounded : rounded);
+    };
+
+    int.bit_length = new Sk.builtin.method_descriptor(int_, {
+      ...int.bit_length.d$def,
+      $meth() { return new int_(bitLength(this.v)); },
+    });
+  }
+
   /** Apply every fix. Call this only once, since each one wraps part of Skulpt. */
   function fixSkulpt() {
     fixCompiled();
@@ -300,6 +395,7 @@
     allowSubscripts();
     fixFloats();
     fixSum();
+    fixInts();
   }
 
   root.fixSkulpt = fixSkulpt;
