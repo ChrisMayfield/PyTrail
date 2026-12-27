@@ -54,7 +54,10 @@ Python runs with Skulpt, so some of the language is missing or different (see
 [Python in the browser](internals.md#python-in-the-browser)):
 
 - There is no `match`, `:=`, `nonlocal`, or `eval()`.
-- Only some modules are available. Missing ones include `dataclasses`, `typing`, and `os`.
+- Only some modules are available. Missing ones include `dataclasses` and `os`.
+- `typing` has only names for hints, which nothing checks. It doesn't have `NamedTuple`, `TypedDict`, or `Protocol`.
+- `statistics` has only averages (Ex: `mean`, `median`, `mode`) and measures of spread (Ex: `stdev`, `variance`).
+- `sys.stderr` prints in the same place as `print()`, and looks the same.
 - `pytest` has only `approx`, `raises`, `fail`, and `mark.parametrize`. There are no fixtures.
 - The last digit of some `math` functions, such as `log10()` and `sin()`, can be different, because the browser
   calculates them.

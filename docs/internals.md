@@ -68,7 +68,14 @@ match the student's code), and `addModules()` in `modules.js` adds these to Skul
 - `_check`: `expect`, `expect_output`, and `printed`, for checks.
 - `_open`: in-memory files. Skulpt can't write files, and in a browser its own `open()` reads from the
   web page, so all reading and writing (modes `r`, `w`, and `a`) goes through the app.
-- `sys`: Skulpt's own, plus the `exit()` it lacks.
+- `sys`: Skulpt's own, plus `exit()`, and `stderr`, which is the same as `stdout`.
+- `math`: Skulpt's own, with a table of the numbers that each function allows, since it gave `nan` or infinity for
+  some errors (Ex: `asin(2)` and `log2(0)`). It also adds `cbrt`, `comb`, `dist`, `isqrt`, `lcm`, `perm`, and `prod`.
+- `time`: Skulpt's own, plus `perf_counter()`, `monotonic()`, and `process_time()`, which are all the same clock.
+- `statistics`: averages and measures of spread, calculated exactly and rounded once, as in Python. `hypot()` and
+  `dist()` share that code.
+- `typing`: names for hints, so that importing them works. Skulpt looks for `collections.abc` in a module named
+  `abc`, so that has the same names.
 - `random`: replaces Skulpt's, whose numbers were different from Python's for the same seed. It's written in Python,
   with the same algorithms as Python's own, and `_random` has the generator, which was already the same one. Python
   hashes a seed that is a string with SHA-512, so those sequences still differ.
@@ -116,6 +123,8 @@ the ones in a `def` line.) And `allowSubscripts()` makes `dict[str, int]` mean t
   were wrong for large negative numbers, and `0**-1` was `0` instead of an error.
 - `fixLetters()`: `isalpha()`, `title()`, and the other string methods about letters knew only A to Z, so
   `"Zoë".isalpha()` was `False`.
+- `addStringMethods()`: `casefold`, `isdecimal`, `isidentifier`, `isprintable`, `maketrans`, `removeprefix`,
+  `removesuffix`, and `translate`. `casefold` handles `ß` and Greek, but not a few rare letters.
 - `fixExceptions()`: Skulpt ignored `super().__init__(message)` in a student's own exception, so `print(error)` showed
   the arguments that the exception was made with.
 - `fixWrongErrors()`: a format for something that has none (Ex: `f"{None:.2f}"`) and `abs("a")` are a `TypeError`,

@@ -12,7 +12,7 @@ const MAX_HISTORY = 50;         // shell commands kept
 const BIG_FILE = 50000;         // characters in a file before the editor draws only the lines on the screen
 const MAX_OPEN = 1000000;       // characters in a file opened from the computer
 // Modules a student's file could hide by having the same name
-const MODULES = ["collections", "copy", "csv", "datetime", "json", "math", "operator", "pytest", "random", "re", "string", "sys", "time"];
+const MODULES = ["collections", "copy", "csv", "datetime", "json", "math", "operator", "pytest", "random", "re", "statistics", "string", "sys", "time", "typing"];
 
 /* ---------- saved files ---------- */
 
@@ -1037,8 +1037,7 @@ $("#help-button").addEventListener("click", () => {
     <p>PyTrail runs most of the Python in a first course, with some differences:</p>
     <ul>
       <li>There is no <code>match</code>, <code>:=</code>, <code>nonlocal</code>, or <code>eval()</code>.</li>
-      <li>Only some modules are available. Missing ones include <code>dataclasses</code>, <code>typing</code>, and
-        <code>os</code>.</li>
+      <li>Only some modules are available. Missing ones include <code>dataclasses</code> and <code>os</code>.</li>
     </ul>
     <div class="row"><button class="btn primary" value="close">Close</button>
       <button class="btn" id="layout-button" value="layout" title="Return the panes to their original sizes">Reset layout</button></div>

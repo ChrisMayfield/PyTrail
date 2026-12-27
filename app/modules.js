@@ -568,6 +568,44 @@ def choice(seq):
     return seq[_below(len(seq))]
 
 
+def choices(population, weights=None, *, cum_weights=None, k=1):
+    """Return a k sized list of population elements chosen with replacement.
+
+    If the relative weights or cumulative weights are not specified,
+    the selections are made with equal probability.
+    """
+    n = len(population)
+    if cum_weights is None:
+        if weights is None:
+            return [population[math.floor(random() * n)] for i in range(k)]
+        cum_weights = []
+        total = 0
+        for weight in weights:
+            total += weight
+            cum_weights.append(total)
+    elif weights is not None:
+        raise TypeError("Cannot specify both weights and cumulative weights")
+    if len(cum_weights) != n:
+        raise ValueError("The number of weights does not match the population")
+    total = cum_weights[-1] + 0.0
+    if total <= 0.0:
+        raise ValueError("Total of weights must be greater than zero")
+    if not math.isfinite(total):
+        raise ValueError("Total of weights must be finite")
+    result = []
+    for i in range(k):
+        size = random() * total
+        low, high = 0, n - 1
+        while low < high:   # find the first cumulative weight that is larger
+            middle = (low + high) // 2
+            if size < cum_weights[middle]:
+                high = middle
+            else:
+                low = middle + 1
+        result.append(population[low])
+    return result
+
+
 def shuffle(x):
     """Shuffle list x in place, and return None."""
     for i in range(len(x) - 1, 0, -1):
@@ -967,7 +1005,7 @@ def open(name, mode="r", encoding=None, newline=None):
     return _ReadFile(path, newline)
 `;
 
-  // Skulpt's sys module has no exit()
+  // Skulpt's sys module has no exit() or stderr. There's only one place to print, so stderr is the same as stdout
   const sysWithExit = code => `var $sys = (function () { ${code}
   return $builtinmodule; })();
 var $builtinmodule = function (name) {
@@ -975,7 +1013,400 @@ var $builtinmodule = function (name) {
   sys.exit = new Sk.builtin.func(function (why) {
     throw new Sk.builtin.SystemExit(why === undefined ? Sk.builtin.none.none$ : why);
   });
+  sys.stderr = sys.stdout;
   return sys;
+};`;
+
+  // Shared by math and statistics
+  const EXACT_JS = `  // Exact math with BigInt, for results that are rounded only once, as in Python
+  function isqrt(n) {
+    if (n < 2n) return n;
+    var root = 1n << BigInt((n.toString(2).length + 1) >> 1);   // too large, and then smaller each time
+    for (;;) {
+      var next = (root + n / root) >> 1n;
+      if (next >= root) return root;
+      root = next;
+    }
+  }
+  // [integers, k] for some floats and integers: each one is its integer divided by 2 ** k
+  function scale(numbers) {
+    var pairs = numbers.map(function (x) {
+      var k = 0;
+      while (typeof x === "number" && !Number.isInteger(x)) { x *= 2; k++; }
+      return [BigInt(x), k];
+    });
+    var most = pairs.reduce((max, [, k]) => Math.max(max, k), 0);
+    return [pairs.map(([n, k]) => n << BigInt(most - k)), most];
+  }
+  // The float nearest to top / bottom, or to its square root
+  function nearest(top, bottom, root) {
+    if (top < 0n) return -nearest(-top, bottom, root);
+    if (!top) return 0;
+    var shift = Math.max(0, 130 - top.toString(2).length + bottom.toString(2).length);
+    if (shift % 2) shift++;
+    top <<= BigInt(shift);
+    var whole = top / bottom, exact = whole * bottom === top;
+    if (root) {
+      var square = whole;
+      whole = isqrt(square);
+      exact = exact && whole * whole === square;
+      shift /= 2;
+    }
+    // One more bit says that the rest isn't zero, so that Number() rounds the right way
+    var result = Number(whole * 2n + (exact ? 0n : 1n)) / 2;
+    for (; shift > 1000; shift -= 1000) result /= 2 ** 1000;
+    return result / 2 ** shift;
+  }`;
+
+  // Skulpt's math gives nan or infinity for some errors (Ex: asin(2) and log2(0)), and lacks the newer functions
+  const mathFixed = code => `var $math = (function () { ${code}
+  return $builtinmodule; })();
+var $builtinmodule = function (name) {
+${EXACT_JS}
+  var func = f => new Sk.builtin.func(f), float = x => new Sk.builtin.float_(x), kind = Sk.abstr.typeName;
+  var integer = n => new Sk.builtin.int_(Number.isSafeInteger(Number(n)) ? Number(n) : n.toString());
+  var show = x => Sk.misceval.objectRepr(float(x));
+  function real(value) {
+    if (value instanceof Sk.builtin.float_) return value.v;
+    if (!(value instanceof Sk.builtin.int_)) throw new Sk.builtin.TypeError("must be real number, not " + kind(value));
+    var number = Number(value.v);
+    if (!Number.isFinite(number)) throw new Sk.builtin.OverflowError("int too large to convert to float");
+    return number;
+  }
+  function whole(value) {
+    if (value instanceof Sk.builtin.int_) return BigInt(value.v);
+    throw new Sk.builtin.TypeError("'" + kind(value) + "' object cannot be interpreted as an integer");
+  }
+
+  /** Give a function in the module another body, and keep its docstring, or add a new one. */
+  function define(math, name, signature, doc, flags, body) {
+    if (math[name]) math[name].$meth = body;
+    else math[name] = new Sk.builtin.sk_method({ $meth: body, $flags: flags, $textsig: signature, $doc: doc, $name: name }, undefined, "math");
+  }
+
+  var ONE = { OneArg: true }, ANY = { MinArgs: 0 };
+  var finite = [Number.isFinite, "a finite input"], ratio = [x => x >= -1 && x <= 1, "a number in range from -1 up to 1"];
+  // Each function of one number, with the numbers it allows and how Python describes them
+  var FUNCTIONS = {
+    acos: ratio, asin: ratio, cos: finite, sin: finite, tan: finite, atan: [], asinh: [], cosh: [], sinh: [], tanh: [], expm1: [],
+    exp: [], sqrt: [x => x >= 0, "a nonnegative input"], acosh: [x => x >= 1, "argument value not less than 1"],
+    atanh: [x => x > -1 && x < 1, "a number between -1 and 1"], log1p: [x => x > -1, "argument value > -1"],
+    cbrt: [null, null, "Return the cube root of x."],
+  };
+
+  function log(value, work) {
+    if (!(value instanceof Sk.builtin.int_)) {
+      var x = real(value);
+      if (x <= 0) throw new Sk.builtin.ValueError("expected a positive input, got " + show(x));
+      return work(x);
+    }
+    if (value.v <= 0) throw new Sk.builtin.ValueError("expected a positive input");
+    if (Number.isFinite(Number(value.v))) return work(Number(value.v));
+    var bits = value.v.toString(2).length;   // too large for a float, so split it into x * 2 ** bits
+    return work(Number(BigInt(value.v) >> BigInt(bits - 64)) / 2 ** 64) + work(2) * bits;
+  }
+
+  function hypot(numbers) {
+    if (numbers.some(x => Math.abs(x) === Infinity)) return Infinity;
+    if (numbers.some(Number.isNaN)) return NaN;
+    var [parts, k] = scale(numbers);
+    return nearest(parts.reduce((sum, n) => sum + n * n, 0n), 1n << BigInt(2 * k), true);
+  }
+
+  function gcd(a, b) {
+    while (b) [a, b] = [b, a % b];
+    return a < 0n ? -a : a;
+  }
+
+  /** The number of ways to choose k of n things, in order for perm() or in any order for comb(). */
+  function choose(n, k, ordered) {
+    if (n < 0n) throw new Sk.builtin.ValueError("n must be a non-negative integer");
+    if (k < 0n) throw new Sk.builtin.ValueError("k must be a non-negative integer");
+    if (k > n) return 0n;
+    if (!ordered && k > n - k) k = n - k;
+    var result = 1n;
+    for (var i = 0n; i < k; i++) result = result * (n - i) / (ordered ? 1n : i + 1n);
+    return result;
+  }
+
+  function fixMath(math) {
+    for (let [name, [allowed, expected, doc]] of Object.entries(FUNCTIONS)) {
+      define(math, name, "($module, x, /)", doc, ONE, function (value) {
+        var x = real(value), result = Math[name](x);
+        if (allowed && !Number.isNaN(x) && !allowed(x)) {
+          throw new Sk.builtin.ValueError("expected " + expected + ", got " + show(x));
+        }
+        if (Number.isFinite(x) && !Number.isFinite(result)) throw new Sk.builtin.OverflowError("math range error");
+        return float(result);
+      });
+    }
+    for (let name of ["degrees", "radians", "fabs", "frexp", "isfinite", "isinf", "isnan", "modf"]) {
+      let { $meth } = math[name];
+      math[name].$meth = value => $meth(float(real(value)));
+    }
+    for (let name of ["ceil", "floor", "trunc"]) {
+      math[name].$meth = function (value) {
+        if (value instanceof Sk.builtin.int_) return new Sk.builtin.int_(value.v);   // also for True
+        var x = real(value);
+        if (Number.isNaN(x)) throw new Sk.builtin.ValueError("cannot convert float NaN to integer");
+        if (!Number.isFinite(x)) throw new Sk.builtin.OverflowError("cannot convert float infinity to integer");
+        return integer(BigInt(Math[name](x)));
+      };
+    }
+    math.log2.$meth = value => float(log(value, Math.log2));
+    math.log10.$meth = value => float(log(value, Math.log10));
+    math.log.$meth = function (value, base) {
+      var top = log(value, Math.log);
+      if (base === undefined) return float(top);
+      var bottom = log(base, Math.log);
+      if (bottom === 0) throw new Sk.builtin.ZeroDivisionError("division by zero");
+      return float(top / bottom);
+    };
+    var factorial = math.factorial.$meth;
+    math.factorial.$meth = function (value) {
+      if (whole(value) < 0n) throw new Sk.builtin.ValueError("factorial() not defined for negative values");
+      return factorial(value);
+    };
+    // These take any number of arguments, where Skulpt's take two
+    delete math.gcd;
+    delete math.hypot;
+    define(math, "gcd", "($module, /, *integers)", "Greatest Common Divisor.", ANY, (...values) => integer(values.map(whole).reduce(gcd, 0n)));
+    define(math, "lcm", "($module, /, *integers)", "Least Common Multiple.", ANY, function (...values) {
+      return integer(values.map(whole).reduce((a, b) => (a && b ? gcd(a * b / gcd(a, b), 0n) : 0n), 1n));
+    });
+    define(math, "hypot", "($module, /, *coordinates)", "Multidimensional Euclidean distance from the origin to a point.", ANY,
+      (...values) => float(hypot(values.map(real))));
+    define(math, "dist", "($module, p, q, /)", "Return the Euclidean distance between two points p and q.", { MinArgs: 2, MaxArgs: 2 }, function (p, q) {
+      var [a, b] = [p, q].map(point => Sk.misceval.arrayFromIterable(point).map(real));
+      if (a.length !== b.length) throw new Sk.builtin.ValueError("both points must have the same number of dimensions");
+      return float(hypot(a.map((x, i) => x - b[i])));
+    });
+    define(math, "isqrt", "($module, n, /)", "Return the integer part of the square root of the input.", ONE, function (value) {
+      var n = whole(value);
+      if (n < 0n) throw new Sk.builtin.ValueError("isqrt() argument must be nonnegative");
+      return integer(isqrt(n));
+    });
+    define(math, "comb", "($module, n, k, /)", "Number of ways to choose k items from n items without repetition and without order.",
+      { MinArgs: 2, MaxArgs: 2 }, (n, k) => integer(choose(whole(n), whole(k), false)));
+    define(math, "perm", "($module, n, k=None, /)", "Number of ways to choose k items from n items without repetition and with order.",
+      { MinArgs: 1, MaxArgs: 2 }, function (n, k) {
+        return integer(choose(whole(n), k === undefined || k === Sk.builtin.none.none$ ? whole(n) : whole(k), true));
+      });
+    define(math, "prod", "($module, iterable, /, *, start=1)", "Calculate the product of all the elements in the input iterable.",
+      { NamedArgs: [null, "start"], Defaults: [new Sk.builtin.int_(1)] },
+      (values, start) => Sk.misceval.arrayFromIterable(values).reduce((a, b) => Sk.abstr.numberBinOp(a, b, "Mult"), start));
+  }
+  var math = $math(name);
+  fixMath(math);
+  return math;
+};`;
+
+  // The results are exact until the end, as in Python, which uses fractions
+  const STATISTICS_JS = `var $builtinmodule = function () {
+${EXACT_JS}
+  var none = Sk.builtin.none.none$;
+  function numbers(data) {
+    return Sk.misceval.arrayFromIterable(data).map(function (value) {
+      if (value instanceof Sk.builtin.int_ || value instanceof Sk.builtin.float_) return value.v;
+      throw new Sk.builtin.TypeError("can't convert type '" + Sk.abstr.typeName(value) + "' to numerator/denominator");
+    });
+  }
+  // top / bottom as an integer if all of the data are, and the result is too, or else as a float
+  function result(data, top, bottom, root) {
+    if (!root && top % bottom === 0n && Sk.misceval.arrayFromIterable(data).every(x => x instanceof Sk.builtin.int_)) {
+      return new Sk.builtin.int_((top / bottom).toString());
+    }
+    return new Sk.builtin.float_(nearest(top, bottom, root));
+  }
+  var notFinite = list => list.some(x => typeof x === "number" && !Number.isFinite(x));
+  function mean(data) {
+    var list = numbers(data);
+    if (notFinite(list)) return new Sk.builtin.float_(list.reduce((a, b) => a + Number(b), 0));
+    var [parts, k] = scale(list);
+    return result(data, parts.reduce((a, b) => a + b, 0n), BigInt(list.length) << BigInt(k));
+  }
+  // The sum of the squares of the differences from the mean, divided by a count, and maybe its square root
+  function spread(data, center, count, root) {
+    var list = numbers(data), n = BigInt(list.length);
+    if (center !== none) list.push(...numbers(new Sk.builtin.list([center])));
+    if (notFinite(list)) return new Sk.builtin.float_(NaN);
+    var [parts, k] = scale(list), bottom = BigInt(count.v) << BigInt(2 * k), top;
+    if (center !== none) {
+      var middle = parts.pop();
+      top = parts.reduce((sum, x) => sum + (x - middle) ** 2n, 0n);
+    } else {
+      var total = parts.reduce((a, b) => a + b, 0n);
+      top = n * parts.reduce((sum, x) => sum + x * x, 0n) - total * total;
+      bottom *= n;
+    }
+    return result(data, top, bottom, Sk.misceval.isTrue(root));
+  }
+  return { mean: new Sk.builtin.func(mean), spread: new Sk.builtin.func(spread) };
+};`;
+
+  const STATISTICS_PY = `
+import math
+import _statistics
+
+
+class StatisticsError(ValueError):
+    pass
+
+
+def _list(data, least, message):
+    data = list(data)
+    if len(data) < least:
+        raise StatisticsError(message)
+    return data
+
+
+def mean(data):
+    """Return the average of the data."""
+    return _statistics.mean(_list(data, 1, "mean requires at least one data point"))
+
+
+def fmean(data):
+    """Return the average of the data, as a float."""
+    data = _list(data, 1, "fmean requires at least one data point")
+    return math.fsum(data) / len(data)
+
+
+def median(data):
+    """Return the median (middle value) of the data. If there are two middle values, return their average."""
+    data = sorted(_list(data, 1, "no median for empty data"))
+    half = len(data) // 2
+    if len(data) % 2 == 1:
+        return data[half]
+    return (data[half - 1] + data[half]) / 2
+
+
+def median_low(data):
+    """Return the median of the data. If there are two middle values, return the smaller one."""
+    data = sorted(_list(data, 1, "no median for empty data"))
+    return data[(len(data) - 1) // 2]
+
+
+def median_high(data):
+    """Return the median of the data. If there are two middle values, return the larger one."""
+    data = sorted(_list(data, 1, "no median for empty data"))
+    return data[len(data) // 2]
+
+
+def _counts(data):
+    counts = {}
+    for value in data:
+        counts[value] = counts.get(value, 0) + 1
+    return counts
+
+
+def mode(data):
+    """Return the most common value in the data. If there's a tie, return the one that's first."""
+    counts = _counts(_list(data, 1, "no mode for empty data"))
+    return max(counts, key=counts.get)
+
+
+def multimode(data):
+    """Return a list of the most common values in the data."""
+    counts = _counts(data)
+    most = max(counts.values()) if counts else 0
+    return [value for value in counts if counts[value] == most]
+
+
+def variance(data, xbar=None):
+    """Return the variance of a sample. xbar is its mean, if you already know it."""
+    data = _list(data, 2, "variance requires at least two data points")
+    return _statistics.spread(data, xbar, len(data) - 1, False)
+
+
+def pvariance(data, mu=None):
+    """Return the variance of a whole population. mu is its mean, if you already know it."""
+    data = _list(data, 1, "pvariance requires at least one data point")
+    return _statistics.spread(data, mu, len(data), False)
+
+
+def stdev(data, xbar=None):
+    """Return the standard deviation of a sample. xbar is its mean, if you already know it."""
+    data = _list(data, 2, "stdev requires at least two data points")
+    return _statistics.spread(data, xbar, len(data) - 1, True)
+
+
+def pstdev(data, mu=None):
+    """Return the standard deviation of a whole population. mu is its mean, if you already know it."""
+    data = _list(data, 1, "pstdev requires at least one data point")
+    return _statistics.spread(data, mu, len(data), True)
+`;
+
+  // Only names for type hints, which nothing checks. NamedTuple, TypedDict, and Protocol do more, so they aren't here
+  const TYPING_PY = `
+class _Hint:
+    # A name that type hints use. Nothing checks them, so List[int] is just List, and int | None is just a hint
+    def __init__(self, name, before="typing."):
+        self.__name__ = name
+        self._before = before
+
+    def __getitem__(self, item):
+        return self
+
+    def __or__(self, other):
+        return self
+
+    __ror__ = __or__
+
+    def __repr__(self):
+        return self._before + self.__name__
+
+
+Any = _Hint("Any")
+Callable = _Hint("Callable")
+ClassVar = _Hint("ClassVar")
+Collection = _Hint("Collection")
+DefaultDict = _Hint("DefaultDict")
+Deque = _Hint("Deque")
+Dict = _Hint("Dict")
+Final = _Hint("Final")
+FrozenSet = _Hint("FrozenSet")
+Generator = _Hint("Generator")
+Hashable = _Hint("Hashable")
+Iterable = _Hint("Iterable")
+Iterator = _Hint("Iterator")
+List = _Hint("List")
+Literal = _Hint("Literal")
+Mapping = _Hint("Mapping")
+MutableMapping = _Hint("MutableMapping")
+MutableSequence = _Hint("MutableSequence")
+NoReturn = _Hint("NoReturn")
+Never = _Hint("Never")
+Optional = _Hint("Optional")
+Self = _Hint("Self")
+Sequence = _Hint("Sequence")
+Set = _Hint("Set")
+Sized = _Hint("Sized")
+TextIO = _Hint("TextIO")
+Tuple = _Hint("Tuple")
+Type = _Hint("Type")
+TypeAlias = _Hint("TypeAlias")
+Union = _Hint("Union")
+
+
+def TypeVar(name, *constraints, bound=None):
+    """Make a type variable, for the hints of a function that works with any type."""
+    return _Hint(name, "~")
+
+
+def cast(typ, val):
+    """Return the value. The type is only for a type checker."""
+    return val
+`;
+
+  // Skulpt's time module has no perf_counter()
+  const timeWithCounters = code => `var $time = (function () { ${code}
+  return $builtinmodule; })();
+var $builtinmodule = function (name) {
+  var time = $time(name);
+  for (var counter of ["monotonic", "perf_counter", "process_time"]) {
+    time[counter] = new Sk.builtin.func(() => new Sk.builtin.float_(performance.now() / 1000));
+  }
+  return time;
 };`;
 
   /** Add the modules to Skulpt's library. Each one is compiled only when a program imports it. */
@@ -992,6 +1423,12 @@ var $builtinmodule = function (name) {
     lib["src/lib/_random.js"] = lib["src/lib/random.js"].split("var $builtinmodule")[0] + RANDOM_JS;
     lib["src/lib/random.py"] = RANDOM_PY;
     delete lib["src/lib/random.js"];
+    lib["src/lib/math.js"] = mathFixed(lib["src/lib/math.js"]);
+    lib["src/lib/time.js"] = timeWithCounters(lib["src/lib/time.js"]);
+    lib["src/lib/_statistics.js"] = STATISTICS_JS;
+    lib["src/lib/statistics.py"] = STATISTICS_PY;
+    lib["src/lib/typing.py"] = TYPING_PY;
+    lib["src/lib/abc.py"] = "from typing import *\n";   // replaces a stub; Skulpt looks here for collections.abc
     lib["src/builtin/sys.js"] = sysWithExit(lib["src/builtin/sys.js"]);
   }
 

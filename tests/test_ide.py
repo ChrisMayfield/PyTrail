@@ -427,6 +427,181 @@ for make in [lambda: Bad(1), lambda: Bad(value=1), lambda: Worse(2), lambda: Pla
     except Exception as error:
         print(type(error).__name__, f"[{error}]", error.args)
 """}, []),
+    "math": ({"main.py": """
+import math
+
+for attempt in [
+    lambda: math.log2(0),
+    lambda: math.log2(-1),
+    lambda: math.log2(-0.5),
+    lambda: math.log10(0),
+    lambda: math.log(0.0),
+    lambda: math.log(5, 1),
+    lambda: math.log(8, 2),
+    lambda: math.log2(2**70),
+    lambda: math.log(2**2000),
+    lambda: math.sqrt(-1),
+    lambda: math.asin(2),
+    lambda: math.acos(-1.5),
+    lambda: math.atanh(1),
+    lambda: math.acosh(0),
+    lambda: math.sin(math.inf),
+    lambda: math.cosh(1000),
+    lambda: math.exp(1000),
+    lambda: math.sqrt('4'),
+    lambda: math.sqrt(10**400),
+    lambda: math.sqrt(math.nan),
+    lambda: math.ceil(math.inf),
+    lambda: math.floor(math.nan),
+    lambda: math.trunc(1e18),
+    lambda: math.trunc(-2.7),
+    lambda: math.floor(1e300),
+    lambda: math.ceil(10**30),
+    lambda: math.floor(True),
+    lambda: math.ceil('a'),
+    lambda: math.factorial(-1),
+    lambda: math.factorial(2.0),
+    lambda: math.factorial(25),
+    lambda: math.isqrt(99),
+    lambda: math.isqrt(2**200 + 5),
+    lambda: math.isqrt(-1),
+    lambda: math.isqrt(2.0),
+    lambda: math.comb(5, 2),
+    lambda: math.comb(100, 50),
+    lambda: math.comb(2, 5),
+    lambda: math.comb(-1, 2),
+    lambda: math.perm(5),
+    lambda: math.perm(5, 2),
+    lambda: math.prod([1, 2, 3]),
+    lambda: math.prod([1.5, 2], start=3),
+    lambda: math.prod([]),
+    lambda: math.prod(range(1, 30)),
+    lambda: math.gcd(12, 18, 27),
+    lambda: math.gcd(-4),
+    lambda: math.lcm(4, 6, 10),
+    lambda: math.lcm(0, 5),
+    lambda: math.lcm(1.5),
+    lambda: math.dist([0, 0], [3, 4]),
+    lambda: math.dist((1, 2, 3), (4, 5, 7)),
+    lambda: math.dist([1], [1, 2]),
+    lambda: math.hypot(1, 2, 3),
+    lambda: math.hypot(1.1, 2.2),
+    lambda: math.hypot(1e200, 1e200),
+    lambda: math.cbrt(-8),
+]:
+    try:
+        print(repr(attempt()))
+    except (OverflowError, ZeroDivisionError, TypeError, ValueError) as error:
+        print(type(error).__name__, error)
+"""}, []),
+    "statistics": ({"main.py": """
+import statistics
+
+for attempt in [
+    lambda: statistics.mean([1, 2, 3]),
+    lambda: statistics.mean([1, 2]),
+    lambda: statistics.mean([0.1] * 3),
+    lambda: statistics.mean([1e16, 1, -1e16]),
+    lambda: statistics.fmean([1, 2, 3]),
+    lambda: statistics.mean(x for x in [2.5, 4]),
+    lambda: statistics.median([3, 1, 2]),
+    lambda: statistics.median([4, 1, 3, 2]),
+    lambda: statistics.median_low([4, 1, 3, 2]),
+    lambda: statistics.median_high([4, 1, 3, 2]),
+    lambda: statistics.mode('banana'),
+    lambda: statistics.mode([2, 1, 1, 2]),
+    lambda: statistics.multimode('aabbc'),
+    lambda: statistics.stdev([1, 2, 4]),
+    lambda: statistics.stdev([5, 5]),
+    lambda: statistics.stdev([0.1, 0.25, 7.3]),
+    lambda: statistics.pstdev([1, 2, 4]),
+    lambda: statistics.variance([1, 3]),
+    lambda: statistics.variance([1.5, 2.25, 9], 4),
+    lambda: statistics.pvariance([1, 2, 4]),
+    lambda: statistics.mean([]),
+    lambda: statistics.median([]),
+    lambda: statistics.mode([]),
+    lambda: statistics.stdev([1]),
+    lambda: statistics.mean(['a']),
+]:
+    try:
+        print(repr(attempt()))
+    except (OverflowError, ZeroDivisionError, TypeError, ValueError) as error:
+        print(type(error).__name__, error)
+"""}, []),
+    "string methods": ({"main.py": """
+import string
+
+for attempt in [
+    lambda: 'TestHook'.removeprefix('Test'),
+    lambda: 'a.py'.removesuffix('.py'),
+    lambda: 'a'.removesuffix(''),
+    lambda: 'a'.removeprefix('b'),
+    lambda: 'a'.removeprefix(5),
+    lambda: 'Straße'.casefold(),
+    lambda: ['ab c'.isprintable(), 'a\\nb'.isprintable(), ''.isprintable()],
+    lambda: ['12'.isdecimal(), ''.isdecimal(), '1.5'.isdecimal(), '²'.isdecimal()],
+    lambda: ['12'.isdigit(), '²'.isdigit(), '½'.isdigit(), '½'.isnumeric()],
+    lambda: ['a1'.isidentifier(), '1a'.isidentifier(), 'a b'.isidentifier(), ''.isidentifier()],
+    lambda: 'hello'.translate(str.maketrans('el', 'ip')),
+    lambda: 'hello'.translate(str.maketrans('el', 'ip', 'o')),
+    lambda: 'Hi, you!'.translate(str.maketrans('', '', string.punctuation)),
+    lambda: 'hello'.translate({ord('h'): 'J', 101: None, ord('o'): 33}),
+    lambda: str.maketrans({'a': 'b', 5: None}),
+    lambda: str.maketrans('a', 'bc'),
+    lambda: str.maketrans('a'),
+]:
+    try:
+        print(repr(attempt()))
+    except (OverflowError, ZeroDivisionError, TypeError, ValueError) as error:
+        print(type(error).__name__, error)
+"""}, []),
+    "random.choices": ({"main.py": """
+import random
+
+for seed in range(20):
+    random.seed(seed)
+    print(random.choices("abc"), random.choices([1, 2, 3], k=4), random.choices("abcd", weights=[1, 2, 3, 4], k=5),
+          random.choices("abcd", [10, 0, 5.5, 1], k=5), random.choices("ab", cum_weights=[1, 5], k=3), random.random())
+for options in [{"weights": [1]}, {"weights": [0, 0]}, {"weights": [1, 2], "cum_weights": [1, 2]}]:
+    try:
+        random.choices([1, 2], **options)
+    except (TypeError, ValueError) as error:
+        print(error)
+"""}, []),
+    "typing and time": ({"main.py": """
+import collections.abc
+import sys
+import time
+import typing
+from collections.abc import Iterable
+from typing import Any, Callable, Dict, Final, List, Literal, Optional, TypeVar, Union, cast
+
+T = TypeVar("T")
+Grid = List[List[int]]
+MaybeRow = Union[Dict[str, "Grid"], None]
+SIZE: Final[int] = 5
+
+
+def count(items: List[int], work: Callable[[int], str], *more: Any) -> Optional[Dict[str, int]]:
+    grid: Grid = [[1]]
+    return {work(1): len(items) + len(grid)}
+
+
+def first(items: Iterable[T], mode: Literal["a", "b"] = "a") -> Optional[T]:
+    for item in items:
+        return item
+
+
+def size(items: collections.abc.Sequence) -> int:
+    return len(items)
+
+
+print(count([1], str), first([7]), size("abc"), cast(int, "5"), SIZE, typing.List, T)
+start = time.perf_counter()
+print(type(start), time.perf_counter() >= start, type(time.monotonic()))
+sys.stdout.write("written\\n")
+"""}, []),
     "flush": ({"main.py": """
 file = open("a.txt", "w")
 file.write("one")
@@ -937,6 +1112,10 @@ def test_last():
         "files": {"test_a.py": "def test_a():\n    pass\n\ndef test_b():\n    while True:\n        pass\n\ndef test_c():\n    pass\n"},
         "steps": [["test", "test_a.py", 300], ["shell", "print(1)"]],
     },
+    "stderr": {
+        "files": {"main.py": "import sys\nprint('one')\nprint('two', file=sys.stderr)\nsys.stderr.write('three')\n"},
+        "steps": [["run", "main.py"]],
+    },
     "help": {
         "files": {
             "main.py": "import zoo\nfrom zoo import Animal\n\nclass Cat(Animal):\n    'A cat.'\n    legs = 4\n"
@@ -1207,6 +1386,10 @@ def test_long_traceback_is_shortened(results):
     assert len(frames) == 11
     assert frames[5]["omitted"] > 100
     assert after["output"] == "2\n"
+
+
+def test_stderr_is_shown_with_the_output(results):
+    assert outputs(results, "stderr") == ["one\ntwo\nthree"]
 
 
 def test_help_for_a_class(results):

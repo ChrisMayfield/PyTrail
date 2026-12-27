@@ -10,6 +10,10 @@ and the README says how to add to it.
 - `help()` shows what a function, type, or module does, including your own functions with docstrings.
 - The `json` module can write JSON, with `json.dumps()` and `json.dump()`, and its errors say where the mistake is.
 - The `csv` module has `writer`, `DictReader`, and `DictWriter`.
+- The `statistics` module (Ex: `mean()`, `median()`, `stdev()`), and the names in `typing` for type hints.
+- More functions: `math.comb()`, `dist()`, `isqrt()`, `lcm()`, and `prod()`; `random.choices()`; and
+  `time.perf_counter()`.
+- More string methods, such as `removeprefix()`, `removesuffix()`, and `translate()`.
 
 ### Fixed
 
@@ -22,6 +26,7 @@ and the README says how to add to it.
   `"élan".title()` is `"Élan"`.
 - `json.loads()` keeps `1.0` as a float, every digit of a large integer, and the order of the keys.
 - An exception class of your own can set its message with `super().__init__(message)`.
+- `math` functions raise an error for numbers they can't use: `math.log2(0)` and `math.asin(2)` are a `ValueError`.
 - Using a format such as `:.2f` with `None` or a list is a `TypeError`, as in Python, and so is `abs("a")`.
 - All type hints on variables work, including `name: str` with no value and `count: int | None = None`.
 

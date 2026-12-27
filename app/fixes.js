@@ -427,6 +427,8 @@
     const methods = {
       isalpha: text => /^\p{L}+$/u.test(text),
       isalnum: text => /^[\p{L}\p{N}]+$/u.test(text),
+      isdigit: text => /^[\p{Nd}²³¹⁰⁴-⁹₀-₉]+$/u.test(text),
+      isnumeric: text => /^\p{N}+$/u.test(text),
       islower: text => /\p{Lowercase}/u.test(text) && !/[\p{Uppercase}\p{Lt}]/u.test(text),
       isupper: text => /\p{Uppercase}/u.test(text) && !/[\p{Lowercase}\p{Lt}]/u.test(text),
       // Each group of letters, which an apostrophe also ends, is one upper case letter and then only lower case
@@ -444,6 +446,77 @@
         },
       });
     }
+  }
+
+  /** Add the string methods that Skulpt doesn't have. */
+  function addStringMethods() {
+    const { bool, dict, int_, none: { none$: none }, str, TypeError, ValueError } = Sk.builtin;
+    const { typeName } = Sk.abstr;
+    const text = (value, name) => {
+      if (value instanceof str) return value.v;
+      throw new TypeError(`${name}() argument must be str, not ${typeName(value)}`);
+    };
+    const test = pattern => function () { return new bool(pattern.test(this.v)); };
+    const methods = {
+      casefold: [{ NoArgs: true }, "($self, /)", "Return a version of the string suitable for caseless comparisons.", function () {
+        return new str(this.v.toLowerCase().replace(/[ßẞ]/g, "ss").replace(/ς/g, "σ").replace(/ſ/g, "s"));
+      }],
+      isdecimal: [{ NoArgs: true }, "($self, /)", "Return True if the string is a decimal string, False otherwise.", test(/^\p{Nd}+$/u)],
+      isidentifier: [{ NoArgs: true }, "($self, /)", "Return True if the string is a valid Python identifier, False otherwise.",
+        test(/^[\p{XID_Start}_]\p{XID_Continue}*$/u)],
+      isprintable: [{ NoArgs: true }, "($self, /)", "Return True if all characters in the string are printable, False otherwise.",
+        test(/^(?:[^\p{C}\p{Z}]| )*$/u)],
+      removeprefix: [{ OneArg: true }, "($self, prefix, /)", "Return a str with the given prefix string removed if present.", function (prefix) {
+        const start = text(prefix, "removeprefix");
+        return this.v.startsWith(start) ? new str(this.v.slice(start.length)) : this;
+      }],
+      removesuffix: [{ OneArg: true }, "($self, suffix, /)", "Return a str with the given suffix string removed if present.", function (suffix) {
+        const end = text(suffix, "removesuffix");
+        return end && this.v.endsWith(end) ? new str(this.v.slice(0, -end.length)) : this;
+      }],
+      translate: [{ OneArg: true }, "($self, table, /)", "Replace each character in the string using the given translation table.", function (table) {
+        const replace = ch => {
+          let value;
+          try {
+            value = Sk.abstr.objectGetItem(table, new int_(ch.codePointAt(0)));
+          } catch (e) {
+            if (e instanceof Sk.builtin.LookupError || e instanceof Sk.builtin.IndexError) return ch;
+            throw e;
+          }
+          if (value === none) return "";
+          if (value instanceof str) return value.v;
+          if (value instanceof int_) return String.fromCodePoint(value.v);
+          throw new TypeError("character mapping must return integer, None or str");
+        };
+        return new str([...this.v].map(replace).join(""));
+      }],
+    };
+    for (const [name, [$flags, $textsig, $doc, $meth]] of Object.entries(methods)) {
+      str.prototype[name] = new Sk.builtin.method_descriptor(str, { $name: name, $flags, $textsig, $doc, $meth });
+    }
+
+    const maketrans = (from, to, remove) => {
+      const table = new dict([]), codes = value => [...value].map(ch => new int_(ch.codePointAt(0)));
+      if (to === undefined) {
+        if (!(from instanceof dict)) throw new TypeError("if you give only one argument to maketrans it must be a dict");
+        for (const [key, value] of from.$items()) {
+          const isText = key instanceof str;
+          if (isText && [...key.v].length !== 1) throw new ValueError("string keys in translate table must be of length 1");
+          if (!isText && !(key instanceof int_)) throw new TypeError("keys in translate table must be strings or integers");
+          table.mp$ass_subscript(isText ? codes(key.v)[0] : key, value);
+        }
+        return table;
+      }
+      const keys = codes(text(from, "maketrans")), values = codes(text(to, "maketrans"));
+      if (keys.length !== values.length) throw new ValueError("the first two maketrans arguments must have equal length");
+      keys.forEach((key, i) => table.mp$ass_subscript(key, values[i]));
+      if (remove !== undefined) codes(text(remove, "maketrans")).forEach(key => table.mp$ass_subscript(key, none));
+      return table;
+    };
+    str.prototype.maketrans = new Sk.builtin.staticmethod(new Sk.builtin.sk_method({
+      $name: "maketrans", $meth: maketrans, $flags: { MinArgs: 1, MaxArgs: 3 }, $textsig: null,
+      $doc: "Return a translation table usable for str.translate().",
+    }, undefined, "builtins"));
   }
 
   /** Skulpt ignores super().__init__(message) in a student's own exception, and keeps what the exception was made with. */
@@ -658,6 +731,7 @@
     fixSum();
     fixInts();
     fixLetters();
+    addStringMethods();
     fixExceptions();
     fixWrongErrors();
     addHelp();
