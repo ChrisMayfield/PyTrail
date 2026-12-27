@@ -293,6 +293,140 @@ for value in ["a", None, [1], Dog()]:
     except TypeError as error:
         print(error)
 """}, []),
+    "json": ({"main.py": """
+import collections
+import json
+
+for text in ["1.0", "1", "-0", "1e3", "1E-2", "12345678901234567890123", "-9007199254740993",
+             '{"2": 1, "1": 2, "b": 3, "a": {}, "2": 9}', "[ ]", "{ }", "[true, false, null]", "[NaN, -Infinity, 1e999]",
+             r'"\\u00e9\\ud83d\\ude00\\n\\/\\"\\\\"', ' [1 , 2.50,"x" ]\\n', '{"__proto__": 1}']:
+    value = json.loads(text)
+    print(repr(value), type(value))
+    print(json.dumps(value), json.dumps(value, ensure_ascii=False), json.dumps(value, indent=2))
+for text in ["", "  ", "{", "{bad", '{"a"', '{"a":', '{"a" 1}', '{"a": 1', '{"a": 1,}', '{"a": 1 "b": 2}', "[", "[1", "[1,",
+             "[1,]", "[1 2]", "[,]", '"abc', '"a\\\\', '"a\\\\q"', '"a\\\\u12G4"', '"a\\nb"', "1 2", "[1]\\n\\n x", "01", "-", "1.",
+             "True", "{'a': 1}", '{"a": 1}}', "[1,\\n2,\\n x]", '{"é": x}', None, {}]:
+    try:
+        print(json.loads(text))
+    except json.JSONDecodeError as error:
+        print(error, error.lineno, error.colno, error.pos, error.msg)
+    except TypeError as error:
+        print(error)
+data = {"b": [1, 2.0, True, None, 'x"\\n\\t\\x01/é😀'], "a": {"z": (), "y": [], "x": {}}, 3: 1, 2.5: 2, None: 3, True: 4,
+        "big": 10**25, "float": 0.1 + 0.2, "nested": [[1, [2]], {"q": [{}]}]}
+for options in [{}, {"indent": 4}, {"indent": 0}, {"indent": "\\t"}, {"separators": (",", ":")}, {"ensure_ascii": False}]:
+    print(json.dumps(data, **options))
+print(json.dumps({"b": 1, "a": [{"d": 1, "c": 2}]}, sort_keys=True, indent=1))
+print(json.dumps(collections.Counter("aab")), json.dumps(collections.defaultdict(list, {"a": [1]})))
+print(json.dumps([{1, 2}], default=list), json.dumps({(1, 2): 3, "a": 1}, skipkeys=True))
+circle = []
+circle.append(circle)
+for value in [{1}, [print], {(1,): 2}, circle]:
+    try:
+        json.dumps(value)
+    except (TypeError, ValueError) as error:
+        print(type(error).__name__, error)
+with open("a.json", "w") as file:
+    json.dump(data, file, indent=2)
+with open("a.json") as file:
+    print(json.load(file))
+"""}, []),
+    "csv": ({"main.py": """
+import csv
+print(csv.QUOTE_ALL)
+rows = [['a', 'b c', 'say "hi"', 'x,y'], [1, 2.5, None, True], ['line\\nbreak', ' lead', 't\\tb', ''], [], [''], [None], ['', ''], ('q', 'z'), 'abc', {'k': 1}, ["'"], ['"'], [1e+20, 10 ** 20]]
+for kw in [{}, {'delimiter': ';'}, {'delimiter': '\\t'}, {'lineterminator': '\\n'}, {'quoting': csv.QUOTE_ALL}, {'quoting': csv.QUOTE_NONNUMERIC}, {'quotechar': "'"}, {'dialect': 'excel-tab'}]:
+    with open('a.csv', 'w', newline='') as f:
+        w = csv.writer(f, **kw)
+        print(w.writerow(rows[0]))
+        w.writerows(rows[1:])
+    with open('a.csv', newline='') as f:
+        print(repr(f.read()))
+    with open('a.csv') as f:
+        print(f.readlines())
+    kw.pop('lineterminator', None)
+    with open('a.csv', newline='') as f:
+        r = csv.reader(f, **{} if kw.get('quoting') == 2 else kw)
+        for row in r:
+            print(r.line_num, row)
+for text in ['a,b\\n1,2\\n', 'a,"b""c",d"e"f\\n', '"a"b,c', '"a" ,"b"', '"open\\nx,1\\n', '\\n\\na\\n', 'a,\\n', ',', '"",""', ' a, "b"', '\"\"\""', '"a""', 'x\\r\\ny\\r\\n']:
+    lines = text.splitlines(True)
+    print(list(csv.reader(lines)), list(csv.reader(lines, skipinitialspace=True)), list(csv.reader(lines, delimiter='b')))
+print(list(csv.reader(['1,"2",3.5'], quoting=csv.QUOTE_NONNUMERIC)))
+r = csv.reader(['h1,h2', '1,2'])
+print(next(r))
+print([row for row in r])
+try:
+    next(r)
+except StopIteration:
+    print('stop')
+d = csv.DictReader(['a,b', '', '1,2', '3', '4,5,6,7'])
+print(d.fieldnames)
+for row in d:
+    print(row, d.line_num)
+print(list(csv.DictReader(['1,2', '3'], fieldnames=['x', 'y'], restval='?')), list(csv.DictReader(['a|b', '1|2|3'], delimiter='|', restkey='more')))
+print(list(csv.DictReader([])), csv.DictReader([]).fieldnames)
+with open('d.csv', 'w', newline='') as f:
+    w = csv.DictWriter(f, fieldnames=['name', 'n'])
+    w.writeheader()
+    w.writerow({'n': 1, 'name': 'Zoë, x'})
+    w.writerows([{'name': 'b'}, {'n': 3}])
+    for bad in [{'z': 1, 'name': 2}]:
+        try:
+            w.writerow(bad)
+        except ValueError as e:
+            print(e)
+    csv.DictWriter(f, ['name'], extrasaction='ignore', restval='-').writerow({'z': 1})
+print(open('d.csv').read())
+
+def attempt(fn):
+    try:
+        print(fn())
+    except (csv.Error, TypeError, ValueError) as e:
+        print(type(e).__name__, e)
+attempt(lambda: csv.writer(open('e.csv', 'w')).writerow(5))
+attempt(lambda: csv.writer('x'))
+attempt(lambda: csv.reader(5))
+attempt(lambda: list(csv.reader([5])))
+attempt(lambda: csv.reader([], delimiter='ab'))
+attempt(lambda: csv.reader([], delimiter=''))
+attempt(lambda: csv.reader([], delimiter=5))
+attempt(lambda: csv.writer(open('e.csv', 'w'), delimiter=', '))
+"""}, []),
+    "exception classes": ({"main.py": """
+class Bad(Exception):
+    def __init__(self, value):
+        super().__init__(f"bad {value}")
+        self.value = value
+
+
+class Worse(Bad):
+    pass
+
+
+class Plain(ValueError):
+    def __init__(self, a, b=2):
+        self.a = a
+
+
+class Two(ValueError):
+    def __init__(self, a, b):
+        Exception.__init__(self, a, b)
+
+
+class Default(Exception):
+    def __init__(self, message="none given"):
+        self.message = message
+        super().__init__(self.message)
+
+
+for make in [lambda: Bad(1), lambda: Bad(value=1), lambda: Worse(2), lambda: Plain(3), lambda: Two(4, 5), lambda: Default(),
+             lambda: Default("given"), lambda: ValueError("a", 1), lambda: Exception()]:
+    try:
+        raise make()
+    except Exception as error:
+        print(type(error).__name__, f"[{error}]", error.args)
+"""}, []),
     "flush": ({"main.py": """
 file = open("a.txt", "w")
 file.write("one")
@@ -838,7 +972,7 @@ def run_python(folder, files, inputs=()):
         (folder / name).write_text(text, encoding="utf-8")
     result = subprocess.run([sys.executable, "-B", "main.py"], input="".join(line + "\n" for line in inputs),
                             capture_output=True, text=True, cwd=folder)
-    return result, {path.name: path.read_text(encoding="utf-8") for path in folder.iterdir()}
+    return result, {path.name: path.read_text(encoding="utf-8", newline="") for path in folder.iterdir()}
 
 
 def outputs(results, name):

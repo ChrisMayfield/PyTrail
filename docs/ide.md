@@ -54,8 +54,7 @@ Python runs with Skulpt, so some of the language is missing or different (see
 [Python in the browser](internals.md#python-in-the-browser)):
 
 - There is no `match`, `:=`, `nonlocal`, or `eval()`.
-- Only some modules are available. Missing ones include `dataclasses`, `typing`, and `os`; `csv` has only
-  `reader`.
+- Only some modules are available. Missing ones include `dataclasses`, `typing`, and `os`.
 - `pytest` has only `approx`, `raises`, `fail`, and `mark.parametrize`. There are no fixtures.
 - The last digit of some `math` functions, such as `log10()` and `sin()`, can be different, because the browser
   calculates them.

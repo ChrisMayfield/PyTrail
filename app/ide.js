@@ -1038,7 +1038,7 @@ $("#help-button").addEventListener("click", () => {
     <ul>
       <li>There is no <code>match</code>, <code>:=</code>, <code>nonlocal</code>, or <code>eval()</code>.</li>
       <li>Only some modules are available. Missing ones include <code>dataclasses</code>, <code>typing</code>, and
-        <code>os</code>, and <code>csv</code> has only <code>reader</code>.</li>
+        <code>os</code>.</li>
     </ul>
     <div class="row"><button class="btn primary" value="close">Close</button>
       <button class="btn" id="layout-button" value="layout" title="Return the panes to their original sizes">Reset layout</button></div>

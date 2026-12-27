@@ -73,70 +73,395 @@ def printed():
     return _io.printed()
 `;
 
-  // Python's json module isn't in Skulpt, so loads() uses the browser's JSON.parse
-  const JSON_JS = `var $builtinmodule = function (name) {
-  return {
-    loads: new Sk.builtin.func(function (s) {
-      var v;
-      try { v = JSON.parse(Sk.ffi.remapToJs(s)); }
-      catch (e) { throw new Sk.builtin.ValueError("invalid JSON: " + e.message); }
-      return Sk.ffi.remapToPy(v);
-    })
+  // Skulpt has no json module. This has a parser, because the browser's JSON.parse can't tell 1.0 from 1, changes large
+  // integers, and moves keys such as "2" to the front
+  const JSON_JS = `var $builtinmodule = function () {
+  var none = Sk.builtin.none.none$, SPACE = /[ \\t\\n\\r]*/y, NUMBER = /(-?(?:0|[1-9][0-9]*))(\\.[0-9]+)?([eE][-+]?[0-9]+)?/y;
+  var WORDS = {
+    null: none, true: Sk.builtin.bool.true$, false: Sk.builtin.bool.false$, NaN: new Sk.builtin.float_(NaN),
+    Infinity: new Sk.builtin.float_(Infinity), "-Infinity": new Sk.builtin.float_(-Infinity),
   };
+  var ESCAPES = { '"': '"', "\\\\": "\\\\", "/": "/", b: "\\b", f: "\\f", n: "\\n", r: "\\r", t: "\\t" };
+  var SHORT = { '"': '\\\\"', "\\\\": "\\\\\\\\", "\\b": "\\\\b", "\\f": "\\\\f", "\\n": "\\\\n", "\\r": "\\\\r", "\\t": "\\\\t" };
+
+  // The value of some JSON. For a mistake in it, this raises what makeError(message, position) returns
+  function parse(pyText, makeError) {
+    var text = pyText.v, pos = 0;
+    function fail(message, at) {
+      throw Sk.misceval.callsimArray(makeError, [new Sk.builtin.str(message), new Sk.builtin.int_(at)]);
+    }
+    function skipSpace() {
+      SPACE.lastIndex = pos;
+      SPACE.test(text);
+      pos = SPACE.lastIndex;
+      return text[pos];
+    }
+    function string() {
+      var start = pos++, out = "";
+      for (;;) {
+        var ch = text[pos];
+        if (ch === undefined) fail("Unterminated string starting at", start);
+        if (ch === '"') { pos++; return out; }
+        if (ch < " ") fail("Invalid control character at", pos);
+        if (ch !== "\\\\") { out += ch; pos++; continue; }
+        var next = text[pos + 1];
+        if (next === undefined) fail("Unterminated string starting at", start);
+        if (next === "u") {
+          var code = text.slice(pos + 2, pos + 6);
+          if (!/^[0-9a-fA-F]{4}$/.test(code)) fail("Invalid \\\\uXXXX escape", pos + 1);
+          out += String.fromCharCode(parseInt(code, 16));
+          pos += 6;
+        } else {
+          if (!(next in ESCAPES)) fail("Invalid \\\\escape", pos);
+          out += ESCAPES[next];
+          pos += 2;
+        }
+      }
+    }
+    // The items up to the closing bracket, after the opening one
+    function items(close, kind, readItem) {
+      pos++;
+      if (skipSpace() === close) { pos++; return; }
+      for (;;) {
+        readItem();
+        var ch = skipSpace(), comma = pos;
+        if (ch !== close && ch !== ",") fail("Expecting ',' delimiter", pos);
+        pos++;
+        if (ch === close) return;
+        if (skipSpace() === close) fail("Illegal trailing comma before end of " + kind, comma);
+      }
+    }
+    function value() {
+      var ch = text[pos];
+      if (ch === '"') return new Sk.builtin.str(string());
+      if (ch === "[") {
+        var list = [];
+        items("]", "array", () => list.push(value()));
+        return new Sk.builtin.list(list);
+      }
+      if (ch === "{") {
+        var dict = new Sk.builtin.dict([]);
+        items("}", "object", function () {
+          if (text[pos] !== '"') fail("Expecting property name enclosed in double quotes", pos);
+          var key = new Sk.builtin.str(string());
+          if (skipSpace() !== ":") fail("Expecting ':' delimiter", pos);
+          pos++;
+          skipSpace();
+          dict.mp$ass_subscript(key, value());
+        });
+        return dict;
+      }
+      for (var word in WORDS) {
+        if (text.startsWith(word, pos)) { pos += word.length; return WORDS[word]; }
+      }
+      NUMBER.lastIndex = pos;
+      var match = NUMBER.exec(text);
+      if (!match) fail("Expecting value", pos);
+      pos += match[0].length;
+      if (match[2] || match[3]) return new Sk.builtin.float_(Number(match[0]));
+      return new Sk.builtin.int_(match[0].length < 16 ? Number(match[0]) || 0 : match[0]);
+    }
+    skipSpace();
+    var result = value();
+    skipSpace();
+    if (pos < text.length) fail("Extra data", pos);
+    return result;
+  }
+
+  function quote(text, ascii) {
+    return '"' + text.replace(ascii ? /["\\\\]|[^ -~]/g : /["\\\\\\x00-\\x1f]/g,
+      ch => SHORT[ch] || "\\\\u" + ch.charCodeAt(0).toString(16).padStart(4, "0")) + '"';
+  }
+
+  // The JSON of a value. indent is None or a string, and other is None or a function to convert any other value
+  function write(top, indent, comma, colon, ascii, sortKeys, skipKeys, other) {
+    var open = new Set(), step = indent === none ? null : indent.v;
+    ascii = Sk.misceval.isTrue(ascii);
+    // A None, bool, int, or float, or else undefined
+    function simple(value) {
+      if (value === none) return "null";
+      if (value instanceof Sk.builtin.bool) return value.v ? "true" : "false";
+      if (value instanceof Sk.builtin.int_) return value.v.toString();
+      if (!(value instanceof Sk.builtin.float_)) return undefined;
+      return Number.isFinite(value.v) ? Sk.builtin.float_.prototype.$r.call(value).v : String(value.v);
+    }
+    function entries(dict) {
+      var pairs = dict.$items();
+      if (Sk.misceval.isTrue(sortKeys)) {
+        pairs = Sk.misceval.arrayFromIterable(Sk.misceval.callsimArray(Sk.builtins.sorted,
+          [new Sk.builtin.list(pairs.map(pair => new Sk.builtin.tuple(pair)))])).map(pair => pair.v);
+      }
+      var result = [];
+      for (var [key, value] of pairs) {
+        var name = key instanceof Sk.builtin.str ? key.v : simple(key);
+        if (name !== undefined) result.push([name, value]);
+        else if (!Sk.misceval.isTrue(skipKeys)) {
+          throw new Sk.builtin.TypeError("keys must be str, int, float, bool or None, not " + Sk.abstr.typeName(key));
+        }
+      }
+      return result;
+    }
+    function encode(value, margin) {
+      if (value instanceof Sk.builtin.str) return quote(value.v, ascii);
+      var text = simple(value);
+      if (text !== undefined) return text;
+      var isDict = value instanceof Sk.builtin.dict, isList = value instanceof Sk.builtin.list || value instanceof Sk.builtin.tuple;
+      if (!isDict && !isList && other === none) {
+        throw new Sk.builtin.TypeError("Object of type " + Sk.abstr.typeName(value) + " is not JSON serializable");
+      }
+      if (open.has(value)) throw new Sk.builtin.ValueError("Circular reference detected");
+      open.add(value);
+      var inner = step === null ? "" : margin + step;
+      if (isDict) text = entries(value).map(([name, item]) => quote(name, ascii) + colon.v + encode(item, inner));
+      else if (isList) text = value.v.map(item => encode(item, inner));
+      else text = encode(Sk.misceval.callsimArray(other, [value]), margin);
+      open.delete(value);
+      if (!isDict && !isList) return text;
+      var [first, last] = isDict ? "{}" : "[]";
+      if (!text.length || step === null) return first + text.join(comma.v) + last;
+      return first + inner + text.join(comma.v + inner) + margin + last;
+    }
+    return new Sk.builtin.str(encode(top, "\\n"));
+  }
+
+  return { parse: new Sk.builtin.func(parse), write: new Sk.builtin.func(write) };
 };`;
 
   const JSON_PY = `
 import _jsonjs
 
 
-def loads(text):
-    return _jsonjs.loads(text)
+class JSONDecodeError(ValueError):
+    """A mistake in some JSON: msg says what it is, and lineno and colno say where."""
+
+    def __init__(self, msg, doc, pos):
+        before = doc[:pos]
+        self.msg = msg
+        self.doc = doc
+        self.pos = pos
+        self.lineno = before.count("\\n") + 1
+        self.colno = pos - before.rfind("\\n")
+        where = "line " + str(self.lineno) + " column " + str(self.colno) + " (char " + str(pos) + ")"
+        super().__init__(msg + ": " + where)
 
 
-def load(file):
-    return loads(file.read())
+def loads(s):
+    """Convert a string that contains JSON to a Python value."""
+    if not isinstance(s, str):
+        raise TypeError("the JSON object must be str, bytes or bytearray, not " + type(s).__name__)
+    return _jsonjs.parse(s, lambda msg, pos: JSONDecodeError(msg, s, pos))
+
+
+def load(fp):
+    """Convert the JSON in an open file to a Python value."""
+    return loads(fp.read())
+
+
+def dumps(obj, *, skipkeys=False, ensure_ascii=True, indent=None, separators=None, default=None, sort_keys=False):
+    """Convert a value to a string of JSON."""
+    if separators is None:
+        separators = (", " if indent is None else ",", ": ")
+    if indent is not None and not isinstance(indent, str):
+        indent = " " * indent
+    comma, colon = separators
+    return _jsonjs.write(obj, indent, comma, colon, ensure_ascii, sort_keys, skipkeys, default)
+
+
+def dump(obj, fp, *, skipkeys=False, ensure_ascii=True, indent=None, separators=None, default=None, sort_keys=False):
+    """Write a value to an open file as JSON."""
+    fp.write(dumps(obj, skipkeys=skipkeys, ensure_ascii=ensure_ascii, indent=indent, separators=separators,
+                   default=default, sort_keys=sort_keys))
 `;
 
-  // Skulpt has no csv module; this is csv.reader, for one line per row (no newlines inside quotes)
+  // Skulpt has no csv module. This has everything in Python's except other dialects and a few options
   const CSV_PY = `
-def _fields(line, delimiter):
-    fields = []
-    field = ""
-    quoted = False
-    i = 0
-    while i < len(line):
-        ch = line[i]
-        if quoted:
-            if ch == '"' and i + 1 < len(line) and line[i + 1] == '"':
-                field += '"'
-                i += 1
-            elif ch == '"':
-                quoted = False
-            else:
-                field += ch
-        elif ch == '"':
-            quoted = True
-        elif ch == delimiter:
-            fields.append(field)
-            field = ""
-        elif ch != "\\n" and ch != "\\r":
-            field += ch
-        i += 1
-    fields.append(field)
-    return fields
+QUOTE_MINIMAL = 0
+QUOTE_ALL = 1
+QUOTE_NONNUMERIC = 2
 
 
-def _rows(lines, delimiter):
-    for line in lines:
+class Error(Exception):
+    pass
+
+
+def _delimiter(dialect, delimiter):
+    if delimiter is None:
+        if dialect not in ("excel", "excel-tab"):
+            raise Error("unknown dialect")
+        return "\\t" if dialect == "excel-tab" else ","
+    if not isinstance(delimiter, str):
+        raise TypeError('"delimiter" must be a unicode character, not ' + type(delimiter).__name__)
+    if len(delimiter) != 1:
+        raise TypeError('"delimiter" must be a unicode character, not a string of length ' + str(len(delimiter)))
+    return delimiter
+
+
+class reader:
+    """Read rows from an open file, or any other lines of text. Each row is a list of strings."""
+
+    def __init__(self, csvfile, dialect="excel", *, delimiter=None, quotechar='"', skipinitialspace=False,
+                 quoting=QUOTE_MINIMAL):
+        self._lines = iter(csvfile)
+        self._delimiter = _delimiter(dialect, delimiter)
+        self._quotechar = quotechar
+        self._skip = skipinitialspace
+        self._numbers = quoting == QUOTE_NONNUMERIC
+        self.line_num = 0
+
+    def __iter__(self):
+        return self
+
+    def _line(self):
+        line = next(self._lines)
+        if not isinstance(line, str):
+            raise Error("iterator should return strings, not " + type(line).__name__
+                        + " (the file should be opened in text mode)")
+        self.line_num += 1
+        return line
+
+    def __next__(self):
+        line = self._line()
         if line.strip("\\r\\n") == "":
-            yield []
-        else:
-            yield _fields(line, delimiter)
+            return []
+        if self._quotechar not in line and not self._skip and not self._numbers:
+            return line.rstrip("\\r\\n").split(self._delimiter)   # much faster than reading each character
+        row = []
+        field = ""
+        state = "start"   # of a field, or "plain" or "quoted" inside one, or "closed" after its last quote
+        was_quoted = False
+        while True:
+            for ch in line:
+                if state == "quoted":
+                    if ch == self._quotechar:
+                        state = "closed"
+                    else:
+                        field += ch
+                elif ch == self._quotechar and state != "plain":
+                    if state == "closed":
+                        field += ch   # two quotes in a row are one quote
+                    state = "quoted"
+                    was_quoted = True
+                elif ch == self._delimiter:
+                    row.append(self._value(field, was_quoted))
+                    field = ""
+                    state = "start"
+                    was_quoted = False
+                elif ch != "\\n" and ch != "\\r" and not (ch == " " and state == "start" and self._skip):
+                    field += ch
+                    state = "plain"
+            if state != "quoted":
+                break
+            try:
+                line = self._line()   # the field continues on the next line
+            except StopIteration:
+                break
+        row.append(self._value(field, was_quoted))
+        return row
+
+    def _value(self, field, was_quoted):
+        return float(field) if self._numbers and not was_quoted else field
 
 
-def reader(lines, delimiter=","):
-    # Not a generator itself, since Skulpt's generators can't take keyword arguments
-    return _rows(lines, delimiter)
+class writer:
+    """Write rows to an open file. Each row is a list, or anything else to loop over."""
+
+    def __init__(self, csvfile, dialect="excel", *, delimiter=None, quotechar='"', lineterminator="\\r\\n",
+                 quoting=QUOTE_MINIMAL):
+        if not hasattr(csvfile, "write"):
+            raise TypeError('argument 1 must have a "write" method')
+        self._file = csvfile
+        self._delimiter = _delimiter(dialect, delimiter)
+        self._quotechar = quotechar
+        self._end = lineterminator
+        self._quoting = quoting
+
+    def _text(self, value):
+        text = "" if value is None else str(value)
+        special = [ch for ch in self._delimiter + self._quotechar + "\\r\\n" + self._end if ch in text]
+        if (special or self._quoting == QUOTE_ALL
+                or self._quoting == QUOTE_NONNUMERIC and not isinstance(value, (int, float))):
+            return self._quotechar + text.replace(self._quotechar, self._quotechar * 2) + self._quotechar
+        return text
+
+    def writerow(self, row):
+        """Write one row."""
+        if not hasattr(row, "__iter__"):
+            raise Error("iterable expected, not " + type(row).__name__)
+        fields = [self._text(value) for value in row]
+        if fields == [""]:
+            fields = [self._quotechar * 2]   # so that it isn't a blank line
+        return self._file.write(self._delimiter.join(fields) + self._end)
+
+    def writerows(self, rows):
+        """Write a list of rows."""
+        for row in rows:
+            self.writerow(row)
+
+
+class DictReader:
+    """Read rows as dictionaries. Their keys are the fieldnames, or else the values in the first row."""
+
+    def __init__(self, f, fieldnames=None, restkey=None, restval=None, dialect="excel", **options):
+        self._fieldnames = fieldnames
+        self.restkey = restkey
+        self.restval = restval
+        self.reader = reader(f, dialect, **options)
+
+    @property
+    def fieldnames(self):
+        if self._fieldnames is None:
+            try:
+                self._fieldnames = next(self.reader)
+            except StopIteration:
+                pass
+        return self._fieldnames
+
+    @property
+    def line_num(self):
+        return self.reader.line_num
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        names = self.fieldnames
+        row = next(self.reader)
+        while row == []:
+            row = next(self.reader)
+        result = dict(zip(names, row))
+        if len(row) > len(names):
+            result[self.restkey] = row[len(names):]
+        for name in names[len(row):]:
+            result[name] = self.restval
+        return result
+
+
+class DictWriter:
+    """Write dictionaries as rows, with their values in the order of the fieldnames."""
+
+    def __init__(self, f, fieldnames, restval="", extrasaction="raise", dialect="excel", **options):
+        if extrasaction not in ("raise", "ignore"):
+            raise ValueError("extrasaction (" + extrasaction + ") must be 'raise' or 'ignore'")
+        self.fieldnames = fieldnames
+        self.restval = restval
+        self.extrasaction = extrasaction
+        self.writer = writer(f, dialect, **options)
+
+    def writeheader(self):
+        """Write the fieldnames as the first row."""
+        return self.writer.writerow(self.fieldnames)
+
+    def writerow(self, rowdict):
+        """Write one dictionary."""
+        extra = [repr(key) for key in rowdict if key not in self.fieldnames]
+        if extra and self.extrasaction == "raise":
+            raise ValueError("dict contains fields not in fieldnames: " + ", ".join(extra))
+        return self.writer.writerow([rowdict.get(name, self.restval) for name in self.fieldnames])
+
+    def writerows(self, rowdicts):
+        """Write a list of dictionaries."""
+        for rowdict in rowdicts:
+            self.writerow(rowdict)
 `;
 
   // The generator for random.py, after Skulpt's own MersenneTwister, which is the same one that Python uses
@@ -550,9 +875,12 @@ class _File:
 
 
 class _ReadFile(_File):
-    def __init__(self, name):
+    def __init__(self, name, newline):
         self.name = name
-        parts = _io.read(name).split("\\n")
+        text = _io.read(name)
+        if newline is None:
+            text = text.replace("\\r\\n", "\\n").replace("\\r", "\\n")   # Ex: from csv.writer
+        parts = text.split("\\n")
         self.lines = [part + "\\n" for part in parts[:-1]]
         if parts[-1]:
             self.lines.append(parts[-1])
@@ -636,7 +964,7 @@ def open(name, mode="r", encoding=None, newline=None):
         raise ValueError("this app can open files only with mode 'r', 'w', or 'a'")
     if not _io.exists(path):
         raise FileNotFoundError("[Errno 2] No such file or directory: " + repr(name))
-    return _ReadFile(path)
+    return _ReadFile(path, newline)
 `;
 
   // Skulpt's sys module has no exit()
@@ -660,7 +988,7 @@ var $builtinmodule = function (name) {
     lib["src/lib/_open.py"] = OPEN_PY;
     lib["src/lib/pytest.py"] = PYTEST_PY;
     lib["src/lib/_tests.py"] = TESTS_PY;
-    lib["src/lib/csv.py"] = CSV_PY;         // just csv.reader, replacing Skulpt's stub
+    lib["src/lib/csv.py"] = CSV_PY;         // replaces Skulpt's stub
     lib["src/lib/_random.js"] = lib["src/lib/random.js"].split("var $builtinmodule")[0] + RANDOM_JS;
     lib["src/lib/random.py"] = RANDOM_PY;
     delete lib["src/lib/random.js"];

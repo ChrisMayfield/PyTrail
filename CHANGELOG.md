@@ -8,6 +8,8 @@ and the README says how to add to it.
 ### Added
 
 - `help()` shows what a function, type, or module does, including your own functions with docstrings.
+- The `json` module can write JSON, with `json.dumps()` and `json.dump()`, and its errors say where the mistake is.
+- The `csv` module has `writer`, `DictReader`, and `DictWriter`.
 
 ### Fixed
 
@@ -18,6 +20,8 @@ and the README says how to add to it.
 - `random.seed()` with a number gives the same "random" numbers as in Python, so your output can match a sample.
 - Accented letters, and letters of other alphabets, count as letters: `"Zoë".isalpha()` is `True`, and
   `"élan".title()` is `"Élan"`.
+- `json.loads()` keeps `1.0` as a float, every digit of a large integer, and the order of the keys.
+- An exception class of your own can set its message with `super().__init__(message)`.
 - Using a format such as `:.2f` with `None` or a list is a `TypeError`, as in Python, and so is `abs("a")`.
 - All type hints on variables work, including `name: str` with no value and `count: int | None = None`.
 

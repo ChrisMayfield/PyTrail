@@ -72,10 +72,12 @@ match the student's code), and `addModules()` in `modules.js` adds these to Skul
 - `random`: replaces Skulpt's, whose numbers were different from Python's for the same seed. It's written in Python,
   with the same algorithms as Python's own, and `_random` has the generator, which was already the same one. Python
   hashes a seed that is a string with SHA-512, so those sequences still differ.
-- `json`: `loads` and `load`, using the browser's `JSON.parse`. Skulpt has no `json` module.
-- `csv`: only `reader` (with `delimiter`), written in Python, for files with one line per row (a quoted
-  field can hold commas and `""`, but not a newline). `test_levels.py` checks that it prints the same rows
-  as Python's.
+- `json`: `loads`, `load`, `dumps`, `dump`, and `JSONDecodeError`, since Skulpt has no `json` module. `_jsonjs` has the
+  parser and the writer. The browser's `JSON.parse` won't do, because it can't tell `1.0` from `1`, changes large
+  integers, and moves keys such as `"2"` to the front. `loads` has no options (Ex: `object_hook`).
+- `csv`: `reader`, `writer`, `DictReader`, and `DictWriter`, written in Python. `Sniffer`, `QUOTE_NONE`, and dialects
+  other than `excel` and `excel-tab` are missing. `writer` ends its rows with `\r\n`, as in Python, so `open()` changes
+  that to `\n` when reading, unless it has `newline=""`.
 - `pytest`: `approx`, `raises`, `fail`, and `mark.parametrize`, since Skulpt has no `pytest`. The levels use
   only `approx`, and run asserts directly rather than through a test runner.
 - `_tests`: helpers for the IDE's test runner (see [Whole programs](#whole-programs)).
@@ -88,7 +90,7 @@ would be skipped.
 Levels avoid Skulpt's other gaps. [ide.md](ide.md#what-it-cant-do) lists the ones that students may notice, and
 these also matter when writing levels:
 
-- There is no `OSError` (except in the IDE), `csv.DictReader`, or `f"{x=}"`.
+- There is no `OSError` (except in the IDE) or `f"{x=}"`.
 - The last digit of some `math` functions (Ex: `log10()` and `sin()`) can differ, because the browser calculates
   them. Predict answers come from real Python, so they're right, but Write checks shouldn't depend on such values.
 - Its syntax error messages are vague ("bad input"), so the app reports `SyntaxError on line N` with its
@@ -114,6 +116,8 @@ the ones in a `def` line.) And `allowSubscripts()` makes `dict[str, int]` mean t
   were wrong for large negative numbers, and `0**-1` was `0` instead of an error.
 - `fixLetters()`: `isalpha()`, `title()`, and the other string methods about letters knew only A to Z, so
   `"Zoë".isalpha()` was `False`.
+- `fixExceptions()`: Skulpt ignored `super().__init__(message)` in a student's own exception, so `print(error)` showed
+  the arguments that the exception was made with.
 - `fixWrongErrors()`: a format for something that has none (Ex: `f"{None:.2f}"`) and `abs("a")` are a `TypeError`,
   as in Python, instead of a `NotImplementedError` and an error that `except` couldn't catch.
 - `addHelp()`: Skulpt has no `help()`, though it has the signatures and docstrings of most built-ins. In the IDE, the

@@ -446,6 +446,15 @@
     }
   }
 
+  /** Skulpt ignores super().__init__(message) in a student's own exception, and keeps what the exception was made with. */
+  function fixExceptions() {
+    const { prototype } = Sk.builtin.BaseException;
+    prototype.tp$init = prototype.__init__.d$wrapped = function (args, kwargs) {
+      Sk.abstr.checkNoKwargs(Sk.abstr.typeName(this), kwargs);
+      this.args = new Sk.builtin.tuple(args.slice());
+    };
+  }
+
   /** Raise Python's TypeError where Skulpt says that something isn't implemented, or has an error of its own. */
   function fixWrongErrors() {
     const { TypeError, bool, int_, object, str } = Sk.builtin;
@@ -649,6 +658,7 @@
     fixSum();
     fixInts();
     fixLetters();
+    fixExceptions();
     fixWrongErrors();
     addHelp();
   }
