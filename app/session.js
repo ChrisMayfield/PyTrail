@@ -47,7 +47,7 @@
     }
 
     function configure() {
-      Sk.pytrail = { files, output: "", onSave: onFileWrite };
+      Sk.pytrail = { files, output: "", onSave: onFileWrite, signature: signatureText };
       Sk.configure({
         output: text => {
           if (testing) testing.printed = (testing.printed + text).slice(-MAX_PRINTED);
@@ -321,6 +321,15 @@
       return found;
     }
 
+    /** A function's signature, for help(), or null if it isn't in the student's code. The code is in the file that has its module's name, or else the program's. */
+    function signatureText(func) {
+      const file = Sk.ffi.remapToJs(func.$module) + ".py";
+      const places = Object.keys(sources).filter(name => name === file).concat(Object.keys(sources).filter(name => name.startsWith("<")).reverse());
+      const headers = places.flatMap(name => functionHeaders(sources[name]).reverse());
+      const header = findHeader(func, headers);
+      return header ? header.signature.map(([text]) => text).join("") : null;
+    }
+
     function moduleVars(name) {
       const module = Sk.sysmodules.quick$lookup(new Sk.builtin.str(name));
       return module ? module.$d : {};
@@ -449,15 +458,18 @@
   }
 
   /**
-   * The functions defined in some code: { name, params, signature }, where params has their names, and signature
-   * is a list of [text, whether it's a type], which join to make "(n: int = 1) -> str". It has standard spacing,
-   * on one line. This reads the code because Skulpt doesn't keep type hints when it runs it.
+   * The functions defined in some code: { name, owner, params, signature }, where owner is the class that a method
+   * is in, params has the parameters' names, and signature is a list of [text, whether it's a type], which join to
+   * make "(n: int = 1) -> str". It has standard spacing, on one line. This reads the code because Skulpt doesn't
+   * keep type hints when it runs it.
    */
   function functionHeaders(code) {
     // The same code with strings and comments blanked out, so that what's in them isn't mistaken for code
     const bare = code.replace(TOKEN, (text, comment, string) => (comment || string ? "_".repeat(text.length) : text));
     const found = [];
-    for (const match of bare.matchAll(/^[^\S\n]*def\s+(\w+)\s*\(/gm)) {
+    const classes = [...bare.matchAll(/^([^\S\n]*)class\s+(\w+)/gm)].reverse();
+    for (const match of bare.matchAll(/^([^\S\n]*)def\s+(\w+)\s*\(/gm)) {
+      const owner = classes.find(c => c.index < match.index && c[1].length < match[1].length);
       const all = [[]];   // the tokens of each parameter
       const rest = tokens(code.slice(match.index + match[0].length));
       let depth = 1, n = 0;
@@ -481,7 +493,7 @@
       }
       signature.push([")", false]);
       if (rest[n + 1] === "->" && end > 0) signature.push([" -> ", false], [spaced(rest.slice(n + 2, end)), true]);
-      found.push({ name: match[1], params, signature });
+      found.push({ name: match[2], owner: owner && owner[2], params, signature });
     }
     return found;
   }
@@ -496,11 +508,22 @@
     });
   }
 
+  const parameterNames = func => (func.func_code.co_varnames || []).map(name => plainName(String(name.v ?? name)));
+
+  /** The first of the headers with a function's name and parameters, and in the same class if there is one. */
+  function findHeader(func, headers) {
+    if (!func.func_code.co_name) return undefined;   // written in JavaScript (Ex: time.sleep)
+    const name = plainName(func.func_code.co_name.v), params = parameterNames(func).join();
+    const matching = headers.filter(h => h.name === name && h.params.filter(p => /^\w/.test(p)).join() === params);
+    const owner = func.$qualname.split(".").at(-2);
+    return matching.find(h => h.owner === owner) || matching[0];
+  }
+
   /** A function's signature, from the newest of the headers that matches it, or else only its parameters' names. */
   function signature(func, headers) {
-    const { co_name: name, co_varnames: names, co_argcount: count, co_kwonlyargcount: keywords, co_varargs: more, co_kwargs: moreKeywords } = func.func_code;
-    const all = (names || []).map(name => plainName(String(name.v ?? name)));
-    const header = headers.find(h => h.name === plainName(name.v) && h.params.filter(p => /^\w/.test(p)).join() === all.join());
+    const { co_argcount: count, co_kwonlyargcount: keywords, co_varargs: more, co_kwargs: moreKeywords } = func.func_code;
+    const all = parameterNames(func);
+    const header = findHeader(func, headers);
     if (header) return header.signature;
     const split = keywords ? count : all.length;   // a lambda; Skulpt doesn't keep the names of *args and **kwargs
     const params = [...all.slice(0, split), ...(more ? ["*args"] : keywords ? ["*"] : []), ...all.slice(split), ...(moreKeywords ? ["**kwargs"] : [])];

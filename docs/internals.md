@@ -114,6 +114,11 @@ the ones in a `def` line.) And `allowSubscripts()` makes `dict[str, int]` mean t
   were wrong for large negative numbers, and `0**-1` was `0` instead of an error.
 - `fixLetters()`: `isalpha()`, `title()`, and the other string methods about letters knew only A to Z, so
   `"Zoë".isalpha()` was `False`.
+- `fixWrongErrors()`: a format for something that has none (Ex: `f"{None:.2f}"`) and `abs("a")` are a `TypeError`,
+  as in Python, instead of a `NotImplementedError` and an error that `except` couldn't catch.
+- `addHelp()`: Skulpt has no `help()`, though it has the signatures and docstrings of most built-ins. In the IDE, the
+  signature of a student's function comes from the code, through `Sk.pytrail.signature` (see `functionHeaders()` in
+  `session.js`), so it has type hints. The levels show only the parameters.
 - `fixSum()`: since Python 3.12, `sum()` keeps track of the round-off errors of floats, so `sum([0.1] * 10)` is `1.0`.
 
 Code runs with a 3-second time limit and stops after 500 lines of output, so infinite loops are caught.

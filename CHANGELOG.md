@@ -5,6 +5,10 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+### Added
+
+- `help()` shows what a function, type, or module does, including your own functions with docstrings.
+
 ### Fixed
 
 - Decimals print and round exactly as in Python: `0.1 + 0.2` shows `0.30000000000000004`, `round(2.675, 2)` is
@@ -14,6 +18,7 @@ and the README says how to add to it.
 - `random.seed()` with a number gives the same "random" numbers as in Python, so your output can match a sample.
 - Accented letters, and letters of other alphabets, count as letters: `"Zoë".isalpha()` is `True`, and
   `"élan".title()` is `"Élan"`.
+- Using a format such as `:.2f` with `None` or a list is a `TypeError`, as in Python, and so is `abs("a")`.
 - All type hints on variables work, including `name: str` with no value and `count: int | None = None`.
 
 ## [1.6.0] - 2026-12-24

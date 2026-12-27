@@ -222,6 +222,77 @@ name = "Rex"
 print(name, count, grid, names, later, pair, Dog.legs)
 print(find([Dog("Bo"), Dog("Rex")], "Rex").name, find([], ""))
 """}, []),
+    "help": ({"main.py": """
+import math
+import convert
+
+
+def double(n: int, *more: int, times=2, **rest) -> int:
+    \"\"\"Return twice n.
+
+    Args:
+        n: A number.
+    \"\"\"
+    return n * times
+
+
+def outer():
+    \"\"\"
+    Start on the next line.
+
+        Keep this indented.
+    \"\"\"
+    def inner(name: str):
+        pass
+    help(inner)
+
+
+class Animal:
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+    def speak(self):
+        \"\"\"Make a sound.\"\"\"
+
+
+class Cat(Animal):
+    \"\"\"A cat.\"\"\"
+
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self, loud: bool = False) -> None:
+        \"\"\"Meow.\"\"\"
+
+
+for thing in [double, outer, convert.to_miles, Cat("a").speak, Animal.speak, abs, len, math.sqrt, math.exp, "a".upper,
+              str.upper, [].append]:
+    help(thing)
+outer()
+help("len")
+""", "convert.py": """
+def to_miles(km: float) -> float:
+    \"\"\"Convert kilometers to miles.\"\"\"
+    return km / 1.60934
+"""}, []),
+    "format and abs errors": ({"main.py": """
+class Dog:
+    pass
+
+
+for value in [None, [1], (1, 2), {"a": 1}, {1}, Dog(), print]:
+    for spec in [".2f", "5", ">10"]:
+        try:
+            print(format(value, spec))
+        except TypeError as error:
+            print(error)
+print(f"{None} {[1]} {None!s:>6} {True:5} {True:d} {True}", format(None))
+for value in ["a", None, [1], Dog()]:
+    try:
+        print(abs(value))
+    except TypeError as error:
+        print(error)
+"""}, []),
     "flush": ({"main.py": """
 file = open("a.txt", "w")
 file.write("one")
@@ -732,6 +803,15 @@ def test_last():
         "files": {"test_a.py": "def test_a():\n    pass\n\ndef test_b():\n    while True:\n        pass\n\ndef test_c():\n    pass\n"},
         "steps": [["test", "test_a.py", 300], ["shell", "print(1)"]],
     },
+    "help": {
+        "files": {
+            "main.py": "import zoo\nfrom zoo import Animal\n\nclass Cat(Animal):\n    'A cat.'\n    legs = 4\n"
+                       "    def __init__(self, name): pass\n    def speak(self) -> str: pass\n",
+            "zoo.py": "'Animals.'\nSIZE = 3\nclass Animal:\n    def __init__(self, name: str): pass\n"
+                      "    def eat(self, food: str):\n        'Eat something.'\n    def speak(self): pass\ndef feed(animal): pass\n",
+        },
+        "steps": [["run", "main.py"], ["shell", "help(Cat)"], ["shell", "help(zoo)"], ["shell", "help()"], ["shell", "help('nothing')"]],
+    },
     "missing module": {"files": {"main.py": "import numpy\n"}, "steps": [["run", "main.py"]]},
     "exit message": {"files": {"main.py": 'import sys\nsys.exit("bye")\n'}, "steps": [["run", "main.py"]]},
 }
@@ -993,6 +1073,45 @@ def test_long_traceback_is_shortened(results):
     assert len(frames) == 11
     assert frames[5]["omitted"] > 100
     assert after["output"] == "2\n"
+
+
+def test_help_for_a_class(results):
+    # Not the same as Python's, which also lists what every class has
+    cat, module, nothing, name = outputs(results, "help")[1:]
+    assert cat == """Help on class Cat in module __main__:
+
+class Cat(zoo.Animal)
+ |  Cat(name)
+ |
+ |  A cat.
+ |
+ |  Method resolution order:
+ |      Cat
+ |      zoo.Animal
+ |      builtins.object
+ |
+ |  Methods defined here:
+ |
+ |  __init__(self, name)
+ |
+ |  speak(self) -> str
+ |
+ |  ----------------------------------------------------------------------
+ |  Data and other attributes defined here:
+ |
+ |  legs = 4
+ |
+ |  ----------------------------------------------------------------------
+ |  Methods inherited from zoo.Animal:
+ |
+ |  eat(self, food: str)
+ |      Eat something.
+
+"""
+    assert module.startswith("Help on module zoo:\n\nNAME\n    zoo - Animals.\n\nCLASSES\n    class Animal")
+    assert module.endswith("\n\nFUNCTIONS\n    feed(animal)\n\nDATA\n    SIZE = 3\n\n")
+    assert "help(len)" in nothing
+    assert name.startswith("No Python documentation found for 'nothing'.")
 
 
 def test_exit_message(results):

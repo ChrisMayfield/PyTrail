@@ -177,7 +177,7 @@ def reader(lines, delimiter=","):
   seed();
   return {
     seed: func(seed),
-    random: func(() => new Sk.builtin.float_(twister.genrand_res53())),
+    random: func(function random() { return new Sk.builtin.float_(twister.genrand_res53()); }),
     getrandbits: func(k => new Sk.builtin.int_(manyBits(k.v).toString())),
     // A random integer from 0 up to n, which must be positive
     below: func(function (n) {
@@ -201,6 +201,7 @@ _next = None   # gauss() makes two numbers at a time
 
 
 def seed(a=None):
+    """Start over with the numbers for a seed. The same seed gives the same numbers."""
     global _next
     _next = None
     _seed(a)
@@ -213,6 +214,7 @@ def _index(value):
 
 
 def randrange(start, stop=None, step=1):
+    """Choose a random item from range(stop) or range(start, stop[, step])."""
     if stop is None:
         if _index(start) <= 0:
             raise ValueError("empty range for randrange()")
@@ -228,24 +230,32 @@ def randrange(start, stop=None, step=1):
 
 
 def randint(a, b):
+    """Return random integer in range [a, b], including both end points."""
     if _index(b) < _index(a):
         raise ValueError("empty range in randint(" + str(a) + ", " + str(b) + ")")
     return a + _below(b - a + 1)
 
 
 def choice(seq):
+    """Choose a random element from a non-empty sequence."""
     if not len(seq):
         raise IndexError("Cannot choose from an empty sequence")
     return seq[_below(len(seq))]
 
 
 def shuffle(x):
+    """Shuffle list x in place, and return None."""
     for i in range(len(x) - 1, 0, -1):
         j = _below(i + 1)
         x[i], x[j] = x[j], x[i]
 
 
 def sample(population, k):
+    """Chooses k unique random elements from a population sequence.
+
+    Returns a new list containing elements from the population while
+    leaving the original population unchanged.
+    """
     if isinstance(population, (set, frozenset, dict)) or not hasattr(population, "__getitem__"):
         raise TypeError("Population must be a sequence.  For dicts or sets, use sorted(d).")
     n = len(population)
@@ -274,10 +284,12 @@ def sample(population, k):
 
 
 def uniform(a, b):
+    """Get a random number in the range [a, b) or [a, b] depending on rounding."""
     return a + (b - a) * random()
 
 
 def triangular(low=0.0, high=1.0, mode=None):
+    """Triangular distribution, between two limits, with a given mode."""
     u = random()
     if high == low:
         return low
@@ -290,6 +302,7 @@ def triangular(low=0.0, high=1.0, mode=None):
 
 
 def normalvariate(mu=0.0, sigma=1.0):
+    """Normal distribution, where mu is the mean, and sigma is the standard deviation."""
     while True:
         u1 = random()
         u2 = 1.0 - random()
@@ -299,6 +312,7 @@ def normalvariate(mu=0.0, sigma=1.0):
 
 
 def gauss(mu=0.0, sigma=1.0):
+    """Gaussian distribution, where mu is the mean, and sigma is the standard deviation."""
     global _next
     z = _next
     _next = None
@@ -311,10 +325,12 @@ def gauss(mu=0.0, sigma=1.0):
 
 
 def lognormvariate(mu=0.0, sigma=1.0):
+    """Log normal distribution."""
     return math.exp(normalvariate(mu, sigma))
 
 
 def expovariate(lambd=1.0):
+    """Exponential distribution, where lambd is 1.0 divided by the desired mean."""
     return -math.log(1.0 - random()) / lambd
 `;
 
@@ -608,6 +624,7 @@ class _WriteFile(_File):
 
 
 def open(name, mode="r", encoding=None, newline=None):
+    """Open a file to read it ("r"), replace it ("w"), or add to the end of it ("a")."""
     path = str(name)
     while path.startswith("./"):
         path = path[2:]

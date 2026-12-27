@@ -1036,7 +1036,7 @@ $("#help-button").addEventListener("click", () => {
       the workspace menu in the Files pane.</p>
     <p>PyTrail runs most of the Python in a first course, with some differences:</p>
     <ul>
-      <li>There is no <code>match</code>, <code>:=</code>, <code>nonlocal</code>, <code>eval()</code>, or <code>help()</code>.</li>
+      <li>There is no <code>match</code>, <code>:=</code>, <code>nonlocal</code>, or <code>eval()</code>.</li>
       <li>Only some modules are available. Missing ones include <code>dataclasses</code>, <code>typing</code>, and
         <code>os</code>, and <code>csv</code> has only <code>reader</code>.</li>
     </ul>

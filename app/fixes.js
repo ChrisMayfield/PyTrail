@@ -446,6 +446,199 @@
     }
   }
 
+  /** Raise Python's TypeError where Skulpt says that something isn't implemented, or has an error of its own. */
+  function fixWrongErrors() {
+    const { TypeError, bool, int_, object, str } = Sk.builtin;
+    const replaceFormat = (type, format) => {
+      const { d$def } = type.prototype.__format__;
+      type.prototype.__format__ = new Sk.builtin.method_descriptor(type, {
+        ...d$def,
+        $meth(spec) {
+          return spec instanceof str && spec.v ? format(this, spec) : d$def.$meth.call(this, spec);
+        },
+      });
+    };
+    // Any type without a __format__ of its own (Ex: f"{None:.2f}")
+    replaceFormat(object, value => {
+      throw new TypeError(`unsupported format string passed to ${Sk.abstr.typeName(value)}.__format__`);
+    });
+    replaceFormat(bool, (value, spec) => Sk.abstr.objectFormat(new int_(value.v ? 1 : 0), spec));
+
+    const { $meth: abs } = Sk.builtins.abs;
+    Sk.builtins.abs.$meth = value => {
+      if (!value.nb$abs) throw new TypeError(`bad operand type for abs(): '${Sk.abstr.typeName(value)}'`);
+      return abs(value);
+    };
+  }
+
+  /** Python's help(), which Skulpt lacks: the signature and docstring of a function, type, or module. */
+  function addHelp() {
+    const { func, method, method_descriptor, module, none, property, sk_method, staticmethod, str, type } = Sk.builtin;
+    const RULE = "-".repeat(70);
+    const textOf = value => (value instanceof str ? value.v : typeof value === "string" ? value : "");
+    const indent = (lines, by = "    ") => lines.map(line => (by + line).trimEnd());
+    const isPublic = name => !name.startsWith("_") || /^__\w+__$/.test(name);
+    const plainName = name => Sk.unfixReserved(name);
+
+    /** The lines of a docstring, without the indentation that all but the first line have in the code. */
+    function docLines(doc) {
+      const [first, ...rest] = textOf(doc).trimEnd().split("\n");
+      const extra = Math.min(...rest.filter(line => line.trim()).map(line => line.search(/\S/)));
+      const lines = [first.trimStart(), ...rest.map(line => line.slice(extra).trimEnd())];
+      while (lines.length && !lines[0]) lines.shift();
+      return lines;
+    }
+
+    /** Ex: "(n: int = 1) -> str". The session has the type hints, since Skulpt doesn't keep them. */
+    function signatureOf(value) {
+      if (!(value instanceof func)) {
+        const text = value.$textsig || (value.d$def && value.d$def.$textsig);
+        if (!text) return "(...)";
+        return text.replace(/\$module(, )?/, "").replace(/\$self(, )?/, value instanceof method_descriptor ? "self$1" : "").replace("(/, ", "(").replace("(/)", "()");
+      }
+      if (!value.func_code.co_name) return "(...)";   // written in JavaScript
+      const found = Sk.pytrail.signature && Sk.pytrail.signature(value);
+      if (found) return found;
+      const { co_varnames: names = [], $defaults: defaults = [], $kwdefs: more = [], co_kwonlyargcount: keywords = 0 } = value.func_code;
+      const count = names.length - keywords, all = [...Array(count - defaults.length), ...defaults, ...more];
+      const params = names.map((name, i) => plainName(textOf(name)) + (all[i] ? "=" + Sk.misceval.objectRepr(all[i]) : ""));
+      if (value.func_code.co_varargs) params.splice(count, 0, "*args");
+      else if (keywords) params.splice(count, 0, "*");
+      if (value.func_code.co_kwargs) params.push("**kwargs");
+      return `(${params.join(", ")})`;
+    }
+
+    /** Where a function that doesn't know its own name is (Ex: time.sleep): its name and module, or undefined. */
+    function findNative(value) {
+      if (value.$name !== "<native JS>") return undefined;
+      for (const [name, { $d }] of Sk.sysmodules.$items()) {
+        const key = name.v !== "__main__" && Object.keys($d).find(key => $d[key] === value);
+        if (key) return { name: key, module: name.v };
+      }
+      return undefined;
+    }
+
+    function nameOf(value) {
+      if (value instanceof type) return plainName(value.prototype.tp$name);
+      return plainName((findNative(value) || {}).name || value.$name || value.d$name);
+    }
+
+    // A module that starts with _ is the app's own (Ex: open() is in _open)
+    function moduleOf(value) {
+      const found = value instanceof type ? value.prototype.__module__ : (findNative(value) || {}).module || value.$module;
+      return textOf(found).replace(/^_(?!_).*/, "") || "builtins";
+    }
+    const fullName = (value, from) => (moduleOf(value) === from ? "" : moduleOf(value) + ".") + nameOf(value);
+    const describe = (value, note = "", name = nameOf(value)) =>
+      [name + signatureOf(value) + note, ...indent(docLines(value.$doc || (value.d$def && value.d$def.$doc)))];
+
+    /** The parts that a class defines, without the hidden ones, as sections: [title, entries], where each entry is lines. */
+    function sections(cls, hidden) {
+      const found = { Methods: [], "Static methods": [], "Readonly properties": [], "Data and other attributes": [] };
+      const builtin = !cls.prototype.hasOwnProperty("__module__");
+      for (const key of Object.keys(cls.prototype).sort()) {
+        const value = cls.prototype[key], name = plainName(key);
+        if (hidden.has(key)) continue;   // a subclass has its own
+        if (value instanceof func || value instanceof method_descriptor) {
+          if (isPublic(name) && !(builtin && name.startsWith("__"))) found.Methods.push(describe(value, "", name));
+        } else if (builtin || !isPublic(name) || /^__\w+__$/.test(name) || !value || !value.ob$type) continue;
+        else if (/_descriptor$/.test(Sk.abstr.typeName(value))) continue;   // Ex: tm_hour in time.struct_time
+        else if (value instanceof staticmethod) found["Static methods"].push(describe(value.sm$callable, "", name));
+        else if (value instanceof property) found["Readonly properties"].push([name, ...indent(docLines(value.prop$get && value.prop$get.$doc))]);
+        else found["Data and other attributes"].push([`${name} = ${Sk.misceval.objectRepr(value)}`]);
+      }
+      Object.keys(cls.prototype).forEach(key => hidden.add(key));
+      return Object.entries(found).filter(([, entries]) => entries.length);
+    }
+
+    function describeClass(cls) {
+      const from = moduleOf(cls), isStudents = cls.prototype.hasOwnProperty("__module__");
+      const order = cls.prototype.tp$mro, name = base => (isStudents ? fullName(base, from) : nameOf(base));
+      const parts = [];
+      const init = isStudents && cls.prototype.__init__;
+      if (init instanceof func) parts.push([nameOf(cls) + withoutSelf(signatureOf(init)).replace(/ -> None$/, "")]);
+      const doc = docLines(isStudents ? cls.prototype.__doc__ : cls.prototype.tp$doc);
+      if (doc.length) parts.push(doc);
+      if (order.length > 2) parts.push(["Method resolution order:", ...indent(order.map(name))]);
+      const hidden = new Set();
+      for (const base of order) {
+        if (base !== cls && !base.prototype.hasOwnProperty("__module__")) continue;   // what every class has
+        for (const [title, entries] of sections(base, hidden)) {
+          const place = base === cls ? "defined here" : `inherited from ${name(base)}`;
+          if (parts.at(-1) && parts.at(-1).isEntry) parts.push([RULE, `${title} ${place}:`]);
+          else parts.push([`${title} ${place}:`]);
+          entries.forEach(entry => parts.push(Object.assign(entry, { isEntry: true })));
+        }
+      }
+      const bases = order.length > 1 ? `(${name(cls.prototype.tp$base)})` : "";
+      return [`class ${nameOf(cls)}${bases}`, ...indent(parts.flatMap((part, i) => (i ? ["", ...part] : part)), " |  ")];
+    }
+
+    // Ex: "(self, name: str)" to "(name: str)"
+    const withoutSelf = text => text.replace(/^\(\w+(, )?/, "(");
+
+    function describeModule(value) {
+      const name = textOf(value.$d.__name__);
+      const [summary, ...more] = docLines(value.$d.__doc__);
+      while (more.length && !more[0]) more.shift();
+      const found = { CLASSES: [], FUNCTIONS: [], DATA: [] };
+      for (const key of Object.keys(value.$d).sort()) {
+        const item = value.$d[key], shown = plainName(key);
+        if (shown.startsWith("_") || !item || item instanceof module) continue;
+        const isCallable = item instanceof func || item instanceof sk_method;
+        if (isCallable || item instanceof type) {
+          if (moduleOf(item) !== name) continue;   // one that this module imported
+          if (isCallable) found.FUNCTIONS.push(describe(item, "", shown));
+          else found.CLASSES.push(describeClass(item));
+        } else found.DATA.push(`${shown} = ${Sk.misceval.objectRepr(item)}`);
+      }
+      const spaced = entries => entries.flatMap((entry, i) => (i ? ["", ...entry] : entry));
+      const parts = [["NAME", [name + (summary ? " - " + summary : "")]], ["DESCRIPTION", more],
+        ["CLASSES", spaced(found.CLASSES)], ["FUNCTIONS", spaced(found.FUNCTIONS)], ["DATA", found.DATA]];
+      return parts.filter(([, lines]) => lines.length).flatMap(([title, lines], i) => [...(i ? [""] : []), title, ...indent(lines)]);
+    }
+
+    function helpFor(value) {
+      if (value instanceof module) return [`Help on module ${textOf(value.$d.__name__)}:`, "", ...describeModule(value)];
+      if (value instanceof type) return [`Help on class ${nameOf(value)} in module ${moduleOf(value)}:`, "", ...describeClass(value)];
+      if (value instanceof func) return [`Help on function ${nameOf(value)} in module ${moduleOf(value)}:`, "", ...describe(value)];
+      if (value instanceof method) {
+        const { im_func: inner, im_self: self } = value;
+        const [head, ...doc] = describe(inner);
+        return [`Help on method ${nameOf(inner)} in module ${moduleOf(inner)}:`, "",
+          `${nameOf(inner)}${withoutSelf(head.slice(nameOf(inner).length))} method of ${fullName(self.ob$type)} instance`, ...doc];
+      }
+      if (value instanceof method_descriptor) {
+        return [`Help on method descriptor ${nameOf(value)}:`, "", ...describe(value, ` unbound ${fullName(value.d$type)} method`)];
+      }
+      if (value instanceof sk_method) {
+        const self = value.$self;
+        if (self && !value.$module) return [`Help on built-in function ${nameOf(value)}:`, "", ...describe(value, ` method of ${fullName(self.ob$type)} instance`)];
+        return [`Help on built-in function ${nameOf(value)} in module ${moduleOf(value)}:`, "", ...describe(value)];
+      }
+      const cls = value.ob$type || Sk.builtin.int_;   // Skulpt has plain numbers in a few places (Ex: re.IGNORECASE)
+      return [`Help on ${nameOf(cls)}${cls.prototype.hasOwnProperty("__module__") ? ` in module ${moduleOf(cls)}` : ""} object:`, "", ...describeClass(cls)];
+    }
+
+    Sk.builtins.help = new sk_method({
+      $name: "help",
+      $meth(value) {
+        let lines;
+        if (value === undefined) lines = ["Put a name in the parentheses to see what it does (Ex: help(len))."];
+        else if (value instanceof str) {   // a name, as in help("len")
+          const found = Object.hasOwn(Sk.builtins, value.v) && Sk.builtins[value.v];
+          const imported = found || Sk.sysmodules.quick$lookup(value);
+          lines = imported ? helpFor(imported) : [`No Python documentation found for ${Sk.misceval.objectRepr(value)}.`, "Use help(str) for help on the str class."];
+        } else lines = helpFor(value);
+        Sk.output(lines.join("\n") + (value === undefined ? "\n" : "\n\n"));
+        return none.none$;
+      },
+      $flags: { MinArgs: 0, MaxArgs: 1 },
+      $textsig: "($module, request=None, /)",
+      $doc: "Show the documentation of a function, type, or module.",
+    }, undefined, "builtins");
+  }
+
   /** Apply every fix. Call this only once, since each one wraps part of Skulpt. */
   function fixSkulpt() {
     fixCompiled();
@@ -456,6 +649,8 @@
     fixSum();
     fixInts();
     fixLetters();
+    fixWrongErrors();
+    addHelp();
   }
 
   root.fixSkulpt = fixSkulpt;

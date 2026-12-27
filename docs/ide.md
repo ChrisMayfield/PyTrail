@@ -53,12 +53,14 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
 Python runs with Skulpt, so some of the language is missing or different (see
 [Python in the browser](internals.md#python-in-the-browser)):
 
-- There is no `match`, `:=`, `nonlocal`, `eval()`, or `help()`.
+- There is no `match`, `:=`, `nonlocal`, or `eval()`.
 - Only some modules are available. Missing ones include `dataclasses`, `typing`, and `os`; `csv` has only
   `reader`.
 - `pytest` has only `approx`, `raises`, `fail`, and `mark.parametrize`. There are no fixtures.
 - The last digit of some `math` functions, such as `log10()` and `sin()`, can be different, because the browser
   calculates them.
+- `help()` shows a signature and docstring, but its wording isn't always the same as in Python. For a class, it leaves
+  out the methods that every class has.
 - Names of variables and functions can't have accented letters (`café = 1`), though strings can.
 - `random.seed()` with a string gives a different sequence of numbers than in Python. With a number, it's the same.
 - One huge operation, such as `"x" * 10**9`, can freeze the page. The files are saved before each run.
