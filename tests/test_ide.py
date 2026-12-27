@@ -148,6 +148,30 @@ for attempt in [lambda: 2**70 // 0, lambda: 2**70 % 0, lambda: 2**70 / 0, lambda
     except (ZeroDivisionError, TypeError) as error:
         print(type(error).__name__)
 """}, []),
+    "random": ({"main.py": """
+import random
+
+for seed in [0, 1, 42, 122, -5, 2**32, 10**30, 0.5, 3.14, -1.0, True] + list(range(100, 150)):
+    random.seed(seed)
+    print(seed, random.random(), random.randint(1, 6), random.randint(-5, 10**12), random.randint(0, 2**100))
+    print(random.choice("abcdefg"), random.choice([1]), random.randrange(7), random.randrange(3, 99))
+    print(random.randrange(0, 100, 7), random.randrange(50, -50, -3), random.uniform(1, 10), random.triangular(0, 10, 3))
+    cards = list(range(20))
+    random.shuffle(cards)
+    print(cards, random.sample(cards, 5), random.sample(range(1000), 4), random.sample("abc" * 40, 30))
+random.seed(3)
+print(round(random.gauss(0, 1), 9))
+random.seed(3)   # forgets the second number that gauss() made
+print(round(random.gauss(0, 1), 9), round(random.normalvariate(5, 2), 9))
+
+for attempt in [lambda: random.randint(5, 1), lambda: random.randint(1.5, 2), lambda: random.randrange(0),
+                lambda: random.randrange(5, 1, 2), lambda: random.choice([]), lambda: random.sample([1, 2], 3),
+                lambda: random.sample({1, 2}, 1), lambda: random.seed([1])]:
+    try:
+        print(attempt())
+    except (ValueError, TypeError, IndexError) as error:
+        print(type(error).__name__, error)
+"""}, []),
     "flush": ({"main.py": """
 file = open("a.txt", "w")
 file.write("one")

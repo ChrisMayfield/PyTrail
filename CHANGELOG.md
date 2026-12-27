@@ -11,6 +11,7 @@ and the README says how to add to it.
   `2.67`, and `f"{4.25:.1f}"` is `4.2`.
 - Large integers work in every calculation (Ex: `2**40 >> 3`, `-10**17 // 7`), and so do `&`, `|`, and `^` with
   negative numbers. `0**-1` is an error.
+- `random.seed()` with a number gives the same "random" numbers as in Python, so your output can match a sample.
 
 ## [1.6.0] - 2026-12-24
 

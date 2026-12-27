@@ -69,6 +69,9 @@ match the student's code), and `addModules()` in `modules.js` adds these to Skul
 - `_open`: in-memory files. Skulpt can't write files, and in a browser its own `open()` reads from the
   web page, so all reading and writing (modes `r`, `w`, and `a`) goes through the app.
 - `sys`: Skulpt's own, plus the `exit()` it lacks.
+- `random`: replaces Skulpt's, whose numbers were different from Python's for the same seed. It's written in Python,
+  with the same algorithms as Python's own, and `_random` has the generator, which was already the same one. Python
+  hashes a seed that is a string with SHA-512, so those sequences still differ.
 - `json`: `loads` and `load`, using the browser's `JSON.parse`. Skulpt has no `json` module.
 - `csv`: only `reader` (with `delimiter`), written in Python, for files with one line per row (a quoted
   field can hold commas and `""`, but not a newline). `test_levels.py` checks that it prints the same rows

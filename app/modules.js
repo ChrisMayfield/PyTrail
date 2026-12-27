@@ -139,6 +139,185 @@ def reader(lines, delimiter=","):
     return _rows(lines, delimiter)
 `;
 
+  // The generator for random.py, after Skulpt's own MersenneTwister, which is the same one that Python uses
+  const RANDOM_JS = `var $builtinmodule = function () {
+  var twister, none = Sk.builtin.none.none$, func = f => new Sk.builtin.func(f);
+  var bits = n => twister.genrand_int32() >>> (32 - n);   // for n from 1 to 32
+  function manyBits(n) {
+    var result = 0n;
+    for (var i = 0; i < n; i += 32) result |= BigInt(bits(Math.min(32, n - i))) << BigInt(i);
+    return result;
+  }
+  // Python's hash of a float, which it uses as the seed: the float modulo 2 ** 61 - 1, as an unsigned integer
+  function hashFloat(value) {
+    if (!Number.isFinite(value)) return Number.isNaN(value) ? 0n : value > 0 ? 314159n : (1n << 64n) - 314159n;
+    var prime = (1n << 61n) - 1n, size = Math.abs(value), power = 0;
+    while (!Number.isInteger(size)) { size *= 2; power++; }
+    var hash = (BigInt(size) % prime) * (1n << BigInt((61 - power % 61) % 61)) % prime;
+    return value < 0 && hash ? (1n << 64n) - (hash === 1n ? 2n : hash) : hash;
+  }
+  function seed(value) {
+    var words = [], number;
+    if (value === undefined || value === none) {
+      number = 0n;
+      for (var i = 0; i < 8; i++) number = number << 32n | BigInt(Math.floor(Math.random() * 4294967296));
+    } else if (value instanceof Sk.builtin.int_) number = BigInt(value.v);
+    else if (value instanceof Sk.builtin.float_) number = hashFloat(value.v);
+    else if (value instanceof Sk.builtin.str) {
+      // Python adds a SHA-512 hash of the text, so the numbers aren't the same as Python's
+      number = 1n;
+      for (var ch of value.v) number = number << 21n | BigInt(ch.codePointAt(0));
+    } else throw new Sk.builtin.TypeError("The only supported seed types are:\\nNone, int, float, str, bytes, and bytearray.");
+    if (number < 0n) number = -number;
+    do { words.push(Number(number & 0xffffffffn)); number >>= 32n; } while (number);
+    twister = new MersenneTwister(0);
+    twister.init_by_array(words, words.length);
+    return none;
+  }
+  seed();
+  return {
+    seed: func(seed),
+    random: func(() => new Sk.builtin.float_(twister.genrand_res53())),
+    getrandbits: func(k => new Sk.builtin.int_(manyBits(k.v).toString())),
+    // A random integer from 0 up to n, which must be positive
+    below: func(function (n) {
+      var limit = n.v, size = limit.toString(2).length, value;
+      if (typeof limit === "number" && size <= 32) {
+        do { value = bits(size); } while (value >= limit);
+        return new Sk.builtin.int_(value);
+      }
+      do { value = manyBits(size); } while (value >= limit);
+      return new Sk.builtin.int_(value.toString());
+    }),
+  };
+};`;
+
+  // Skulpt's random module gives other numbers than Python's for the same seed. These are Python's algorithms
+  const RANDOM_PY = `
+import math
+from _random import below as _below, getrandbits, random, seed as _seed
+
+_next = None   # gauss() makes two numbers at a time
+
+
+def seed(a=None):
+    global _next
+    _next = None
+    _seed(a)
+
+
+def _index(value):
+    if not isinstance(value, int):
+        raise TypeError("'" + type(value).__name__ + "' object cannot be interpreted as an integer")
+    return value
+
+
+def randrange(start, stop=None, step=1):
+    if stop is None:
+        if _index(start) <= 0:
+            raise ValueError("empty range for randrange()")
+        return _below(start)
+    width = _index(stop) - _index(start)
+    if _index(step) == 0:
+        raise ValueError("zero step for randrange()")
+    count = -(-width // step)
+    if count <= 0:
+        parts = [str(start), str(stop)] + ([str(step)] if step != 1 else [])
+        raise ValueError("empty range in randrange(" + ", ".join(parts) + ")")
+    return start + step * _below(count)
+
+
+def randint(a, b):
+    if _index(b) < _index(a):
+        raise ValueError("empty range in randint(" + str(a) + ", " + str(b) + ")")
+    return a + _below(b - a + 1)
+
+
+def choice(seq):
+    if not len(seq):
+        raise IndexError("Cannot choose from an empty sequence")
+    return seq[_below(len(seq))]
+
+
+def shuffle(x):
+    for i in range(len(x) - 1, 0, -1):
+        j = _below(i + 1)
+        x[i], x[j] = x[j], x[i]
+
+
+def sample(population, k):
+    if isinstance(population, (set, frozenset, dict)) or not hasattr(population, "__getitem__"):
+        raise TypeError("Population must be a sequence.  For dicts or sets, use sorted(d).")
+    n = len(population)
+    if not 0 <= _index(k) <= n:
+        raise ValueError("Sample larger than population or is negative")
+    result = []
+    # Python picks one of these by which needs less memory, and they give different samples
+    size = 21
+    if k > 5:
+        size += 4 ** math.ceil(math.log(k * 3, 4))
+    if n <= size:
+        pool = list(population)
+        for i in range(k):
+            j = _below(n - i)
+            result.append(pool[j])
+            pool[j] = pool[n - i - 1]
+    else:
+        chosen = set()
+        for i in range(k):
+            j = _below(n)
+            while j in chosen:
+                j = _below(n)
+            chosen.add(j)
+            result.append(population[j])
+    return result
+
+
+def uniform(a, b):
+    return a + (b - a) * random()
+
+
+def triangular(low=0.0, high=1.0, mode=None):
+    u = random()
+    if high == low:
+        return low
+    c = 0.5 if mode is None else (mode - low) / (high - low)
+    if u > c:
+        u = 1.0 - u
+        c = 1.0 - c
+        low, high = high, low
+    return low + (high - low) * math.sqrt(u * c)
+
+
+def normalvariate(mu=0.0, sigma=1.0):
+    while True:
+        u1 = random()
+        u2 = 1.0 - random()
+        z = 4 * math.exp(-0.5) / math.sqrt(2.0) * (u1 - 0.5) / u2
+        if z * z / 4.0 <= -math.log(u2):
+            return mu + z * sigma
+
+
+def gauss(mu=0.0, sigma=1.0):
+    global _next
+    z = _next
+    _next = None
+    if z is None:
+        angle = random() * 2.0 * math.pi
+        size = math.sqrt(-2.0 * math.log(1.0 - random()))
+        z = math.cos(angle) * size
+        _next = math.sin(angle) * size
+    return mu + z * sigma
+
+
+def lognormvariate(mu=0.0, sigma=1.0):
+    return math.exp(normalvariate(mu, sigma))
+
+
+def expovariate(lambd=1.0):
+    return -math.log(1.0 - random()) / lambd
+`;
+
   // Skulpt has no pytest; this has the parts that a first course uses (the levels use only approx)
   const PYTEST_PY = `
 import re
@@ -465,6 +644,9 @@ var $builtinmodule = function (name) {
     lib["src/lib/pytest.py"] = PYTEST_PY;
     lib["src/lib/_tests.py"] = TESTS_PY;
     lib["src/lib/csv.py"] = CSV_PY;         // just csv.reader, replacing Skulpt's stub
+    lib["src/lib/_random.js"] = lib["src/lib/random.js"].split("var $builtinmodule")[0] + RANDOM_JS;
+    lib["src/lib/random.py"] = RANDOM_PY;
+    delete lib["src/lib/random.js"];
     lib["src/builtin/sys.js"] = sysWithExit(lib["src/builtin/sys.js"]);
   }
 

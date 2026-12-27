@@ -59,8 +59,7 @@ Python runs with Skulpt, so some of the language is missing or different (see
 - `pytest` has only `approx`, `raises`, `fail`, and `mark.parametrize`. There are no fixtures.
 - The last digit of some `math` functions, such as `log10()` and `sin()`, can be different, because the browser
   calculates them.
-- `random.seed()` works, but gives a different sequence of numbers, so a program's output won't match a sample
-  made with real Python.
+- `random.seed()` with a string gives a different sequence of numbers than in Python. With a number, it's the same.
 - One huge operation, such as `"x" * 10**9`, can freeze the page. The files are saved before each run.
 - Opening a file again shows what was written to it, even if it hasn't been closed. In Python, the text may be
   missing.
