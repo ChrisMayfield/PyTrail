@@ -14,6 +14,7 @@ and the README says how to add to it.
 - `random.seed()` with a number gives the same "random" numbers as in Python, so your output can match a sample.
 - Accented letters, and letters of other alphabets, count as letters: `"Zoë".isalpha()` is `True`, and
   `"élan".title()` is `"Élan"`.
+- All type hints on variables work, including `name: str` with no value and `count: int | None = None`.
 
 ## [1.6.0] - 2026-12-24
 

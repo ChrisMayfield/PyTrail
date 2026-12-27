@@ -71,7 +71,34 @@
     };
   }
 
-  /** Allow list[int], dict[str, int], and so on when annotating a variable; they mean the same as list and dict. */
+  /**
+   * Remove the type hints on variables after Skulpt parses a program, as Python doesn't run them. So x: str does
+   * nothing, instead of crashing, and x: int | None = None is x = None.
+   */
+  function removeHints() {
+    const { Assign, Pass } = Sk.astnodes;
+    function remove(value) {
+      if (Array.isArray(value)) {
+        value.forEach((node, i) => {
+          if (node && node._astname === "AnnAssign") {
+            const at = [node.lineno, node.col_offset];
+            value[i] = node.value ? new Assign([node.target], node.value, ...at) : new Pass(...at);
+          } else remove(node);
+        });
+      } else if (value && value._astname !== undefined) {
+        Object.values(value).filter(Array.isArray).forEach(remove);   // statements are always in a list
+      }
+    }
+
+    const parse = Sk.astFromParse;
+    Sk.astFromParse = function (...args) {
+      const tree = parse.apply(this, args);
+      remove(tree.body);
+      return tree;
+    };
+  }
+
+  /** Allow list[int], dict[str, int], and so on (Ex: Grid = list[list[int]]); they mean the same as list and dict. */
   function allowSubscripts() {
     for (const type of ["list", "dict", "set", "tuple"]) {
       Sk.builtin[type].mp$subscript = function () { return this; };
@@ -423,6 +450,7 @@
   function fixSkulpt() {
     fixCompiled();
     scopeComprehensions();
+    removeHints();
     allowSubscripts();
     fixFloats();
     fixSum();

@@ -183,6 +183,45 @@ for code in range(0x250):
     ch = chr(code)
     print(code, ch.isalpha(), ch.isalnum(), ch.islower(), ch.isupper(), ch.istitle())
 """}, []),
+    "type hints": ({"main.py": """
+Grid = list[list[int]]
+name: str
+count: int | None = None
+grid: Grid = [[i] for i in range(2)]
+names: "list[Undefined]" = []
+later: Undefined = print("printed once")
+pair: tuple[int, ...] = (1, 2)
+
+
+class Dog:
+    name: str
+    legs: int = 4
+
+    def __init__(self, name: str | None, owner: "Person | None" = None) -> None:
+        self.name: str | None = name
+        self.age: int
+        self.owner = owner
+
+
+def find(dogs: list[Dog], name: str) -> Undefined | None:
+    found: Dog | None = None
+    for dog in dogs:
+        same: bool
+        if dog.name == name:
+            same = True
+        else:
+            other: str
+            same = False
+        while same:
+            found: Dog | None = dog
+            break
+    return found
+
+
+name = "Rex"
+print(name, count, grid, names, later, pair, Dog.legs)
+print(find([Dog("Bo"), Dog("Rex")], "Rex").name, find([], ""))
+"""}, []),
     "flush": ({"main.py": """
 file = open("a.txt", "w")
 file.write("one")

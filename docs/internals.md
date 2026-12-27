@@ -94,9 +94,10 @@ these also matter when writing levels:
 - Its syntax error messages are vague ("bad input"), so the app reports `SyntaxError on line N` with its
   own hint instead.
 
-A variable annotation with a subscript, such as `counts: dict[str, int] = {}`, fails in Skulpt, so
-`allowSubscripts()` in `fixes.js` makes `dict[str, int]` mean the same as `dict` (and so on for `list`,
-`set`, and `tuple`).
+Skulpt can't run some type hints on variables, such as `x: str` with no value, or `x: int | None = None`. Python
+doesn't run them, so `removeHints()` in `fixes.js` removes them after a program is parsed. (Skulpt already ignores
+the ones in a `def` line.) And `allowSubscripts()` makes `dict[str, int]` mean the same as `dict`, and so on for
+`list`, `set`, and `tuple`, so that a type can have a name (Ex: `Grid = list[list[int]]`).
 
 `fixes.js` also fixes these bugs in Skulpt:
 
