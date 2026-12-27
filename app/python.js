@@ -1,5 +1,5 @@
-/* Runs and checks Python code with Skulpt, in the browser or in Node (for the tests). Load it after fixes.js,
- * which corrects Skulpt, and modules.js, which adds to its library. */
+/* Runs and checks Python code with Skulpt, in the browser or in Node (for the tests). Load it after fixes.js and
+ * errors.js, which correct Skulpt, and modules.js, which adds to its library. */
 (function (root) {
   "use strict";
 
@@ -26,6 +26,7 @@
       root.addModules();
       Sk.pytrail = { files: {}, output: "" };
       root.fixSkulpt();
+      root.fixErrors();
     });
     return ready;
   }
@@ -89,7 +90,7 @@
       if (text !== null) return { output: output + text, error: null, exited: true };
       const name = e.tp$name || "Error";
       let message = "";
-      try { message = e.args ? Sk.ffi.remapToJs(e.args).join(", ") : String(e); } catch (x) { message = String(e); }
+      try { message = e.args ? new Sk.builtin.str(e).v : String(e); } catch (x) { message = String(e); }
       const frame = (e.traceback || []).find(f => f.filename === MAIN);
       const line = frame && frame.lineno > shift ? frame.lineno - shift : null;
       return { output, error: { name, message, line } };
@@ -205,6 +206,7 @@
     switch (error.name) {
       case "SyntaxError":
       case "IndentationError":
+      case "TabError":
         return { line: at, text: `${head}: Python couldn't understand ${inCode ? "this line" : "your code"}. ${SYNTAX_HINT}` };
       case "NameError": {
         const m = error.message.match(/name '(\w+)' is not defined/);

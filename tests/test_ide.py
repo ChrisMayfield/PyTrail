@@ -602,6 +602,132 @@ start = time.perf_counter()
 print(type(start), time.perf_counter() >= start, type(time.monotonic()))
 sys.stdout.write("written\\n")
 """}, []),
+    "error messages": ({"main.py": """
+import math
+
+
+class Dog:
+    def __init__(self, name, age):
+        self.name = name
+
+    def bark(self, times=1):
+        pass
+
+
+class NotFound(LookupError):
+    pass
+
+
+def three(a, b, c):
+    pass
+
+
+def keyword(a, *, key):
+    pass
+
+
+def two_values(values):
+    x, y = values
+
+
+def local():
+    total += 1
+
+
+def change(values):
+    values[0] = 1
+
+
+def use(manager):
+    with manager:
+        pass
+
+
+def load_module():
+    import no_such_module
+
+
+def load_name():
+    try:
+        from math import no_such_name
+    except ImportError as error:
+        raise ImportError(str(error).split(" (")[0])   # Python adds where the module is
+
+
+def own_message():
+    raise ValueError("cannot concatenate 'str' and 'int' objects")
+
+
+for attempt in [
+    lambda: "a" + 1,
+    lambda: 1 + "a",
+    lambda: [1] + (2,),
+    lambda: (1,) + [2],
+    lambda: "abc"["a"],
+    lambda: "abc"[1.5],
+    lambda: None[0],
+    lambda: len[0],
+    lambda: change((1, 2)),
+    lambda: change("abc"),
+    lambda: 1 / 0,
+    lambda: 1.5 // 0,
+    lambda: 1 % 0,
+    lambda: 0 ** -1,
+    lambda: 0.0 ** -1,
+    lambda: max([]),
+    lambda: min("", key=len),
+    lambda: [].pop(),
+    lambda: [1].pop(5),
+    lambda: [1].index(5),
+    lambda: [1].remove(5),
+    lambda: {"a": 1}["b"],
+    lambda: {}[(1, "a")],
+    lambda: {}.pop("a"),
+    lambda: int([]),
+    lambda: float(None),
+    lambda: round("a"),
+    lambda: ord(5),
+    lambda: chr("a"),
+    lambda: 5 in 5,
+    lambda: 5 in "abc",
+    lambda: ",".join([1]),
+    lambda: reversed(5),
+    lambda: isinstance(1, 2),
+    lambda: Dog(),
+    lambda: Dog("Rex"),
+    lambda: Dog(1, 2, 3),
+    lambda: Dog("Rex", 1).bark(1, 2),
+    lambda: Dog("Rex", 1).bark(loud=True),
+    lambda: three(),
+    lambda: three(1),
+    lambda: three(1, 2, 3, 4),
+    lambda: three(1, a=2),
+    lambda: keyword(1),
+    lambda: [].append(1, 2),
+    lambda: "a".upper(1),
+    lambda: [1].insert(1),
+    lambda: math.sqrt(),
+    lambda: len(1, 2),
+    lambda: two_values([1]),
+    lambda: two_values([1, 2, 3]),
+    lambda: two_values("abc"),
+    lambda: two_values(5),
+    local,
+    lambda: use(5),
+    load_module,
+    load_name,
+    own_message,
+]:
+    try:
+        print(attempt())
+    except Exception as error:
+        print(type(error).__name__, error, error.args)
+kinds = [ArithmeticError, LookupError, NameError, ImportError, SyntaxError, OSError]
+for error in [IndexError, KeyError, ZeroDivisionError, OverflowError, UnboundLocalError, ModuleNotFoundError,
+              IndentationError, FileNotFoundError, NotFound]:
+    print(error.__name__, [issubclass(error, kind) for kind in kinds])
+print(KeyError("a"), KeyError("a", 1), str(KeyError()), repr(KeyError("a")), OSError)
+"""}, []),
     "flush": ({"main.py": """
 file = open("a.txt", "w")
 file.write("one")
@@ -843,6 +969,172 @@ SIGNATURES = [
 ]
 SIGNATURE_CODE = 'text = "abcd"\nx = y = z = 1\n' + "".join(f"def f{i}{text}:\n    pass\n" for i, text in enumerate(SIGNATURES))
 
+# Programs that Python can't read, whose error should have the same type, message, and line
+MISTAKES = [
+    "print(\"hello\"\nx = 1\n",
+    "print(\"hello\")\ny = (1 + 2\nz = 3\n",
+    "x = [1, 2,\ny = 5\nprint(y)\n",
+    "d = {\"a\": 1,\n     \"b\": 2\nprint(d)\n",
+    "print(\"hello)\n",
+    "print('it's')\n",
+    "x = \"abc\ny = 1\n",
+    "s = \"\"\"abc\ndef\n",
+    "s = \"\"\"abc\ndef\nx = 1\n\n",
+    "print(f\"hi {x})\n",
+    "print(\"hi\"))\n",
+    "x = [1, 2)\n",
+    "x = (1,\n 2]\n",
+    "if x == 5\n    print(x)\n",
+    "if x = 5:\n    print(x)\n",
+    "while x = 5:\n    pass\n",
+    "if x == 5:\nprint(x)\n",
+    "for i in range(3):\nprint(i)\n",
+    "for i in range(3)\n    print(i)\n",
+    "for i in range(3) print(i)\n",
+    "def f()\n    return 1\n",
+    "def f(x):\nreturn x\n",
+    "def f(x):\n    \"\"\"Doc.\"\"\"\n    if x:\n    return 1\n",
+    "def f:\n    pass\n",
+    "def f(x:\n    return x\n",
+    "class Dog\n    pass\n",
+    "class Dog:\ndef f(self):\n    pass\n",
+    "while True\n    break\n",
+    "while True:\nbreak\n",
+    "x = 1\n  y = 2\n",
+    "  x = 1\n",
+    "if x:\n    y = 1\n  z = 2\n",
+    "def f():\n    x = 1\n      y = 2\n",
+    "else:\n    x = 1\n",
+    "if x:\n    y = 1\nelse\n    y = 2\n",
+    "if x:\n    y = 1\nelse:\ny = 2\n",
+    "if x:\n    y = 1\nelif x == 2\n    y = 2\n",
+    "if x:\n    y = 1\nelse x == 2:\n    y = 2\n",
+    "print \"hello\"\n",
+    "print x\n",
+    "print hello world\n",
+    "x = print \"a\"\n",
+    "5 = x\n",
+    "5x = 3\n",
+    "\"a\" = x\n",
+    "f(x) = 3\n",
+    "x + 1 = 3\n",
+    "x == 1 = 2\n",
+    "x y = 3\n",
+    "x = 3 4\n",
+    "x = [1 2]\n",
+    "print(\"a\" x)\n",
+    "print(x \"a\")\n",
+    "print(\"a\", x y)\n",
+    "x = [1,\n     2\n     3]\n",
+    "x = [\"a\",\n     b\n     c, d]\n",
+    "d = {\"a\": 1 \"b\": 2}\n",
+    "d = {\"a\" 1}\n",
+    "x = (1 + )\n",
+    "x = 1 +\n",
+    "x =\n",
+    "x = = 2\n",
+    "x === 2\n",
+    "x =+ 2 3\n",
+    "return = 5\n",
+    "class = 5\n",
+    "for = 3\n",
+    "import\n",
+    "import math math\n",
+    "from math import\n",
+    "from import math\n",
+    "try:\n    x = 1\ny = 2\n",
+    "try:\n    x = 1\nexcept ValueError\n    y = 2\n",
+    "try:\n    x = 1\nexcept:\ny = 2\n",
+    "try\n    x = 1\nexcept:\n    pass\n",
+    "x = 007\n",
+    "x = 1,000,\ny = 01\n",
+    "x = “hello”\n",
+    "x = 5 – 3\n",
+    "print(“hi”)\n",
+    "x = 5 $ 3\n",
+    "x = a ? b\n",
+    "x = 3 \\ 4\n",
+    "def f(a=1, b):\n    pass\n",
+    "f(a=1, 2)\n",
+    "f(a b)\n",
+    "f(a.b=1)\n",
+    "f(5=1)\n",
+    "return 5\n",
+    "break\n",
+    "continue\n",
+    "def f():\n    x = 1\n\ty = 2\n",
+    "x++\n",
+    "x = x++\n",
+    "if x == 1 and:\n    pass\n",
+    "if x > 1 and < 5:\n    pass\n",
+    "if (x > 1:\n    pass\n",
+    "if x > 1):\n    pass\n",
+    "def f():\n",
+    "def f():\n    \nx = 1\n",
+    "if x:\n    # comment\ny = 2\n",
+    "for i in range(3):\n    # todo\n",
+    "for i range(3):\n    pass\n",
+    "for in range(3):\n    pass\n",
+    "for i in :\n    pass\n",
+    "def f(x) return x\n",
+    "def 5f():\n    pass\n",
+    "def my-func():\n    pass\n",
+    "def f(5):\n    pass\n",
+    "def f(\"a\"):\n    pass\n",
+    "my-var = 5\n",
+    "a.b + 1 = 2\n",
+    "x = {1, 2\ny = 3\nz = 4)\n",
+    "print(\"a\" + str(5)\nprint(\"b\")\n",
+    "name = input(\"Name? \"\nage = int(input(\"Age? \"))\n",
+    "x = int(input(\"a\")\nif x > 1:\n    print(x)\n",
+    "print(\"a\"\n",
+    "if x > 5: print(1) else: print(2)\n",
+    "lambda x: = 5\n",
+    "with open(\"a\") as f\n    pass\n",
+    "with open(\"a\") as f:\npass\n",
+    "import math as\n",
+    "def f(self, ):\n    return self..x\n",
+    "x = 'a\nb'\n",
+    "elif x:\n    pass\n",
+    "x = 5;; y = 6\n",
+    "del 5\n",
+    "del f(x)\n",
+    "x = [i for i in range(3)\ny = 2\n",
+    "if not x\n    y = 1\n",
+    "if x == \"a\" or \"b\"\n    y = 1\n",
+    "if x is not None\n    y = 1\n",
+    "if f(x)\n    y = 1\n",
+    "if x[0]\n    y = 1\n",
+    "if True\n    y = 1\n",
+    "if x[0] = 1:\n    y = 1\n",
+    "if x.a = 1:\n    y = 1\n",
+    "if f(x) = 1:\n    y = 1\n",
+    "if x == 1 or y = 2:\n    y = 1\n",
+    "if 5 = x:\n    y = 1\n",
+    "if (x = 5):\n    y = 1\n",
+    "while x < 5 = y:\n    y = 1\n",
+    "while x < 5 y:\n    y = 1\n",
+    "if x y:\n    y = 1\n",
+    "if x print(x)\n",
+    "x.5\n",
+    "x = 5.a\n",
+    "x = 1.2.3\n",
+    "f(1, 2, 3\n",
+    "f(1, 2, 3 4)\n",
+    "f(1, 2 x, 3)\n",
+    "def f(a, b c):\n    pass\n",
+    "def f(a, b):\n    print(a\n    print(b)\n",
+    "x = [1, 2, 3\nfor i in x:\n    print(i)\n",
+    "if x:\n    pass\nelse:\n    pass\nelse:\n    pass\n",
+    "global x\nx = 1\ndef f():\n    y = 1\n    global y\n",
+    "assert\n",
+    "raise ValueError(\"a\"\n",
+    "f(\"a\" \"b\" c)\n",
+    "[1, 2, 3\n",
+    "{\n",
+    ")\n",
+]
+
 SETUP = "x = 5\n\ndef double(n):\n    return n * 2\n\ndef get_x():\n    return x\n"
 SCENARIOS = {
     "shell": {
@@ -908,6 +1200,8 @@ SCENARIOS = {
         "steps": [["run", "main.py"], ["shell", "1 + 1"]],
     },
     "syntax error": {"files": {"main.py": "x = 1\nif x\n    print(x)\n"}, "steps": [["run", "main.py"]]},
+    "vague syntax error": {"files": {"main.py": "x = = 1\n"}, "steps": [["run", "main.py"]]},
+    "indentation error": {"files": {"main.py": "if True:\nprint(1)\n"}, "steps": [["run", "main.py"]]},
     "syntax error in an import": {"files": {"main.py": "import helper\n", "helper.py": "\ndef f(:\n"},
                                   "steps": [["run", "main.py"]]},
     "nonlocal": {
@@ -1137,6 +1431,8 @@ def results(skulpt):
         scenarios["program:" + name] = {"files": files, "inputs": inputs, "steps": [["run", "main.py"]]}
     for name, files in TESTS.items():
         scenarios["tests:" + name] = {"files": files, "steps": [["test", "test_main.py"]]}
+    for number, code in enumerate(MISTAKES):
+        scenarios[f"mistake:{number}"] = {"files": {"main.py": code}, "steps": [["run", "main.py"]]}
     for name, files in CRASHES.items():
         scenarios["crash:" + name] = {"files": files, "steps": [["run", "main.py"]]}
     result = subprocess.run(["node", os.path.join(HERE, "check_ide.js"), skulpt], input=json.dumps(scenarios),
@@ -1247,7 +1543,7 @@ def test_any_error_fails_only_its_test(results):
     assert names.pop("test_recursion") is not None
     assert names == {
         "test_odd": "Odd", "test_exit": "SystemExit", "test_syntax": "SyntaxError",
-        "test_missing": "ImportError", "test_raised": "AssertionError", "test_helper": "AssertionError",
+        "test_missing": "ModuleNotFoundError", "test_raised": "AssertionError", "test_helper": "AssertionError",
         "test_uneven": "ValueError", "TestBroken::test_method": "ZeroDivisionError", "test_last": None}
     # The values of an earlier assert, which passed, aren't shown
     assert errors["test_raised"]["compared"] == errors["test_helper"]["compared"] == ""
@@ -1313,15 +1609,27 @@ def test_open_files_are_saved(name, status, text, results):
     assert results[name]["files"]["a.txt"] == text
 
 
+@pytest.mark.filterwarnings("ignore::SyntaxWarning")
+@pytest.mark.parametrize("number", range(len(MISTAKES)))
+def test_syntax_error_matches_python(number, results):
+    with pytest.raises(SyntaxError) as raised:
+        compile(MISTAKES[number], "main.py", "exec")
+    error = results[f"mistake:{number}"]["results"][0]["error"]
+    assert (error["name"], error["message"], error["frames"][-1]["line"]) == (
+        type(raised.value).__name__, raised.value.msg, raised.value.lineno)
+
+
 def test_hints(results):
     def error(name):
         return results[name]["results"][0]["error"]
 
     assert "Stop can't reach it" in error("loop that can't pause")["hint"]
     syntax = error("syntax error")
-    assert syntax["message"] == "invalid syntax"
+    assert syntax["message"] == "expected ':'"
+    assert syntax["hint"] == ""
     assert syntax["frames"] == [{"file": "main.py", "line": 2, "text": "if x"}]
-    assert "missing colon" in syntax["hint"]
+    assert "missing colon" in error("vague syntax error")["hint"]
+    assert "line up" in error("indentation error")["hint"]
     assert [f["file"] for f in error("syntax error in an import")["frames"]] == ["main.py", "helper.py"]
     assert error("nonlocal")["hint"] == "PyTrail can't run this part of Python."
     assert "only some of Python's modules" in error("missing module")["hint"]

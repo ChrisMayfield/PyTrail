@@ -251,7 +251,7 @@ def test_trace_tables():
 def run_skulpt(skulpt, call, data):
     # The result of a call to one of python.js's functions (Py), which can use the data
     script = ("global.window = global; require(process.argv[1] + '/skulpt.min.js');"
-              "require(process.argv[1] + '/skulpt-stdlib.js'); require('./fixes.js'); require('./modules.js');"
+              "require(process.argv[1] + '/skulpt-stdlib.js'); require('./fixes.js'); require('./errors.js'); require('./modules.js');"
               "const Py = require('./python.js');"
               "const data = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
               f"{call}.then(r => process.stdout.write(JSON.stringify(r)));")
@@ -319,6 +319,17 @@ def test_exit_in_a_level(level, code, ok, skulpt):
     result = run_skulpt(skulpt, "Py.check(...data)", [level, code])
     assert result["ok"] is ok, result
     assert result["output"] == code.split("'")[1] + "\n" if "output" in level else "`exit()`" in result["message"]
+
+
+@pytest.mark.parametrize("code, start", [
+    ("x = [1,\n     2\ny = 3", "SyntaxError on line 1: Python couldn't understand this line."),
+    ("x = 1\nif x:\nprint(x)", "IndentationError on line 3: Python couldn't understand this line."),
+    ("x = {}\nprint(x['a'])", "KeyError on line 2: 'a'"),
+    ("print('a' + 1)", 'TypeError on line 1: can only concatenate str (not "int") to str'),
+])
+def test_error_in_a_level(code, start, skulpt):
+    result = run_skulpt(skulpt, "Py.check(...data)", [{"output": "a\n"}, code])
+    assert result["message"].startswith(start)
 
 
 def test_released_levels_still_exist():

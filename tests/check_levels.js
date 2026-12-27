@@ -9,6 +9,7 @@ const path = require("path");
 require(path.join(process.argv[2], "skulpt.min.js"));
 require(path.join(process.argv[2], "skulpt-stdlib.js"));
 require("../app/fixes.js");
+require("../app/errors.js");
 require("../app/modules.js");
 const Py = require("../app/python.js");
 const levels = JSON.parse(require("fs").readFileSync(0, "utf8"));

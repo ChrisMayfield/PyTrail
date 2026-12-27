@@ -60,9 +60,9 @@ How the app's code is organized, and how it runs Python.
 
 ## Python in the browser
 
-`python.js` wraps Skulpt 1.2.0. When it loads Skulpt, `fixes.js` corrects some of what Skulpt gets wrong, and
-`modules.js` adds to its library; both apply to the levels and the IDE. Every run starts with three hidden lines
-that install the app's own `open()` and `FileNotFoundError` (line numbers in error messages are adjusted to
+`python.js` wraps Skulpt 1.2.0. When it loads Skulpt, `fixes.js` and `errors.js` correct some of what Skulpt gets
+wrong, and `modules.js` adds to its library; they apply to the levels and the IDE. Every run starts with three hidden
+lines that install the app's own `open()` and `FileNotFoundError` (line numbers in error messages are adjusted to
 match the student's code), and `addModules()` in `modules.js` adds these to Skulpt's library:
 
 - `_check`: `expect`, `expect_output`, and `printed`, for checks.
@@ -97,11 +97,10 @@ would be skipped.
 Levels avoid Skulpt's other gaps. [ide.md](ide.md#what-it-cant-do) lists the ones that students may notice, and
 these also matter when writing levels:
 
-- There is no `OSError` (except in the IDE) or `f"{x=}"`.
+- There is no `f"{x=}"`.
 - The last digit of some `math` functions (Ex: `log10()` and `sin()`) can differ, because the browser calculates
   them. Predict answers come from real Python, so they're right, but Write checks shouldn't depend on such values.
-- Its syntax error messages are vague ("bad input"), so the app reports `SyntaxError on line N` with its
-  own hint instead.
+- For a syntax error, the levels say only `SyntaxError on line N`, with their own hint. The IDE shows Python's message.
 
 Skulpt can't run some type hints on variables, such as `x: str` with no value, or `x: int | None = None`. Python
 doesn't run them, so `removeHints()` in `fixes.js` removes them after a program is parsed. (Skulpt already ignores
@@ -134,6 +133,17 @@ the ones in a `def` line.) And `allowSubscripts()` makes `dict[str, int]` mean t
   `session.js`), so it has type hints. The levels show only the parameters.
 - `fixSum()`: since Python 3.12, `sum()` keeps track of the round-off errors of floats, so `sum([0.1] * 10)` is `1.0`.
 
+`errors.js` gives errors the names, wording, and lines that they have in Python:
+
+- `fixTypes()` adds the exceptions that Skulpt lacks (Ex: `ModuleNotFoundError`), and corrects what the others are a
+  kind of, so that `except LookupError` catches an `IndexError`.
+- `rewordErrors()` changes the message of an error as Skulpt creates it, so that `print(error)` shows Python's wording
+  too. To change more messages, add them to `MESSAGES`. An error that a program creates is left alone.
+- `describeValues()` does the same for messages that need to say more than Skulpt's do, such as the type of a value.
+- `explainSyntax()` finds why Skulpt couldn't read a program. It splits the program into tokens, and looks at the place
+  where Skulpt stopped, for the usual mistakes: a bracket or quote that's never closed, a missing colon or comma,
+  indentation, and `=` for `==`. It runs only after an error, so it can't break a program that works.
+
 Code runs with a 3-second time limit and stops after 500 lines of output, so infinite loops are caught.
 
 ## Whole programs
@@ -151,7 +161,7 @@ in Node and compare it with real Python. It differs from `Py.run()`, which the l
 - **Open files:** a file's text is saved when it is closed or flushed, and `guard()` saves the rest (`save_all()`
   in `_open`) however the code ends. Opening a file first saves what was written to that name, because Python
   closes a file once nothing refers to it (Ex: when a function returns), and Skulpt can't tell when that is.
-- **Built-ins:** `open()`, `FileNotFoundError`, `OSError`, and `ModuleNotFoundError` are added to Skulpt's
+- **Built-ins:** `open()` and `FileNotFoundError` are added to Skulpt's
   built-ins, so files that the program imports have them too, and there are no hidden lines in front.
 - **Errors** come with a traceback in Python's order, as data for the page to show, and a hint.
 - **Tests:** `test(name)` runs a file's tests as pytest does, with no fixtures or plugins. To show what an

@@ -544,8 +544,6 @@
     if (!args.length) text = e.args ? "" : String(e.message || e);
     else if (args.length > 1) text = `(${args.map(repr).join(", ")})`;
     else text = name === "KeyError" ? repr(args[0]) : new Sk.builtin.str(args[0]).v;
-    if (name === "SyntaxError" && text === "bad input") return "invalid syntax";
-    if (text === "integer division or modulo by zero") return "division by zero";
     if (name === "RecursionError" && /^(Maximum call stack|too much recursion)/.test(text)) return "maximum recursion depth exceeded";
     return text;
   }
@@ -556,12 +554,15 @@
     if (missing) return Py.nameHint(missing[1]);
     switch (name) {
       case "SyntaxError":
-      case "IndentationError":
         if (message.startsWith("Not implemented")) return "PyTrail can't run this part of Python.";
-        return `Python couldn't understand this line. ${Py.SYNTAX_HINT}`;
+        return message === "invalid syntax" ? `Python couldn't understand this line. ${Py.SYNTAX_HINT}` : "";
+      case "IndentationError":
+      case "TabError":
+        return "The lines of a block line up, and are indented more than the line above the block, which ends with a colon.";
       case "RecursionError":
         return "A function kept calling itself. Does it have a base case, and does each call get closer to it?";
       case "ImportError":
+      case "ModuleNotFoundError":
         return message.startsWith("No module named")
           ? "Is the name spelled correctly? PyTrail has only some of Python's modules, and your own files must be in the same workspace."
           : "";
@@ -622,8 +623,6 @@
     }
     Sk.builtins.open = installed.open;
     Sk.builtins.FileNotFoundError = installed.FileNotFoundError;
-    Sk.builtins.OSError = Sk.builtins.IOError;
-    Sk.builtins.ModuleNotFoundError = Sk.builtins.ImportError;
   }
 
   root.createSession = createSession;

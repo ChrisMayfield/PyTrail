@@ -61,6 +61,7 @@ Python runs with Skulpt, so some of the language is missing or different (see
 - `pytest` has only `approx`, `raises`, `fail`, and `mark.parametrize`. There are no fixtures.
 - The last digit of some `math` functions, such as `log10()` and `sin()`, can be different, because the browser
   calculates them.
+- A few of the less common error messages have other wording than Python's, and there are no "Did you mean" suggestions.
 - `help()` shows a signature and docstring, but its wording isn't always the same as in Python. For a class, it leaves
   out the methods that every class has.
 - Names of variables and functions can't have accented letters (`café = 1`), though strings can.

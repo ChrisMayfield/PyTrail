@@ -30,7 +30,7 @@ GRADER = os.path.join(HERE, "grader", "levels.json")     # the levels the autogr
 RELEASED = os.path.join(LEVELS, "released.txt")          # every level id ever built
 # The pages that link to the app's files
 PAGES = [os.path.join(APP, "index.html"), os.path.join(APP, "ide.html")]
-STAMPED = ("style.css", "ide.css", "levels.js", "fixes.js", "modules.js", "python.js",
+STAMPED = ("style.css", "ide.css", "levels.js", "fixes.js", "errors.js", "modules.js", "python.js",
            "session.js", "common.js", "app.js", "ide.js")
 CHANGELOG = os.path.join(HERE, "CHANGELOG.md")
 # A release's heading in the changelog, such as ## [1.4.0] - 2026-11-07

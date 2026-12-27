@@ -83,6 +83,7 @@ publishing. See `.github/workflows/deploy.yml`.
 | `app/common.js` | What the app's pages share: small helpers, the code editor, and the light/dark button. |
 | `app/python.js` | Runs and checks Python with Skulpt, in the browser and in Node. |
 | `app/fixes.js` | Corrects what Skulpt gets wrong about Python. |
+| `app/errors.js` | Gives errors the names, wording, and lines that they have in Python. |
 | `app/modules.js` | The modules added to Skulpt's library, such as `csv`, `json`, and `pytest`. |
 | `app/ide.html`, `app/ide.css`, `app/ide.js` | The IDE: workspaces of files, an editor with tabs, the program's global names, a shell, and a test runner. |
 | `app/session.js` | Runs whole programs for the IDE, with a shell that shares their variables. |
