@@ -503,6 +503,93 @@ for make in [lambda: Bad(1), lambda: Bad(value=1), lambda: Worse(2), lambda: Pla
     except Exception as error:
         print(type(error).__name__, f"[{error}]", error.args)
 """}, []),
+    "str and repr": ({"main.py": """
+class A:
+    def __init__(self, n):
+        self.n = n
+
+    def __str__(self):
+        text = f"A{self.n}"
+        return text
+
+    def __repr__(self):
+        text = "R" + repr(self.n)
+        return text
+
+
+class Text(str):
+    def __str__(self):
+        return "text"
+
+
+class Number(int):
+    def __repr__(self):
+        return "number"
+
+
+class Format:
+    def __format__(self, spec):
+        return "format" + spec
+
+    def __repr__(self):
+        return "repr"
+
+
+class Error(Exception):
+    def __repr__(self):
+        return "error"
+
+
+class Bad:
+    def __str__(self):
+        return 5
+
+    def __repr__(self):
+        return None
+
+
+class Label:
+    text = f"{A(5)}" + str(A(6))
+
+
+class Slow:   # over 0.1 seconds, when Skulpt pauses
+    def __str__(self):
+        total = 0
+        for i in range(400000):
+            total += i
+        return str(total)
+
+
+a = A(1)
+print(a, 5, sep="-", end="!\\n")
+print(*[a, a])
+print(f"{a} {a!s} {a!r} {a!s:>5}|{a!r:<4}|{[a]} {[a]!r}")
+print([a], (a,), {"k": a}, str([a]), "{} {!r}".format(a, a), format(a), " ".join(map(str, [a, a])))
+for value in [Text("q"), Number(3), Format(), Error("m"), ValueError("v")]:
+    print(value, str(value), repr(value), f"{value}", f"{value!r}", f"{value!s}", [value])
+print(f"{Format():>3}", str(), str(object=5), Label.text)
+print([f"{x}" for x in [a]], list(f"{A(i)}" for i in range(2)), (lambda x: f"<{x!r}>")(a))
+slow = Slow()
+text = f"{slow}"
+print(slow, text, str(slow))
+for attempt in [lambda: print(Bad()), lambda: str(Bad()), lambda: repr(Bad()), lambda: f"{Bad()}", lambda: f"{Bad()!r}",
+                lambda: f"{a:>5}", lambda: repr(), lambda: repr(1, 2)]:
+    try:
+        attempt()
+    except TypeError as error:
+        print(error)
+"""}, []),
+    "input in str": ({"main.py": """
+class Asks:
+    def __str__(self):
+        return input("Name? ")
+
+
+asks = Asks()
+print(asks)
+text = f"{asks}"
+print(text, str(asks))
+"""}, ["Ada", "Bob", "Cy"]),
     "super": ({"main.py": """
 class Animal:
     def __init__(self, name):
@@ -960,6 +1047,7 @@ print(next(one), next(two), next(one), next(two), next(one))
 
 # Programs that crash, to compare the error and the traceback with real Python's
 CRASHES = {
+    "in str": {"main.py": "class A:\n    def __str__(self):\n        return 1 / 0\n\n\ndef show(a):\n    print(f'{a}')\n\n\nshow(A())\n"},
     "in functions": {"main.py": "def a():\n    b(0)\n\ndef b(n):\n    return 1 / n\n\na()\n"},
     "in an imported file": {"main.py": "import helper\n\nhelper.f([])\n",
                             "helper.py": "# A comment\ndef f(nums):\n    return nums[0]\n"},
@@ -1324,6 +1412,40 @@ MISTAKES += [first + "z = 0\n" + second for first in FIRST for second in SECOND]
 # Programs to step through in the debugger, and in real Python. They have no "with" statement or list comprehension,
 # since Python stops at those lines more than once, and the tracing below leaves out what the debugger can't show.
 STEPS = {
+    "str and repr": {
+        "main.py": """class A:
+    def __init__(self, n):
+        self.n = n
+
+    def __str__(self):
+        text = f"A{self.n}"
+        return text
+
+    def __repr__(self):
+        text = "R" + str(2)   # not self.n, since the test shows self before it has one
+        return text
+
+
+class B(A):
+    def __init__(self):
+        super().__init__(5)
+
+    def __str__(self):
+        for ch in "ab":
+            last = ch
+        return super().__str__() + last
+
+
+a = A(1)
+print(a, 5)
+print(repr(a))
+text = str(a)
+text = f"{a} and {a!r}"
+text = f"{a!s:>5}"
+b = B()
+print(text, b)
+""",
+    },
     "loops": {
         "main.py": """def total(nums):
     '''Add them.'''
@@ -1626,6 +1748,10 @@ SCENARIOS = {
         "files": {"main.py": "n = 0\nwhile True:\n    try:\n        n += 1\n    except:\n        pass\n"},
         "steps": [["run", "main.py", 250], ["shell", "n > 0"]],
     },
+    "stop a loop in str": {
+        "files": {"main.py": "class A:\n    def __str__(self):\n        while True:\n            pass\n\nprint(f'{A()}')\n"},
+        "steps": [["run", "main.py", 250], ["shell", "1 + 1"]],
+    },
     "stop a loop in a function": {
         "files": {"main.py": "def f():\n    while True:\n        pass\n\nf()\n"},
         "steps": [["run", "main.py", 250], ["shell", "1 + 1"]],
@@ -1654,7 +1780,7 @@ SCENARIOS = {
         "steps": [["run", "main.py"]],
     },
     "loop that can't pause": {
-        "files": {"main.py": "class A:\n    def __str__(self):\n        while True:\n            pass\n\nprint(A())\n"},
+        "files": {"main.py": "class A:\n    def __eq__(self, other):\n        while True:\n            pass\n\nprint(A() == 1)\n"},
         "steps": [["run", "main.py"]],
     },
     "recursion": {
@@ -2032,7 +2158,7 @@ def key(n):
     return -n
 
 d = Dog("Rex")
-print(d, sorted([1, 2], key=key))
+print([d], sorted([1, 2], key=key))
 """},
         "steps": [["debug", "main.py"]],
     },
@@ -2246,7 +2372,7 @@ def test_stop_debugging(results):
 def test_steps_that_can_not_pause(results):
     result = results["step over what can't pause"]["results"][0]
     assert lines(result) == [1, 14, 17, 3, 18]
-    assert result["output"] == "Rex [2, 1]\n"
+    assert result["output"] == "[Dog] [2, 1]\n"
     result = results["step through a long loop"]["results"][0]
     assert (len(result["pauses"]), result["output"]) == (6003, "4498500\n")
 
@@ -2342,6 +2468,7 @@ def test_run_starts_over(results):
 @pytest.mark.parametrize("name, expected", [
     ("stop a loop", ["", "True\n"]),
     ("stop a loop in a function", ["", "2\n"]),
+    ("stop a loop in str", ["", "2\n"]),
     ("stop input", ["start\n", "2\n"]),
     ("stop sleep", ["", "", "2\n"]),
     ("stop input in a test", ["? ", "2\n"]),

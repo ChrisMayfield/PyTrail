@@ -124,7 +124,8 @@ signal.signal(signal.SIGINT, handler)
 
 - Run the program with `runPythonAsync()`. `input()` is another `run_sync()`, of a promise for what the student types.
 - Stop kept the program's variables, and the pauses didn't noticeably slow it down.
-- `input()` also worked in `__str__` and in a sort key, where Skulpt can't pause.
+- `input()` also worked in `__str__` and in a sort key, where Skulpt can't pause. (Since 1.10, it can in
+  `__str__`, except for the values in a list.)
 - A browser without JSPI couldn't do this in the IDE. The levels should still work, since their input is known in
   advance, but we didn't try it.
 

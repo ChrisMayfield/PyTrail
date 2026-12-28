@@ -166,8 +166,8 @@ In the levels, code runs with a 3-second time limit and stops after 500 lines of
 `test_ide.py` can run it in Node and compare it with real Python. It differs from `Py.run()`, which the levels use:
 
 - **No time limit.** `drive()` waits whenever Skulpt pauses the program (for `input()`, `sleep()`, or every
-  100 ms), and Stop abandons the program there. Skulpt can't pause code that it calls itself, such as
-  `__str__` or a sort key, so a loop that never ends there is an error after 5 seconds (`BLOCKED_MS`).
+  100 ms), and Stop abandons the program there. Skulpt can't pause most code that it calls itself, such as
+  `__eq__` or a sort key, so a loop that never ends there is an error after 5 seconds (`BLOCKED_MS`).
 - **The shell** runs its code with the main module's own dictionary of variables (`$d`), which exists even
   if the program crashed. Skulpt's `retainGlobals` setting isn't used, since it mixes the variables of
   imported files into the program's.
@@ -189,7 +189,10 @@ In the levels, code runs with a 3-second time limit and stops after 500 lines of
   - skips lines where nothing happens (Ex: a docstring)
   - pauses before each return, by changing `return x` to `return __pytrail_return__(x)`, and ending a function that
     has no return with `return __pytrail_end__()`
-- **What can't pause:** Skulpt can't pause code that it calls itself, so Step runs it without stopping. It also used a
+- **What can't pause:** Skulpt can't pause code that it calls itself, so Step runs it without stopping. The exceptions
+  are `__str__` and `__repr__`, which `pauseInText()` in `fixes.js` calls first for `print()`, `str()`, `repr()`, and
+  f-strings (but not for the values in a list, whose own repr calls theirs). It changes `f"{x}"` in the parsed program
+  to `f"{__pytrail_format__(x)}"`, since compiled code can pause only in a call. Skulpt also used a
   pause as if it was a value in two places, which `finishOperators()` in `fixes.js` corrects. `operators.py` has a
   case for each operator and built-in that can call a student's code.
 - **A paused program:** `frame` is what Skulpt saved of the innermost call, including its variables, which are in up

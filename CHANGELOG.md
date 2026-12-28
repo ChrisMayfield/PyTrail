@@ -9,11 +9,14 @@ and the README says how to add to it.
 
 - In the IDE's shell, `%Run` and `%Debug` can give your program command-line arguments. For example, with
   `%Run hello.py 2`, `sys.argv` is `["hello.py", "2"]`.
+- In the IDE's debugger, **Step** goes into `__str__()` and `__repr__()` when `print()`, `str()`, `repr()`, or an
+  f-string calls them. You can also stop them, and they can use `input()`.
 
 ### Fixed
 
 - `super()` works in a class that has a `__str__()` or `__repr__()`. Before, `super().__init__()` could fail with an
   `AttributeError`, and `super().__str__()` with a `RecursionError`.
+- An f-string uses the `__str__()` of your own subclass of `str` or `int`.
 
 ## [1.9.0] - 2026-12-28
 

@@ -20,7 +20,7 @@ starts, since what we learn from one release will change the next. Until then, i
 
 | Release | What it does | Plan |
 | --- | --- | --- |
-| 1.10 | In the IDE, fix `super().__init__()` (done), add command-line arguments (done), and let Step go into [`__str__` and `__repr__`](#stepping-into-__str__-and-__repr__) | none needed |
+| 1.10 | In the IDE, fix `super().__init__()` (done), add command-line arguments (done), and let Step go into `__str__` and `__repr__` (done) | none needed |
 | 1.11 | Remove the week numbers, and let teachers choose which chapters and levels count | [plan8.md](plans/plan8.md) |
 | 1.12 | Add a type of level for [Parsons problems](#parsons-problems), and convert some levels to it | not written |
 | 1.13 | Add [chapter exercises](#chapter-exercises), and then retire Chapter 20 | not written |
@@ -48,18 +48,6 @@ starts, since what we learn from one release will change the next. Until then, i
 | **Total** | **200** |
 
 These are estimates. One of the three cuts may already be covered by retiring Chapter 20 (`review-unique`).
-
-## Stepping into `__str__` and `__repr__`
-
-In the debugger, Step runs these methods all at once, because Skulpt's `print()` calls them in a way that can't pause.
-A prototype of `print()` and `repr()` calls them in a way that can, and Step went into both. This will be useful in the
-Classes chapter.
-
-- Include `print(a)`, `str(a)`, `repr(a)`, and f-strings (`f"{a}"`), which need more work because their compiled code
-  can't pause either.
-- Leave out containers, such as `print([a, b])`, and keep that limit in [ide.md](docs/ide.md).
-- Stop, `input()`, and `sleep()` don't work in these methods now, and should with the same change.
-- Every program uses `print()`, so compare its speed before and after.
 
 ## Parsons problems
 

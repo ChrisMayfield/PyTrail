@@ -100,10 +100,11 @@ Python runs with Skulpt, so some of the language is missing or different (see
   out the methods that every class has.
 - Names of variables and functions can't have accented letters (`café = 1`), though strings can.
 - `random.seed()` with a string gives a different sequence of numbers than in Python. With a number, it's the same.
-- Step doesn't go into `__str__()`, `__eq__()`, and other methods that Python calls for an operator or a built-in, a
-  function that `sorted()` calls (`key=`), or the body of a class. It runs them all at once. It also doesn't stop at
-  an `except` line, only at the lines inside, and it stops only once at a line with `with` or a list comprehension.
-  Generators don't show what they return, and neither does a `lambda`.
+- Step goes into `__str__()` and `__repr__()` for `print()`, `str()`, `repr()`, and f-strings, but not for the values in
+  a list or other container (Ex: `print([a, b])`). It doesn't go into `__eq__()` and other methods that Python calls for
+  an operator or a built-in, a function that `sorted()` calls (`key=`), or the body of a class. It runs them all at
+  once. It also doesn't stop at an `except` line, only at the lines inside, and it stops only once at a line with `with`
+  or a list comprehension. Generators don't show what they return, and neither does a `lambda`.
 - After `except ValueError as error:`, the variable `error` still exists. Python deletes it.
 - One huge operation, such as `"x" * 10**9`, can freeze the page. The files are saved before each run.
 - Opening a file again shows what was written to it, even if it hasn't been closed. In Python, the text may be

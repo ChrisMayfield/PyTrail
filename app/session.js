@@ -6,7 +6,7 @@
   const Py = root.Py;
   const MAIN = "<main>";       // what Skulpt calls the file being run, whatever its real name is
   const YIELD_MS = 100;        // how often a running program lets the page respond (Ex: to Stop)
-  const BLOCKED_MS = 5000;     // how long code may run where Skulpt can't pause it (Ex: inside __str__)
+  const BLOCKED_MS = 5000;     // how long code may run where Skulpt can't pause it (Ex: inside __eq__)
   const MAX_VALUE = 200;       // characters shown of a variable's value
   const MAX_PRINTED = 10000;   // characters kept of what a test prints
   const MAX_FRAMES = 10;       // lines of a traceback before the middle is left out

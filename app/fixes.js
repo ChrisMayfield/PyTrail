@@ -148,6 +148,68 @@
     };
   }
 
+  /**
+   * Let a student's __str__ and __repr__ pause (Ex: for Step, Stop, or input()) when print(), str(), repr(), or an
+   * f-string calls them. Skulpt calls them in a way that can't, so this calls them first, and passes on the string.
+   * It can't help with the values in a list or other container, whose own repr calls theirs.
+   */
+  function pauseInText() {
+    const { func, object, str, TypeError } = Sk.builtin, { FormattedValue, Call, Name, Load } = Sk.astnodes;
+    const [STR, REPR, FORMAT] = ["__str__", "__repr__", "__format__"].map(name => new str(name));
+    const isStudents = value => value && value.ob$type && value.ob$type.sk$klass;
+
+    /** The string from the student's method, or if there isn't one, the value itself. */
+    function textOf(value, name) {
+      if (!isStudents(value)) return value;
+      const type = value.ob$type;
+      let method = type.$typeLookup(name);
+      if (name === STR && method === object.prototype.__str__) method = type.$typeLookup(name = REPR);
+      if (!(method instanceof func)) return value;
+      return Sk.misceval.chain(Sk.misceval.callsimOrSuspendArray(method, [value]), text => {
+        if (!Sk.builtin.checkString(text)) throw new TypeError(`${name.v} returned non-string (type ${Sk.abstr.typeName(text)})`);
+        return text.ob$type === str ? text : new str(text.v);
+      });
+    }
+
+    const { print, repr } = Sk.builtins, { tp$call: show } = print, { tp$call: represent } = repr, { tp$call: make } = str;
+    print.tp$call = function (args, kwargs) {
+      if (!args.some(isStudents)) return show.call(this, args, kwargs);
+      const texts = [];
+      return Sk.misceval.chain(null, ...args.map(value => () => Sk.misceval.chain(textOf(value, STR), text => { texts.push(text); })),
+        () => show.call(this, texts, kwargs));
+    };
+    repr.tp$call = function (args, kwargs) {
+      if (args.length !== 1 || !isStudents(args[0])) return represent.call(this, args, kwargs);
+      return Sk.misceval.chain(textOf(args[0], REPR), text => (text === args[0] ? represent.call(this, args, kwargs) : text));
+    };
+    str.tp$call = function (args, kwargs) {   // a student's subclass of str inherits this
+      if (this !== str || args.length !== 1 || !isStudents(args[0])) return make.call(this, args, kwargs);
+      return Sk.misceval.chain(textOf(args[0], STR), text => (text === args[0] ? make.call(this, args, kwargs) : text));
+    };
+
+    // The compiled code of an f-string can pause only in a call, so f"{x}" becomes f"{__pytrail_format__(x)}"
+    Sk.builtins.__pytrail_str__ = str;
+    Sk.builtins.__pytrail_repr__ = repr;
+    Sk.builtins.__pytrail_format__ = new func(value => (
+      isStudents(value) && !(value.ob$type.$typeLookup(FORMAT) instanceof func) ? textOf(value, STR) : value));
+    function rewrite(node) {
+      Object.values(node).flat().forEach(child => { if (child && child._astname !== undefined) rewrite(child); });
+      if (!(node instanceof FormattedValue)) return;
+      const { value, conversion, format_spec: spec } = node, at = [value.lineno, value.col_offset];
+      const helper = { s: "str", r: "repr" }[conversion] || (conversion || spec ? null : "format");
+      if (!helper) return;   // Ex: f"{x:.2f}", which would be an error for an object with no __format__
+      node.value = new Call(new Name(new str(`__pytrail_${helper}__`), Load, ...at), [value], [], ...at);
+      if (helper === "repr") node.conversion = "s";   // it's already the repr
+    }
+
+    const parse = Sk.astFromParse;
+    Sk.astFromParse = function (...args) {
+      const tree = parse.apply(this, args);
+      rewrite(tree);
+      return tree;
+    };
+  }
+
   /** Allow list[int], dict[str, int], and so on (Ex: Grid = list[list[int]]); they mean the same as list and dict. */
   function allowSubscripts() {
     for (const type of ["list", "dict", "set", "tuple"]) {
@@ -780,6 +842,7 @@
     removeHints();
     allowSubscripts();
     finishOperators();
+    pauseInText();
     fixFloats();
     fixSum();
     fixInts();
