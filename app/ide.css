@@ -5,6 +5,7 @@ body.ide { height: 100vh; height: 100dvh; display: flex; flex-direction: column;
 .ide-top .brand { font-size: 1.05rem; margin-right: 8px; }
 .ide-top .brand svg { width: 28px; height: 28px; }
 .ide-buttons { display: flex; gap: 8px; }
+#run-button { justify-content: center; min-width: 84px; }   /* the same for Run and Stop, so that nothing moves */
 /* The two sides are equally wide, which centers the buttons between them */
 .ide-side { flex: 1 1 0; display: flex; align-items: center; gap: 12px; }
 .ide-side.right { justify-content: flex-end; }
@@ -139,6 +140,7 @@ main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-
   .ide-top .word, .ide-buttons .btn span { display: none; }
   .ide-buttons { gap: 6px; }
   .ide-buttons .btn { padding-inline: 11px; }
+  #run-button { min-width: 60px; }
   #menu-button { display: inline-flex; }
   #help-button, #theme-button { display: none; }   /* these are in the menu */
   /* A long message goes under the buttons, and an empty space takes its place so that they don't move */

@@ -5,6 +5,10 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+### Changed
+
+- In the IDE, the Run button becomes Stop while a program is running. `F6` runs the tests, next to `F5` for Run.
+
 ### Fixed
 
 - A function that uses `yield` can have a parameter called `name`, and can use its parameters in a list comprehension.

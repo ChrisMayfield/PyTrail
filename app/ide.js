@@ -6,6 +6,8 @@ const FORMAT = 1;               // of what is saved
 const MAX_SAVED = 2000000;      // characters in all workspaces, so there's room left for the levels' progress
 const SAVE_MS = 500;            // how long after the last change to save
 const DRAW_MS = 50;             // how often new output is drawn
+const BUSY_MS = 100;            // how long code runs before the page shows it, so that quick code doesn't flicker
+const SWAP_MS = 300;            // how long a button ignores clicks after its label changes
 const MAX_LINES = 2000;         // lines kept in the shell
 const MAX_WIDTH = 5000;         // characters shown of one line of output
 const MAX_HISTORY = 50;         // shell commands kept
@@ -213,7 +215,7 @@ function drawFiles() {
     <button class="tab-close" type="button" data-close="${esc(name)}" aria-label="Close ${esc(name)}" title="Close">×</button></div>`).join("");
   const current = $("#tabs .current");
   if (current) current.scrollIntoView({ block: "nearest", inline: "nearest" });
-  $("#run-button").disabled = $("#test-button").disabled = space.active === null || !isPython(space.active);
+  drawButtons();
   $("#space-name").textContent = spaceName();
   $("#space-button").title = `Workspace: ${spaceName()}`;   // the whole name, in case it's cut off
   document.title = `${spaceName()} - PyTrail IDE`;
@@ -948,7 +950,8 @@ async function execute(command, start, clear = false, finish = () => {}) {
   let typing = false;
   try {
     const result = await start();
-    typing = !stdin.hidden || document.activeElement === document.body;   // where the focus is about to be lost
+    // Where the focus is about to be lost, or is on Stop, which is about to be Run
+    typing = !stdin.hidden || document.activeElement === document.body || (result.status === "stopped" && document.activeElement === runButton);
     stdin.hidden = true;
     answer = null;
     endLine();
@@ -979,8 +982,32 @@ async function resetShell() {
 
 $("#reset-button").addEventListener("click", resetShell);
 
+const runButton = $("#run-button");
+const canRun = () => space.active !== null && isPython(space.active);
+let stops = false;      // whether the Run button says Stop
+let swapped = 0;        // when that last changed
+let busyTimer = null;
+
+function drawButtons() {
+  runButton.innerHTML = stops ? '<span aria-hidden="true">■</span> Stop' : '<span aria-hidden="true">▶</span> Run';
+  runButton.title = stops ? "Stop the program" : "Run the current file (F5 or Ctrl+Enter)";
+  runButton.classList.toggle("primary", !stops);
+  runButton.disabled = !stops && !canRun();
+  $("#test-button").disabled = !canRun();
+}
+
+/** Make the Run button say Stop, or Run again. */
+function showStop(stop) {
+  if (stops === stop) return;
+  stops = stop;
+  swapped = performance.now();
+  drawButtons();
+}
+
 function showRunning(running) {
-  $("#stop-button").disabled = !running;
+  clearTimeout(busyTimer);
+  if (running) busyTimer = setTimeout(() => showStop(true), BUSY_MS);
+  else showStop(false);
   $("#globals").classList.toggle("old", running);
   $("#shell-prompt").hidden = $("#shell-input").hidden = running;
   if (!running) shellInput.refresh();
@@ -988,7 +1015,7 @@ function showRunning(running) {
 }
 
 function runFile() {
-  if ($("#run-button").disabled) return;
+  if (!canRun()) return;
   const name = space.active;
   save();
   setHidden("shell", false);
@@ -997,7 +1024,7 @@ function runFile() {
 
 /** Run the tests in the current file, showing each one as it finishes, and then how many passed. */
 function testFile() {
-  if ($("#test-button").disabled) return;
+  if (!canRun()) return;
   const name = space.active;
   let failed = 0, broken = false;
   save();
@@ -1041,8 +1068,12 @@ function showTest({ name, error, printed, loading }, mark) {
 }
 
 $("#test-button").addEventListener("click", testFile);
-$("#run-button").addEventListener("click", runFile);
-$("#stop-button").addEventListener("click", () => session.stop());
+runButton.addEventListener("click", e => {
+  // Meant for the other label (Ex: a double click on Run). A busy program can delay this, so use the time of the click.
+  if (e.timeStamp - swapped < SWAP_MS) return;
+  if (stops) session.stop();
+  else runFile();
+});
 
 /* ---------- typing in the shell ---------- */
 
@@ -1129,7 +1160,7 @@ document.addEventListener("keydown", e => {
   if (dialog.open) return;
   const ctrl = (e.ctrlKey || e.metaKey) && !e.altKey;
   if ((e.key === "F5" && !e.ctrlKey && !e.shiftKey) || (ctrl && !e.shiftKey && e.key === "Enter")) runFile();
-  else if (ctrl && e.shiftKey && e.key === "Enter") testFile();
+  else if ((e.key === "F6" && !e.ctrlKey && !e.shiftKey) || (ctrl && e.shiftKey && e.key === "Enter")) testFile();
   else if (ctrl && !e.shiftKey && e.key.toLowerCase() === "s") {
     unsaved = true;   // so that "Saved" shows, even with nothing new
     showStatus("");
@@ -1241,7 +1272,7 @@ function openHelp() {
       created, and you can use them in the shell. <b>Reset</b> clears the shell and these names, but not your files.</p>
     <dl class="shortcuts">
       <dt><kbd>F5</kbd> or <kbd>Ctrl+Enter</kbd></dt><dd>Run the current file</dd>
-      <dt><kbd>Ctrl+Shift+Enter</kbd></dt><dd>Run the tests in the current file</dd>
+      <dt><kbd>F6</kbd> or <kbd>Ctrl+Shift+Enter</kbd></dt><dd>Run the tests in the current file</dd>
       <dt><kbd>Ctrl+/</kbd></dt><dd>Comment or uncomment the selected lines</dd>
       <dt><kbd>Ctrl+S</kbd></dt><dd>Save now (it also saves as you type)</dd>
       <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Earlier and later commands, in the shell</dd>

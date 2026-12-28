@@ -16,7 +16,7 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
   in the list. If a program doesn't close a file, what it wrote is saved when the program ends, crashes, or is
   stopped.
 - **Run** (`F5` or `Ctrl+Enter`) clears the shell and the old variables, and then runs the current file. There is no
-  time limit. **Stop** (or `Ctrl+C` in the shell) ends the program, and is enabled only while one is running.
+  time limit. While a program is running, the Run button says **Stop**, which ends it (or use `Ctrl+C` in the shell).
 - **Shell:** works before any program has run, and afterward has the program's variables and functions, even if
   it crashed or was stopped. `input()` is typed here too, in blue. **Reset** clears the shell and all the
   variables.
@@ -27,7 +27,7 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
   type is that of its current value, and a function has type hints only if the student wrote them. The spacing
   is standard, however it was typed. It can't show a function's local variables, since they're gone once the
   function returns.
-- **Test** (`Ctrl+Shift+Enter`) runs the tests in the current file, as pytest does. For an assert that fails, it
+- **Test** (`F6` or `Ctrl+Shift+Enter`) runs the tests in the current file, as pytest does. For an assert that fails, it
   shows the values that were compared, such as `assert 3 == 4`. Any other error fails the test, too. An
   error while the file is loading, such as from calling `test_add()` at the bottom, is reported before any
   tests run.
@@ -98,6 +98,9 @@ These were settled by the author (Chris Mayfield) while it was built. The plan i
   and imports too.
 - **No duplicate controls:** each action has one button. New, Open, and the workspace menu are in the Files pane,
   since they're about files. That also leaves room for the toolbar to fit on one row of a phone.
+- **Run and Stop are one button,** since only one of them is useful at a time. After its label changes, it ignores
+  clicks for 0.3 seconds, so that a double click on Run doesn't stop the program. The label doesn't change for code
+  that ends within 0.1 seconds, so that a shell command doesn't make it flicker.
 - **Arrows on the dividers,** as in Overleaf, instead of buttons to maximize and restore: one kind of button hides
   any pane, and it stays where the pane was.
 - **Reset, not Clear:** an empty shell with old variables still in it would be confusing. Stop doesn't reset

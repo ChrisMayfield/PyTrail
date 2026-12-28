@@ -24,7 +24,7 @@ function check(what, actual, expected = true) {
   console.log(`FAILED: ${what}\n  expected ${JSON.stringify(expected)}\n  but got  ${JSON.stringify(actual)}`);
 }
 
-const KEYS = { Enter: 13, F5: 116, ArrowLeft: 37, ArrowUp: 38, ArrowDown: 40, "/": 191 };
+const KEYS = { Enter: 13, F5: 116, F6: 117, ArrowLeft: 37, ArrowUp: 38, ArrowDown: 40, "/": 191 };
 const CTRL = 2, SHIFT = 8;
 async function press(key, modifiers = 0) {
   const code = key === "/" ? "Slash" : key;
@@ -43,7 +43,7 @@ async function waitFor(expr, what = expr) {
   }
   throw new Error("waited too long for: " + what);
 }
-const idle = async () => { await waitFor("!session.isRunning() && $('#stop-button').disabled", "the program to end"); };
+const idle = async () => { await waitFor("!session.isRunning() && !$('#globals').classList.contains('old')", "the program to end"); };
 const output = () => js("[...out.children].map(e => e.textContent)");
 const reset = async () => { await click("#reset-button"); await js("last"); await sleep(20); };
 const clear = () => js("clearShell()");   // only the text, not the variables
@@ -201,7 +201,7 @@ try {
   await js("showStatus('Not saved: your files are too big. Delete some to make room.', true)");
   const long = await js("$('.ide-top').offsetHeight < 60");
   await js("showStatus('Saved')");
-  check("Run, Test, and Stop are centered, and a long message fits beside them.", [wide, long], [true, true]);
+  check("Run and Test are centered, and a long message fits beside them.", [wide, long], [true, true]);
 
   // A phone the size of a Pixel 7a, with real taps
   for (const width of [412, 360]) {
@@ -212,7 +212,7 @@ try {
     const gaps = await js(`(() => {
       const box = s => $(s).getBoundingClientRect(), text = document.createRange();
       text.selectNodeContents($("#save-status"));
-      return [box("#run-button").left - box("#menu-button").right, text.getBoundingClientRect().left - box("#stop-button").right];
+      return [box("#run-button").left - box("#menu-button").right, text.getBoundingClientRect().left - box("#test-button").right];
     })()`);
     const spots = () => js("[...document.querySelectorAll('.ide-buttons .btn')].map(e => Math.round(e.getBoundingClientRect().left))");
     const quiet = await spots();
@@ -276,7 +276,7 @@ try {
   await pressRun();
   await sleep(700);
   const lines = await js("out.childElementCount");
-  await click("#stop-button");
+  await click("#run-button");
   await idle();
   check("Stop ends an endless loop, which prints only so many lines.", [lines <= 2001, (await output()).at(-1)], [true, "Stopped."]);
   await reset();
@@ -289,11 +289,41 @@ try {
   await idle();
   check("Running again stops a program that is waiting, and clears the shell.", await output(), [">>> %Run main.py", "again"]);
 
+  // The Run button while a program runs, with real clicks
+  const button = () => js("(() => { const { left, width } = runButton.getBoundingClientRect(); return { label: runButton.textContent.slice(2), left, width }; })()");
+  await setCode("while True:\n    pass");
+  await sleep(300);   // the button ignores clicks just after its label changes
+  const ready = await button(), x = ready.left + ready.width / 2, y = await js("runButton.getBoundingClientRect().top + 10");
+  const clickRun = async () => { await mouse("mousePressed", x, y, 1); await mouse("mouseReleased", x, y, 0); };
+  await js("window.changing = new Promise(r => { new MutationObserver(r).observe(runButton, { childList: true }); }); 1");
+  await clickRun();
+  await js("changing.then(() => 1)");   // until the label changes
+  await clickRun();
+  await sleep(300);
+  const stopping = await button();
+  const still = await js("session.isRunning()");
+  check("Run becomes Stop, in the same place, and a double click doesn't stop the program.",
+    [ready.label, stopping, still], ["Run", { ...ready, label: "Stop" }, true]);
+  await js("files['notes.txt'] = 'a'; openFile('notes.txt')");
+  check("Stop works while another kind of file is open.", await js("[runButton.disabled, $('#test-button').disabled]"), [false, true]);
+  await sleep(300);
+  await clickRun();
+  await idle();
+  check("After Stop, the button is Run again, and the focus is in the shell.",
+    [await js("[runButton.disabled, shellInput.hasFocus()]"), (await button()).label, (await output()).at(-1)], [[true, true], "Run", "Stopped."]);
+  await js("closeTab('notes.txt'); delete files['notes.txt']; openFile('main.py')");
+  await setCode("x = 1");
+  await js("window.labels = []; new MutationObserver(() => labels.push(runButton.textContent)).observe(runButton, { childList: true })");
+  await sleep(300);
+  await js("runFile()");
+  await idle();
+  check("A quick program doesn't make the button flicker.", await js("labels"), []);
+
   await setCode("while True:\n    print('ab' * 5000, end='')");
   await pressRun();
   await sleep(500);
   const unfinished = await js("tail.dataset.text.length");
-  await click("#stop-button");
+  await click("#run-button");
   await idle();
   check("A line that never ends doesn't fill the memory.", [unfinished, (await output()).at(-1)], [5001, "Stopped."]);
 
@@ -313,8 +343,8 @@ try {
   const wasRunning = await js("session.isRunning()");
   await reset();
   check("Reset stops the program, and clears the shell and the globals.",
-    [wasRunning, await js("[session.isRunning(), out.childElementCount, $('#globals').textContent, $('#stop-button').disabled]"), await names()],
-    [true, [false, 0, "Run your program to see the names it creates.", true], []]);
+    [wasRunning, await js("[session.isRunning(), out.childElementCount, $('#globals').textContent, $('#run-button').textContent.slice(2)]"), await names()],
+    [true, [false, 0, "Run your program to see the names it creates.", "Run"], []]);
   await shell("x");
   check("The shell works after Reset, without the old variables.", (await output()).includes("NameError: name 'x' is not defined"), true);
   await shell("y = 1");
@@ -324,10 +354,15 @@ try {
   // Tests
   await reset();
   await setCode("def double(n):\n    print('n is', n)\n    return n * 2\n\ndef test_good():\n    assert double(2) == 4\n\ndef test_bad():\n    assert double(3) == 7\n");
+  await press("F6");
+  await sleep(30);
+  await idle();
+  const withF6 = await output();
   await press("Enter", CTRL + SHIFT);
   await sleep(30);
   await idle();
-  check("Test shows which tests pass, and why the others fail.", await output(), [">>> %Test main.py", "✓ test_good", "✗ test_bad",
+  check("F6 runs the tests, and so does Ctrl+Shift+Enter.", await output(), withF6);
+  check("Test shows which tests pass, and why the others fail.", withF6, [">>> %Test main.py", "✓ test_good", "✗ test_bad",
     '  File "main.py", line 9', "    assert double(3) == 7", "    assert 6 == 7", "It printed:", "  n is 3", "1 failed, 1 passed"]);
   check("The line of the first failure is marked.", await js("editor.lineInfo(8).bgClass"), "error-line");
   await shot("tests");
