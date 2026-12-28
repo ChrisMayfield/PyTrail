@@ -1,7 +1,7 @@
 # PyTrail: plan for closer Python
 
 **Status:** done, with each commit reviewed before it was made. Commit F went into 1.6.0, and the rest is on the
-`pytrail-python` branch, finished on 2026-12-27 but not yet released as 1.7. These things changed along the way:
+`pytrail-python` branch, finished on 2026-12-27 and released as 1.7.0. These things changed along the way:
 
 - J corrects a message when the error is created, so `print(error)` shows Python's wording too. It's in a file of its
   own, `app/errors.js`, and explains most syntax errors as Python does, not only brackets and quotes.

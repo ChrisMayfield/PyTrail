@@ -9,8 +9,7 @@ fixed. PyTrail then moved from the course's repository to its own (see the [READ
 
 The [IDE](docs/ide.md) is new in 1.6 (see [plan5.md](plans/plan5.md)).
 
-Version 1.7, which makes the interpreter work more like Python (see [plan6.md](plans/plan6.md)), is finished on the
-`pytrail-python` branch, but not yet released.
+The interpreter works more like Python in 1.7 (see [plan6.md](plans/plan6.md)).
 
 Nothing else is planned. The sections below are ideas for a future revision.
 

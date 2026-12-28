@@ -5,6 +5,8 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-27
+
 ### Added
 
 - `help()` shows what a function, type, or module does, including your own functions with docstrings.
