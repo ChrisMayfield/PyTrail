@@ -5,6 +5,8 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-28
+
 ### Added
 
 - The IDE has a debugger. **Debug** (`F7`) pauses your program before each line, and **Step** runs that line. While it's
@@ -19,6 +21,7 @@ and the README says how to add to it.
 
 - The IDE's Run button becomes Stop while a program is running, and running a program clears Globals right away.
 - In the IDE, `F6` runs the tests, and a test can use `input()`.
+- The button for the light or dark theme is at the right end of the toolbar, as it is in the IDE.
 
 ### Fixed
 

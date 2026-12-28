@@ -8,7 +8,7 @@ and CS 149 used the app in Fall 2026. It has been piloted from start to finish, 
 fixed. PyTrail then moved from the course's repository to its own (see the [README](README.md)).
 
 Version 1.6 added the [IDE](docs/ide.md) (see [plan5.md](plans/plan5.md)), 1.7 made the interpreter work more like
-Python (see [plan6.md](plans/plan6.md)), and 1.9 adds a debugger to the IDE (see [plan7.md](plans/plan7.md)).
+Python (see [plan6.md](plans/plan6.md)), and 1.9 added a debugger to the IDE (see [plan7.md](plans/plan7.md)).
 
 Nothing else is planned. The sections below are ideas for a future revision.
 
