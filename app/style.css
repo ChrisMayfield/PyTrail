@@ -305,14 +305,19 @@ main { max-width: 1240px; margin: 0 auto; padding: 20px; }
 .line-tool { justify-content: center; width: 36px; height: 34px; padding: 0; }
 .program, .pool { list-style: none; margin: 0; font-family: var(--mono); font-size: 0.88rem; --step: 4ch; --row: 34px; }
 .program {
-  padding: 6px 10px 6px 0; min-height: calc(var(--rows) * var(--row) + 14px); overflow-x: auto;
+  padding: 6px 0; min-height: calc(var(--rows) * var(--row) + 14px); overflow-x: auto;
   border: 1px solid var(--line-strong); border-radius: 8px; background: var(--code-bg);
 }
-.program .row { display: flex; align-items: center; min-height: var(--row); width: max-content; min-width: 100%; }
+.program .row { display: flex; align-items: center; padding-right: 10px; min-height: var(--row); width: max-content; min-width: 100%; }
 .program .row.bad { background: var(--bad-soft); }
 .line-no { flex: none; width: 2.6em; padding-right: 0.7em; text-align: right; color: var(--muted); font-size: 0.85em; }
 .program .fixed { padding: 0 9px; white-space: pre; background: none; font-size: 1em; }
-.program .piece { margin-left: calc(var(--indent) * var(--step)); }
+.program .piece { position: relative; margin-left: calc(var(--indent) * var(--step)); }
+.program .piece::before {   /* a guide for each indent, under the first letter of the lines that it matches */
+  content: ""; position: absolute; top: 50%; right: 100%; width: calc(var(--indent) * var(--step)); height: var(--row);
+  transform: translate(9px, -50%); pointer-events: none;
+  background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px var(--step));
+}
 .piece {
   padding: 3px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface);
   text-align: left; white-space: pre; cursor: pointer; font: inherit; line-height: 1.45; user-select: none;

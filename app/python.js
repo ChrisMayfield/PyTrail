@@ -91,6 +91,8 @@
       const name = e.tp$name || "Error";
       let message = "";
       try { message = e.args ? new Sk.builtin.str(e).v : String(e); } catch (x) { message = String(e); }
+      // This message also has a line number (Ex: "... after 'for' statement on line 5")
+      if (name === "IndentationError") message = message.replace(/ on line (\d+)$/, (_, n) => ` on line ${n - shift}`);
       const frame = (e.traceback || []).find(f => f.filename === MAIN);
       const line = frame && frame.lineno > shift ? frame.lineno - shift : null;
       return { output, error: { name, message, line } };
@@ -191,15 +193,33 @@
   // Hints for common errors, shared by the levels and the IDE
   const SYNTAX_HINT = "Look for a missing colon, parenthesis, or quote, a misspelled keyword, or indentation that doesn't line up.";
   const ARRANGE_HINT = "Each line is fine by itself, so check the order and the indentation, both here and on the line above.";
+
+  /**
+   * A hint for a syntax error in an Arrange level, where only the order and the indentation can be wrong. The message is
+   * Python's (see explainSyntax() in errors.js), line and code are the student's, and shift is how many lines come first.
+   */
+  function arrangeHint(message, line, code, shift) {
+    const header = message.match(/^expected an indented block after .* on line (\d+)$/);
+    if (header) return `Line ${header[1] - shift} ends in a colon, so the line after it must be indented more.`;
+    if (message === "unexpected indent") return "This line is indented more than the line above it, which doesn't end in a colon.";
+    if (message.startsWith("unindent does not match")) return "This line doesn't line up with any block above it.";
+    if (message.startsWith("expected 'except'")) return "The block of a `try` must be followed by an `except` that lines up with the `try`.";
+    const outside = message.match(/^'(return|break|continue)' (?:outside|not)/);
+    if (outside) return `\`${outside[1]}\` must be indented inside a ${outside[1] === "return" ? "function" : "loop"}.`;
+    const first = ((code.split("\n")[line - 1] || "").match(/^\s*(elif|else|except|finally)\b/) || [])[1];
+    const opener = { elif: "if", else: "if", except: "try", finally: "try" }[first];
+    if (opener) return `\`${first}\` must come right after the block of ${opener === "if" ? "an" : "a"} \`${opener}\`, and line up with the \`${opener}\`.`;
+    return ARRANGE_HINT;
+  }
   const nameHint = name => (["breakpoint", "bytearray", "compile", "exec"].includes(name)
     ? `PyTrail doesn't have \`${name}()\`.`
     : `Is \`${name}\` spelled the same everywhere, and assigned before this line?`);
 
   /**
    * Explain an error the way Python names it, followed by a hint in plain language.
-   * For a syntax error, the hint takes the place of Python's message.
+   * For a syntax error, the hint takes the place of Python's message. It depends on the code in an Arrange level.
    */
-  function explain(error, start, length, hint = SYNTAX_HINT) {
+  function explain(error, start, length, arranged = null) {
     let line = error.line;
     if (line !== null) line = line - start + 1;
     const inCode = line !== null && line >= 1 && line <= length;
@@ -210,7 +230,8 @@
       case "IndentationError":
       case "TabError":
         if (error.message.startsWith("PyTrail can't")) return { line: at, text: `${head}: ${error.message}` };
-        return { line: at, text: `${head}: Python couldn't understand ${inCode ? "this line" : "your code"}. ${hint}` };
+        return { line: at, text: `${head}: Python couldn't understand ${inCode ? "this line" : "your code"}. ${
+          arranged !== null && inCode ? arrangeHint(error.message, line, arranged, start - 1) : SYNTAX_HINT}` };
       case "NameError": {
         const m = error.message.match(/name '(\w+)' is not defined/);
         const n = m ? m[1] : "a name";
@@ -272,10 +293,10 @@
     }
     const given = level.given ? level.given + "\n" : "";
     const length = lineCount(code);
-    const hint = level.type === "arrange" ? ARRANGE_HINT : SYNTAX_HINT;
+    const arranged = level.type === "arrange" ? code : null;
     const first = await run(given + code, level.input || [], level.files || {});
     if (first.error) {
-      const why = explain(first.error, lineCount(given) || 1, length, hint);   // given ends with a newline
+      const why = explain(first.error, lineCount(given) || 1, length, arranged);   // given ends with a newline
       return { ok: false, output: first.output, message: why.text, line: why.line, error: first.error.name };
     }
     if (level.output !== undefined && !sameOutput(first.output, level.output)) {
@@ -288,7 +309,7 @@
         if (result.error.name === "AssertionError") {
           return { ok: false, output: first.output, message: result.error.message || "One of the checks failed.", error: "Check" };
         }
-        const why = explain(result.error, start, length, hint);
+        const why = explain(result.error, start, length, arranged);
         return { ok: false, output: first.output, message: why.text, line: why.line, error: result.error.name };
       }
       if (result.exited) {   // which skipped the asserts

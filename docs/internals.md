@@ -105,7 +105,8 @@ these also matter when writing levels:
 
 - The last digit of some `math` functions (Ex: `log10()` and `sin()`) can differ, because the browser calculates
   them. Predict answers come from real Python, so they're right, but Write checks shouldn't depend on such values.
-- For a syntax error, the levels say only `SyntaxError on line N`, with their own hint. The IDE shows Python's message.
+- For a syntax error, the levels say only `SyntaxError on line N`, with their own hint. In an Arrange level,
+  `arrangeHint()` in `python.js` chooses the hint from Python's message. The IDE shows Python's message.
 
 Skulpt can't run some type hints on variables, such as `x: str` with no value, or `x: int | None = None`. Python
 doesn't run them, so `removeHints()` in `fixes.js` removes them after a program is parsed. (Skulpt already ignores

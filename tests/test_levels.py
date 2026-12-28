@@ -385,11 +385,27 @@ def test_error_in_a_level(code, start, skulpt):
     assert result["message"].startswith(start)
 
 
-def test_syntax_error_in_an_arrange_level(skulpt):
+@pytest.mark.parametrize("given", ["", "a = 1\nb = 2"])
+@pytest.mark.parametrize("code, line, hint", [
+    ("for x in 'a':\nprint(x)", 2, "Line 1 ends in a colon, so the line after it must be indented more."),
+    ("x = 1\nfor x in 'a':", 2, "Line 2 ends in a colon, so the line after it must be indented more."),
+    ("if 1:\n    if 2:\n    x = 1", 3, "Line 2 ends in a colon"),
+    ("x = 1\n    print(x)", 2, "This line is indented more than the line above it"),
+    ("for x in 'a':\n        y = x\n    print(x)", 3, "This line doesn't line up"),
+    ("x = 1\nelse:\n    x = 2", 2, "`else` must come right after the block of an `if`"),
+    ("if 1:\n    x = 1\nx = 3\nelif 2:\n    x = 2", 4, "`elif` must come right after"),
+    ("if 1:\n    x = 1\n    else:\n        x = 2", 3, "`else` must come right after"),
+    ("x = 1\nexcept ValueError:\n    x = 2", 2, "`except` must come right after the block of a `try`"),
+    ("try:\n    x = 1\nprint(x)", 3, "The block of a `try` must be followed by an `except`"),
+    ("def f(x):\n    y = x\nreturn y", 3, "`return` must be indented inside a function."),
+    ("if 1:\n    break", 2, "`break` must be indented inside a loop."),
+    ("if 1:\n    continue", 2, "`continue` must be indented inside a loop."),
+])
+def test_syntax_error_in_an_arrange_level(given, code, line, hint, skulpt):
     # The lines have no typing mistakes, so the hint is about where they are
-    level = {"type": "arrange", "output": "a\n"}
-    result = run_skulpt(skulpt, "Py.check(...data)", [level, "for x in 'a':\nprint(x)"])
-    assert result["line"] == 2 and "check the order and the indentation" in result["message"]
+    level = {"type": "arrange", "given": given, "output": "a\n"}
+    result = run_skulpt(skulpt, "Py.check(...data)", [level, code])
+    assert result["line"] == line and hint in result["message"]
 
 
 def test_released_levels_still_exist():

@@ -1596,13 +1596,17 @@ function arrangeSpace(level, r, el) {
     say(`Added. ${where(at)}.`);
   }
 
-  /** Put a line after the selected one, or at the end, indented like the line above it (or one more after a colon). */
+  /** The indentation for a new line: like the line above it, or one more after a colon. */
+  function indentAt(at) {
+    const above = at > 0 ? lines()[at - 1] : starter.length ? starter[starter.length - 1] : "";
+    return Math.min(MAX_INDENT, above.match(/^ */)[0].length / 4 + (above.trimEnd().endsWith(":") ? 1 : 0));
+  }
+
+  /** Put a line after the selected one, or at the end. */
   function add(k) {
     const at = selected === null ? placed.length : selected + 1;
     const next = unused()[unused().indexOf(k) + 1];
-    const above = at > 0 ? lines()[at - 1] : starter.length ? starter[starter.length - 1] : "";
-    const indent = above.match(/^ */)[0].length / 4 + (above.trimEnd().endsWith(":") ? 1 : 0);
-    insert(at, k, Math.min(MAX_INDENT, indent));
+    insert(at, k, indentAt(at));
     // On to the next line to add, for anyone using the keyboard
     const left = unused();
     focus(left.length ? poolButton(next ?? left[left.length - 1]) : placedButton(at));
@@ -1677,8 +1681,8 @@ function arrangeSpace(level, r, el) {
 
   /**
    * Drag a line with the mouse: into the program, within it, or back out to the lines to use. Dropping it anywhere
-   * else, or pressing Escape, leaves it where it was. How far right it is sets its indentation. Touch isn't
-   * included, since a finger that moves is usually scrolling. The browser's own drag and drop isn't used, because
+   * else, or pressing Escape, leaves it where it was. A new line is indented as if it were clicked, and then
+   * dragging it left or right changes its indentation. Touch isn't included, since a finger that moves is usually scrolling. The browser's own drag and drop isn't used, because
    * its drop event would count the line as pasted text (see countPasted).
    */
   el.addEventListener("pointerdown", e => {
@@ -1719,7 +1723,7 @@ function arrangeSpace(level, r, el) {
         program.insertBefore(marker, at < others.length ? others[at].parentNode : null);
         // The marker has the same columns as the program's lines, and the width of one indent to measure
         const left = $(".line-no", marker).getBoundingClientRect().right, step = $(".step", marker).offsetWidth;
-        const indent = Math.max(0, Math.min(MAX_INDENT, Math.round((ev.clientX - dx - left) / step)));
+        const indent = from === null ? indentAt(at) : Math.max(0, Math.min(MAX_INDENT, Math.round((ev.clientX - dx - left) / step)));
         marker.style.setProperty("--indent", indent);
         target = { at, indent };
       } else {

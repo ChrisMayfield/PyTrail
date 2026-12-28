@@ -44,9 +44,11 @@ How the app works for students, and the decisions behind it.
   indented as the editor would (one more after a colon), and selects it. Buttons move the selected line up or down,
   indent it less or more, or take it out. With the keyboard, `Tab` and the up and down arrows go from line to line,
   `Enter` adds or selects one, the arrows then move and indent it, `Delete` takes it out, and `Esc` ends the selection.
-  An error marks its line in red. A check with lines left over, when none are extra, isn't an attempt. With a mouse,
-  lines can also be dragged into the program, within it, and back out; a bar shows where the line will go, and how far
-  right it is sets its indentation. `Esc` cancels a drag.
+  Faint guides show which lines are in the same block. An error marks its line in red, and the hint says what is wrong
+  with its place or indentation (Ex: "Line 2 ends in a colon, so the line after it must be indented more"). A check
+  with lines left over, when none are extra, isn't an attempt. With a mouse, lines can also be dragged into the
+  program, within it, and back out, and a bar shows where the line will go. A new line is indented as if it were
+  clicked, and dragging it left or right in the program changes that. `Esc` cancels a drag.
 - **Focus:** a new level puts the cursor in its answer box, so the student can start typing, unless the
   box is below the screen (on a phone, where the lesson comes first); focusing it there would scroll past
   the lesson and open the keyboard.

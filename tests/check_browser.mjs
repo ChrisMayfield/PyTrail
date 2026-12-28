@@ -322,7 +322,7 @@ try {
   await expectArranged("the draft is saved", ["        " + two], `JSON.parse(localStorage.getItem("pytrail")).levels["row-totals"].draft`);
   await js("route()");
   await expectArranged("the draft comes back", ["        " + two]);
-  // Dragging with the mouse: how far right a line is dropped sets its indentation
+  // Dragging with the mouse: a new line is indented as if it were clicked, and dragging it sideways changes that
   const mouse = (type, x, y) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
   const spot = expr => js(`(() => { const b = ${expr}.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; })()`);
   const inPool = text => `[...document.querySelectorAll(".pool .piece")].find(b => b.textContent === ${JSON.stringify(text)})`;
@@ -343,12 +343,14 @@ try {
     await sleep(20);
   };
   await js(`current.space.restore([]); document.querySelector(".program").scrollIntoView({ block: "center" })`);
-  await drag(inPool(two), 1, 1);
+  await drag(inPool(two), 1, 0);
   await expectArranged("dragging a line into the program", ["    " + two]);
   await drag(inPool(one), 2, 3);
-  await expectArranged("dragging a line in after it, indented", ["    " + two, "            " + one]);
+  await expectArranged("dragging a line in after it", ["    " + two, "    " + one]);
+  await drag(inProgram(1), 2, 3);
+  await expectArranged("dragging a line sideways", ["    " + two, "            " + one]);
   await drag(inPool(three), 0, 0);
-  await expectArranged("dragging a line in at the top", [three, "    " + two, "            " + one]);
+  await expectArranged("dragging a line in at the top", ["    " + three, "    " + two, "            " + one]);
   await drag(inProgram(0), 4, 2);
   await expectArranged("dragging a line to the end", ["    " + two, "            " + one, "        " + three]);
   await expectArranged("a line that was dragged is selected", [three], `[...document.querySelectorAll('.program [aria-pressed="true"]')].map(b => b.textContent)`);
