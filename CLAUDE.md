@@ -6,9 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PyTrail (<https://pytrail.org>) is a static web app that teaches the building blocks of Python in 150 short
 levels, for students in a first programming course. It also has an IDE, at `/ide`, for writing whole programs.
-`README.md` lists the main files and what each is for. Read the page in `docs/` that covers your task before changing
-anything:
+Read the page in `docs/` that covers your task before changing anything:
 
+- `docs/development.md` for what each file is for, and how to make a release
 - `docs/objectives.md` for the learning objectives that the levels are based on
 - `docs/levels.md` to write or change levels: the Markdown format, how each type is checked, and the rules
 - `docs/internals.md` to change the JavaScript in `app/`, including the gaps in Skulpt to avoid
@@ -18,7 +18,7 @@ anything:
 - `docs/grading.md` for the progress file and the Gradescope autograder
 - `docs/archive.md` to retire a level or restore one; it keeps the Markdown of the retired levels
 
-`plans/plan1.md` to `plan7.md` are historical records. Don't update them to match the current code. Read `plan6.md`
+`plans/plan1.md` to `plan8.md` are historical records. Don't update them to match the current code. Read `plan6.md`
 (version 1.7) before changing how Python runs, for what was left out on purpose and why.
 
 ## Commands
@@ -41,7 +41,8 @@ python -m http.server -d app        # try the app at http://localhost:8000/
 `build.py` reads `levels/*.md` and `CHANGELOG.md`, and writes four generated things: `app/levels.js`,
 `grader/levels.json`, the `?v=` hashes and version in `app/index.html` and `app/ide.html`, and the list of ids in
 `docs/grading.md`. Never edit those by hand; run `python build.py` and commit its output with the change that caused
-it. It also adds new ids to `levels/released.txt`. `pytest` fails if any of these are out of date, except `levels.js`.
+it. It also adds new ids to `levels/released.txt`. `pytest` fails if any of these are out of date, except `levels.js`
+(GitHub checks that too).
 
 Each push to `main` runs every check and then publishes `app/`, plus the autograder's zip, to pytrail.org
 (`.github/workflows/deploy.yml`), so put nothing in `app/` that isn't part of the website. The app has no
@@ -66,8 +67,9 @@ Students have saved progress in their browsers and in downloaded files:
 - Check new and edited levels against "Writing good levels" in `docs/levels.md`. The most common mistakes
   are lessons that show the answer, and wording that assumes one course or school.
 - A change that students would notice adds a line, written for students, under `[Unreleased]` in
-  `CHANGELOG.md`. The README explains releases.
-- Update the docs that a change affects in the same commit.
+  `CHANGELOG.md`.
+- Update the docs that a change affects in the same commit. `README.md` is a short introduction for CS1 instructors
+  seeing PyTrail for the first time, so put details in `docs/`, and list a new page in `docs/README.md`.
 - Python follows `ruff.toml`, with Google-style docstrings (optional in tests) and lines up to 100
   characters. Match the style of the surrounding JavaScript, which has no linter.
 - All text must have 4.5:1 contrast in both themes (`tests/test_contrast.py`).

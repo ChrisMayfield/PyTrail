@@ -1,6 +1,6 @@
 # PyTrail: internals
 
-How the app's code is organized, and how it runs Python.
+How the app's code is organized, and how it runs Python. [development.md](development.md#files) lists the files.
 
 ## Inside the app
 

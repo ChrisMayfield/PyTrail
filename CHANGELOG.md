@@ -1,7 +1,7 @@
 # Changelog
 
 What's new in PyTrail, for students. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and the README says how to add to it.
+and `docs/development.md` says how to add to it.
 
 ## [Unreleased]
 

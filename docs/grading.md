@@ -1,6 +1,7 @@
 # PyTrail: grading
 
-What the progress file holds, and how the Gradescope autograder scores it.
+What the progress file holds, how the Gradescope autograder scores it, and how to set it up. If you only want to use the
+autograder, start with [Gradescope](#gradescope), and then [Settings](#settings).
 
 ## The progress file
 
@@ -163,8 +164,8 @@ These are the ids to use in `settings.json`:
 
 You can ask students to submit their progress file more than once (for example, before each exam). Gradescope keeps
 the earlier submissions, so you can follow a student's progress. The score is out of the points for every level that
-counts, so it starts low and grows. With the default points, a level that is solved and worked on is worth about 1.25 in all, so a
-student who has finished the first 40 levels has about 50 points. The toolbox shows how many levels each chapter has.
+counts, so it starts low and grows. With the default points, a level that is solved and worked on is worth about 1.25
+in all, so a student who has finished the first 40 levels has about 50 points. The toolbox shows how many levels each chapter has.
 
 ### Gradescope
 
@@ -180,8 +181,10 @@ change to a lesson, hint, solution, or check doesn't matter, since it doesn't ch
 If a student's file has a different `version` from the autograder's levels, the feedback asks them to
 reload the app and download the file again.
 
-To build the zip yourself (for example, for your own version of PyTrail), run these commands from the root
-of the repository. `jmu_pytest_utils build` names the zip after its folder, hence the rename:
+The autograder is built with [jmu_pytest_utils](https://github.com/JMU-CS/jmu_pytest_utils), a pytest plugin for
+Gradescope autograders, which you can also use for your own assignments. It's installed by `requirements.txt`. To build
+the zip yourself (for example, for your own version of PyTrail), run these commands from the root of the repository.
+`jmu_pytest_utils build` names the zip after its folder, hence the rename:
 
     python build.py
     cd grader && jmu_pytest_utils build && mv autograder_grader.zip ../autograder_pytrail.zip
