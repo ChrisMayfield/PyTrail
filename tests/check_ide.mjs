@@ -132,6 +132,11 @@ try {
   check("Help has the version, and a link to What's new that leaves the IDE open.",
     await js("[$('.help-foot').textContent, $('.help-foot a').target, new URL($('.help-foot a').href).hash]"),
     [`PyTrail ${VERSION} · What's new`, "_blank", "#/changelog"]);
+  const topics = () => js("[...document.querySelectorAll('.topics details')].map(d => d.open)");
+  const closed = await topics();
+  await click(".topics summary");
+  check("Help's topics start closed, and a click opens one.",
+    [closed, await topics()], [[false, false, false, false], [true, false, false, false]]);
   await js("$('#layout-button').scrollIntoView()");
   await click("#layout-button");
   await js("save()");
@@ -236,7 +241,7 @@ try {
   for (let i = 0; i < 2; i++) { await pane(5); looks.push(await js("isDark()")); }
   await js("delete document.documentElement.dataset.theme; localStorage.removeItem('pytrail-theme'); paintThemeButton()");
   await pane(4);
-  check("On a phone, the menu has the theme and the help.", [looks[1] !== looks[0], looks[2] === looks[0], await js("dialog.open && dialog.textContent.includes('PyTrail IDE')")], [true, true, true]);
+  check("On a phone, the menu has the theme and the help.", [looks[1] !== looks[0], looks[2] === looks[0], await js("dialog.open && $('h2', dialog).textContent === 'Help'")], [true, true, true]);
   await js("dialog.close()");
   const overlay = () => js("['files', 'globals'].filter(p => document.body.classList.contains(`show-${p}`))");
   for (const [n, name, x] of [[1, "files", 380], [2, "globals", 30]]) {

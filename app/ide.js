@@ -1510,48 +1510,65 @@ function showPane(name) {
 }
 
 function openHelp() {
-  dialog.innerHTML = `<form method="dialog" class="dialog-body">
-    <div class="panel-title"><h2>PyTrail IDE</h2>
+  dialog.innerHTML = `<form method="dialog" class="dialog-body ide-help">
+    <div class="panel-title"><h2>Help</h2>
       <button class="close-x" value="close" aria-label="Close" title="Close">${CLOSE_X}</button></div>
     <p class="load-note" id="upload-note" aria-live="polite" hidden></p>
     <p>Write Python programs and <b>Run</b> them in your browser. After a program ends, <b>Globals</b> shows the names it
-      created, and you can use them in the shell. <b>Reset</b> clears the shell and these names, but not your files.</p>
-    <dl class="shortcuts">
-      <dt><kbd>F5</kbd> or <kbd>Ctrl+Enter</kbd></dt><dd>Run the current file</dd>
-      <dt><kbd>F6</kbd> or <kbd>Ctrl+Shift+Enter</kbd></dt><dd>Run the tests in the current file</dd>
-      <dt><kbd>F7</kbd> or <kbd>Ctrl+Alt+Enter</kbd></dt><dd>Debug the current file, and then step</dd>
-      <dt><kbd>Ctrl+/</kbd></dt><dd>Comment or uncomment the selected lines</dd>
-      <dt><kbd>Ctrl+S</kbd></dt><dd>Save now (it also saves as you type)</dd>
-      <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Earlier and later commands, in the shell</dd>
-      <dt><kbd>Shift+Enter</kbd></dt><dd>Start a new line in the shell</dd>
-      <dt><kbd>%Run hello.py</kbd></dt><dd>Run a file, in the shell (or <kbd>%Test</kbd> or <kbd>%Debug</kbd>)</dd>
-      <dt><kbd>%Run hello.py 2</kbd></dt><dd>Run a file with command-line arguments, for <code>sys.argv</code></dd>
-      <dt><kbd>Ctrl+C</kbd></dt><dd>Stop the program, in the shell</dd>
-      <dt>Drag a tab</dt><dd>Move it (or <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> on the tab)</dd>
-      <dt>Drag a divider</dt><dd>Change the size of a pane</dd>
-      <dt>Arrows on a divider</dt><dd>Hide a pane, or show it again</dd>
-    </dl>
-    <p class="note-small"><b>Test</b> calls each function in the current file whose name starts with <code>test_</code>, like
-      pytest, and shows which ones pass. <code>pytest</code> has only <code>approx</code>, <code>raises</code>,
-      <code>fail</code>, and <code>mark.parametrize</code>, with no fixtures.</p>
-    <p class="note-small"><b>Debug</b> pauses the program before each line, which is highlighted, and <b>Step</b> runs that line.
-      <b>Locals</b> shows the variables of the current function, and what it is about to return. In the shell, you can use
-      the program's variables and change them. Click <b>Stop</b> before you edit your code.</p>
-    <p class="note-small">PyTrail runs most of the Python in a first course, but there is no <code>match</code>, <code>:=</code>,
-      <code>nonlocal</code>, or <code>eval()</code>, and modules are missing, such as <code>dataclasses</code> and <code>os</code>.</p>
+      created, and you can use them in the shell.</p>
+    <div class="topics">
+      <details><summary>Shortcuts</summary>
+        <dl class="shortcuts">
+          <dt><kbd>F5</kbd> or <kbd>Ctrl+Enter</kbd></dt><dd>Run the current file</dd>
+          <dt><kbd>F6</kbd> or <kbd>Ctrl+Shift+Enter</kbd></dt><dd>Run its tests</dd>
+          <dt><kbd>F7</kbd> or <kbd>Ctrl+Alt+Enter</kbd></dt><dd>Debug it, and then step</dd>
+          <dt><kbd>Ctrl+/</kbd></dt><dd>Comment or uncomment the selected lines</dd>
+          <dt><kbd>Ctrl+S</kbd></dt><dd>Save now (it also saves as you type)</dd>
+          <dt>Drag a tab</dt><dd>Move it (or <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> on the tab)</dd>
+          <dt>Drag a divider</dt><dd>Change the size of a pane</dd>
+          <dt>Arrows on a divider</dt><dd>Hide a pane, or show it again</dd>
+        </dl></details>
+      <details><summary>Using the shell</summary>
+        <dl class="shortcuts">
+          <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Earlier and later commands</dd>
+          <dt><kbd>Shift+Enter</kbd></dt><dd>Start a new line</dd>
+          <dt><kbd>Ctrl+C</kbd></dt><dd>Stop the program</dd>
+          <dt><kbd>%Run hello.py</kbd></dt><dd>Run a file (or <kbd>%Test</kbd> or <kbd>%Debug</kbd>)</dd>
+          <dt><kbd>%Run hello.py 2</kbd></dt><dd>Run a file with command-line arguments</dd>
+        </dl>
+        <p><b>Reset</b> clears the shell and all variables, but not your files.</p></details>
+      <details><summary>Testing and debugging</summary>
+        <p><b>Test</b> calls each function in the current file whose name starts with <code>test_</code>, like pytest, and
+          shows which ones pass.</p>
+        <p><b>Debug</b> pauses the program before each line, which is highlighted, and <b>Step</b> runs that line.
+          <b>Locals</b> shows the variables of the current function, and what it is about to return. In the shell, you can use
+          the program's variables and change them. Click <b>Stop</b> before you edit your code.</p></details>
+      <details><summary>Differences from Python</summary>
+        <p>PyTrail uses <a href="https://skulpt.org/" target="_blank" rel="noopener">Skulpt</a> to run Python in your browser.
+          It can do most of what a first course needs, with these differences:</p>
+        <ul>
+          <li>There is no <code>match</code>, <code>:=</code>, <code>nonlocal</code>, or <code>eval()</code>.</li>
+          <li>An f-string can't use <code>{x=}</code>, or its own kind of quotes in the braces.</li>
+          <li>Some modules are missing, such as <code>dataclasses</code> and <code>os</code>.</li>
+          <li><code>pytest</code> has only <code>approx</code>, <code>raises</code>, <code>fail</code>, and
+            <code>mark.parametrize</code>, with no fixtures.</li>
+          <li>Some error messages have different wording.</li>
+          <li>The last digit of some <code>math</code> functions, such as <code>sin()</code>, can be different.</li>
+        </ul></details>
+    </div>
     <div>
-      <div class="row">
+      <h3>Your files</h3>
+      <p>Your files are only in this browser, and clearing its data erases them. To back them up or move them to another
+        browser, download all of your workspaces here, and upload the zip file there. Uploading asks before replacing files.</p>
+      <div class="row after-text">
         <button class="btn primary" id="backup-button" type="button">Download zip file</button>
         <button class="btn" id="upload-button" type="button">Upload zip file</button>
         <input type="file" id="upload-input" accept=".zip,application/zip" hidden>
       </div>
-      <p class="note-small after-row">Your files are only in this browser, on this computer. Clearing the browser's data
-        erases them. To move to another browser, download all of your workspaces here, and upload the zip file there.
-        Uploading keeps your other files, and asks before it replaces any.</p>
     </div>
     <div>
-      <div class="label">Start over?</div>
-      <div class="row after-row">
+      <h3>Start over?</h3>
+      <div class="row">
         <button class="btn" id="layout-button" value="layout" title="Return the panes to their original sizes">Reset layout</button>
         <button class="btn danger-outline" id="erase-button" type="button">Erase all files…</button>
       </div>

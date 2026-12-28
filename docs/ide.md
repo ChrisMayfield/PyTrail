@@ -57,8 +57,9 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
   either one can fill the window. Running a program or its tests shows the shell again, and opening a file shows
   the editor. On a phone, Files and Globals are in the ☰ menu, with Help and the theme. They open over the
   editor, and a tap outside closes them.
-- **Help** (the **?** button, or in the ☰ menu on a phone) lists the shortcuts and the main differences from
-  Python. It also has:
+- **Help** (the **?** button, or in the ☰ menu on a phone) has a short introduction, and then topics that open with a click:
+  shortcuts, using the shell, testing and debugging, and the main differences from Python. They start closed so that
+  the rest fits on a phone with little scrolling, since the shortcuts are no use there. Below them are:
   - **Download zip file**, which saves every workspace in one zip file, `pytrail-ide.zip`, with a folder for each.
   - **Upload zip file**, which adds that zip's files to the workspaces in this browser. It keeps all the
     others, and asks before replacing any with a different version. The zip from the workspace menu works, too.

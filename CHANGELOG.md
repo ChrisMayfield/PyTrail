@@ -9,6 +9,10 @@ and the README says how to add to it.
 
 - The IDE's help shows the version of PyTrail, with a link to "What's new".
 
+### Changed
+
+- The IDE's help is shorter. Click a topic, such as **Shortcuts**, to open it.
+
 ## [1.10.0] - 2026-12-28
 
 ### Added
