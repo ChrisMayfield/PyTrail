@@ -24,7 +24,7 @@ starts, since what we learn from one release will change the next. Until then, i
 | --- | --- | --- |
 | 1.10 (released) | In the IDE, fix `super().__init__()`, add command-line arguments, and let Step go into `__str__` and `__repr__` | none needed |
 | 1.11 (released) | Remove the week numbers, and let teachers choose which chapters and levels count, and for how many points | [plan8.md](plans/plan8.md) |
-| 1.12 | Add a type of level for [Parsons problems](#parsons-problems), and convert some levels to it | not written |
+| 1.12 (in progress) | Add Arrange levels, for [Parsons problems](#parsons-problems), and rebalance the [types of levels](#types-of-levels) | [plan9.md](plans/plan9.md) |
 | 1.13 | Add [chapter exercises](#chapter-exercises), and then retire Chapter 20 | not written |
 | 2.0 | Add the [new topics and chapters](#new-topics), and more Parsons problems, up to 200 levels | not written |
 
@@ -60,22 +60,23 @@ often lost when they focus on syntax.
 
 **Decided:**
 
-- At least 15% of the levels (30 of 200), and at least one in each chapter. A rough split is 10 converted levels, 14
-  new ones in the existing chapters, and 6 of the 30 levels in the new chapters.
+- At least 15% of the levels (30 of 200), and at least one in each chapter: the 11 converted in 1.12, 14 new ones in the
+  existing chapters, and about 6 of the 30 levels in the new chapters.
 - Don't break what works, or add Parsons problems for their own sake. Each one should be about planning a solution.
   If a chapter has no good one, look for a better problem before forcing it.
+- They are called Arrange levels in the app. Students set the order and the indentation, and some levels have an extra
+  line. The program is run and checked, so any order that works is right. See [plan9.md](plans/plan9.md) for the rest.
 
-**Levels to consider converting:** Write levels with long solutions, where the order of the steps is the point and the
-syntax is practiced elsewhere. Some to look at first are `roll-until-six`, `while-true-break`, `input-until-repeat`,
-`skip-bad-data`, `group-lists`, `row-totals`, `csv-records`, and `warm-cities`.
+## Types of levels
 
-**To decide in the plan:**
+The learning objective decides the type of a level. After that, each chapter should have a variety of types. Version
+1.12 changes the type of 15 levels, and [plan9.md](plans/plan9.md#balance-of-the-levels) has the number of each type
+in each chapter. When adding levels to the existing chapters, start with the gaps that are left:
 
-- Whether to check the order of the lines, or run the program as a Write level does. Running it accepts any order that
-  works, and could use the checks that a converted level already has.
-- Whether students also indent the lines, and whether some problems have extra lines that don't belong.
-- How it works on a phone and with only a keyboard.
-- What happens to the saved answer of a level that is converted. Its id and the student's credit must stay.
+- **No Arrange level:** Chapters 1, 2, 3, 5, 6, 8, 9, 10, 15, and 18.
+- **No Click level:** Chapters 2, 6, 7, 8, 9, 11, 14, 17, 18, and 19. Some ideas are the parts of a comprehension (18),
+  and the lines that change a list in place (8).
+- **No Choose level:** Chapters 5, 7, 11, 12, 15, and 16.
 
 ## Chapter exercises
 

@@ -38,4 +38,5 @@ private, so some of the files they mention aren't here.
 | [plan5.md](../plans/plan5.md) | the IDE, for 1.6 |
 | [plan6.md](../plans/plan6.md) | making the interpreter work more like Python, for 1.7 |
 | [plan7.md](../plans/plan7.md) | a debugger for the IDE, for 1.9 |
-| [plan8.md](../plans/plan8.md) | removing the week numbers, and choosing which levels count and for how many points, for 1.11 |
+| [plan8.md](../plans/plan8.md) | removing the week numbers, and choosing which levels count, for 1.11 |
+| [plan9.md](../plans/plan9.md) | adding Parsons problems, and rebalancing the types of levels, for 1.12 |
