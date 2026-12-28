@@ -29,6 +29,7 @@
     let main = null;       // the program's module, whose $d holds its global variables
     let running = null;    // { stop, stopped } while code is running; stopped is a promise that stop() rejects
     let mainName = null;   // the file being run
+    let argv = [""];       // sys.argv, which is this in Python's own shell
     let sources = {};      // the code that is running, by the name it has in a traceback
     let testing = null;    // { printed, isLive } while tests are running; see configure()
     let entries = 0;       // how many times the shell has been used since the last run
@@ -76,6 +77,7 @@
         execLimit: blockedMs,
         yieldLimit: YIELD_MS,
         breakpoints: debugging ? atLine : never,
+        sysargv: argv,
       });
     }
 
@@ -169,15 +171,16 @@
       }
     }
 
-    function startOver(name) {
+    function startOver(name, args = []) {
       sources = { [MAIN]: files[name] };
       mainName = name;
+      argv = [name, ...args];
       entries = 0;
     }
 
-    /** Run one of the files, starting over with no variables. */
-    function run(name) {
-      startOver(name);
+    /** Run one of the files, starting over with no variables. The args are strings, for sys.argv. */
+    function run(name, args) {
+      startOver(name, args);
       return guard(drive => startMain(files[name], drive));
     }
 
@@ -186,8 +189,8 @@
      * a function is about to return (see locals()). Each time, onPause({ file, line, call }) is called, and the program
      * waits for step() or stop(). Each call of a function has its own number, call, which is null outside of a function.
      */
-    function debug(name, onPause) {
-      startOver(name);
+    function debug(name, onPause, args) {
+      startOver(name, args);
       return guard(async drive => {
         debugging = { onPause, last: "", resume: null, calls: new WeakMap(), count: 0 };
         try {
@@ -535,6 +538,7 @@
 
     /** Forget the program's variables. */
     function reset() {
+      argv = [""];
       main = null;
     }
 

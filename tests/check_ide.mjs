@@ -588,9 +588,9 @@ try {
     [await shell("%test hello"), await place(), await shell("%RUN")],
     [[">>> %Test hello.py", "1", "✓ test_one", "1 passed"], ["hello.py", true], [">>> %Run hello.py", "1"]]);
   const mistakes = [];
-  for (const command of ["%Run helo.py", "%Test notes.txt", "%Run hello.py 2", "%Walk", "%"]) mistakes.push((await shell(command)).slice(1));
+  for (const command of ["%Run helo.py", "%Test notes.txt", "%Test hello.py 2", "%Run hello.py '2", "%Walk", "%"]) mistakes.push((await shell(command)).slice(1));
   check("The commands explain mistakes.", mistakes, [["There is no file named helo.py in this workspace."], ["notes.txt isn't a Python file."],
-    ["%Run takes only one file name (Ex: %Run hello.py)."], ["There is no %Walk command. Use %Run, %Test, %Debug, or %Stop."], ["There is no % command. Use %Run, %Test, %Debug, or %Stop."]]);
+    ["%Test takes only one file name (Ex: %Test hello.py)."], ["There is a quote with no closing quote."], ["There is no %Walk command. Use %Run, %Test, %Debug, or %Stop."], ["There is no % command. Use %Run, %Test, %Debug, or %Stop."]]);
   await shell("kept = 1");
   await shell("%Run helo.py");
   check("A mistake keeps the variables, and can be corrected.", [(await names()).includes("kept: int = 1"), await js("space.history.at(-1)")], [true, "%Run helo.py"]);
@@ -612,6 +612,33 @@ try {
   await idle();
   check("After clicking Run, Up and Enter run the program again.",
     [last, await output(), await js("space.history.slice(-2)")], ["%Run hello.py", [">>> %Run hello.py", "1"], ["%Run", "%Run hello.py"]]);
+  await js("files['args.py'] = 'import sys\\nprint(sys.argv)'; openFile('args.py')");
+  const typedArgs = `%Run args 2  "Ada Lovelace" 'say "hi"' x="1 2" ""`, shownArgs = `%Run args.py 2 "Ada Lovelace" 'say "hi"' x="1 2" ""`;
+  const withArgs = await shell(typedArgs);
+  await clear();
+  await js("shellInput.focus()");
+  await press("ArrowUp");
+  await press("Enter");
+  await sleep(30);
+  await idle();
+  const argv = `['args.py', '2', 'Ada Lovelace', 'say "hi"', 'x=1 2', '']`;
+  check("%Run gives a program its arguments, and Up and Enter use them again.", [withArgs, await output()], [[`>>> ${shownArgs}`, argv], [`>>> ${shownArgs}`, argv]]);
+  await click("#run-button");
+  await sleep(30);
+  await idle();
+  check("The Run button gives a program no arguments.", await output(), [">>> %Run args.py", "['args.py']"]);
+  await clear();
+  await js("shellInput.focus()");
+  await type("%Debug args.py 5");
+  await press("Enter");
+  await waitFor("session.isPaused()");
+  for (let i = 0; i < 9 && await js("session.isPaused()"); i++) {
+    await press("F7");
+    await sleep(60);
+  }
+  await idle();
+  check("%Debug takes arguments, too.", await output(), [">>> %Debug args.py 5", "['args.py', '5']"]);
+  await js("closeTab('args.py'); delete files['args.py']");
   await js("closeTab('hello.py'); delete files['hello.py']; delete files['notes.txt']; openFile('main.py')");
 
   check("Reset keeps the files and the shell's history.", await js("[files[space.active].startsWith('x = 5'), space.history.length > 3]"), [true, true]);

@@ -1110,27 +1110,31 @@ function showBusy(busy) {
 /** The file that Run and Test use: the one that is open, or while debugging, the one that Debug started with. */
 const current = () => (debugged in files ? debugged : space.active);
 
-/** Show a file, save, and then run it, with a command from MAGIC. The rest are for execute(). */
-function launch(command, name, start, finish) {
+/**
+ * Show a file, save, and then run it, with a command from MAGIC. The words are the program's command-line arguments, as
+ * they were typed. The rest are for execute().
+ */
+function launch(command, name, words, start, finish) {
   if (!isRunnable(name)) return;
   if (name !== space.active) openFile(name, false);
-  remember(`${command} ${name}`);
+  const typed = [command, name, ...words].join(" ");
+  remember(typed);
   save();
   setHidden("shell", false);
-  execute(`${command} ${name}`, start, true, finish);
+  execute(typed, start, true, finish);
 }
 
-function runFile(name = current()) {
-  launch("%Run", name, () => session.run(name));
+function runFile(name = current(), words = []) {
+  launch("%Run", name, words, () => session.run(name, words.map(unquote)));
 }
 
 /** Run a file one line at a time. It pauses before each line, until step() or Stop. */
-function debugFile(name = space.active) {
-  launch("%Debug", name, async () => {
+function debugFile(name = space.active, words = []) {
+  launch("%Debug", name, words, async () => {
     setDebugged(name);
     let result;
     try {
-      result = await session.debug(name, showPause);
+      result = await session.debug(name, showPause, words.map(unquote));
     } finally {
       setDebugged(null);
     }
@@ -1222,7 +1226,7 @@ $("#debug-button").addEventListener("click", debugOrStep);
 /** Run the tests in the current file, showing each one as it finishes, and then how many passed. */
 function testFile(name = current()) {
   let failed = 0, broken = false;
-  launch("%Test", name, () => session.test(name, result => {
+  launch("%Test", name, [], () => session.test(name, result => {
     endLine();
     if (result.error) failed++;
     if (result.loading) broken = true;
@@ -1313,24 +1317,32 @@ function remember(command) {
 // The commands that aren't Python, which do the same as the buttons
 const MAGIC = { "%Run": runFile, "%Test": testFile, "%Debug": debugFile, "%Stop": () => session.stop() };
 
-/** Run a command such as %Run hello.py, or say what is wrong with it. With no file name, it uses the current file. */
+// A word of a command, which may have quotes around all or part of it, as in a terminal (Ex: "Ada Lovelace")
+const WORD = /(?:[^\s"']|"[^"]*"|'[^']*')+/g;
+const unquote = word => word.replace(/"([^"]*)"|'([^']*)'/g, (_, double, single) => double ?? single);
+
+/**
+ * Run a command such as %Run hello.py, or say what is wrong with it. With no file name, it uses the current file. Any
+ * other words are the program's command-line arguments.
+ */
 function runMagic(text) {
-  const [typed, ...names] = text.split(/\s+/);
+  const [typed, ...names] = text.match(WORD);
   const command = Object.keys(MAGIC).find(key => key.toLowerCase() === typed.toLowerCase());
-  const name = names.length ? fullName(names[0]) : space.active;
+  const name = names.length ? fullName(unquote(names[0])) : space.active;
   let problem = "";
   if (!command) problem = `There is no ${typed} command. Use ${Object.keys(MAGIC).join(", ").replace(/, (?=\S+$)/, ", or ")}.`;
   else if (command === "%Stop") {
     if (names.length) problem = "%Stop doesn't take a file name.";
     else if (!session.isPaused()) problem = "No program is running.";
   } else if (session.isPaused()) problem = "Stop the program first, with %Stop or the Stop button.";
-  else if (names.length > 1) problem = `${command} takes only one file name (Ex: ${command} hello.py).`;
+  else if (/["']/.test(text.replace(WORD, ""))) problem = "There is a quote with no closing quote.";
+  else if (command === "%Test" && names.length > 1) problem = "%Test takes only one file name (Ex: %Test hello.py).";
   else if (name === null) problem = `No file is open. Add the name of a file (Ex: ${command} hello.py).`;
   else if (!Object.hasOwn(files, name)) problem = `There is no file named ${name} in this workspace.`;
   else if (!isRunnable(name)) problem = `${name} isn't a Python file.`;
   if (!problem) {
     if (command === "%Stop") addCommand(command);   // but not to the history, where %Debug is more useful
-    MAGIC[command](name);
+    MAGIC[command](name, names.slice(1));
     return;
   }
   remember(text);   // so that it can be corrected
@@ -1513,6 +1525,7 @@ function openHelp() {
       <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Earlier and later commands, in the shell</dd>
       <dt><kbd>Shift+Enter</kbd></dt><dd>Start a new line in the shell</dd>
       <dt><kbd>%Run hello.py</kbd></dt><dd>Run a file, in the shell (or <kbd>%Test</kbd> or <kbd>%Debug</kbd>)</dd>
+      <dt><kbd>%Run hello.py 2</kbd></dt><dd>Run a file with command-line arguments, for <code>sys.argv</code></dd>
       <dt><kbd>Ctrl+C</kbd></dt><dd>Stop the program, in the shell</dd>
       <dt>Drag a tab</dt><dd>Move it (or <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> on the tab)</dd>
       <dt>Drag a divider</dt><dd>Change the size of a pane</dd>

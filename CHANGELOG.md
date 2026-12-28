@@ -5,6 +5,11 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+### Added
+
+- In the IDE's shell, `%Run` and `%Debug` can give your program command-line arguments. For example, with
+  `%Run hello.py 2`, `sys.argv` is `["hello.py", "2"]`.
+
 ### Fixed
 
 - `super()` works in a class that has a `__str__()` or `__repr__()`. Before, `super().__init__()` could fail with an

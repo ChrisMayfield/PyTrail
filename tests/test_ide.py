@@ -1616,6 +1616,12 @@ SCENARIOS = {
         "files": {"main.py": "a = 1\n", "other.py": "b = 2\n"},
         "steps": [["run", "main.py"], ["run", "other.py"], ["shell", "a"], ["shell", "b"]],
     },
+    "arguments": {
+        "files": {"main.py": "import sys\nprint(sys.argv)\n", "test_main.py": "import sys\nprint(sys.argv)\nassert False\n"},
+        "steps": [["shell", "import sys"], ["shell", "sys.argv"], ["run", ["main.py", "2", "Ada Lovelace", ""]],
+                  ["shell", "sys.argv[1]"], ["run", "main.py"], ["debug", ["main.py", "-n", "3"]],
+                  ["test", "test_main.py"], ["reset", None], ["shell", "import sys; print(sys.argv)"]],
+    },
     "stop a loop": {
         "files": {"main.py": "n = 0\nwhile True:\n    try:\n        n += 1\n    except:\n        pass\n"},
         "steps": [["run", "main.py", 250], ["shell", "n > 0"]],
@@ -2161,6 +2167,14 @@ def test_operators(results):
 
 def test_slow_operators(results):
     assert results["slow contains"]["results"][0]["output"] == "False True\n[0, 1]\n"
+
+
+def test_arguments(results):
+    # sys.argv is [""] in Python's own shell. The arguments of one run aren't kept for the next
+    assert outputs(results, "arguments")[:6] == [
+        "", "['']\n", "['main.py', '2', 'Ada Lovelace', '']\n", "'2'\n", "['main.py']\n", "['main.py', '-n', '3']\n"]
+    assert "['test_main.py']" in str(results["arguments"]["results"][6])
+    assert outputs(results, "arguments")[-1] == "['']\n"
 
 
 def test_step_in_loops_with_nothing_to_do(results):

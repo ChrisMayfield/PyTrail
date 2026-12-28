@@ -24,6 +24,9 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
   the same as the buttons. The `.py` is optional, and with no name they use the current file. While debugging, only
   `%Stop` works. Running a file in any way adds its command to the shell's history, so the up arrow and then Enter
   runs it again.
+- **Command-line arguments:** `%Run hello.py 2` runs `hello.py` with `sys.argv` set to `["hello.py", "2"]`, and `%Debug`
+  does the same. Quotes keep words together (Ex: `%Run hello.py "Ada Lovelace"`). The buttons give a program no
+  arguments, so `sys.argv` has only the file's name.
 - **Errors** show Python's traceback, with a link to each line, and then, for some errors, a hint in plain
   language.
 - **Globals** lists the variables, functions, classes, and imported names that exist after a program or shell command

@@ -1,7 +1,8 @@
 /* Run programs through the IDE's session.js in Node. Used by test_ide.py.
  * Usage: node tests/check_ide.js <folder with skulpt.min.js and skulpt-stdlib.js> < scenarios.json
  * Reads a JSON object of scenarios, by name: { files, inputs, steps }. Each step is [method, argument] for the
- * session, such as ["run", "main.py"] or ["shell", "x + 1"], with an optional third item: how many
+ * session, such as ["run", "main.py"] or ["shell", "x + 1"], or for a program with command-line arguments,
+ * ["run", ["main.py", "2"]], with an optional third item: how many
  * milliseconds to wait before calling stop(). For a "debug" step, the third item is instead an object of what to do
  * at some of the pauses, by number from 1: a string is a shell command, and null is stop(). It steps after the others.
  * The step's result has the pauses: { file, line, call, locals, globals, reply }. The ones before a function returns
@@ -57,7 +58,9 @@ const scenarios = JSON.parse(require("fs").readFileSync(0, "utf8"));
         }
         session.step();
       }
-      const result = await session[method](argument, method === "debug" ? onPause : t => tests.push(t));
+      const [name, ...args] = [argument].flat();
+      const rest = { run: [args], debug: [onPause, args], test: [t => tests.push(t)] }[method] || [];
+      const result = await session[method](name, ...rest);
       results.push({ ...result, output, ...(method === "test" && { tests }), ...(method === "debug" && { pauses, returns }) });
     }
     all[name] = { results, files, written };
