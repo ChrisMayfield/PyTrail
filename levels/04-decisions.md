@@ -419,30 +419,40 @@ Turn words into a condition.
 
 ## Nested ifs
 id: nested-if
-type: predict
+type: click
 
 An if statement can go inside the body of another one; it is then **nested**.
 The inner condition is checked only when the outer branch runs.
 Follow the indentation to see which `else` belongs to which `if`.
 
 ### Task
-What does this program print?
+This code runs several times, with different values of `temp` and `raining`.
 
 ### Code
 ```python
-temp = 75
-raining = True
-if temp > 80:
-    print("hot")
-elif temp > 60:
-    if raining:
-        print("warm and wet")
+if {{temp > 80|2,3}}:
+    {{print("hot")|0}}
+elif {{temp > 60|3}}:
+    if {{raining|3}}:
+        {{print("warm and wet")|0}}
     else:
-        print("warm and dry")
+        {{print("warm and dry")|1}}
 else:
-    print("cool")
-print("done")
+    {{print("cool")|4}}
+{{print("done")|1,4}}
 ```
+
+### Step
+When `temp` is `70` and `raining` is `False`, click every *print statement* that runs.
+
+### Step
+When `temp` is `90` and `raining` is `True`, click every *condition* that is checked.
+
+### Step
+When `temp` is `75` and `raining` is `True`, click every *condition* that is checked.
+
+### Step
+When `temp` is `50` and `raining` is `True`, click every *print statement* that runs.
 
 ### Hint
 Find the first condition in the outer if statement that is `True`, then look inside that branch only. The last line isn't inside any branch.

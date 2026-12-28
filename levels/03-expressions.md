@@ -419,7 +419,8 @@ Compare floats without `==`.
 
 ## Mixed types
 id: mixed-types
-type: predict
+type: click
+difficulty: intermediate
 
 Each operator works only on certain types, so before you evaluate an expression, find the type of each operand:
 
@@ -428,29 +429,37 @@ Each operator works only on certain types, so before you evaluate an expression,
 - To mix a `str` with a number, convert one of them first with `int()`, `float()`, or `str()`.
 
 ### Task
-What does each expression evaluate to? If it causes an error, enter the name of the error.
+Each expression below the assignments is evaluated by itself. What is the type of the result, or does the expression cause an error?
 
 ### Code
 ```python
 m = 6
 n = "3"
 p = 2.0
+
+{{m + p|1}}
+{{n * 2|3}}
+{{m - n|2}}
+{{int(n) * m|0}}
+{{n + str(m)|3}}
+{{p * n|2}}
+{{m // 4|0}}
+{{str(p) + n|3}}
+{{m / 3|1}}
+{{n + m|2}}
 ```
 
-### Items
-```python
-m + p
-n * 2
-m - n
-int(n) * m
-n + str(m)
-p * n
-str(p) + n
-m / 3
-```
+### Step
+Click every expression whose value is a `float`.
+
+### Step
+Click every expression that causes a `TypeError`.
+
+### Step
+Click every expression whose value is a `str`.
 
 ### Hint
-Write down each variable's type first: `m` is an `int`, `n` is a `str`, and `p` is a `float`. Then ask whether the operator works on those two types.
+Write down each variable's type first: `m` is an `int`, `n` is a `str`, and `p` is a `float`. Then ask whether the operator works on those two types. Which operator always gives a `float`?
 
 ### Toolbox
 ```python

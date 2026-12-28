@@ -7,8 +7,15 @@ and `docs/development.md` says how to add to it.
 
 ### Added
 
-- A new type of level, where you put lines of code in order and indent them, by clicking or dragging. Eleven levels
-  in Chapters 4 to 19 are now this type, such as "Letter grades" and "Row totals".
+- A new type of level, where you put lines of code in order and indent them, by clicking or dragging.
+
+### Changed
+
+- 11 levels now ask you to put lines of code in order: "Letter grades", "Find the largest", "Search a string", "Use up
+  the counts", "Loop until done", "First repeated word", "Skip the bad data", "Count the long words", "Group into
+  lists", "Every pair once", and "Row totals".
+- 4 levels now ask you to click parts of the code, instead of predicting what it does: "Mixed types", "Nested ifs",
+  "Local and global", and "Catch an error".
 
 ## [1.11.0] - 2026-12-28
 

@@ -265,7 +265,8 @@ Return the result of a condition.
 
 ## Local and global
 id: local-global
-type: predict
+type: click
+difficulty: intermediate
 
 A variable assigned inside a function is **local**: it exists only while the function runs, and it is a different variable from any variable with the same name outside the function.
 Variables assigned outside any function are **global**.
@@ -274,39 +275,45 @@ The **scope** of a variable is the part of the program where it can be used.
 A function's return value is the only thing that comes back from a call, and it's lost unless the caller stores it or uses it.
 
 ### Task
-After this code runs, what is the value of each expression? If it causes an error, enter the name of the error.
+Look at this program. One of its statements causes an error.
 
 ### Code
 ```python
-count = 10
-
+{{count|2}} = 10
 
 def reset():
-    count = 0
-    return count
+    {{count|3}} = 0
+    return {{count|0}}
 
-
-result = reset()
-
+{{result|2}} = {{reset()|0}}
 
 def to_days(weeks):
-    days = weeks * 7
-    return days
+    {{days|3}} = weeks * 7
+    return {{days|0}}
 
-
-to_days(3)
+{{to_days(3)|4}}
+{{print(result)|0}}
+{{print(count)|1}}
+{{print(days)|5}}
 ```
 
-### Items
-```python
-result
-count
-days
-to_days(2)
-```
+### Step
+Click the statement that prints `10`.
+
+### Step
+Click every *global* variable where it is assigned a value.
+
+### Step
+Click every *local* variable where it is assigned a value.
+
+### Step
+Click the call whose *return value* is lost.
+
+### Step
+Click the statement that causes a `NameError`.
 
 ### Hint
-The `count` inside `reset` is local. Assigning to it doesn't touch the global `count`. And `to_days(3)` returned a value, but nothing stored it.
+The `count` inside `reset` is local. Assigning to it doesn't touch the global `count`. For the last two steps, ask where the value of `days` goes when `to_days(3)` returns.
 
 ### Toolbox
 ```python

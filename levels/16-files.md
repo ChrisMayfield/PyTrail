@@ -262,7 +262,8 @@ Add to the end of a file.
 
 ## Catch an error
 id: try-except
-type: predict
+type: click
+difficulty: intermediate
 
 A **try statement** lets a program handle an error instead of crashing.
 Python runs the code in the `try` block.
@@ -280,21 +281,30 @@ except ValueError:
 Name the specific exception you expect, such as `ValueError`, so that other mistakes, like a typo that causes a `NameError`, are still reported.
 
 ### Task
-What does this program print?
+This program runs several times, and the user enters something different each time.
 
 ### Code
 ```python
-for text in ["12", "x", "3.5", "7"]:
-    try:
-        n = int(text)
-        print("ok", n)
-    except ValueError:
-        print("bad", text)
-print("done")
+text = {{input("Number: ")|0}}
+try:
+    {{n = int(text)|1}}
+    {{print("ok", n)|3}}
+except ValueError:
+    {{print("bad", text)|2}}
+{{print("done")|2,3}}
 ```
 
+### Step
+When the user enters `3.5`, click the code that raises the `ValueError`.
+
+### Step
+When the user enters `x`, click every *print statement* that runs.
+
+### Step
+When the user enters `12`, click every *print statement* that runs.
+
 ### Hint
-`int("3.5")` raises a `ValueError` too. When `int()` fails, the `print("ok", n)` line is skipped.
+When `int()` fails, Python skips the rest of the `try` block. The last line isn't inside either block.
 
 ### Toolbox
 ```python

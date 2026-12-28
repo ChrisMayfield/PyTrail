@@ -1,5 +1,5 @@
 {
- "version": "af7cbda0",
+ "version": "688986b7",
  "chapters": [
   {
    "id": "values",
@@ -213,7 +213,7 @@
    "id": "mixed-types",
    "title": "Mixed types",
    "chapter": "expr",
-   "type": "predict"
+   "type": "click"
   },
   {
    "id": "whole-program",
@@ -261,7 +261,7 @@
    "id": "nested-if",
    "title": "Nested ifs",
    "chapter": "logic",
-   "type": "predict"
+   "type": "click"
   },
   {
    "id": "truthy-falsy",
@@ -310,7 +310,7 @@
    "id": "local-global",
    "title": "Local and global",
    "chapter": "func",
-   "type": "predict"
+   "type": "click"
   },
   {
    "id": "docstring-fill",
@@ -784,7 +784,7 @@
    "id": "try-except",
    "title": "Catch an error",
    "chapter": "files",
-   "type": "predict"
+   "type": "click"
   },
   {
    "id": "file-not-found",

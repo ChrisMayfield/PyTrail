@@ -126,7 +126,7 @@ chapters, not extras, since each course can choose which ones count.
 - `raise` and `finally`.
 - Changing a grid (a list of lists), including why `[[0] * 3] * 3` goes wrong.
 - `Counter` and `defaultdict`.
-- The `global` statement, as an item in `local-global`, not a level.
+- The `global` statement, as a step in `local-global`, not a level.
 
 **What Skulpt needs:** these topics already run, except for `dataclasses`, which it doesn't have. The
 [objectives](docs/objectives.md) also need sections for the new chapters.
@@ -160,10 +160,11 @@ have changed since this list was made. A level that is removed outright goes in
 2. **Merge `random-basics` into `roll-until-six` (While).** The lesson on the `random` module would move
    into `roll-until-six`. But that level uses only `randint`, so `choice` would no longer be
    practiced, and `shuffle` and `seed` would no longer be explained.
-3. **Merge `mixed-types` into `type-conversion` (Expressions).** They overlap, as both evaluate
-   expressions like `"Age: " + 19` and `int("3")`. But `mixed-types` was added on purpose to fill a gap
-   found in the homework and quizzes (see [plans/plan2.md](plans/plan2.md)), so the merged level
-   would have to keep its "find each operand's type first" idea.
+3. **Merge `mixed-types` into `type-conversion` (Expressions).** They overlap, as both have
+   expressions like `"Age: " + 19` and `int("3")`, though `mixed-types` is now a Click level about the
+   type of each result. It was added on purpose to fill a gap found in the homework and quizzes (see
+   [plans/plan2.md](plans/plan2.md)), so the merged level would have to keep its "find each operand's type
+   first" idea.
 
 Not to cut: `split-fields` (Slicing) and `parse-fields` (Files) look alike, but `parse-fields` adds
 reading a file, in the next chapter.
