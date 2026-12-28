@@ -1516,6 +1516,7 @@ function chooseSpace(level, r, el) {
 }
 
 const MAX_INDENT = 6;   // of a line in an Arrange level
+const DRAG_PX = 5;      // how far the mouse moves with its button down before a click becomes a drag
 
 /**
  * Match lines of code (Ex: from a draft) with the pieces of an Arrange level. Returns a list of {k, indent}, where k is
@@ -1571,7 +1572,7 @@ function arrangeSpace(level, r, el) {
     program.innerHTML = starter.map((line, i) => row(i + 1, `<code class="fixed">${highlight(line)}</code>`)).join("")
       + placed.map((p, i) => row(starter.length + i + 1, `<button type="button" class="piece" data-i="${i}" style="--indent:${p.indent}"
           aria-pressed="${i === selected}" aria-label="${where(i)}: ${esc(pieces[p.k])}"><code>${highlight(pieces[p.k])}</code></button>`)).join("")
-      + (placed.length ? "" : '<li class="empty">Click or tap a line below to add it here.</li>');
+      + (placed.length ? "" : '<li class="empty">Click, tap, or drag a line below to add it here.</li>');
     const left = unused();
     pool.innerHTML = left.map(k => `<li><button type="button" class="piece" data-k="${k}"><code>${highlight(pieces[k])}</code></button></li>`).join("")
       || '<li class="empty">You have used every line.</li>';
@@ -1587,16 +1588,21 @@ function arrangeSpace(level, r, el) {
   }
   const focus = button => { if (button) button.focus({ preventScroll: true }); };
 
+  /** Put a line in the program, and select it. */
+  function insert(at, k, indent) {
+    placed.splice(at, 0, { k, indent });
+    selected = at;
+    changed();
+    say(`Added. ${where(at)}.`);
+  }
+
   /** Put a line after the selected one, or at the end, indented like the line above it (or one more after a colon). */
   function add(k) {
     const at = selected === null ? placed.length : selected + 1;
     const next = unused()[unused().indexOf(k) + 1];
     const above = at > 0 ? lines()[at - 1] : starter.length ? starter[starter.length - 1] : "";
     const indent = above.match(/^ */)[0].length / 4 + (above.trimEnd().endsWith(":") ? 1 : 0);
-    placed.splice(at, 0, { k, indent: Math.min(MAX_INDENT, indent) });
-    selected = at;
-    changed();
-    say(`Added. ${where(at)}.`);
+    insert(at, k, Math.min(MAX_INDENT, indent));
     // On to the next line to add, for anyone using the keyboard
     const left = unused();
     focus(left.length ? poolButton(next ?? left[left.length - 1]) : placedButton(at));
@@ -1667,6 +1673,94 @@ function arrangeSpace(level, r, el) {
       const all = buttons();
       focus(all[all.indexOf(piece) + (e.key === "ArrowUp" ? -1 : 1)]);
     }
+  });
+
+  /**
+   * Drag a line with the mouse: into the program, within it, or back out to the lines to use. Dropping it anywhere
+   * else, or pressing Escape, leaves it where it was. How far right it is sets its indentation. Touch isn't
+   * included, since a finger that moves is usually scrolling. The browser's own drag and drop isn't used, because
+   * its drop event would count the line as pasted text (see countPasted).
+   */
+  el.addEventListener("pointerdown", e => {
+    const piece = e.target.closest(".piece");
+    if (!piece || e.pointerType !== "mouse" || e.button !== 0) return;
+    const from = piece.dataset.i === undefined ? null : +piece.dataset.i;
+    const k = from === null ? +piece.dataset.k : placed[from].k;
+    const box = piece.getBoundingClientRect(), dx = e.clientX - box.left, dy = e.clientY - box.top;
+    let ghost = null, marker = null, target = null;   // target is where it would go: {at, indent}, "out", or null
+    const inside = (node, x, y) => {
+      const b = node.getBoundingClientRect();
+      return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
+    };
+
+    function start() {
+      ghost = piece.cloneNode(true);   // follows the mouse
+      ghost.classList.add("ghost");
+      ghost.setAttribute("aria-hidden", "true");
+      el.append(ghost);
+      piece.classList.add("lifted");
+      marker = document.createElement("li");   // a bar where the line would go
+      marker.className = "row marker";
+      marker.innerHTML = '<span class="line-no"></span><span class="bar"><span class="step"></span></span>';
+      document.body.classList.add("dragging");
+    }
+    function move(ev) {
+      if (!ghost) {
+        if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < DRAG_PX) return;
+        start();
+      }
+      ghost.style.left = `${ev.clientX - dx}px`;
+      ghost.style.top = `${ev.clientY - dy}px`;
+      target = null;
+      if (inside(program, ev.clientX, ev.clientY)) {
+        const others = Array.from(program.querySelectorAll(".piece")).filter(other => other !== piece);
+        const middle = other => { const b = other.getBoundingClientRect(); return (b.top + b.bottom) / 2; };
+        const at = others.filter(other => middle(other) < ev.clientY).length;
+        program.insertBefore(marker, at < others.length ? others[at].parentNode : null);
+        // The marker has the same columns as the program's lines, and the width of one indent to measure
+        const left = $(".line-no", marker).getBoundingClientRect().right, step = $(".step", marker).offsetWidth;
+        const indent = Math.max(0, Math.min(MAX_INDENT, Math.round((ev.clientX - dx - left) / step)));
+        marker.style.setProperty("--indent", indent);
+        target = { at, indent };
+      } else {
+        marker.remove();
+        if (from !== null && inside($(".pool-box", el), ev.clientX, ev.clientY)) target = "out";
+      }
+    }
+    function end(drop) {
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerup", up);
+      removeEventListener("pointercancel", cancel);
+      removeEventListener("keydown", escape, true);
+      if (!ghost) return;   // it was a click
+      ghost.remove();
+      marker.remove();
+      piece.classList.remove("lifted");
+      document.body.classList.remove("dragging");
+      // The button's release may also be a click, which would add or select a line
+      const swallow = ev => { ev.preventDefault(); ev.stopPropagation(); };
+      addEventListener("click", swallow, { capture: true, once: true });
+      setTimeout(() => removeEventListener("click", swallow, true));
+      if (!drop || !target || !el.isConnected) return;
+      if (target === "out") {
+        selected = from;
+        change("remove");
+      } else {
+        if (from !== null) placed.splice(from, 1);
+        insert(target.at, k, target.indent);
+        focus(placedButton(target.at));
+      }
+    }
+    const up = () => end(true), cancel = () => end(false);
+    const escape = ev => {
+      if (ev.key !== "Escape" || !ghost) return;
+      ev.stopPropagation();
+      cancel();
+    };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", up);
+    addEventListener("pointercancel", cancel);
+    addEventListener("keydown", escape, true);
   });
   draw();
 

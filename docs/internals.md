@@ -32,7 +32,8 @@ How the app's code is organized, and how it runs Python. [development.md](develo
 - **Arrange levels:** `build.py` writes the mixed-up lines as `pieces`, without indentation, and the number of
   `extras`. The draft is the lines placed so far, as they would be typed, so it doesn't depend on the order of
   `pieces`. `placeLines()` matches a draft with the pieces, and returns null if a line isn't one of them, such as in an
-  answer from when the level was a Write level. An attempt has the whole program, with the starter code.
+  answer from when the level was a Write level. An attempt has the whole program, with the starter
+  code. Dragging uses pointer events, since the browser's own drag and drop would count as a paste.
 - Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `ASK_AFTER`, `IDLE_MS`,
   `WIDE_TOOL`, `MAX_ATTEMPTS`, `MAX_ANSWER`, `WIDE_CHARS`, and `FORMAT`, the version of the saved progress (now 2; see
   `unaliasLoads()`). `migrate()` brings saved progress up to date when it is loaded: it fills in any missing fields and

@@ -322,9 +322,58 @@ try {
   await expectArranged("the draft is saved", ["        " + two], `JSON.parse(localStorage.getItem("pytrail")).levels["row-totals"].draft`);
   await js("route()");
   await expectArranged("the draft comes back", ["        " + two]);
+  // Dragging with the mouse: how far right a line is dropped sets its indentation
+  const mouse = (type, x, y) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
+  const spot = expr => js(`(() => { const b = ${expr}.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; })()`);
+  const inPool = text => `[...document.querySelectorAll(".pool .piece")].find(b => b.textContent === ${JSON.stringify(text)})`;
+  const inProgram = i => `document.querySelectorAll(".program .piece")[${i}]`;
+  /** Drag a line by its left edge to a row of the program (the starter code is row 0) and an indent, or to a point. */
+  const drag = async (line, row, indent, { point = null, during = async () => {} } = {}) => {
+    const [left, top] = await spot(line);
+    const [, first, , bottom] = await spot(`document.querySelector(".program .row")`);
+    const [, , column] = await spot(`document.querySelector(".program .line-no")`);
+    const step = await js(`(() => { const s = document.createElement("span"); s.style.cssText = "display:inline-block;width:var(--step)";
+      document.querySelector(".program").append(s); const w = s.offsetWidth; s.remove(); return w; })()`);
+    const to = point || [column + indent * step + 3, first + (row + 0.5) * (bottom - first)];
+    await mouse("mousePressed", left + 3, top + 8);
+    await mouse("mouseMoved", left + 13, top + 18);
+    await mouse("mouseMoved", ...to);
+    await during();
+    await mouse("mouseReleased", ...to);
+    await sleep(20);
+  };
+  await js(`current.space.restore([]); document.querySelector(".program").scrollIntoView({ block: "center" })`);
+  await drag(inPool(two), 1, 1);
+  await expectArranged("dragging a line into the program", ["    " + two]);
+  await drag(inPool(one), 2, 3);
+  await expectArranged("dragging a line in after it, indented", ["    " + two, "            " + one]);
+  await drag(inPool(three), 0, 0);
+  await expectArranged("dragging a line in at the top", [three, "    " + two, "            " + one]);
+  await drag(inProgram(0), 4, 2);
+  await expectArranged("dragging a line to the end", ["    " + two, "            " + one, "        " + three]);
+  await expectArranged("a line that was dragged is selected", [three], `[...document.querySelectorAll('.program [aria-pressed="true"]')].map(b => b.textContent)`);
+  await drag(inProgram(1), 2, 1);
+  await expectArranged("dragging a line to change only its indentation", ["    " + two, "    " + one, "        " + three]);
+  await drag(inProgram(1), 0, 0, { point: [5, 400] });
+  await expectArranged("dropping a line somewhere else", ["    " + two, "    " + one, "        " + three]);
+  await drag(inProgram(1), 1, 0, { during: () => press("Escape") });
+  await expectArranged("Escape during a drag", ["    " + two, "    " + one, "        " + three]);
+  const [poolLeft, poolTop] = await spot(`document.querySelector(".pool")`);
+  await drag(inProgram(1), 0, 0, { point: [poolLeft + 20, poolTop + 10] });
+  await expectArranged("dragging a line back out", ["    " + two, "        " + three]);
+  await expectArranged("nothing is left behind by dragging", 0, `document.querySelectorAll(".ghost, .marker, .lifted, body.dragging").length`);
+  await expectArranged("dragging doesn't count as pasting", 0, `rec("row-totals").pasted`);
+  const [clickLeft, clickTop] = await spot(inPool(one));
+  await mouse("mousePressed", clickLeft + 9, clickTop + 9);
+  await mouse("mouseReleased", clickLeft + 9, clickTop + 9);
+  await expectArranged("a click after dragging still adds a line", 3, "current.space.state().length");
+  await js(`(() => { const b = document.querySelector(".pool .piece"), fire = (type, x) => b.dispatchEvent(
+    new PointerEvent(type, { pointerType: "touch", button: 0, clientX: x, clientY: 300, bubbles: true }));
+    fire("pointerdown", 700); fire("pointermove", 800); })()`);
+  await expectArranged("a finger scrolls instead of dragging", 0, `document.querySelectorAll(".ghost").length`);
   // Lines left over, or none used, isn't an attempt; and an error marks its line, counting the starter code
   await js("doCheck()");
-  await expectArranged("a check with lines left over", [0, true], `[rec("row-totals").tries, /There are 6 left/.test(document.querySelector("#feedback").textContent)]`);
+  await expectArranged("a check with lines left over", [0, true], `[rec("row-totals").tries, /There are 4 left/.test(document.querySelector("#feedback").textContent)]`);
   await js(`current.space.restore([]); doCheck()`);
   await expectArranged("a check with no lines", 0, `rec("row-totals").tries`);
   await js(`current.space.restore(["    totals = []", "    for row in grid:", "    total = 0", "        for value in row:",
@@ -351,7 +400,7 @@ try {
   await expectArranged("a file from before the change", ["solved", 2, []], kept);
   await js(`state = savedState; save(); route()`);
   console.log(arranging.length ? `An Arrange level is wrong: ${arranging.join("; ")}`
-    : "An Arrange level works with only the keyboard, keeps its draft, and keeps the credit of a level that changed type.");
+    : "An Arrange level works with only the keyboard or by dragging, keeps its draft, and keeps the credit of a level that changed type.");
   if (arranging.length) fails.push("Arrange levels");
 
   // Clear my answers, in a toolbox drawer, erases the chapter's saved answers after asking, and keeps the records

@@ -44,7 +44,9 @@ How the app works for students, and the decisions behind it.
   indented as the editor would (one more after a colon), and selects it. Buttons move the selected line up or down,
   indent it less or more, or take it out. With the keyboard, `Tab` and the up and down arrows go from line to line,
   `Enter` adds or selects one, the arrows then move and indent it, `Delete` takes it out, and `Esc` ends the selection.
-  An error marks its line in red. A check with lines left over, when none are extra, isn't an attempt.
+  An error marks its line in red. A check with lines left over, when none are extra, isn't an attempt. With a mouse,
+  lines can also be dragged into the program, within it, and back out; a bar shows where the line will go, and how far
+  right it is sets its indentation. `Esc` cancels a drag.
 - **Focus:** a new level puts the cursor in its answer box, so the student can start typing, unless the
   box is below the screen (on a phone, where the lesson comes first); focusing it there would scroll past
   the lesson and open the keyboard.
@@ -128,8 +130,8 @@ These were settled by the author (Chris Mayfield) during development:
   practice, not only one instructor's materials. Each chapter uses only the constructs taught by then (see
   [Matching the course](levels.md#matching-the-course)).
 - **Parsons problems run:** the app checks what an Arrange level's program does, not the order of its lines, so any
-  order that works is right. Students set the indentation too, since that is part of the plan. No level needs dragging,
-  which would conflict with scrolling on a phone.
+  order that works is right. Students set the indentation too, since that is part of the plan. Dragging is only for a
+  mouse, and never needed, since on a phone it would conflict with scrolling.
 - **Vocabulary matters:** task wording follows exam wording ("Write a function named `x` that takes ...
   and returns ..."), and each level defines its new terms.
 - **Skulpt, not Pyodide:** Skulpt is a small download (0.25 MB, compared with 6.2 MB) that starts quickly even

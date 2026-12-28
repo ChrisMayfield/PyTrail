@@ -7,8 +7,8 @@ and `docs/development.md` says how to add to it.
 
 ### Added
 
-- A new type of level, where you put lines of code in order and indent them. The first one is "Row totals", in Chapter
-  19. If you had finished it already, you keep your credit.
+- A new type of level, where you put lines of code in order and indent them, by clicking or dragging. The first one is
+  "Row totals", in Chapter 19. If you had finished it already, you keep your credit.
 
 ## [1.11.0] - 2026-12-28
 
