@@ -869,6 +869,39 @@ try:
 except NameError as error:
     print(error)
 """}, []),
+    "generator parameters": ({"main.py": """
+def reserved(name, length=3):
+    yield name
+    name = name * 2
+    yield name, length
+
+
+def captured(x, step=2, default=1):
+    def get():
+        return x + step + default
+    yield get()
+    x += 1
+    yield get()
+    yield [x + step for _ in range(2)], sum(x * i for i in range(3))
+    step = 10
+    yield get(), default
+
+
+class Team:
+    def __init__(self, names):
+        self.names = names
+
+    def starts(self, name):
+        for other in self.names:
+            if any(other.startswith(ch) for ch in name):
+                yield other
+
+
+print(list(reserved("a")), list(reserved("b", 4)), list(captured(1)), list(captured(1, 5, 7)))
+print(list(Team(["Ada", "Bo", "Cy"]).starts("AC")))
+one, two = captured(1), captured(100)
+print(next(one), next(two), next(one), next(two), next(one))
+"""}, []),
 }
 
 # Programs that crash, to compare the error and the traceback with real Python's

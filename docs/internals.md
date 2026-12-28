@@ -112,6 +112,8 @@ the ones in a `def` line.) And `allowSubscripts()` makes `dict[str, int]` mean t
 - `fixCompiled()`: Skulpt pauses a running program every 100 ms so the page can respond, and a function that
   was paused could lose its return value, with no error. Also, an error that passed through a `with` or `try`
   statement was listed twice in the traceback.
+- `fixGenerators()`: a generator function failed if it had a parameter with a name that JavaScript uses (Ex: `name` or
+  `length`), or one that a comprehension or an inner function used.
 - `scopeComprehensions()`: a list, set, or dict comprehension changed any variable outside it that had the
   same name. Its variables are now renamed after the program is parsed.
 - `fixFloats()`: floats were shown with 16 digits, though some need 17 (`0.1 + 0.2` printed `0.3`), and exact ties

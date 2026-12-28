@@ -5,6 +5,10 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+### Fixed
+
+- A function that uses `yield` can have a parameter called `name`, and can use its parameters in a list comprehension.
+
 ## [1.8.0] - 2026-12-27
 
 ### Added

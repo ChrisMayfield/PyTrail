@@ -26,6 +26,38 @@
   }
 
   /**
+   * Fix the parameters of generator functions. A generator keeps its variables in $loc, but Skulpt put a parameter there
+   * by the name in the program, and looked for it by the name that it uses in JavaScript (Ex: name_$rw$), so def g(name)
+   * failed. And for a parameter that a comprehension or an inner function uses, which belongs in $cell, it looked for
+   * a JavaScript variable that doesn't exist.
+   */
+  function fixGenerators() {
+    Sk.newGenerator = (...args) => {
+      const generator = new Sk.builtin.generator(...args), vars = generator.gi$locals;
+      for (const name of Object.keys(vars)) {
+        const fixed = Sk.fixReserved(name);
+        if (fixed === name) continue;
+        vars[fixed] = vars[name];
+        delete vars[name];
+      }
+      return generator;
+    };
+
+    // The code before a generator's own runs each time that it continues, so it must not set a variable again
+    const START = /(\$loc=\$gen\.gi\$locals,.*?\$wakeFromSuspension\(\); \} else \{)(.*?)(\}while\(true\)\{)/gs;
+    const compile = Sk.compile;
+    Sk.compile = function (...args) {
+      const compiled = compile.apply(this, args);
+      compiled.code = compiled.code
+        .replaceAll("new Sk.builtins['generator'](", "Sk.newGenerator(")
+        .replace(START, (all, before, setup, after) => before + setup
+          .replace(/if\(([\w$]+)===undefined\)\1=/g, "if($loc.$1===undefined)$loc.$1=")
+          .replace(/\$cell\.([\w$]+)=\1;/g, "if($cell.$1===undefined)$cell.$1=$loc.$1;") + after);
+      return compiled;
+    };
+  }
+
+  /**
    * Give the variables of list, set, and dict comprehensions their own scope, as in Python. Skulpt runs a
    * comprehension in the scope around it, so [i for i in nums] would change a variable named i. So after
    * Skulpt parses a program, each of those variables is renamed (Ex: to i_$1$, which no program could use).
@@ -725,6 +757,7 @@
   /** Apply every fix. Call this only once, since each one wraps part of Skulpt. */
   function fixSkulpt() {
     fixCompiled();
+    fixGenerators();
     scopeComprehensions();
     removeHints();
     allowSubscripts();

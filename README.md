@@ -125,6 +125,7 @@ of the CS 149 course repository, which is private, so some of the files they men
 | [`plans/plan4.md`](plans/plan4.md) | changes from reviewing every toolbox |
 | [`plans/plan5.md`](plans/plan5.md) | the IDE |
 | [`plans/plan6.md`](plans/plan6.md) | making the interpreter work more like Python, for 1.7 |
+| [`plans/plan7.md`](plans/plan7.md) | a debugger for the IDE |
 
 ## Releases
 
