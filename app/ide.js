@@ -915,10 +915,8 @@ function returnedRow({ value, type, isImplicit }) {
   return `<li>${esc(value)} <span class="note">${esc(type)}</span></li>`;
 }
 
-/**
- * The rows that were last shown for each file's globals and each call's locals, to highlight what changes. Without
- * debugging, there is only one list of globals, and it isn't highlighted the first time, since all of it is new.
- */
+// The rows that were last shown for each file's globals and each call's locals, to highlight what changes. Without
+// debugging, there is only one list of globals, and it isn't highlighted the first time, since all of it is new.
 let seen;
 const startSeen = (main = null) => { seen = { main, file: main, call: null, rows: new Map() }; };
 startSeen();
@@ -991,10 +989,9 @@ let turns = 0;
 
 /**
  * Stop whatever is running, then run something else, with a clear shell if asked. If this is called again before
- * the last program has stopped, only the newest runs. finish(result) shows more at the end if it worked, and
- * after(result) is called before that, however it ended.
+ * the last program has stopped, only the newest runs. finish(result) shows more at the end if it worked.
  */
-async function execute(command, start, clear = false, finish = () => {}, after = () => {}) {
+async function execute(command, start, clear = false, finish = () => {}) {
   const turn = ++turns;
   session.stop();
   await last;
@@ -1012,7 +1009,6 @@ async function execute(command, start, clear = false, finish = () => {}, after =
   let typing = false;
   try {
     const result = await start();
-    after(result);
     clearTimeout(namesTimer);
     namesTimer = null;
     // Where the focus is about to be lost, or is on Stop, which is about to be Run
@@ -1056,24 +1052,24 @@ let swapped = 0;        // when that last changed
 let busyTimer = null;
 let debugged = null;    // the file being debugged
 let debugEnded = 0;     // when the last one ended
+let stepTimer = null;
+let replying = false;   // whether the shell is running code while the program is paused
 
 // They are all drawn in a 16 by 16 box, so that they look the same size
+const LINES = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
 const ICONS = {
-  Run: '<path fill="currentColor" d="M3.5 1.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2a.8.8 0 0 0-1.2.7z"/>',
-  Stop: '<rect fill="currentColor" x="1.8" y="1.8" width="12.4" height="12.4" rx="1.6"/>',
-  Test: '<path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M1.9 8.8l4.2 4.5L14.1 3"/>',
-  Debug: '<path fill="currentColor" d="M8 5.6c2.5 0 4 1.8 4 4.7S10.4 15.2 8 15.200s-4-2-4-4.9 1.5-4.7 4-4.700zM5.3 4.500a2.7 2.7 0 0 1 5.4 0z"/>'
-    + '<path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M4 7.9 1.5 6.200M3.8 10.400H.900M4.2 12.600l-2.5 1.900M12 7.900l2.5-1.700M12.2 10.400h2.900M11.8 12.600l2.5 1.900M6.2 2.2 5 .8M9.8 2.2 11 .8"/>',
-  Step: '<path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M8 1.700v12M2.5 8.5 8 14l5.5-5.5"/>',
+  Run: '<path d="M3.5 1.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2a.8.8 0 0 0-1.2.7z"/>',
+  Stop: '<rect x="1.8" y="1.8" width="12.4" height="12.4" rx="1.6"/>',
+  Test: `<path ${LINES} stroke-width="2.6" d="M1.9 8.8l4.2 4.5L14.1 3"/>`,
+  Debug: '<path d="M8 5.6c2.5 0 4 1.8 4 4.7s-1.6 4.9-4 4.9-4-2-4-4.9 1.5-4.7 4-4.7zM5.3 4.5a2.7 2.7 0 0 1 5.4 0z"/>'
+    + `<path ${LINES} stroke-width="1.4" d="M4 7.9 1.5 6.2M3.8 10.4H.9M4.2 12.6l-2.5 1.9M12 7.9l2.5-1.7M12.2 10.4h2.9M11.8 12.6l2.5 1.9M6.2 2.2 5 .8M9.8 2.2 11 .8"/>`,
+  Step: `<path ${LINES} stroke-width="2.6" d="M8 1.7v12M2.5 8.5 8 14l5.5-5.5"/>`,
 };
-const LOOKS = Object.keys(ICONS).map(label => label.toLowerCase());
 
-/** Show a button's label, icon, and color. The filled button is the one that a student most likely wants next. */
+/** Show a button's label, icon, and color. */
 function drawButton(button, label, isFilled) {
-  button.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[label]}</svg>${label}`;
-  button.classList.remove(...LOOKS);
-  button.classList.add(label.toLowerCase());
-  button.classList.toggle("filled", isFilled);
+  button.innerHTML = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">${ICONS[label]}</svg>${label}`;
+  button.className = `btn ${label.toLowerCase()}${isFilled ? " filled" : ""}`;
 }
 
 function drawButtons() {
@@ -1114,48 +1110,49 @@ function showBusy(busy) {
 /** The file that Run and Test use: the one that is open, or while debugging, the one that Debug started with. */
 const current = () => (debugged in files ? debugged : space.active);
 
-/** Show a file and save, before running it from a button, a key, or the shell. */
-function prepare(command, name) {
+/** Show a file, save, and then run it, with a command from MAGIC. The rest are for execute(). */
+function launch(command, name, start, finish) {
+  if (!isRunnable(name)) return;
   if (name !== space.active) openFile(name, false);
   remember(`${command} ${name}`);
   save();
+  setHidden("shell", false);
+  execute(`${command} ${name}`, start, true, finish);
 }
 
 function runFile(name = current()) {
-  if (!isRunnable(name)) return;
-  prepare("%Run", name);
-  setHidden("shell", false);
-  execute(`%Run ${name}`, () => session.run(name), true);
+  launch("%Run", name, () => session.run(name));
 }
 
 /** Run a file one line at a time. It pauses before each line, until step() or Stop. */
 function debugFile(name = space.active) {
-  if (!isRunnable(name)) return;
-  prepare("%Debug", name);
-  for (const pane of ["shell", "editor", "globals"]) setHidden(pane, false);
-  execute(`%Debug ${name}`, async () => {
+  launch("%Debug", name, async () => {
     setDebugged(name);
+    let result;
     try {
-      return await session.debug(name, showPause);
+      result = await session.debug(name, showPause);
     } finally {
       setDebugged(null);
     }
-  }, true, () => {}, ({ error }) => {
-    if (!error && name !== space.active && name in files) openFile(name, false);   // it may have ended in another file
+    if (!result.error && name !== space.active && name in files) openFile(name, false);   // it may have ended in another file
+    return result;
   });
 }
 
 /** Set up the page for debugging a file, or with null, for editing again. */
 function setDebugged(name) {
   debugged = name;
-  if (name !== null) startSeen(name);
   if (name === null) {
     debugEnded = performance.now();
     clearTimeout(stepTimer);
     editor.markLine(null);
     $("#globals-title").textContent = "Globals";
     if ($("#save-status").textContent === NO_EDITS) showStatus("");
-  } else showStop(true);
+  } else {
+    startSeen(name);
+    showStop(true);
+    for (const pane of ["editor", "globals"]) setHidden(pane, false);
+  }
   editor.setOption("readOnly", name !== null);
   $("#locals-pane").hidden = name === null;
   drawButtons();
@@ -1174,12 +1171,15 @@ function showPause({ file, line, call }) {
     editor.scrollIntoView({ line: line - 1, ch: 0 }, 60);
   }
   $("#globals-title").innerHTML = file === debugged ? "Globals" : `Globals <span class="file">(${esc(file)})</span>`;
+  showPaused();
+}
+
+/** Show the names that a paused program can use, and the shell's prompt. */
+function showPaused() {
   drawGlobals();
   showBusy(false);
   if (document.activeElement === document.body) shellInput.focus();   // it was in the shell or input() before
 }
-
-let stepTimer = null;
 
 /** Run the line where the program is paused. */
 function step() {
@@ -1194,8 +1194,6 @@ function debugOrStep(e) {
   else if (!e.repeat && e.timeStamp - debugEnded >= SWAP_MS) debugFile();
 }
 
-let replying = false;   // whether the shell is running code while the program is paused
-
 /** Run a shell command while the program is paused, and leave it paused. */
 async function reply(command) {
   replying = true;
@@ -1208,12 +1206,9 @@ async function reply(command) {
     replying = false;
   }
   if (result.status === "stopped") return;   // execute() shows it
-  stdin.hidden = true;
   endLine();
   if (result.error) showError(result.error, false);
-  drawGlobals();
-  showBusy(false);
-  if (document.activeElement === document.body) shellInput.focus();
+  showPaused();
 }
 
 const NO_EDITS = "Stop the program to edit.";
@@ -1226,17 +1221,14 @@ $("#debug-button").addEventListener("click", debugOrStep);
 
 /** Run the tests in the current file, showing each one as it finishes, and then how many passed. */
 function testFile(name = current()) {
-  if (!isRunnable(name)) return;
   let failed = 0, broken = false;
-  prepare("%Test", name);
-  setHidden("shell", false);
-  execute(`%Test ${name}`, () => session.test(name, result => {
+  launch("%Test", name, () => session.test(name, result => {
     endLine();
     if (result.error) failed++;
     if (result.loading) broken = true;
     showTest(result, failed === 1);
     atEnd();
-  }), true, ({ count }) => {
+  }), ({ count }) => {
     if (broken) {
       addLine("1 error, so no tests ran", "failed");
       return;
@@ -1397,10 +1389,12 @@ shell.addEventListener("click", e => {
 
 document.addEventListener("keydown", e => {
   if (dialog.open) return;
-  const ctrl = (e.ctrlKey || e.metaKey) && !e.altKey;
-  if ((e.key === "F5" && !e.ctrlKey && !e.shiftKey) || (ctrl && !e.shiftKey && e.key === "Enter")) runFile();
-  else if ((e.key === "F6" && !e.ctrlKey && !e.shiftKey) || (ctrl && e.shiftKey && e.key === "Enter")) testFile();
-  else if ((e.key === "F7" && !e.ctrlKey && !e.shiftKey) || ((e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey && e.key === "Enter")) debugOrStep(e);
+  const held = e.ctrlKey || e.metaKey, ctrl = held && !e.altKey;
+  const isKey = (name, shift = false, alt = false) => (e.key === name && !e.ctrlKey && !e.shiftKey)
+    || (e.key === "Enter" && held && e.shiftKey === shift && e.altKey === alt);
+  if (isKey("F5")) runFile();
+  else if (isKey("F6", true)) testFile();
+  else if (isKey("F7", false, true)) debugOrStep(e);
   else if (ctrl && !e.shiftKey && e.key.toLowerCase() === "s") {
     unsaved = true;   // so that "Saved" shows, even with nothing new
     showStatus("");

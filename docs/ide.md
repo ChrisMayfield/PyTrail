@@ -15,23 +15,22 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
   all of them as a zip. Text files such as `.csv` sit beside the code, and files that a program writes appear
   in the list. If a program doesn't close a file, what it wrote is saved when the program ends, crashes, or is
   stopped.
-- **Run** (`F5` or `Ctrl+Enter`) clears the shell and Globals, and then runs the current file. There is no
-  time limit. While a program is running, the Run button says **Stop**, which ends it (or use `Ctrl+C` in the shell).
+- **Run** (`F5` or `Ctrl+Enter`) clears the shell and Globals, and then runs the current file. There is no time limit.
+  While a program is running, the Run button says **Stop**, which ends it (or use `Ctrl+C` in the shell).
 - **Shell:** works before any program has run, and afterward has the program's variables and functions, even if
   it crashed or was stopped. `input()` is typed here too, in blue. **Reset** clears the shell and all the
   variables.
-- **Commands:** `%Run hello.py`, `%Test hello.py`, and `%Debug hello.py`, typed in the shell, open that file and do the
-  same as the buttons. The `.py` is optional, and with no name they use the current file. While debugging, only
-  `%Stop` works. Running a file in any way adds its command
-  to the shell's history, so the up arrow and then Enter runs it again.
+- **Commands:** `%Run hello.py`, `%Test hello.py`, and `%Debug hello.py`, typed in the shell, open that file and do
+  the same as the buttons. The `.py` is optional, and with no name they use the current file. While debugging, only
+  `%Stop` works. Running a file in any way adds its command to the shell's history, so the up arrow and then Enter
+  runs it again.
 - **Errors** show Python's traceback, with a link to each line, and then, for some errors, a hint in plain
   language.
-- **Globals** lists the variables, functions, classes, and imported names that exist after a program or shell
-  command ends. While a program waits for `input()` or `sleep()`, it shows the names so far, dimmed, and then
-  highlights what changes. They look as they would in Python: `x: int = 5`, or `add(a: int, b: int) -> int`. A
-  variable's type is that of its current value, and a function has type hints only if the student wrote them. The
-  spacing is standard, however it was typed. A function's local variables are gone once it returns, so only the
-  debugger shows them.
+- **Globals** lists the variables, functions, classes, and imported names that exist after a program or shell command
+  ends, or so far, while a program waits for `input()` or `sleep()`. They look as they would in Python: `x: int = 5`,
+  or `add(a: int, b: int) -> int`. A variable's type is that of its current value, and a function has type hints only
+  if the student wrote them. The spacing is standard, however it was typed. When a value changes, it's highlighted for
+  a moment.
 - **Debug** (`F7` or `Ctrl+Alt+Enter`) runs the current file one line at a time. It pauses before the first line, and
   the button becomes **Step**, which runs the line that is highlighted and pauses before the next one. It goes into
   functions, and opens other files as needed. While a program is paused:
@@ -39,20 +38,16 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
     highlighted, and names that file if it isn't the one being debugged.
   - When a function is about to return, there is one more step, and Locals shows the value. If the function had no
     return statement, it shows `None` and says so.
-  - Each value that a step created or changed is highlighted for about a second, in blue like Step, since yellow marks
-    the current line. If the student's device asks for less motion, it stays until the next step. A shell command's
-    changes are highlighted too, even when no program is running.
-  - The shell can use the same variables, and change them. As in Python, assigning a new name inside a function makes a
-    local variable, even if there's a global with that name, unless the function has a `global` statement for it.
-  - The code can't be edited. **Stop** ends the program, and then it can.
-- **Test** (`F6` or `Ctrl+Shift+Enter`) runs the tests in the current file, as pytest does. For an assert that fails, it
-  shows the values that were compared, such as `assert 3 == 4`. Any other error fails the test, too. An
-  error while the file is loading, such as from calling `test_add()` at the bottom, is reported before any
-  tests run. A test can call `input()`, as with `pytest -s`, and then what it prints is shown right away. Otherwise, it's
-  shown only if the test fails.
-- **Saving:** everything is saved in the browser as the student types. Reopening the page restores the
-  workspace, tabs, cursors, pane sizes, hidden panes, and shell history, but not the variables or the
-  shell's output. If
+  - The shell can use the same variables, and change them. As in Python, assigning a new name inside a function makes
+    a local variable, unless there's a `global` statement for it.
+  - The code can't be edited. **Stop** ends the program, and `F5` or `F6` starts the same file over, without
+    debugging.
+- **Test** (`F6` or `Ctrl+Shift+Enter`) runs the tests in the current file, as pytest does. For an assert that fails,
+  it shows the values that were compared, such as `assert 3 == 4`. Any other error fails the test, too. An error while
+  the file is loading, such as from calling `test_add()` at the bottom, is reported before any tests run. What a test
+  prints is shown only if it fails, or if it calls `input()`, as with `pytest -s`.
+- **Saving:** everything is saved in the browser as the student types. Reopening the page restores the workspace,
+  tabs, cursors, pane sizes, hidden panes, and shell history, but not the variables or the shell's output. If
   something can't be saved, the toolbar says why, and closing the page or switching workspaces asks first.
 - **Panes:** dragging a divider changes the size of a pane, and the arrows in the middle of a divider hide the pane
   and bring it back. The shell's divider can go down, which hides the shell, or up, which hides the editor, so
@@ -102,8 +97,9 @@ Python runs with Skulpt, so some of the language is missing or different (see
 - Names of variables and functions can't have accented letters (`café = 1`), though strings can.
 - `random.seed()` with a string gives a different sequence of numbers than in Python. With a number, it's the same.
 - Step doesn't go into `__str__()`, `__eq__()`, and other methods that Python calls for an operator or a built-in, a
-  function that `sorted()` calls (`key=`), or the body of a class. It runs them all at once. It also doesn't stop at an
-  `except` line, only at the lines inside. Generators don't show what they return, and neither does a `lambda`.
+  function that `sorted()` calls (`key=`), or the body of a class. It runs them all at once. It also doesn't stop at
+  an `except` line, only at the lines inside, and it stops only once at a line with `with` or a list comprehension.
+  Generators don't show what they return, and neither does a `lambda`.
 - After `except ValueError as error:`, the variable `error` still exists. Python deletes it.
 - One huge operation, such as `"x" * 10**9`, can freeze the page. The files are saved before each run.
 - Opening a file again shows what was written to it, even if it hasn't been closed. In Python, the text may be
@@ -112,25 +108,26 @@ Python runs with Skulpt, so some of the language is missing or different (see
 
 ## Design decisions
 
-These were settled by the author (Chris Mayfield) while it was built. The plan is in [plan5.md](../plans/plan5.md).
+These were settled by the author (Chris Mayfield) while it was built. The plans are in [plan5.md](../plans/plan5.md)
+and, for the debugger, [plan7.md](../plans/plan7.md).
 
 - **A debugger with one kind of step:** no breakpoints, step over, step out, watch expressions, or call stack, so a
-  beginner can run code one line at a time without learning what they mean (see [plan7.md](../plans/plan7.md)).
+  beginner can run code one line at a time without learning what they mean.
 - **Simple on purpose:** no folders, packages, turtle graphics, find and replace, or linting.
 - **Workspaces are flat,** so every import is a file in the same list.
-- **Run and Test use only the current file,** so it's always clear which code ran.
-- **The pane is called Globals,** not Variables, because it lists functions and imports too, and local variables have
-  their own pane.
+- **Run and Test use only the current file,** or while debugging, the one that Debug started with, so it's always
+  clear which code ran.
+- **The pane is called Globals,** not Variables, because it lists functions and imports too, and Locals is separate.
 - **No duplicate controls:** each action has one button. New, Open, and the workspace menu are in the Files pane,
   since they're about files. That also leaves room for the toolbar to fit on one row of a phone.
-- **Run and Stop are one button,** since only one of them is useful at a time. After its label changes, it ignores
-  clicks for 0.3 seconds, so that a double click on Run doesn't stop the program. The label doesn't change for code
-  that ends within 0.1 seconds, so that a shell command doesn't make it flicker. Likewise, a click on Debug is ignored
-  just after debugging ends, since it was probably meant for Step.
-- **One button is filled:** the one that a student most likely wants next. That's Run, or Stop while a program runs, or
-  Step while debugging, so Stop doesn't draw attention away from it. The others have only a colored icon. Run, Test, and
-  Stop are green, yellow, and red, as in a traffic light. Debug is purple, PyTrail's own color. Step is blue, to look
-  different from the rest. The color is never the only clue, since each button has a label.
+- **Run and Stop are one button,** since only one of them is useful at a time, and so are Debug and Step. Just after
+  its label changes, a button ignores clicks, so that a double click on Run doesn't stop the program, and one Step too
+  many doesn't start over. The label doesn't change for code that ends within 0.1 seconds, so that it doesn't flicker.
+- **One button is filled:** the one that a student most likely wants next, which is Run, or Stop while a program runs,
+  or Step while debugging. The others have only a colored icon, or on a phone, no icon. Run, Test, and Stop are green,
+  yellow, and red, as in a traffic light. Debug is purple, PyTrail's own color. Step is blue, to look different from
+  the rest, and so are the values that it changes, since yellow marks the current line. The color is never the only
+  clue, since each button has a label.
 - **The code is read-only while debugging,** since the highlighted line would be wrong after an edit.
 - **Arrows on the dividers,** as in Overleaf, instead of buttons to maximize and restore: one kind of button hides
   any pane, and it stays where the pane was.

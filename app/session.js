@@ -9,9 +9,10 @@
   const BLOCKED_MS = 5000;     // how long code may run where Skulpt can't pause it (Ex: inside __str__)
   const MAX_VALUE = 200;       // characters shown of a variable's value
   const MAX_PRINTED = 10000;   // characters kept of what a test prints
-  const LOOP = "PyTrail.loop"; // the type of a pause at the top of a loop, when debugging
-  const RETURN = "PyTrail.return"; // and of one when a function is about to return
   const MAX_FRAMES = 10;       // lines of a traceback before the middle is left out
+
+  // The types of two pauses that addDebugging() adds: at the top of a loop, and when a function is about to return
+  const LOOP = "PyTrail.loop", RETURN = "PyTrail.return";
 
   /** Thrown to abandon a program. It never enters the Python code, so an except can't catch it. */
   class Stopped extends Error {}
@@ -26,12 +27,12 @@
    */
   function createSession({ files = {}, onOutput = () => {}, onInput = () => Promise.resolve(""), onFileWrite = () => {}, onWait = () => {}, blockedMs = BLOCKED_MS } = {}) {
     let main = null;       // the program's module, whose $d holds its global variables
-    let running = null;    // { stop } while code is running
+    let running = null;    // { stop, stopped } while code is running; stopped is a promise that stop() rejects
     let mainName = null;   // the file being run
     let sources = {};      // the code that is running, by the name it has in a traceback
-    let testing = null;    // { printed } while tests are running, which collects their output
+    let testing = null;    // { printed, isLive } while tests are running; see configure()
     let entries = 0;       // how many times the shell has been used since the last run
-    let debugging = null;  // { onPause, last, resume } during debug(); see pause()
+    let debugging = null;  // during debug(); see pause()
     let frame = null;      // the innermost call of a program that is paused, as Skulpt saved it
     let returned = null;   // { value, isImplicit } if it is paused because that call is about to return
     let replying = false;  // whether the shell is running code while the program is paused
@@ -53,6 +54,7 @@
       return Sk.builtinFiles.files[path];
     }
 
+    /** Set up Skulpt for the next code. In Sk.pytrail, addDebugging() uses isStudents, skipped, and functions. */
     function configure() {
       Sk.pytrail = { files, output: "", onSave: onFileWrite, signature: signatureText, skipped: new Set(), functions: [] };
       if (debugging) Sk.pytrail.isStudents = filename => Boolean((source(filename) || {}).file);
@@ -83,7 +85,8 @@
      * so it applies only to code that can't pause, and couldn't be stopped. When debugging, Skulpt also pauses
      * before each line.
      */
-    async function drive(start, stopped) {
+    async function drive(start) {
+      const { stopped } = running;
       const begin = () => { Sk.execStart = Sk.lastYield = new Date(); };
       begin();
       let result = start();
@@ -97,7 +100,7 @@
           onWait();
           await Promise.race([data.promise.then(value => { data.result = value; }, e => { data.error = e; }), stopped]);
         } else {
-          await Promise.race([new Promise(resolve => Sk.global.setImmediate(resolve)), stopped]);
+          await rest();
         }
         begin();
         result = result.resume();
@@ -105,10 +108,13 @@
       return result;
     }
 
+    /** Let the page respond, such as to a click on Stop. */
+    const rest = () => Promise.race([new Promise(resolve => Sk.global.setImmediate(resolve)), running.stopped]);
+
     /** Call work(drive). Returns { status, error }; status is "ok", "error", or "stopped". */
     async function attempt(work) {
       try {
-        await work(start => drive(start, running.stopped));
+        await work(drive);
         return { status: "ok", error: null };
       } catch (e) {
         if (e instanceof Stopped) return { status: "stopped", error: null };
@@ -150,7 +156,7 @@
     }
 
     /** Skulpt's record of the main module, which exists even if the program crashed or was stopped. */
-    const mainModule = () => Sk.sysmodules.quick$lookup(new Sk.builtin.str("__main__")) || null;
+    const mainModule = () => findModule("__main__");
 
     async function startMain(code, drive) {
       main = null;
@@ -176,9 +182,9 @@
     }
 
     /**
-     * Run one of the files, starting over with no variables, and pause before each line of the student's code. Each
-     * time, onPause({ file, line, call }) is called, and the program waits for step() or stop(). It also pauses when a
-     * function is about to return; see locals(). The call is a number for each call of a function, or null outside of one.
+     * Run one of the files, starting over with no variables, and pause before each line of the student's code, and when
+     * a function is about to return (see locals()). Each time, onPause({ file, line, call }) is called, and the program
+     * waits for step() or stop(). Each call of a function has its own number, call, which is null outside of a function.
      */
     function debug(name, onPause) {
       startOver(name);
@@ -198,20 +204,21 @@
      * keep going. The top of a loop is shown again before each pass, but not before the first, when it was just shown.
      */
     function pause(suspension) {
-      if (suspension.data.type === "Sk.delay") return null;   // too late in a loop; see addDebugging()
+      const { data } = suspension, isLoop = data.type === LOOP;
+      if (data.type === "Sk.delay") return null;   // too late in a loop; see addDebugging()
       const calls = [];   // from the outermost call to the innermost
       for (let part = suspension; part; part = part.child) if (part.$filename) calls.push(part);
       const inner = calls.at(-1), { $filename, $lineno, $colno } = inner;
       const place = [calls.length, $filename, $lineno, $colno].join();
-      if (suspension.data.type === LOOP && (suspension.data.isFirst || place === debugging.last)) {
+      if (isLoop && (data.isFirst || place === debugging.last)) {
         debugging.last = "";   // show the next pass, even if there was nothing to show in this one
         return null;
       }
-      debugging.last = suspension.data.type === LOOP ? "" : place;
+      debugging.last = isLoop ? "" : place;
       // Skulpt has one $loc object for each call, even if the function calls itself
       if (!debugging.calls.has(inner.$loc)) debugging.calls.set(inner.$loc, { id: ++debugging.count });
       const call = debugging.calls.get(inner.$loc);
-      returned = suspension.data.type === RETURN ? suspension.data : null;
+      returned = data.type === RETURN ? data : null;
       // With no return statement, a function ends at whichever line was the last to run
       if (!returned || !returned.isImplicit) call.line = $lineno;
       main = mainModule();
@@ -254,11 +261,7 @@
         get: (_, key) => (holder(key) || $gbl)[key],
         has: (_, key) => Boolean(holder(key)) || key in $gbl,
         set(_, key, value) {
-          if (isGlobal(key)) {
-            $gbl[key] = value;
-            return true;
-          }
-          (holder(key) || all.find(vars => Object.hasOwn(vars, key)) || $loc)[key] = value;
+          (isGlobal(key) ? $gbl : holder(key) || all.find(vars => Object.hasOwn(vars, key)) || $loc)[key] = value;
           return true;
         },
         deleteProperty(_, key) {
@@ -274,10 +277,9 @@
      * Run the tests in one of the files, starting over with no variables, the way pytest does: import the file
      * (so its __name__ isn't "__main__"), and then call each function whose name starts with test, and each such
      * method of a class whose name starts with Test. onTest gets { name, error, printed } after each one, where
-     * error is null if it passed, and printed is what hasn't been shown. A test that calls input() shows what it prints
-     * right away. Any error fails the test, and the rest still run. If the file itself has an
-     * error, no tests run, and onTest gets the file's name and loading: true. The result's count is how many
-     * tests there were.
+     * error is null if it passed, and printed is what hasn't been shown. Any error fails the test, and the rest still
+     * run. If the file itself has an error, no tests run, and onTest gets the file's name and loading: true. The
+     * result's count is how many tests there were.
      */
     async function test(name, onTest) {
       startOver(name);
@@ -303,7 +305,7 @@
           broken = failure(e);
         } finally {
           rewriting = false;
-          main = Sk.sysmodules.quick$lookup(new Sk.builtin.str(moduleName)) || null;
+          main = findModule(moduleName);
           if (testing.printed) onOutput(testing.printed);
         }
         if (broken) {
@@ -330,7 +332,7 @@
         let rested = Date.now();
         for (const [title, start, problem] of cases) {
           if (Date.now() - rested >= YIELD_MS) {   // drive() does this only within a test
-            await Promise.race([new Promise(resolve => Sk.global.setImmediate(resolve)), running.stopped]);
+            await rest();
             rested = Date.now();
           }
           testing = { printed: "", isLive: false };
@@ -448,7 +450,7 @@
       return { name, message, frames, hint: hint(name, message, frames) };
     }
 
-    /** The code that made the current globals, which are the paused file's or the program's, and the shell's: [[name, code]]. */
+    /** The [name, code] of the shell's commands and of the file whose globals are shown. */
     function currentSources() {
       const paused = frame ? source(frame.$filename).file : mainName;
       return Object.entries(sources).filter(([file]) => file.startsWith("<shell-") || file === (paused === mainName ? MAIN : paused));
@@ -469,7 +471,10 @@
       return found;
     }
 
-    /** A function's signature, for help(), or null if it isn't in the student's code. The code is in the file that has its module's name, or else the program's. */
+    /**
+     * A function's signature, for help(), or null if it isn't in the student's code. This looks in the file that has its
+     * module's name, or else in the program and the shell.
+     */
     function signatureText(func) {
       const file = Sk.ffi.remapToJs(func.$module) + ".py";
       const places = Object.keys(sources).filter(name => name === file).concat(Object.keys(sources).filter(name => name.startsWith("<")).reverse());
@@ -478,18 +483,11 @@
       return header ? header.signature.map(([text]) => text).join("") : null;
     }
 
-    function moduleVars(name) {
-      const module = Sk.sysmodules.quick$lookup(new Sk.builtin.str(name));
-      return module ? module.$d : {};
-    }
-
     /**
      * The names in an object, in the order they were created: variables: { name, value, type },
      * functions: { name, signature }, classes: { name }, and imported: { name, note }, where the note says where
      * it's from if the name doesn't.
      */
-    const describeValue = value => ({ value: preview(value), type: value === Sk.builtin.none.none$ ? "None" : Sk.abstr.typeName(value) });
-
     function describeNames(vars) {
       const result = { variables: [], functions: [], classes: [], imported: [] };
       const imports = importedNames();
@@ -547,6 +545,10 @@
   const never = () => false;
   const atLine = (filename, line, column) => !Sk.pytrail.skipped.has([filename, line, column].join());
 
+  /** A module that has been imported, or null. */
+  const findModule = name => Sk.sysmodules.quick$lookup(new Sk.builtin.str(name)) || null;
+  const moduleVars = name => (findModule(name) || { $d: {} }).$d;
+
   /** A name as the student wrote it. Skulpt changes some, such as name, which JavaScript uses. */
   const plainName = key => Sk.unfixReserved(key);
 
@@ -589,6 +591,8 @@
     }
     return text.length > room ? text.slice(0, room) + "…" : text;
   }
+
+  const describeValue = value => ({ value: preview(value), type: value === Sk.builtin.none.none$ ? "None" : Sk.abstr.typeName(value) });
 
   // Python's tokens: a comment, a string, a name or number, an operator, or white space
   const TOKEN = /(#[^\n]*)|([rbfu]{0,2}(?:"""[^]*?"""|'''[^]*?'''|"(?:\\[^]|[^"\\\n])*"|'(?:\\[^]|[^'\\\n])*'))|\w+(?:\.\w*)*|\.{3}|->|\*\*|\/\/|<<|>>|[<>=!:]=|\s+|[^]/gi;
@@ -768,6 +772,14 @@
   const OPERATORS = { Eq: "==", NotEq: "!=", Lt: "<", LtE: "<=", Gt: ">", GtE: ">=", Is: "is", IsNot: "is not", In: "in", NotIn: "not in" };
   let rewriting = false;   // whether the file being compiled is one with tests to run
 
+  const childNodes = node => Object.values(node).flat().filter(child => child && child._astname !== undefined);
+
+  /** A node of a syntax tree that calls one of the app's own functions. */
+  function callNode(name, values, at) {
+    const { Call, Name, Load } = Sk.astnodes;
+    return new Call(new Name(new Sk.builtin.str(`__pytrail_${name}__`), Load, ...at), values, [], ...at);
+  }
+
   /**
    * As pytest does, make the assert statements in a file of tests remember what they compared: assert a == b
    * becomes assert compare(a, "==", b), assert not x becomes assert negate(x), and assert x becomes assert
@@ -775,35 +787,28 @@
    */
   function rewriteAsserts() {
     const parse = Sk.astFromParse;
-    const { Call, Name, Str, Load } = Sk.astnodes;
-    const str = text => new Sk.builtin.str(text);
     function rewrite(node) {
-      if (Array.isArray(node)) node.forEach(rewrite);
-      if (!node || node._astname === undefined) return;
       if (node._astname !== "Assert") {
-        for (const key of Object.keys(node)) if (typeof node[key] === "object") rewrite(node[key]);
+        childNodes(node).forEach(rewrite);
         return;
       }
       const { test } = node, at = [test.lineno, test.col_offset];
       const op = test._astname === "Compare" && test.ops.length === 1 && OPERATORS[test.ops[0].prototype._astname];
-      const call = (name, ...values) => new Call(new Name(str(`__pytrail_${name}__`), Load, ...at), values, [], ...at);
-      if (op) node.test = call("compare", test.left, new Str(str(op), ...at), test.comparators[0]);
+      const call = (name, ...values) => callNode(name, values, at);
+      if (op) node.test = call("compare", test.left, new Sk.astnodes.Str(new Sk.builtin.str(op), ...at), test.comparators[0]);
       else if (test._astname === "UnaryOp" && test.op.prototype._astname === "Not") node.test = call("negate", test.operand);
       else node.test = call("value", test);
     }
     Sk.astFromParse = function (cst, filename, ...rest) {
       const tree = parse.call(this, cst, filename, ...rest);
-      if (rewriting && filename === MAIN + ".py") rewrite(tree.body);
+      if (rewriting && filename === MAIN + ".py") tree.body.forEach(rewrite);
       return tree;
     };
   }
 
   /**
-   * Make Skulpt pause before each line of the student's files, when Sk.pytrail.isStudents is set. It can already do most
-   * of this, with Sk.debugging. But for each pass of a loop, it pauses after getting the next item or testing the
-   * condition (as Sk.delay, which pause() ignores), so this adds a pause before it. It also finds the lines where
-   * nothing happens, to skip, and adds a pause before each return, by changing "return x" to "return
-   * __pytrail_return__(x)".
+   * Make Skulpt pause before each line of the student's files, when Sk.pytrail.isStudents is set, and before each
+   * return. See Whole programs in docs/internals.md.
    */
   function addDebugging() {
     // The start of a while loop: its block, line, and column. The comments have the program's code.
@@ -827,14 +832,15 @@
         Sk.debugging = false;
       }
     };
+    const suspend = (data, resume) => Object.assign(new Sk.misceval.Suspension(), { data, resume, optional: true });
+
     const started = new WeakSet();   // the iterators of loops that have had their first pass
     Sk.pauseBeforeNext = function (iterator) {
       const next = () => Sk.abstr.iternext(iterator, true);
       if (Sk.breakpoints === never) return next();
       const isFirst = !started.has(iterator);   // the pause before the statement was enough
       started.add(iterator);
-      const suspension = new Sk.misceval.Suspension();
-      return Object.assign(suspension, { data: { type: LOOP, isFirst }, optional: true, resume: next });
+      return suspend({ type: LOOP, isFirst }, next);
     };
 
     // After a pause, the code before the test runs again, so this remembers not to pause a second time
@@ -846,55 +852,40 @@
       return pauses;
     };
 
-    const giveBack = (value, isImplicit) => {
-      if (Sk.breakpoints === never) return value;
-      return Object.assign(new Sk.misceval.Suspension(), { data: { type: RETURN, value, isImplicit }, optional: true, resume: () => value });
-    };
+    const giveBack = (value, isImplicit) => (Sk.breakpoints === never ? value : suspend({ type: RETURN, value, isImplicit }, () => value));
     Sk.builtins.__pytrail_return__ = new Sk.builtin.func((value = Sk.builtin.none.none$) => giveBack(value, false));
     Sk.builtins.__pytrail_end__ = new Sk.builtin.func(() => giveBack(Sk.builtin.none.none$, true));
-    const { Return, Call, Name, Load } = Sk.astnodes;
-    const childNodes = node => Object.values(node).flat().filter(child => child && child._astname !== undefined);
-    const hasYield = node => /^Yield/.test(node._astname) || !["FunctionDef", "Lambda", "ClassDef"].includes(node._astname) && childNodes(node).some(hasYield);
 
-    // The nodes in a function, but not in functions inside of it
-    const ownNodes = node => childNodes(node).flatMap(child => [child, ...(child._astname === "FunctionDef" ? [] : ownNodes(child))]);
+    // The nodes in a function, but not in other functions or classes inside of it
+    const ownNodes = node => childNodes(node).flatMap(child => [child, ...(["FunctionDef", "Lambda", "ClassDef"].includes(child._astname) ? [] : ownNodes(child))]);
     const allLines = node => [node.lineno || 0, ...childNodes(node).flatMap(allLines)];
+    const isIdle = node => ["Global", "Nonlocal"].includes(node._astname) || node.isHint || (node._astname === "Expr" && node.value._astname === "Str");
 
-    /** Add the pauses before returns. A generator has none, since its caller doesn't get what it returns. */
-    function addReturns(node, skipped, filename, isGenerator = false) {
-      const call = (name, values, at) => new Call(new Name(new Sk.builtin.str(name), Load, ...at), values, [], ...at);
-      if (node._astname === "Return" && !isGenerator) {
-        const at = [node.lineno, node.col_offset];
-        node.value = call("__pytrail_return__", node.value ? [node.value] : [], at);
+    /**
+     * Find the lines where nothing happens, to skip, and each function's global statements, and add the pauses before
+     * returns. A generator has none, since its caller doesn't get what it returns.
+     */
+    function prepare(node, filename, isGenerator = false) {
+      const { skipped, functions } = Sk.pytrail, at = [node.lineno, node.col_offset], isFunction = node._astname === "FunctionDef";
+      if (isIdle(node)) skipped.add([filename, ...at].join());
+      if (node._astname === "Return" && !isGenerator) node.value = callNode("return", node.value ? [node.value] : [], at);
+      if (isFunction) {
+        const own = ownNodes(node), names = own.filter(child => child._astname === "Global").flatMap(child => child.names);
+        functions.push({ filename, first: node.lineno, last: Math.max(...allLines(node)), globals: names.map(name => plainName(name.v)) });
+        isGenerator = own.some(child => child._astname.startsWith("Yield"));
       }
-      if (node._astname === "FunctionDef") {
-        const inside = ownNodes(node), names = inside.filter(child => child._astname === "Global").flatMap(child => child.names);
-        Sk.pytrail.functions.push({ filename, first: node.lineno, last: Math.max(...allLines(node)), globals: names.map(name => plainName(name.v)) });
-        isGenerator = node.body.some(hasYield);
-        const last = node.body.at(-1), at = [last.lineno, -1];   // a column of its own, to skip its line
-        if (!isGenerator && !["Return", "Raise"].includes(last._astname)) {
-          node.body.push(new Return(call("__pytrail_end__", [], at), ...at));
-          skipped.add([filename, ...at].join());
-          node.body.slice(0, -1).forEach(child => addReturns(child, skipped, filename));
-          return;
-        }
+      childNodes(node).forEach(child => prepare(child, filename, isGenerator));
+      const last = isFunction && node.body.at(-1);
+      if (last && !isGenerator && !["Return", "Raise"].includes(last._astname)) {
+        const end = [last.lineno, -1];   // a column of its own, so that only the pause for the return is shown
+        node.body.push(new Sk.astnodes.Return(callNode("end", [], end), ...end));
+        skipped.add([filename, ...end].join());
       }
-      childNodes(node).forEach(child => addReturns(child, skipped, filename, isGenerator));
     }
 
-    const isIdle = node => ["Global", "Nonlocal"].includes(node._astname) || node.isHint || (node._astname === "Expr" && node.value._astname === "Str");
     Sk.astFromParse = function (cst, filename, ...rest) {
-      const tree = parse.call(this, cst, filename, ...rest), { skipped } = Sk.pytrail;
-      const look = node => {
-        if (Array.isArray(node)) node.forEach(look);
-        if (!node || node._astname === undefined) return;
-        if (isIdle(node)) skipped.add([filename, node.lineno, node.col_offset].join());
-        Object.values(node).filter(Array.isArray).forEach(look);   // statements are always in a list
-      };
-      if (Sk.debugging) {
-        look(tree.body);
-        tree.body.forEach(node => addReturns(node, skipped, filename));
-      }
+      const tree = parse.call(this, cst, filename, ...rest);
+      if (Sk.debugging) tree.body.forEach(node => prepare(node, filename));
       return tree;
     };
   }
@@ -905,8 +896,8 @@
   async function installBuiltins(drive) {
     if (!installed) {
       await drive(() => Sk.importMainWithBody("<setup>", false, "import _open\nimport _tests", true));
-      installed = Sk.sysmodules.quick$lookup(new Sk.builtin.str("_open")).$d;
-      helpers = Sk.sysmodules.quick$lookup(new Sk.builtin.str("_tests")).$d;
+      installed = moduleVars("_open");
+      helpers = moduleVars("_tests");
       rewriteAsserts();
       addDebugging();
       for (const name of ["compare", "negate", "value"]) Sk.builtins[`__pytrail_${name}__`] = helpers[name];

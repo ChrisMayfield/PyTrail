@@ -160,10 +160,9 @@ In the levels, code runs with a 3-second time limit and stops after 500 lines of
 
 ## Whole programs
 
-`session.js` runs whole programs for the IDE. `createSession()` returns `run(name)`, `test(name, onTest)`,
-`debug(name, onPause)`, `step()`, `shell(code)`, `stop()`, `reset()`, `globals()`, `locals()`, `isRunning()`, and
-`isPaused()`. It has no page code, so `test_ide.py` can run it
-in Node and compare it with real Python. It differs from `Py.run()`, which the levels use:
+`session.js` runs whole programs for the IDE. `createSession()` returns `run()`, `test()`, `debug()`, `step()`,
+`shell()`, `stop()`, `reset()`, `globals()`, `locals()`, `isRunning()`, and `isPaused()`. It has no page code, so
+`test_ide.py` can run it in Node and compare it with real Python. It differs from `Py.run()`, which the levels use:
 
 - **No time limit.** `drive()` waits whenever Skulpt pauses the program (for `input()`, `sleep()`, or every
   100 ms), and Stop abandons the program there. Skulpt can't pause code that it calls itself, such as
@@ -174,33 +173,32 @@ in Node and compare it with real Python. It differs from `Py.run()`, which the l
 - **Open files:** a file's text is saved when it is closed or flushed, and `guard()` saves the rest (`save_all()`
   in `_open`) however the code ends. Opening a file first saves what was written to that name, because Python
   closes a file once nothing refers to it (Ex: when a function returns), and Skulpt can't tell when that is.
-- **Built-ins:** `open()` and `FileNotFoundError` are added to Skulpt's
-  built-ins, so files that the program imports have them too, and there are no hidden lines in front.
+- **Built-ins:** `open()` and `FileNotFoundError` are added to Skulpt's built-ins, so files that the program imports
+  have them too, and there are no hidden lines in front.
 - **Errors** come with a traceback in Python's order, as data for the page to show, and sometimes a hint.
-- **Tests:** `test(name)` runs a file's tests as pytest does, with no fixtures or plugins. To show what an
-  assert compared, `rewriteAsserts()` changes the parsed file so that `assert a == b` calls a helper that
-  remembers both values. Any error fails the test, and an error while loading the file is reported the same way,
-  but then no tests run. What a test prints is kept, and shown only if it fails.
-  But if it calls `input()`, everything that it prints is shown right away, so that the student can see the prompt.
-- **Debugging:** `debug(name, onPause)` pauses before each line of the student's files, until `step()`. Skulpt does most
-  of this: with `Sk.debugging`, it compiles a call to `Sk.breakpoints()` before each statement, and suspends the program
-  if that returns true. `addDebugging()` turns it on only for the student's files, only during `debug()`. It also corrects
-  the pauses in loops, which came after getting the next item or testing the condition, and skips lines where nothing
-  happens (Ex: a docstring). To pause before a return, it changes the syntax tree, so that `return x` calls
-  `__pytrail_return__(x)`, and a function without one ends with `return __pytrail_end__()`. `Sk.breakpoints` must
-  always be set, since by default Skulpt pauses everywhere.
-  `test_ide.py` compares the lines, and the local variables at each one, with real Python's.
-  Skulpt sometimes uses a pause as if it was a value. `finishOperators()` in `fixes.js` corrects the two places we
-  found, and `operators.py` has a case for each operator and built-in that can call a student's code.
-- **A paused program:** `frame` is what Skulpt saved of the innermost call, including its variables, which are in up to
-  four objects (`places()`). Skulpt reads them back when the program continues, so changing one there changes the program.
-  `frameVariables()` makes them look like a module's variables, so that the shell can use them. `globals()` and the shell
-  use the globals of the paused file. Skulpt can't pause code that it calls itself, so Step runs those without stopping.
-- **Globals:** `globals()` groups the main module's names for the Globals pane. Skulpt doesn't record where a
-  name came from, so the `from ... import` lines are found in the code, and a name counts as imported only
-  while it still has the module's value. Showing a value may call a student's `__repr__`, so its output is
-  hidden and it has 0.2 seconds; long values are cut off (`MAX_VALUE`). Skulpt doesn't keep type hints either,
-  so `functionHeaders()` finds each function's signature in the code.
+- **Tests:** `test()` runs a file's tests as pytest does, with no fixtures or plugins. To show what an assert
+  compared, `rewriteAsserts()` changes the parsed file so that `assert a == b` calls a helper that remembers both
+  values.
+- **Debugging:** `debug()` pauses before each line of the student's files, until `step()`. With `Sk.debugging`, Skulpt
+  compiles a call to `Sk.breakpoints()` before each statement, and suspends the program if that returns true. (It must
+  always be set, since by default Skulpt pauses everywhere.) `addDebugging()` turns this on only for the student's
+  files, and:
+  - pauses at the top of each pass of a loop, since Skulpt does it too late, after getting the next item or testing
+    the condition
+  - skips lines where nothing happens (Ex: a docstring)
+  - pauses before each return, by changing `return x` to `return __pytrail_return__(x)`, and ending a function that
+    has no return with `return __pytrail_end__()`
+- **What can't pause:** Skulpt can't pause code that it calls itself, so Step runs it without stopping. It also used a
+  pause as if it was a value in two places, which `finishOperators()` in `fixes.js` corrects. `operators.py` has a
+  case for each operator and built-in that can call a student's code.
+- **A paused program:** `frame` is what Skulpt saved of the innermost call, including its variables, which are in up
+  to four objects (`places()`). Skulpt reads them back when the program continues, so changing one there changes the
+  program. `frameVariables()` makes them look like a module's variables, so that the shell can use them.
+- **Globals:** `globals()` groups the names of the main module, or of the file where the program is paused, for the
+  Globals pane. Skulpt doesn't record where a name came from, so the `from ... import` lines are found in the code,
+  and a name counts as imported only while it still has the module's value. Showing a value may call a student's
+  `__repr__`, so its output is hidden and it has 0.2 seconds; long values are cut off (`MAX_VALUE`). Skulpt doesn't
+  keep type hints either, so `functionHeaders()` finds each function's signature in the code.
 
 ## Inside the IDE
 
@@ -208,12 +206,12 @@ See [ide.md](ide.md) for how it works for students.
 
 `ide.html` is a page of its own, which doesn't load the levels or read their progress. `ide.js` has:
 
-- **Saved files**, in `localStorage`. `pytrail-ide` has the `format` (`FORMAT`), the list of workspaces
-  (`spaces`, each with an `id` and a `name`), the `current` one, and the sizes of any `panes` that were
-  changed (`panes.hidden` lists those that are hidden). `pytrail-ide:<id>` has one workspace: its
-  `files` (each name and its text), open `tabs`, the `active` file, `cursors`, and shell `history`. It's saved half a second after a change, before each run, and when the
-  page is hidden or closed. Nothing is saved past `MAX_SAVED` characters, since the levels' progress shares the
-  browser's limit of about 5 MB. `save()` returns whether it worked, so that closing the page or switching
+- **Saved files**, in `localStorage`. `pytrail-ide` has the `format` (`FORMAT`), the list of workspaces (`spaces`,
+  each with an `id` and a `name`), the `current` one, and the sizes of any `panes` that were changed (`panes.hidden`
+  lists those that are hidden). `pytrail-ide:<id>` has one workspace: its `files` (each name and its text), open
+  `tabs`, the `active` file, `cursors`, and shell `history`. It's saved half a second after a change, before each run,
+  and when the page is hidden or closed. Nothing is saved past `MAX_SAVED` characters, since the levels' progress
+  shares the browser's limit of about 5 MB. `save()` returns whether it worked, so that closing the page or switching
   workspaces can ask first if work would be lost.
 - **Two browser tabs:** when one saves, a `storage` event updates the other, so neither overwrites the
   other's work with an old copy. Each keeps its own current workspace and open files, and moves to another
@@ -233,9 +231,9 @@ See [ide.md](ide.md) for how it works for students.
   editor instead (the `show-` classes).
 - **The editor:** one CodeMirror with a document (`docs`) for each open file, which keeps its own undo history.
 - **Debugging:** `debugFile()` starts it, and `showPause()` runs at each pause. A shell command then goes to `reply()`
-  instead of `execute()`, which would stop the program. A step that takes less than `BUSY_MS` leaves the prompt and the
-  names as they are, so that they don't flicker. `seen` has the rows that were last shown for each file and each
-  call (or only the globals, when not debugging), so that `drawNames()` can highlight the new ones.
-- **The shell:** output is collected and drawn every `DRAW_MS`, and only the last `MAX_LINES` lines are kept (and
-  the first `MAX_WIDTH` characters of each), so a program that prints forever doesn't slow the page down. `needsMore()` decides whether Enter runs a
-  command or starts a new line.
+  instead of `execute()`, which would stop the program.
+- **Highlighting changes:** `seen` has the rows that were last shown for each file's globals and each call's locals,
+  so that `drawNames()` can find the new ones.
+- **The shell:** output is collected and drawn every `DRAW_MS`, and only the last `MAX_LINES` lines are kept (and the
+  first `MAX_WIDTH` characters of each), so a program that prints forever doesn't slow the page down. `needsMore()`
+  decides whether Enter runs a command or starts a new line.

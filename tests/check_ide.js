@@ -3,10 +3,9 @@
  * Reads a JSON object of scenarios, by name: { files, inputs, steps }. Each step is [method, argument] for the
  * session, such as ["run", "main.py"] or ["shell", "x + 1"], with an optional third item: how many
  * milliseconds to wait before calling stop(). For a "debug" step, the third item is instead an object of what to do
- * at some of the pauses, by number from 1: a string is a shell command, and null is stop(); it steps after each of the
- * others, and after a command. The step's result has the pauses: { file, line, call, locals, globals, reply }. Those
- * for a function that is about to return aren't in the numbers, but have a list of their own, returns, where after is
- * how many of the others came before it.
+ * at some of the pauses, by number from 1: a string is a shell command, and null is stop(). It steps after the others.
+ * The step's result has the pauses: { file, line, call, locals, globals, reply }. The ones before a function returns
+ * have no number, and are in a list of their own, returns, where after is how many of the others came first.
  * Prints a JSON object with each scenario's results: one
  * { status, error, output } per step (with the tests that ran, for a "test" step), the files afterward, and
  * the names of the files written.

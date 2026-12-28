@@ -10,16 +10,15 @@ and the README says how to add to it.
 - The IDE has a debugger. **Debug** (`F7`) pauses your program before each line, and **Step** runs that line. While it's
   paused, you can see each function's local variables, and use or change them in the shell. You can also see what
   each function returns.
-- In the IDE, values that change are highlighted for a moment when you step or use the shell.
-- In the IDE's shell, `%Run hello.py` and `%Test hello.py` run a file or its tests. To run a program again, press the up
-  arrow and then Enter.
+- The IDE's Globals pane highlights values for a moment when they change. It also shows a program's names each time it
+  waits for `input()` or `sleep()`, instead of only when it ends.
+- In the IDE's shell, `%Run hello.py`, `%Test hello.py`, and `%Debug hello.py` do the same as the buttons. To run a
+  program again, press the up arrow and then Enter.
 
 ### Changed
 
-- In the IDE, the Run button becomes Stop while a program is running. `F6` runs the tests, next to `F5` for Run.
-- In the IDE, a test can use `input()`.
-- In the IDE, running a program clears Globals right away, and shows its names each time it waits for `input()` or
-  `sleep()`, instead of only when it ends.
+- The IDE's Run button becomes Stop while a program is running, and running a program clears Globals right away.
+- In the IDE, `F6` runs the tests, and a test can use `input()`.
 
 ### Fixed
 

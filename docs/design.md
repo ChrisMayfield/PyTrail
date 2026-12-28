@@ -96,9 +96,9 @@ How the app works for students, and the decisions behind it.
   website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing). `Enter` checks
   in a one-line editor or a blank, and moves to the next empty box (or checks) in a list of Predict items
   or a trace table.
-- **Footer:** the version and a link to "What's new", except on the start page, which shows those under its
-  title; its footer has the author's name instead, linked to the author's web page, so visitors know whom
-  to contact.
+- **Footer:** the version and a link to "What's new", except on the start page, which shows those under its title. Its
+  footer has the author's name instead, linked to the author's web page, so visitors know whom to contact, and a link
+  to the GitHub repository.
 - **Indy**, a small green snake (named for indentation), appears in the success messages, the logo, and the
   start page, which introduces Indy as the student's guide; every picture of Indy has the tooltip "Indy, your
   trail guide".
@@ -124,10 +124,10 @@ These were settled by the author (Chris Mayfield) during development:
   on a slow computer, and it's what students meet on the computer quizzes. Its gaps are covered by the app (see
   [Python in the browser](internals.md#python-in-the-browser)). We looked at this again in December 2026, and
   [pyodide.md](pyodide.md) has the measurements and when to reconsider.
-- **Colors:** JMU purple marks the task and the student's answers (the task box, Check, selections, the
-  current level); JMU gold marks help and rewards (Hint, Show me, the toolbox). Everything else is
-  neutral. All text has at least 4.5:1 contrast in both light and dark themes (`test_contrast.py`). The
-  app follows the system's light or dark setting until the student picks one with the sun/moon button in
-  the header, which the browser remembers.
+- **Colors:** JMU purple marks the task and the student's answers (the task box, Check, selections, the current
+  level); JMU gold marks help and rewards (Hint, Show me, the toolbox). Everything else is neutral, except the [IDE's
+  buttons](ide.md#design-decisions). All text has at least 4.5:1 contrast in both light and dark themes
+  (`test_contrast.py`). The app follows the system's light or dark setting until the student picks one with the
+  sun/moon button in the header, which the browser remembers.
 - **Grading:** participation credit, so copying isn't a big concern. The autograder reports anything
   unusual about a file but doesn't take points off for it. See [Grading](grading.md).

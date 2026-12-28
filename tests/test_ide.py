@@ -2175,8 +2175,6 @@ def test_stop_debugging(results):
     debugged, *after = results["stop while paused"]["results"]
     assert (debugged["status"], lines(debugged)) == ("stopped", [1, 2, 3])
     assert [step["output"] for step in after] == ["2\n", "", "3\n"]
-    debugged, after = results["stop input while debugging"]["results"]
-    assert (debugged["status"], after["output"]) == ("stopped", "2\n")
 
 
 def test_steps_that_can_not_pause(results):
@@ -2205,12 +2203,6 @@ def test_test_details(results):
     assert [v["name"] for v in found["variables"]] == ["SIZE"]
     assert plain["error"]["name"] == "AssertionError"
     assert run["output"] == "importing __main__\nnot printed\n"
-
-
-def test_stop_input_in_a_test(results):
-    tests, after = results["stop input in a test"]["results"]
-    assert (tests["status"], tests["tests"], tests["output"]) == ("stopped", [], "? ")
-    assert after["output"] == "2\n"
 
 
 def test_no_tests(results):
@@ -2286,6 +2278,8 @@ def test_run_starts_over(results):
     ("stop a loop in a function", ["", "2\n"]),
     ("stop input", ["start\n", "2\n"]),
     ("stop sleep", ["", "", "2\n"]),
+    ("stop input in a test", ["? ", "2\n"]),
+    ("stop input while debugging", ["", "2\n"]),
 ])
 def test_stop(name, expected, results):
     first, *rest = results[name]["results"]

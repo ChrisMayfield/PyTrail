@@ -5,11 +5,7 @@ body.ide { height: 100vh; height: 100dvh; display: flex; flex-direction: column;
 .ide-top .brand { font-size: 1.05rem; margin-right: 8px; }
 .ide-top .brand svg { width: 28px; height: 28px; }
 .ide-buttons { display: flex; gap: 8px; }
-/*
- * All the same size, so that nothing moves when a label changes. Green, yellow, and red are from traffic lights, purple
- * is PyTrail's own color, and blue is for Step, to look different from the others. The filled button is the one that a
- * student most likely wants next: Run, or Stop while it runs, or Step while debugging. The others only have a colored icon.
- */
+/* All the same size, so that nothing moves when a label changes. docs/ide.md explains the colors. */
 .ide-buttons .btn { justify-content: center; width: 98px; padding-inline: 0; --ring: var(--hue); }
 .ide-buttons svg { flex: none; width: 15px; height: 15px; color: var(--hue); }
 .ide-buttons .filled { background: var(--hue); border-color: var(--hue); color: var(--accent-ink); }
