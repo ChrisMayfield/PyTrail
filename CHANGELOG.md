@@ -5,6 +5,8 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-28
+
 ### Added
 
 - In the IDE's shell, `%Run` and `%Debug` can give your program command-line arguments. For example, with
