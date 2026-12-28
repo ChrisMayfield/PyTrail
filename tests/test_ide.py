@@ -1713,7 +1713,7 @@ def test_helper():
     helper.check()
 
 def test_input():
-    input("? ")
+    assert input("? ") == "7"
 
 def test_fixture(tmp_path):
     pass
@@ -1726,7 +1726,12 @@ if __name__ == "__main__":
 """,
             "helper.py": "def check():\n    assert 1 == 2\n",
         },
+        "inputs": ["7"],
         "steps": [["test", "test_a.py"], ["shell", "show(SIZE)"], ["globals"], ["shell", "assert 1 == 2"], ["run", "test_a.py"]],
+    },
+    "stop input in a test": {
+        "files": {"main.py": "def test_a():\n    input('? ')\n\ndef test_b():\n    pass\n"},
+        "steps": [["test", "main.py", 50], ["shell", "1 + 1"]],
     },
     "no tests": {"files": {"main.py": "x = 1\n"}, "steps": [["test", "main.py"], ["shell", "x"]]},
     "errors while loading tests": {
@@ -2080,7 +2085,7 @@ def test_steps_that_can_not_pause(results):
 def test_test_details(results):
     tests, shell, found, plain, run = results["test details"]["results"]
     assert tests["status"] == "ok"
-    assert tests["output"] == "importing test_a\n"
+    assert tests["output"] == "importing test_a\n? "   # and the prompt of the test that calls input()
     shows, none, helper, asks, fixture, leaves = tests["tests"]
     assert shows["printed"] == "n is 1\n"
     assert shows["error"]["compared"] == "assert 1 == 3"
@@ -2088,13 +2093,19 @@ def test_test_details(results):
     assert "return statement" in none["error"]["hint"]
     assert helper["error"]["compared"] == ""   # only the asserts in the test file are rewritten, as in pytest
     assert [f["file"] for f in helper["error"]["frames"]] == ["test_a.py", "helper.py"]
-    assert asks["error"]["message"] == "input() can't be used in a test"
+    assert asks["error"] is None
     assert "fixtures" in fixture["error"]["hint"]
     assert leaves["error"]["name"] == "SystemExit"
     assert shell["output"] == "n is 3\n3\n"   # the shell has the test file's names
     assert [v["name"] for v in found["variables"]] == ["SIZE"]
     assert plain["error"]["name"] == "AssertionError"
     assert run["output"] == "importing __main__\nnot printed\n"
+
+
+def test_stop_input_in_a_test(results):
+    tests, after = results["stop input in a test"]["results"]
+    assert (tests["status"], tests["tests"], tests["output"]) == ("stopped", [], "? ")
+    assert after["output"] == "2\n"
 
 
 def test_no_tests(results):

@@ -15,7 +15,7 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
   all of them as a zip. Text files such as `.csv` sit beside the code, and files that a program writes appear
   in the list. If a program doesn't close a file, what it wrote is saved when the program ends, crashes, or is
   stopped.
-- **Run** (`F5` or `Ctrl+Enter`) clears the shell and the old variables, and then runs the current file. There is no
+- **Run** (`F5` or `Ctrl+Enter`) clears the shell and Globals, and then runs the current file. There is no
   time limit. While a program is running, the Run button says **Stop**, which ends it (or use `Ctrl+C` in the shell).
 - **Shell:** works before any program has run, and afterward has the program's variables and functions, even if
   it crashed or was stopped. `input()` is typed here too, in blue. **Reset** clears the shell and all the
@@ -27,10 +27,11 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
 - **Errors** show Python's traceback, with a link to each line, and then, for some errors, a hint in plain
   language.
 - **Globals** lists the variables, functions, classes, and imported names that exist after a program or shell
-  command ends. They look as they would in Python: `x: int = 5`, or `add(a: int, b: int) -> int`. A variable's
-  type is that of its current value, and a function has type hints only if the student wrote them. The spacing
-  is standard, however it was typed. A function's local variables are gone once it returns, so only the debugger
-  shows them.
+  command ends. While a program waits for `input()` or `sleep()`, it shows the names so far, dimmed, and then
+  highlights what changes. They look as they would in Python: `x: int = 5`, or `add(a: int, b: int) -> int`. A
+  variable's type is that of its current value, and a function has type hints only if the student wrote them. The
+  spacing is standard, however it was typed. A function's local variables are gone once it returns, so only the
+  debugger shows them.
 - **Debug** (`F7` or `Ctrl+Alt+Enter`) runs the current file one line at a time. It pauses before the first line, and
   the button becomes **Step**, which runs the line that is highlighted and pauses before the next one. It goes into
   functions, and opens other files as needed. While a program is paused:
@@ -47,7 +48,8 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
 - **Test** (`F6` or `Ctrl+Shift+Enter`) runs the tests in the current file, as pytest does. For an assert that fails, it
   shows the values that were compared, such as `assert 3 == 4`. Any other error fails the test, too. An
   error while the file is loading, such as from calling `test_add()` at the bottom, is reported before any
-  tests run.
+  tests run. A test can call `input()`, as with `pytest -s`, and then what it prints is shown right away. Otherwise, it's
+  shown only if the test fails.
 - **Saving:** everything is saved in the browser as the student types. Reopening the page restores the
   workspace, tabs, cursors, pane sizes, hidden panes, and shell history, but not the variables or the
   shell's output. If

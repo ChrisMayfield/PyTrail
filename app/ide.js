@@ -917,7 +917,7 @@ function returnedRow({ value, type, isImplicit }) {
 
 /**
  * The rows that were last shown for each file's globals and each call's locals, to highlight what changes. Without
- * debugging, there is only one list of globals, and what a program creates isn't highlighted, since that's all of it.
+ * debugging, there is only one list of globals, and it isn't highlighted the first time, since all of it is new.
  */
 let seen;
 const startSeen = (main = null) => { seen = { main, file: main, call: null, rows: new Map() }; };
@@ -932,6 +932,18 @@ function drawGlobals() {
   draw($("#globals"), seen.file, found, found ? "No names have been created." : "Run your program to see the names it creates.");
   if (seen.call === null) drawNames($("#locals"), null, "Not in a function.");
   else draw($("#locals"), seen.call, local, "No names have been created.");
+}
+
+let namesTimer = null, namesShown = 0;
+
+/** Show a program's names while it waits for input() or sleep(), but not too often, in case it sleeps in a fast loop. */
+function showNamesSoon() {
+  if (debugged || namesTimer !== null) return;   // when debugging, they were just shown, for the line that is waiting
+  namesTimer = setTimeout(() => {
+    namesTimer = null;
+    namesShown = performance.now();
+    if (session.globals()) drawGlobals();   // there are none while a test file is loading
+  }, Math.max(0, namesShown + BUSY_MS - performance.now()));
 }
 
 /* ---------- running programs ---------- */
@@ -951,6 +963,7 @@ const session = createSession({
     stdin.focus();
     atEnd();
   }),
+  onWait: showNamesSoon,
   onFileWrite: name => {
     const isNew = !$(`#file-list [data-open="${CSS.escape(name)}"]`);
     syncDoc(name);
@@ -991,6 +1004,7 @@ async function execute(command, start, clear = false, finish = () => {}, after =
   if (clear) {
     clearShell();
     startSeen();
+    $("#globals").innerHTML = "";   // as if Reset was clicked first; the new names are shown when it waits or ends
   }
   addCommand(command);
   editor.clearError();
@@ -999,6 +1013,8 @@ async function execute(command, start, clear = false, finish = () => {}, after =
   try {
     const result = await start();
     after(result);
+    clearTimeout(namesTimer);
+    namesTimer = null;
     // Where the focus is about to be lost, or is on Stop, which is about to be Run
     typing = !stdin.hidden || document.activeElement === document.body || (result.status === "stopped" && document.activeElement === runButton);
     stdin.hidden = true;
@@ -1489,7 +1505,7 @@ function openHelp() {
     <div class="panel-title"><h2>PyTrail IDE</h2>
       <button class="close-x" value="close" aria-label="Close" title="Close">${CLOSE_X}</button></div>
     <p class="load-note" id="upload-note" aria-live="polite" hidden></p>
-    <p>Write Python programs and run them in your browser. After a program ends, <b>Globals</b> shows the names it
+    <p>Write Python programs and <b>Run</b> them in your browser. After a program ends, <b>Globals</b> shows the names it
       created, and you can use them in the shell. <b>Reset</b> clears the shell and these names, but not your files.</p>
     <dl class="shortcuts">
       <dt><kbd>F5</kbd> or <kbd>Ctrl+Enter</kbd></dt><dd>Run the current file</dd>
@@ -1505,12 +1521,12 @@ function openHelp() {
       <dt>Drag a divider</dt><dd>Change the size of a pane</dd>
       <dt>Arrows on a divider</dt><dd>Hide a pane, or show it again</dd>
     </dl>
-    <p class="note-small"><b>Debug</b> pauses the program before each line, which is highlighted, and <b>Step</b> runs that line.
-      <b>Locals</b> shows the variables of the current function, and what it is about to return. In the shell, you can use the program's variables and
-      change them. Click <b>Stop</b> before you edit your code.</p>
     <p class="note-small"><b>Test</b> calls each function in the current file whose name starts with <code>test_</code>, like
       pytest, and shows which ones pass. <code>pytest</code> has only <code>approx</code>, <code>raises</code>,
       <code>fail</code>, and <code>mark.parametrize</code>, with no fixtures.</p>
+    <p class="note-small"><b>Debug</b> pauses the program before each line, which is highlighted, and <b>Step</b> runs that line.
+      <b>Locals</b> shows the variables of the current function, and what it is about to return. In the shell, you can use
+      the program's variables and change them. Click <b>Stop</b> before you edit your code.</p>
     <p class="note-small">PyTrail runs most of the Python in a first course, but there is no <code>match</code>, <code>:=</code>,
       <code>nonlocal</code>, or <code>eval()</code>, and modules are missing, such as <code>dataclasses</code> and <code>os</code>.</p>
     <div>

@@ -180,7 +180,8 @@ in Node and compare it with real Python. It differs from `Py.run()`, which the l
 - **Tests:** `test(name)` runs a file's tests as pytest does, with no fixtures or plugins. To show what an
   assert compared, `rewriteAsserts()` changes the parsed file so that `assert a == b` calls a helper that
   remembers both values. Any error fails the test, and an error while loading the file is reported the same way,
-  but then no tests run. What a test prints is kept, and shown only if it fails, and `input()` is an error.
+  but then no tests run. What a test prints is kept, and shown only if it fails.
+  But if it calls `input()`, everything that it prints is shown right away, so that the student can see the prompt.
 - **Debugging:** `debug(name, onPause)` pauses before each line of the student's files, until `step()`. Skulpt does most
   of this: with `Sk.debugging`, it compiles a call to `Sk.breakpoints()` before each statement, and suspends the program
   if that returns true. `addDebugging()` turns it on only for the student's files, only during `debug()`. It also corrects

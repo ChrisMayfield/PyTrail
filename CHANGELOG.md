@@ -17,9 +17,13 @@ and the README says how to add to it.
 ### Changed
 
 - In the IDE, the Run button becomes Stop while a program is running. `F6` runs the tests, next to `F5` for Run.
+- In the IDE, a test can use `input()`.
+- In the IDE, running a program clears Globals right away, and shows its names each time it waits for `input()` or
+  `sleep()`, instead of only when it ends.
 
 ### Fixed
 
+- In the IDE, you can stop a file that has many short tests, and each result appears as soon as it's ready.
 - A function that uses `yield` can have a parameter called `name`, and can use its parameters in a list comprehension.
 
 ## [1.8.0] - 2026-12-27

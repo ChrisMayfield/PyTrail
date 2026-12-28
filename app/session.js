@@ -20,10 +20,11 @@
    * Make a session, which holds one program's variables at a time.
    *
    * files maps each file's name to its text. The session reads it as programs run, and adds what they write.
-   * onOutput(text) gets what is printed, onInput() returns a promise of a line typed for input(), and
-   * onFileWrite(name) is called after a program writes a file. The tests make blockedMs shorter.
+   * onOutput(text) gets what is printed, onInput() returns a promise of a line typed for input(),
+   * onFileWrite(name) is called after a program writes a file, and onWait() is called when it starts to wait for
+   * input() or sleep(), when globals() has its names so far. The tests make blockedMs shorter.
    */
-  function createSession({ files = {}, onOutput = () => {}, onInput = () => Promise.resolve(""), onFileWrite = () => {}, blockedMs = BLOCKED_MS } = {}) {
+  function createSession({ files = {}, onOutput = () => {}, onInput = () => Promise.resolve(""), onFileWrite = () => {}, onWait = () => {}, blockedMs = BLOCKED_MS } = {}) {
     let main = null;       // the program's module, whose $d holds its global variables
     let running = null;    // { stop } while code is running
     let mainName = null;   // the file being run
@@ -57,12 +58,15 @@
       if (debugging) Sk.pytrail.isStudents = filename => Boolean((source(filename) || {}).file);
       Sk.configure({
         output: text => {
-          if (testing) testing.printed = (testing.printed + text).slice(-MAX_PRINTED);
+          if (testing && !testing.isLive) testing.printed = (testing.printed + text).slice(-MAX_PRINTED);
           else onOutput(text);
         },
         read,
         inputfun: () => {
-          if (testing) throw new Sk.builtin.IOError("input() can't be used in a test");
+          if (testing && !testing.isLive) {   // show the prompt, and from now on, whatever else this test prints
+            onOutput(testing.printed);
+            testing = { printed: "", isLive: true };
+          }
           return onInput();
         },
         inputfunTakesPrompt: false,   // the prompt is printed like any other output
@@ -89,6 +93,8 @@
           const step = debugging && pause(result);
           if (step) await Promise.race([step, stopped]);
         } else if (data.promise) {
+          if (!main && !testing) main = mainModule();
+          onWait();
           await Promise.race([data.promise.then(value => { data.result = value; }, e => { data.error = e; }), stopped]);
         } else {
           await Promise.race([new Promise(resolve => Sk.global.setImmediate(resolve)), stopped]);
@@ -255,7 +261,8 @@
      * Run the tests in one of the files, starting over with no variables, the way pytest does: import the file
      * (so its __name__ isn't "__main__"), and then call each function whose name starts with test, and each such
      * method of a class whose name starts with Test. onTest gets { name, error, printed } after each one, where
-     * error is null if it passed. Any error fails the test, and the rest still run. If the file itself has an
+     * error is null if it passed, and printed is what hasn't been shown. A test that calls input() shows what it prints
+     * right away. Any error fails the test, and the rest still run. If the file itself has an
      * error, no tests run, and onTest gets the file's name and loading: true. The result's count is how many
      * tests there were.
      */
@@ -266,7 +273,7 @@
         main = null;
         configure();
         await installBuiltins(drive);
-        testing = { printed: "" };
+        testing = { printed: "", isLive: false };
         const moduleName = name.replace(/\.py$/, "");
         await drive(() => Sk.importMainWithBody("<setup>", false, "", true));
         const failure = e => {
@@ -307,8 +314,13 @@
             }
           }
         }
+        let rested = Date.now();
         for (const [title, start, problem] of cases) {
-          testing.printed = "";
+          if (Date.now() - rested >= YIELD_MS) {   // drive() does this only within a test
+            await Promise.race([new Promise(resolve => Sk.global.setImmediate(resolve)), running.stopped]);
+            rested = Date.now();
+          }
+          testing = { printed: "", isLive: false };
           helpers.seen.v.length = 0;
           let error = problem || null;
           try {

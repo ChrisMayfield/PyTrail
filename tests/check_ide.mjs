@@ -376,8 +376,8 @@ try {
     await type("ok");
     await press("Enter");
     await idle();
-    check("After Run, only what the shell changes is highlighted, not what the program created.",
-      [await fresh(), await freshAfter("answer = 5"), await freshAfter("print(answer)")], [[], ["answer: int = 5"], []]);
+    check("After Run, what changed since input() is highlighted, and then what the shell changes.",
+      [await fresh(), await freshAfter("answer = 5"), await freshAfter("print(answer)")], [["answer: str = 'ok'"], ["answer: int = 5"], []]);
     await reset();
     check("After Reset, too.", [await fresh(), await freshAfter("x = 1")], [[], ["x: int = 1"]]);
 
@@ -459,6 +459,54 @@ try {
     await js("closeTab('helper.py'); delete files['helper.py']; delete docs['helper.py']; openFile('main.py')");
     await sleep(320);
   }
+
+  // The Run button while tests run, which may each be too short to let the page respond
+  await setCode("import time\n\ndef work():\n    end = time.time() + 0.04\n    while time.time() < end:\n        pass\n\n"
+    + Array.from({ length: 40 }, (_, i) => `def test_${i}():\n    work()\n`).join("\n"));
+  await sleep(320);
+  await js("window.during = []; window.watch = new MutationObserver(() => during.push([runButton.textContent, out.childElementCount])); watch.observe(runButton, { childList: true })");
+  await press("F6");
+  await sleep(700);
+  const midway = await js("[session.isRunning(), runButton.textContent, out.childElementCount > 3]");
+  await click("#run-button");
+  await idle();
+  check("While tests run, Run becomes Stop, which works, and results appear as they finish.",
+    [midway, await js("during.length && during[0][0]"), (await output()).at(-1), (await output()).length < 40], [[true, "Stop", true], "Stop", "Stopped.", true]);
+  await js("watch.disconnect()");
+
+  // Run clears Globals first
+  await setCode("first = 1");
+  await js("runFile()");
+  await idle();
+  const old = await names();
+  await setCode("import time\nsecond = 1\nx = 5\nsecond = input()\nx = 6\ntime.sleep(0.6)\nx = 7");
+  await sleep(320);
+  await js("runFile()");
+  await waitFor("!stdin.hidden");
+  await sleep(150);
+  const waiting = [await names(), await js("$('#globals').classList.contains('old')"), await js("$('#globals .new') === null")];
+  await type("2");
+  await press("Enter");
+  await sleep(250);
+  const sleeping = await names();
+  await idle();
+  const imported = ["Imported", "time"];
+  check("Run clears Globals, and shows the new names, dimmed, while the program waits for input().", [old, waiting],
+    [["Variables", "first: int = 1"], [["Variables", "second: int = 1", "x: int = 5", ...imported], true, true]]);
+  check("Globals is updated during sleep(), and at the end.", [sleeping, await names(), await js("$('#globals').classList.contains('old')")],
+    [["Variables", "second: str = '2'", "x: int = 6", ...imported], ["Variables", "second: str = '2'", "x: int = 7", ...imported], false]);
+
+  // input() in a test
+  await setCode("def test_ask():\n    print('Hello')\n    name = input('Name? ')\n    print('Hi', name)\n    assert name == 'Ada'\n\ndef test_quiet():\n    print('hidden')\n");
+  await sleep(320);
+  await press("F6");
+  await waitFor("!stdin.hidden");
+  check("A test can use input(), and what it printed is shown.", [await output(), await js("tail.textContent")], [[">>> %Test main.py", "Hello"], "Name? "]);
+  await type("Ada");
+  await press("Enter");
+  await idle();
+  check("The test gets what was typed, and the next one's output is still hidden.", await output(),
+    [">>> %Test main.py", "Hello", "Name? Ada", "Hi Ada", "✓ test_ask", "✓ test_quiet", "2 passed"]);
 
   // The Run button while a program runs, with real clicks
   const button = () => js("(() => { const { left, width } = runButton.getBoundingClientRect(); return { label: runButton.textContent, left, width }; })()");
