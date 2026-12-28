@@ -78,7 +78,7 @@ publishing. See `.github/workflows/deploy.yml`.
 | --- | --- |
 | `levels/*.md` | The levels, one file per chapter, in order of file name. **Edit these.** |
 | `levels/released.txt` | Every level id ever built, so none can disappear unnoticed. |
-| `build.py` | Builds `app/levels.js` and `grader/levels.json` from `levels/`, computing the Predict answers with real Python. Also updates `released.txt` and the hashes in the pages. |
+| `build.py` | Builds `app/levels.js` and `grader/levels.json` from `levels/`, computing the Predict answers with real Python. Also updates `released.txt`, the hashes in the pages, and the list of ids in `docs/grading.md`. |
 | `app/` | The website: only the files that are published. |
 | `app/index.html`, `app/style.css`, `app/app.js` | The app. |
 | `app/common.js` | What the app's pages share: small helpers, the code editor, and the light/dark button. |

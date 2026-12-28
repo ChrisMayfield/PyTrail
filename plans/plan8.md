@@ -76,7 +76,9 @@ A course that counts only some of the levels, for 100 points in all, might use:
   grading something else: a setting that doesn't exist (Ex: `"efort"`), points that aren't a number or are negative, an
   id that doesn't exist, a list that leaves nothing to count, or a file that isn't valid JSON. The teacher sees it when
   testing the autograder, so the message has to show up on Gradescope.
-- `grading.md` needs a list of the ids, since teachers don't see them in the app. `build.py` could write it.
+- `grading.md` needs a list of the ids, since teachers don't see them in the app. `build.py` writes it.
+- A course can have a separate assignment for each week or unit, each with its own copy of the zip and its own `count`.
+  Students submit the same progress file to each one.
 
 ## Commits
 
@@ -111,7 +113,7 @@ A course that counts only some of the levels, for 100 points in all, might use:
 - `build.py` adds each chapter's id to `grader/levels.json`, which has only its title now.
 - `settings.json` gets `count` and `except`, and `grader/test_pytrail.py` keeps only the levels that count.
 - The feedback lists only the chapters with levels that count, with their usual numbers. It numbers them from 1 now,
-  which would be wrong if one were skipped.
+  which would be wrong if one were skipped. If only part of a chapter counts, it says which levels do.
 - The file checks (such as levels finished too fast) also look only at the levels that count, as they do now.
 - `test_grader.py` tests every level, some chapters, a chapter skipped in the middle, single levels added and left out, a
   renamed level's old id, and an id that doesn't exist.

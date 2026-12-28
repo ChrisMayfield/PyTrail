@@ -330,6 +330,20 @@ def test_page_links_are_current(path):
     assert build.stamped(page) == page, f"{path} has an old link or version; run python build.py"
 
 
+def test_ids_for_the_autograder():
+    # settings.json can name a chapter or a level, so no id can be both
+    chapters = [chapter["id"] for chapter in CHAPTERS]
+    levels = [i for c in CHAPTERS for level in c["levels"] for i in [level["id"], *level.get("formerly", [])]]
+    assert len(set(chapters + levels)) == len(chapters + levels)
+    with open(build.GRADING, encoding="utf-8") as file:
+        page = file.read()
+    assert build.with_ids(page, CHAPTERS) == page, "the ids in docs/grading.md are old; run python build.py"
+    with open(build.GRADER, encoding="utf-8") as file:
+        outline = json.load(file)
+    assert [c["id"] for c in outline["chapters"]] == chapters, "run python build.py"
+    assert outline["levels"] == build.grader_outline(CHAPTERS), "run python build.py"
+
+
 def test_difficulty_rules():
     rate = build.rate
     # Reading levels are beginner or intermediate

@@ -1,4 +1,6 @@
 {
   "achievement": "auto",
-  "effort": "auto"
+  "effort": "auto",
+  "count": "all",
+  "except": []
 }

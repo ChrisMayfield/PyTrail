@@ -2,9 +2,10 @@
 
 Achievement is the share of levels solved (with SHOWN_CREDIT for Show me), and
 effort is the share of levels worked on. By default, achievement is worth 1 point
-per level, and effort a fourth of that; settings.json can change both. A third
-check lists anything unusual about the file, for the instructor; it is worth no
-points. See ../docs/grading.md for how to use this in a course.
+per level, and effort a fourth of that. settings.json can change both, and choose
+which chapters and levels count. A third check lists anything unusual about the
+file, for the instructor; it is worth no points. See ../docs/grading.md for how to
+use this in a course.
 
 levels.json, written by ../build.py, lists the levels and their version. A level
 renamed since the file was made is found by its old id (formerly); other levels in
@@ -36,7 +37,8 @@ TYPED_PER_SEC = 10  # typing a correct answer faster than this (in characters pe
 TYPED_MIN = 40      # of active time, for an answer at least this long) is unusual
 PASTED_MIN = 20     # pasting at least this many characters into a level is unusual...
 PASTED_SHARE = 0.5  # ...when they make up at least this share of the correct answer
-DEFAULTS = {"achievement": "auto", "effort": "auto"}  # what settings.json can change
+# What settings.json can change
+DEFAULTS = {"achievement": "auto", "effort": "auto", "count": "all", "except": []}
 TYPED_TYPES = ("write", "fill", "predict")  # levels answered by typing (the others by clicking)
 
 
@@ -107,28 +109,69 @@ def read_settings(text):
         if value != "auto" and (type(value) is not int or value < least):
             raise ValueError(f'"{name}" is {json.dumps(value)}, but it must be "auto" or a whole number, '
                              f"at least {least}.")
+    for name in ("count", "except"):
+        if not isinstance(settings[name], list) and (name, settings[name]) != ("count", "all"):
+            raise ValueError(f'"{name}" is {json.dumps(settings[name])}, but it must be a list of ids in [ ]'
+                             + (', or "all".' if name == "count" else "."))
     return settings
 
 
-def load_settings(name="settings.json"):
+def choose_levels(settings, outline):
+    """Choose the levels to score.
+
+    Args:
+        settings (dict): The settings, from read_settings().
+        outline (dict): The contents of levels.json.
+
+    Returns:
+        list: The levels in "count" but not in "except", in their usual order.
+
+    Raises:
+        ValueError: If an id doesn't exist, or there are no levels left.
+    """
+    found = {chapter["id"]: set() for chapter in outline["chapters"]}   # the levels that each id stands for
+    for level in outline["levels"]:
+        found[level["chapter"]].add(level["id"])
+        for level_id in [level["id"], *level.get("formerly", [])]:
+            found[level_id] = {level["id"]}
+
+    def chosen(name):
+        ids = set()
+        for item in settings[name]:
+            if not isinstance(item, str) or item not in found:
+                raise ValueError(f'"{name}" has {json.dumps(item)}, which isn\'t the id of a chapter or level.')
+            ids |= found[item]
+        return ids
+
+    everything = {level["id"] for level in outline["levels"]}
+    count = (everything if settings["count"] == "all" else chosen("count")) - chosen("except")
+    if not count:
+        raise ValueError('"count" and "except" leave no levels to score.')
+    return [level for level in outline["levels"] if level["id"] in count]
+
+
+def load_settings(outline, name="settings.json"):
     """Read the settings file, if there is one.
 
     A mistake is returned, not raised, because an error while this file is loading
     would show up on Gradescope as a traceback.
 
     Args:
+        outline (dict): The contents of levels.json.
         name (str): File name.
 
     Returns:
-        tuple: The settings (the defaults, if there is a mistake), and the mistake or "".
+        tuple: The settings (the defaults, if there is a mistake), the levels to score, and
+        the mistake or "".
     """
     try:
         with open(os.path.join(HERE, name), encoding="utf-8-sig") as file:   # Notepad may add a BOM
-            return read_settings(file.read()), ""
+            settings = read_settings(file.read())
+        return settings, choose_levels(settings, outline), ""
     except FileNotFoundError:
-        return dict(DEFAULTS), ""
+        return dict(DEFAULTS), outline["levels"], ""
     except ValueError as error:
-        return dict(DEFAULTS), str(error)
+        return dict(DEFAULTS), outline["levels"], str(error)
 
 
 def points(settings, levels):
@@ -225,12 +268,39 @@ def achievement(data, levels, worth):
             done[0] += 1
             done[2] += 1
     score = round(worth * (solved + shown * SHOWN_CREDIT) / len(levels), 2)
-    lines = [f"This assignment counts {len(levels)} levels.",
+    lines = [f"This assignment counts {len(levels)} {'level' if len(levels) == 1 else 'levels'}.",
              f"Solved {solved} of {len(levels)} levels, and finished {shown} more with Show me "
              f"(worth {SHOWN_CREDIT:.0%} as much).", ""]
-    lines += [f"{n}. {title}: {done} of {total}" + (f" ({by_show_me} with Show me)" if by_show_me else "")
-              for n, (title, (done, total, by_show_me)) in enumerate(chapters.items(), 1)]
+    for n, chapter in enumerate(OUTLINE["chapters"], 1):   # with its usual number, even if others don't count
+        if chapter["id"] in chapters:
+            done, total, by_show_me = chapters[chapter["id"]]
+            lines.append(f"{n}. {chapter['title']}: {done} of {total}"
+                         + (f" ({by_show_me} with Show me)" if by_show_me else ""))
+            lines += which_count(chapter["id"], levels)
     return score, "\n".join(lines)
+
+
+def which_count(chapter, levels):
+    """Say which levels of a chapter count, if some of them don't.
+
+    Args:
+        chapter (str): The chapter's id.
+        levels (list): The levels to score.
+
+    Returns:
+        list: One line naming the levels that count or the ones that don't, whichever are
+        fewer; empty if the whole chapter counts.
+    """
+    ids = {level["id"] for level in levels}
+    count, others = [], []
+    for level in OUTLINE["levels"]:
+        if level["chapter"] == chapter:
+            (count if level["id"] in ids else others).append(level["title"])
+    if not others:
+        return []
+    if len(others) < len(count):
+        return ["    Doesn't count: " + "; ".join(others)]
+    return ["    Counts only: " + "; ".join(count)]
 
 
 def effort(data, levels, worth):
@@ -504,8 +574,7 @@ def out_of_order(data, levels):
 
 
 OUTLINE = load("levels.json")
-LEVELS = OUTLINE["levels"]
-SETTINGS, MISTAKE = load_settings()
+SETTINGS, LEVELS, MISTAKE = load_settings(OUTLINE)   # LEVELS has only the ones that count
 ACHIEVEMENT, EFFORT = points(SETTINGS, LEVELS)
 
 

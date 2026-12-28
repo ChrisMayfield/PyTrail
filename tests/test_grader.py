@@ -84,7 +84,7 @@ def test_show_me_by_chapter(data):
     data["levels"][first["id"]]["result"] = "shown"
     feedback = achievement(signed(data), LEVELS)[1].split("\n")
     total = sum(level["chapter"] == first["chapter"] for level in LEVELS)
-    assert f"1. {first['chapter']}: {total} of {total} (1 with Show me)" in feedback
+    assert f"1. {grader.OUTLINE['chapters'][0]['title']}: {total} of {total} (1 with Show me)" in feedback
     assert not any("Show me)" in line for line in feedback if line.startswith("2. "))
 
 
@@ -224,7 +224,7 @@ def test_settings_file_has_the_defaults():
     # So the file in the zip shows every setting, and does the same as having no file
     with open(os.path.join(ROOT, "grader", "settings.json"), encoding="utf-8") as file:
         assert json.load(file) == grader.DEFAULTS
-    assert grader.load_settings("missing.json") == (grader.DEFAULTS, "")
+    assert grader.load_settings(grader.OUTLINE, "missing.json") == (grader.DEFAULTS, grader.OUTLINE["levels"], "")
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -259,20 +259,82 @@ def test_levels_share_the_points(data):
     ('{"achievement": 80 "effort": 20}', "isn't valid JSON"),
     ("", "isn't valid JSON"),
     ("[80, 20]", "inside one pair of { }"),
+    ('{"count": "values"}', '"count" is "values", but it must be a list'),
+    ('{"count": null}', '"count" is null'),
+    ('{"except": "all"}', '"except" is "all"'),
+    ('{"count": ["values", "valeus"]}', '"count" has "valeus"'),
+    ('{"count": [1, 2]}', '"count" has 1,'),
+    ('{"except": [["io"]]}', '"except" has ["io"]'),
+    ('{"count": []}', "leave no levels"),
+    ('{"count": ["values"], "except": ["values"]}', "leave no levels"),
 ])
 def test_mistakes_in_settings(tmp_path, text, message):
     with pytest.raises(ValueError, match=re.escape(message)):
-        grader.read_settings(text)
+        grader.choose_levels(grader.read_settings(text), grader.OUTLINE)
     path = tmp_path / "settings.json"
     path.write_text(text, encoding="utf-8")
-    settings, mistake = grader.load_settings(str(path))
-    assert settings == grader.DEFAULTS and message in mistake
+    settings, levels, mistake = grader.load_settings(grader.OUTLINE, str(path))
+    assert settings == grader.DEFAULTS and levels == grader.OUTLINE["levels"] and message in mistake
 
 
 def test_settings_saved_by_notepad(tmp_path):
     path = tmp_path / "settings.json"
     path.write_text('{"effort": 20}', encoding="utf-8-sig")
-    assert grader.load_settings(str(path)) == ({"achievement": "auto", "effort": 20}, "")
+    settings, _, mistake = grader.load_settings(grader.OUTLINE, str(path))
+    assert settings == {**grader.DEFAULTS, "effort": 20} and not mistake
+
+
+def chosen(**settings):
+    return grader.choose_levels({**grader.DEFAULTS, **settings}, grader.OUTLINE)
+
+
+def in_chapters(*ids):
+    return [level for level in grader.OUTLINE["levels"] if level["chapter"] in ids]
+
+
+def test_choosing_levels():
+    everything = grader.OUTLINE["levels"]
+    assert chosen() == everything
+    assert chosen(count=["expr", "values"]) == in_chapters("values", "expr")   # in their usual order
+    assert chosen(count=["values", "assign-variable"]) == in_chapters("values")   # and only once
+    assert [level["id"] for level in chosen(count=["read-int"])] == ["read-int"]
+    assert chosen(**{"except": ["values", "read-int"]}) == [
+        level for level in everything if level["chapter"] != "values" and level["id"] != "read-int"]
+    assert chosen(count=["io"], **{"except": ["read-int"]}) == in_chapters("io")[1:]
+
+
+def test_choosing_a_renamed_level():
+    level = {**grader.OUTLINE["levels"][0], "id": "new-name", "formerly": ["old-name"]}
+    outline = {**grader.OUTLINE, "levels": [level, *grader.OUTLINE["levels"][1:]]}
+    assert grader.choose_levels({**grader.DEFAULTS, "count": ["old-name"]}, outline) == [level]
+
+
+def test_feedback_shows_what_counts(data):
+    # A skipped chapter leaves a gap in the numbers, and a chapter that counts in part says which levels do
+    titles = {level["id"]: level["title"] for level in grader.OUTLINE["levels"]}
+    levels = chosen(count=["values", "expr", "if-even-odd"], **{"except": ["float-roundoff"]})
+    score, text = achievement(data, levels)
+    lines = text.split("\n")
+    assert score == len(levels) and lines[0] == f"This assignment counts {len(levels)} levels."
+    n = len(in_chapters("values")), len(in_chapters("expr")) - 1
+    assert lines[3:] == [
+        f"1. Values and variables: {n[0]} of {n[0]}",
+        f"3. Expressions: {n[1]} of {n[1]}",
+        f"    Doesn't count: {titles['float-roundoff']}",
+        "4. Decisions and logic: 1 of 1",
+        f"    Counts only: {titles['if-even-odd']}",
+    ]
+
+
+def test_separate_assignments_share_a_file(data):
+    # A course can have one assignment for each week: the same file earns credit in each, only for its levels
+    for level in in_chapters("io"):
+        del data["levels"][level["id"]]
+    signed(data)
+    week1, week2 = chosen(count=["values"]), chosen(count=["io"])
+    assert achievement(data, week1)[0] == len(week1) and achievement(data, week2)[0] == 0
+    assert effort(data, week1)[0] == effort_points(week1) and effort(data, week2)[0] == 0
+    assert grader.concerns(data, week1, ADA) == grader.concerns(data, week2, ADA) == []
 
 
 def test_a_mistake_in_settings_stops_the_grading(monkeypatch):

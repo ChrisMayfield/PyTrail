@@ -38,11 +38,10 @@ python -m http.server -d app        # try the app at http://localhost:8000/
 
 ## How it fits together
 
-`build.py` reads `levels/*.md` and `CHANGELOG.md`, and writes three generated things: `app/levels.js`,
-`grader/levels.json`, and the `?v=` hashes in `app/index.html` and `app/ide.html`. Never edit those by hand;
-run `python build.py` and commit its output with the change that caused it. It also adds new ids to
-`levels/released.txt`. `pytest` fails if the hashes or
-version are out of date.
+`build.py` reads `levels/*.md` and `CHANGELOG.md`, and writes four generated things: `app/levels.js`,
+`grader/levels.json`, the `?v=` hashes and version in `app/index.html` and `app/ide.html`, and the list of ids in
+`docs/grading.md`. Never edit those by hand; run `python build.py` and commit its output with the change that caused
+it. It also adds new ids to `levels/released.txt`. `pytest` fails if any of these are out of date, except `levels.js`.
 
 Each push to `main` runs every check and then publishes `app/`, plus the autograder's zip, to pytrail.org
 (`.github/workflows/deploy.yml`), so put nothing in `app/` that isn't part of the website. The app has no

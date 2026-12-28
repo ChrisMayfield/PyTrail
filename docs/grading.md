@@ -40,7 +40,7 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 ## The autograder
 
 `grader/test_pytrail.py` scores a progress file. By default, it's out of 188 points with 150 levels, and you can
-[choose other points](#settings):
+[change the points, and which levels count](#settings):
 
 - **Achievement:** 1 point for each level solved (with or without a hint), and half as much for a level finished
   with Show me. With 150 levels, that is 150 points.
@@ -75,22 +75,42 @@ for the typing check. Unless you set the points, adding levels raises the total.
 
 ### Settings
 
-The autograder's zip has a small file named `settings.json`, which you can edit to change the points:
+The autograder's zip has a small file named `settings.json`. You can edit it to change the points, or to choose which
+levels count:
 
 ```json
 {
   "achievement": "auto",
-  "effort": "auto"
+  "effort": "auto",
+  "count": "all",
+  "except": []
 }
 ```
 
-- `achievement` is the points for solving every level, which the levels share equally. `"auto"` is 1 point per level.
+- `achievement` is the points for solving every level that counts, which those levels share equally. `"auto"` is 1 point
+  per level.
 - `effort` is the points for working on every level. `"auto"` is a fourth of the points for achievement, rounded up. Use
   0 if you don't want to count effort.
+- `count` is a list of the [ids](#ids) of chapters and levels, or `"all"`. A chapter's id counts all of its levels.
+- `except` is a list of the ids of chapters and levels to leave out.
 
-The points must be whole numbers, without quotes. For example, `"achievement": 80` and `"effort": 20` make the
-assignment worth 100 points, and a student who has finished half of the levels has 50. If you leave out a setting, or
-delete the file, the autograder uses `"auto"`.
+For example, these settings count Chapters 1 to 3, except for one level, and one level from Chapter 18:
+
+```json
+{
+  "achievement": 80,
+  "effort": 20,
+  "count": ["values", "io", "expr", "read-comprehension"],
+  "except": ["float-roundoff"]
+}
+```
+
+The feedback shows students which chapters and levels count, but the app doesn't. Everything else that the autograder
+reports, such as levels finished too fast, is also only about the levels that count.
+
+The points must be whole numbers, without quotes. The example makes the assignment worth 100 points, and a student who
+has finished half of the levels that count has 50. If you leave out a setting, or delete the file, the autograder uses
+the defaults above.
 
 To change the settings:
 
@@ -99,13 +119,51 @@ To change the settings:
 3. Upload the new zip to Gradescope, and test it with a progress file of your own. If there is a mistake in the settings,
    the results say what it is, and nothing is graded.
 
-When you download a newer version of the autograder, copy your `settings.json` into it.
+When you download a newer version of the autograder, copy your `settings.json` into it. Ids don't change when chapters
+and levels are added, moved, or renamed, but a level that was retired has to be taken out of the settings.
+
+### Several assignments
+
+A course can have an assignment for each week or unit. Make a copy of the zip for each one, and list only that week's
+chapters or levels in its `count`. Students keep one progress file, and submit the latest one to each assignment, where
+only the levels for that week are scored.
+
+### Ids
+
+These are the ids to use in `settings.json`:
+
+<!-- ids, written by build.py -->
+
+| Chapter | Id | Ids of its levels |
+| --- | --- | --- |
+| 1. Values and variables | `values` | `assign-variable`, `value-types`, `augmented-assignment`, `name-the-parts`, `pep8-style`, `error-kinds` |
+| 2. Input, output, and modules | `io` | `read-int`, `fstring-hello`, `print-sep-end`, `escape-sequences`, `format-price`, `format-specifiers`, `import-math` |
+| 3. Expressions | `expr` | `arithmetic-operators`, `operator-precedence`, `minutes-seconds`, `string-operators`, `name-the-error`, `type-conversion`, `help-docs`, `float-roundoff`, `mixed-types`, `whole-program` |
+| 4. Decisions and logic | `logic` | `boolean-expressions`, `logical-operators`, `if-even-odd`, `elif-letter-grade`, `chained-comparison`, `rule-to-condition`, `nested-if`, `truthy-falsy`, `condition-mistakes` |
+| 5. Functions | `func` | `function-parts`, `return-vs-print`, `def-double`, `trace-calls`, `return-boolean`, `local-global`, `docstring-fill`, `main-block` |
+| 6. Tuples | `tuples` | `tuple-basics`, `tuple-immutable`, `tuple-unpack`, `return-tuple` |
+| 7. Lists and for loops | `lists` | `list-indexes`, `for-each`, `find-largest`, `accumulate-sum`, `range-basics`, `fill-range`, `enumerate-pairs`, `loop-indexes`, `first-time`, `parallel-lists` |
+| 8. Changing lists | `changing` | `double-in-place`, `filter-odds`, `in-place-or-new`, `trace-list-changes`, `list-functions` |
+| 9. Type hints | `hints` | `hints-fill`, `hints-containers`, `hints-is-teen`, `count-negatives`, `is-none` |
+| 10. Testing with assert | `tests` | `assert-basics`, `failing-asserts`, `write-assert`, `reach-this-line`, `edge-cases`, `import-module`, `test-function` |
+| 11. Strings and characters | `chars` | `loop-string`, `char-tests`, `count-vowels`, `helper-function`, `search-digit`, `flag-variable`, `reverse-string`, `compare-neighbors`, `letter-codes` |
+| 12. Counting with dictionaries | `tally` | `dict-lookup`, `keys-values`, `tally-letters`, `missing-keys`, `use-up-counts` |
+| 13. While loops and random | `while` | `while-parts`, `trace-while`, `for-or-while`, `while-goal`, `validate-input`, `random-basics`, `roll-until-six`, `break-continue`, `while-true-break` |
+| 14. Sets and membership | `sets` | `set-basics`, `list-or-set`, `count-distinct`, `first-repeat`, `input-until-repeat`, `compare-containers` |
+| 15. Slicing and string methods | `slices` | `slice-basics`, `slice-fill`, `function-vs-method`, `string-methods`, `split-fields`, `join-strings`, `initials`, `strings-immutable`, `list-aliasing` |
+| 16. File I/O | `files` | `with-fill`, `read-file`, `parse-fields`, `write-file`, `append-file`, `try-except`, `file-not-found`, `skip-bad-data`, `count-long-words` |
+| 17. Dictionaries in depth | `dicts` | `set-or-dict`, `loop-dict`, `loop-pairs`, `dict-methods`, `tally-get`, `totals-by-group`, `most-common`, `group-lists` |
+| 18. Comprehensions | `comps` | `read-comprehension`, `comprehension-fill`, `comprehension-filter`, `comprehension-map`, `set-comprehension`, `dict-comprehension`, `loop-or-comprehension` |
+| 19. Nested data | `nested` | `list-of-lists`, `nested-loops`, `every-pair`, `row-totals`, `list-of-dicts`, `nested-paths`, `filter-records`, `json-load`, `csv-records`, `warm-cities` |
+| 20. Final review | `review` | `review-parts`, `review-values`, `review-capitalize`, `review-unique`, `review-days-to-goal`, `review-word-counts`, `review-busiest-day` |
+
+<!-- end of ids -->
 
 ### Checking progress during the course
 
 You can ask students to submit their progress file more than once (for example, before each exam). Gradescope keeps
-the earlier submissions, so you can follow a student's progress. The score is always out of the points for every level,
-so it starts low and grows. With the default points, a level that is solved and worked on is worth about 1.25 in all, so a
+the earlier submissions, so you can follow a student's progress. The score is out of the points for every level that
+counts, so it starts low and grows. With the default points, a level that is solved and worked on is worth about 1.25 in all, so a
 student who has finished the first 40 levels has about 50 points. The toolbox shows how many levels each chapter has.
 
 ### Gradescope

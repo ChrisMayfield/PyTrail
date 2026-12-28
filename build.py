@@ -27,6 +27,7 @@ LEVELS = os.path.join(HERE, "levels")
 APP = os.path.join(HERE, "app")                          # the folder published as the website
 OUTPUT = os.path.join(APP, "levels.js")
 GRADER = os.path.join(HERE, "grader", "levels.json")     # the levels the autograder scores
+GRADING = os.path.join(HERE, "docs", "grading.md")       # has a list of the ids, for teachers
 RELEASED = os.path.join(LEVELS, "released.txt")          # every level id ever built
 # The pages that link to the app's files
 PAGES = [os.path.join(APP, "index.html"), os.path.join(APP, "ide.html")]
@@ -784,7 +785,7 @@ def grader_outline(chapters):
     outline = []
     for chapter in chapters:
         for level in chapter["levels"]:
-            entry = {"id": level["id"], "title": level["title"], "chapter": chapter["title"],
+            entry = {"id": level["id"], "title": level["title"], "chapter": chapter["id"],
                      "type": level["type"]}
             if level["type"] == "write" and level["starter"]:
                 # not typed by the student, for the typing-speed check
@@ -793,6 +794,27 @@ def grader_outline(chapters):
                 entry["formerly"] = level["formerly"]
             outline.append(entry)
     return outline
+
+
+def with_ids(page, chapters):
+    """Update the list of chapter and level ids in a page of the docs.
+
+    Args:
+        page (str): The Markdown, with a comment before and after the list.
+        chapters (list): The chapters, from load_chapters().
+
+    Returns:
+        str: The Markdown, with a table of the current ids between the comments.
+    """
+    rows = ["| Chapter | Id | Ids of its levels |", "| --- | --- | --- |"]
+    for n, chapter in enumerate(chapters, 1):
+        ids = ", ".join(f"`{level['id']}`" for level in chapter["levels"])
+        rows.append(f"| {n}. {chapter['title']} | `{chapter['id']}` | {ids} |")
+    before, start, rest = page.partition("<!-- ids, written by build.py -->\n")
+    _, end, after = rest.partition("<!-- end of ids -->\n")
+    if not start or not end:
+        sys.exit("docs/grading.md: the comments around the list of ids are missing")
+    return before + start + "\n".join(["", *rows, "", ""]) + end + after
 
 
 def read_changelog(path=CHANGELOG):
@@ -819,7 +841,7 @@ def read_changelog(path=CHANGELOG):
 
 
 def main():
-    """Write levels.js and the autograder's list of levels, and record any new level ids."""
+    """Write everything that is generated from the levels, and record any new level ids."""
     chapters = load_chapters()
     link_levels(chapters)
     released = read_released()
@@ -845,8 +867,14 @@ def main():
         file.write(f"const CHANGELOG = {json.dumps(changes, ensure_ascii=False)};\n")
         file.write(f"const CHAPTERS = {data};\n")
     with open(GRADER, "w", encoding="utf-8") as file:
-        json.dump({"version": version, "levels": outline}, file, indent=1, ensure_ascii=False)
+        names = [{"id": c["id"], "title": c["title"]} for c in chapters]
+        data = {"version": version, "chapters": names, "levels": outline}
+        json.dump(data, file, indent=1, ensure_ascii=False)
         file.write("\n")
+    with open(GRADING, encoding="utf-8") as file:
+        page = file.read()
+    with open(GRADING, "w", encoding="utf-8") as file:
+        file.write(with_ids(page, chapters))
     stamp_pages()
     count = sum(len(c["levels"]) for c in chapters)
     print(f"Wrote {count} levels in {len(chapters)} chapters to app/levels.js")
