@@ -5,6 +5,8 @@ and `docs/development.md` says how to add to it.
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-28
+
 ### Added
 
 - A new type of level, where you put lines of code in order and indent them, by clicking or dragging.

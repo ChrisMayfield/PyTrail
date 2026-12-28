@@ -1,6 +1,12 @@
 # PyTrail: plan to add Parsons problems (1.12)
 
-**Status:** in progress. Part of the [roadmap to 2.0](../TODO.md#roadmap-to-20).
+**Status:** finished, and released as 1.12.0 on December 28, 2026. Part of the
+[roadmap to 2.0](../TODO.md#roadmap-to-20). These things changed along the way:
+
+- Most lessons still show a complete example, since a clear lesson matters more than hiding the structure of the answer.
+- After a review of a colleague's app for Parsons problems, a syntax error in an Arrange level gets a specific hint, and
+  faint guides show the blocks.
+- If the mixed-up lines come out in the solution's order, `build.py` mixes them again instead of stopping.
 
 ## Context
 

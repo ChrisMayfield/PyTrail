@@ -9,8 +9,8 @@ fixed. PyTrail then moved from the course's repository to its own (see the [READ
 
 Version 1.6 added the [IDE](docs/ide.md) (see [plan5.md](plans/plan5.md)), 1.7 made the interpreter work more like
 Python (see [plan6.md](plans/plan6.md)), 1.9 added a debugger to the IDE (see [plan7.md](plans/plan7.md)), 1.10
-added command-line arguments, and 1.11 removed the week numbers and let teachers choose what counts (see
-[plan8.md](plans/plan8.md)).
+added command-line arguments, 1.11 removed the week numbers and let teachers choose what counts (see
+[plan8.md](plans/plan8.md)), and 1.12 added Arrange levels, for Parsons problems (see [plan9.md](plans/plan9.md)).
 
 The next goal is version 2.0, which makes PyTrail useful to more CS1 courses than CS 149. It's planned for before the
 Spring 2027 semester starts.
@@ -24,7 +24,7 @@ starts, since what we learn from one release will change the next. Until then, i
 | --- | --- | --- |
 | 1.10 (released) | In the IDE, fix `super().__init__()`, add command-line arguments, and let Step go into `__str__` and `__repr__` | none needed |
 | 1.11 (released) | Remove the week numbers, and let teachers choose which chapters and levels count, and for how many points | [plan8.md](plans/plan8.md) |
-| 1.12 (in progress) | Add Arrange levels, for [Parsons problems](#parsons-problems), and rebalance the [types of levels](#types-of-levels) | [plan9.md](plans/plan9.md) |
+| 1.12 (released) | Add Arrange levels, for [Parsons problems](#parsons-problems), and rebalance the [types of levels](#types-of-levels) | [plan9.md](plans/plan9.md) |
 | 1.13 | Add [chapter exercises](#chapter-exercises), and then retire Chapter 20 | not written |
 | 2.0 | Add the [new topics and chapters](#new-topics), and more Parsons problems, up to 200 levels | not written |
 
@@ -70,7 +70,7 @@ often lost when they focus on syntax.
 ## Types of levels
 
 The learning objective decides the type of a level. After that, each chapter should have a variety of types. Version
-1.12 changes the type of 15 levels, and [plan9.md](plans/plan9.md#balance-of-the-levels) has the number of each type
+1.12 changed the type of 15 levels, and [plan9.md](plans/plan9.md#balance-of-the-levels) has the number of each type
 in each chapter. When adding levels to the existing chapters, start with the gaps that are left:
 
 - **No Arrange level:** Chapters 1, 2, 3, 5, 6, 8, 9, 10, 15, and 18.
