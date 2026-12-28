@@ -161,7 +161,8 @@ In the levels, code runs with a 3-second time limit and stops after 500 lines of
 ## Whole programs
 
 `session.js` runs whole programs for the IDE. `createSession()` returns `run(name)`, `test(name, onTest)`,
-`shell(code)`, `stop()`, `reset()`, `globals()`, and `isRunning()`. It has no page code, so `test_ide.py` can run it
+`debug(name, onPause)`, `step()`, `shell(code)`, `stop()`, `reset()`, `globals()`, `locals()`, `isRunning()`, and
+`isPaused()`. It has no page code, so `test_ide.py` can run it
 in Node and compare it with real Python. It differs from `Py.run()`, which the levels use:
 
 - **No time limit.** `drive()` waits whenever Skulpt pauses the program (for `input()`, `sleep()`, or every
@@ -180,6 +181,16 @@ in Node and compare it with real Python. It differs from `Py.run()`, which the l
   assert compared, `rewriteAsserts()` changes the parsed file so that `assert a == b` calls a helper that
   remembers both values. Any error fails the test, and an error while loading the file is reported the same way,
   but then no tests run. What a test prints is kept, and shown only if it fails, and `input()` is an error.
+- **Debugging:** `debug(name, onPause)` pauses before each line of the student's files, until `step()`. Skulpt does most
+  of this: with `Sk.debugging`, it compiles a call to `Sk.breakpoints()` before each statement, and suspends the program
+  if that returns true. `addDebugging()` turns it on only for the student's files, only during `debug()`. It also corrects
+  the pauses in loops, which came after getting the next item or testing the condition, and skips lines where nothing
+  happens (Ex: a docstring). `Sk.breakpoints` must always be set, since by default Skulpt pauses everywhere.
+  `test_ide.py` compares the lines, and the local variables at each one, with real Python's.
+- **A paused program:** `frame` is what Skulpt saved of the innermost call, including its variables, which are in up to
+  four objects (`places()`). Skulpt reads them back when the program continues, so changing one there changes the program.
+  `frameVariables()` makes them look like a module's variables, so that the shell can use them. `globals()` and the shell
+  use the globals of the paused file. Skulpt can't pause code that it calls itself, so Step runs those without stopping.
 - **Globals:** `globals()` groups the main module's names for the Globals pane. Skulpt doesn't record where a
   name came from, so the `from ... import` lines are found in the code, and a name counts as imported only
   while it still has the module's value. Showing a value may call a student's `__repr__`, so its output is

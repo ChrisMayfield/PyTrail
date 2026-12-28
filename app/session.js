@@ -9,6 +9,7 @@
   const BLOCKED_MS = 5000;     // how long code may run where Skulpt can't pause it (Ex: inside __str__)
   const MAX_VALUE = 200;       // characters shown of a variable's value
   const MAX_PRINTED = 10000;   // characters kept of what a test prints
+  const LOOP = "PyTrail.loop"; // the type of a pause at the top of a loop, when debugging
   const MAX_FRAMES = 10;       // lines of a traceback before the middle is left out
 
   /** Thrown to abandon a program. It never enters the Python code, so an except can't catch it. */
@@ -28,6 +29,9 @@
     let sources = {};      // the code that is running, by the name it has in a traceback
     let testing = null;    // { printed } while tests are running, which collects their output
     let entries = 0;       // how many times the shell has been used since the last run
+    let debugging = null;  // { onPause, last, resume } during debug(); see pause()
+    let frame = null;      // the innermost call of a program that is paused, as Skulpt saved it
+    let replying = false;  // whether the shell is running code while the program is paused
 
     const own = path => {
       const name = path.replace(/^\.\//, "");
@@ -47,7 +51,8 @@
     }
 
     function configure() {
-      Sk.pytrail = { files, output: "", onSave: onFileWrite, signature: signatureText };
+      Sk.pytrail = { files, output: "", onSave: onFileWrite, signature: signatureText, skipped: new Set() };
+      if (debugging) Sk.pytrail.isStudents = filename => Boolean((source(filename) || {}).file);
       Sk.configure({
         output: text => {
           if (testing) testing.printed = (testing.printed + text).slice(-MAX_PRINTED);
@@ -62,13 +67,15 @@
         __future__: Sk.python3,
         execLimit: blockedMs,
         yieldLimit: YIELD_MS,
+        breakpoints: debugging ? atLine : never,
       });
     }
 
     /**
      * Run Python code to the end, waiting whenever it pauses. Skulpt pauses by returning a Suspension: for a
      * promise (from input() or sleep()), or every YIELD_MS. Each time, the clock for blockedMs starts over,
-     * so it applies only to code that can't pause, and couldn't be stopped.
+     * so it applies only to code that can't pause, and couldn't be stopped. When debugging, Skulpt also pauses
+     * before each line.
      */
     async function drive(start, stopped) {
       const begin = () => { Sk.execStart = Sk.lastYield = new Date(); };
@@ -76,7 +83,10 @@
       let result = start();
       while (result instanceof Sk.misceval.Suspension) {
         const { data } = result;
-        if (data.promise) {
+        if (["Sk.debug", "Sk.delay", LOOP].includes(data.type)) {
+          const step = debugging && pause(result);
+          if (step) await Promise.race([step, stopped]);
+        } else if (data.promise) {
           await Promise.race([data.promise.then(value => { data.result = value; }, e => { data.error = e; }), stopped]);
         } else {
           await Promise.race([new Promise(resolve => Sk.global.setImmediate(resolve)), stopped]);
@@ -87,21 +97,10 @@
       return result;
     }
 
-    /** Call work(drive) with a way to stop it. Returns { status, error }; status is "ok", "error", or "stopped". */
-    async function guard(work) {
-      if (running) throw new Error("A program is already running.");
-      let stop;
-      const stopped = new Promise((_, reject) => { stop = () => reject(new Stopped()); });
-      stopped.catch(() => { /* stopped between pauses; the next one notices */ });
-      running = { stop };
+    /** Call work(drive). Returns { status, error }; status is "ok", "error", or "stopped". */
+    async function attempt(work) {
       try {
-        try {
-          await Py.load();
-        } catch (e) {
-          return { status: "error", error: { name: "Error", message: "Python couldn't be loaded", frames: [],
-            hint: "Check your internet connection, and then reload the page." } };
-        }
-        await work(start => drive(start, stopped));
+        await work(start => drive(start, running.stopped));
         return { status: "ok", error: null };
       } catch (e) {
         if (e instanceof Stopped) return { status: "stopped", error: null };
@@ -111,6 +110,24 @@
           return { status: "ok", error: null };
         }
         return { status: "error", error: describe(e) };
+      }
+    }
+
+    /** Load Python if necessary, and then attempt(work) with a way to stop it. */
+    async function guard(work) {
+      if (running) throw new Error("A program is already running.");
+      let stop;
+      const stopped = new Promise((_, reject) => { stop = () => reject(new Stopped()); });
+      stopped.catch(() => { /* stopped between pauses; the next one notices */ });
+      running = { stop, stopped };
+      try {
+        try {
+          await Py.load();
+        } catch (e) {
+          return { status: "error", error: { name: "Error", message: "Python couldn't be loaded", frames: [],
+            hint: "Check your internet connection, and then reload the page." } };
+        }
+        return await attempt(work);
       } finally {
         saveOpenFiles();
         running = null;
@@ -148,6 +165,81 @@
     function run(name) {
       startOver(name);
       return guard(drive => startMain(files[name], drive));
+    }
+
+    /**
+     * Run one of the files, starting over with no variables, and pause before each line of the student's code. Each
+     * time, onPause({ file, line }) is called, and the program waits for step() or stop().
+     */
+    function debug(name, onPause) {
+      startOver(name);
+      return guard(async drive => {
+        debugging = { onPause, last: "", resume: null };
+        try {
+          await startMain(files[name], drive);
+        } finally {
+          debugging = frame = null;
+          Sk.breakpoints = never;   // the shell may call functions that were compiled to pause
+        }
+      });
+    }
+
+    /**
+     * Pause a program that Skulpt suspended before a line. Returns a promise that is resolved by step(), or null to
+     * keep going. The top of a loop is shown again before each pass, but not before the first, when it was just shown.
+     */
+    function pause(suspension) {
+      if (suspension.data.type === "Sk.delay") return null;   // too late in a loop; see addDebugging()
+      const calls = [];   // from the outermost call to the innermost
+      for (let part = suspension; part; part = part.child) if (part.$filename) calls.push(part);
+      const inner = calls.at(-1), { $filename, $lineno, $colno } = inner;
+      const place = [calls.length, $filename, $lineno, $colno].join();
+      if (suspension.data.type === LOOP && place === debugging.last) return null;
+      debugging.last = place;
+      main = mainModule();
+      frame = inner;
+      Sk.breakpoints = never;
+      const step = new Promise(resolve => { debugging.resume = resolve; });
+      debugging.onPause({ file: source($filename).file, line: $lineno });
+      return step;
+    }
+
+    /** Continue a paused program until the next line. */
+    function step() {
+      if (!frame || replying) return;
+      frame = null;
+      Sk.breakpoints = atLine;
+      debugging.resume();
+    }
+
+    const inFunction = () => frame !== null && frame.$loc !== frame.$gbl;
+
+    /**
+     * The objects that hold a paused function's variables. Skulpt puts one that an inner function uses in $cell, or in
+     * $free inside of that function. The rest are in $tmps, or for a generator, in $loc.
+     */
+    const places = () => [frame.$cell, frame.$tmps, frame.$tmps.$free, frame.$loc].filter(Boolean);
+
+    /**
+     * A paused function's variables, for shell code to use as if they were a module's: its local variables, and then
+     * the globals of its file. As in Python, a new name is local. It goes in $loc, which lasts as long as the call.
+     */
+    function frameVariables() {
+      const all = places(), { $loc, $gbl } = frame;
+      const holder = key => all.find(vars => Object.hasOwn(vars, key) && vars[key] !== undefined);
+      return new Proxy($gbl, {
+        get: (_, key) => (holder(key) || $gbl)[key],
+        has: (_, key) => Boolean(holder(key)) || key in $gbl,
+        set(_, key, value) {
+          (holder(key) || all.find(vars => Object.hasOwn(vars, key)) || $loc)[key] = value;
+          return true;
+        },
+        deleteProperty(_, key) {
+          const vars = holder(key);
+          if (vars) vars[key] = undefined;
+          return true;
+        },
+      });
     }
 
     /**
@@ -250,28 +342,45 @@
       }
     }
 
-    /** Run code typed in the shell, using the program's variables. The value of an expression is printed. */
-    function shell(code) {
+    /** Run code typed in the shell, given the variables it uses. The value of an expression is printed. */
+    async function runTyped(code, vars, drive) {
+      const file = `<shell-${++entries}>`;
+      sources[file] = code;
+      const VALUE = "__shell_value__";
+      const shows = isExpression(code);
+      const compiled = Sk.compile(shows ? `${VALUE} = (${code}\n)` : code + "\n", file + ".py", "exec", true);
+      const module = Sk.global.eval(`(function () { ${compiled.code}\nreturn ${compiled.funcname}; })()`);
+      const before = vars.__file__;
+      try {
+        await drive(() => module(vars));
+        const value = vars[VALUE];
+        if (shows && value !== Sk.builtin.none.none$) {
+          const text = await drive(() => Sk.misceval.callsimOrSuspendArray(Sk.builtins.repr, [value]));
+          onOutput(text.v + "\n");
+        }
+      } finally {
+        delete vars[VALUE];
+        vars.__file__ = before;
+      }
+    }
+
+    /**
+     * Run code typed in the shell, using the program's variables. If the program is paused, those are the ones that
+     * its current line can use, and it stays paused.
+     */
+    async function shell(code) {
+      if (frame && !replying) {
+        const vars = inFunction() ? frameVariables() : frame.$gbl;
+        replying = true;
+        try {
+          return await attempt(drive => runTyped(code, vars, drive));
+        } finally {
+          replying = false;
+        }
+      }
       return guard(async drive => {
         if (!main) await startMain("", drive);
-        const file = `<shell-${++entries}>`;
-        sources[file] = code;
-        const VALUE = "__shell_value__";
-        const shows = isExpression(code);
-        const compiled = Sk.compile(shows ? `${VALUE} = (${code}\n)` : code + "\n", file + ".py", "exec", true);
-        const module = Sk.global.eval(`(function () { ${compiled.code}\nreturn ${compiled.funcname}; })()`);
-        const vars = main.$d, before = vars.__file__;
-        try {
-          await drive(() => module(vars));
-          const value = vars[VALUE];
-          if (shows && value !== Sk.builtin.none.none$) {
-            const text = await drive(() => Sk.misceval.callsimOrSuspendArray(Sk.builtins.repr, [value]));
-            onOutput(text.v + "\n");
-          }
-        } finally {
-          delete vars[VALUE];
-          vars.__file__ = before;
-        }
+        await runTyped(code, main.$d, drive);
       });
     }
 
@@ -305,11 +414,16 @@
       return { name, message, frames, hint: hint(name, message, frames) };
     }
 
+    /** The code that made the current globals, which are the paused file's or the program's, and the shell's: [[name, code]]. */
+    function currentSources() {
+      const paused = frame ? source(frame.$filename).file : mainName;
+      return Object.entries(sources).filter(([file]) => file.startsWith("<shell-") || file === (paused === mainName ? MAIN : paused));
+    }
+
     /** The names brought in by "from ... import" in the program or the shell: [name, module, its name there]. */
     function importedNames() {
       const found = [];
-      for (const [file, code] of Object.entries(sources)) {
-        if (!file.startsWith("<")) continue;   // another file, which has its own globals
+      for (const [, code] of currentSources()) {
         for (const [, module, list] of code.matchAll(/^[ \t]*from[ \t]+([\w.]+)[ \t]+import[ \t]+(\([^)]*\)|[^\n#;]+)/gm)) {
           for (const item of list.replace(/#.*/g, "").replace(/[()]/g, "").split(",")) {
             const [there, as, name] = item.trim().split(/\s+/);
@@ -336,17 +450,16 @@
     }
 
     /**
-     * The program's global names, in the order they were created, or null if nothing has run:
-     * variables: { name, value, type }, functions: { name, signature }, classes: { name }, and
-     * imported: { name, note }, where the note says where it's from if the name doesn't.
+     * The names in an object, in the order they were created: variables: { name, value, type },
+     * functions: { name, signature }, classes: { name }, and imported: { name, note }, where the note says where
+     * it's from if the name doesn't.
      */
-    function globals() {
-      if (!main) return null;
+    function describeNames(vars) {
       const result = { variables: [], functions: [], classes: [], imported: [] };
       const imports = importedNames();
-      const headers = Object.entries(sources).filter(([file]) => file.startsWith("<")).flatMap(([, code]) => functionHeaders(code)).reverse();
+      const headers = currentSources().flatMap(([, code]) => functionHeaders(code)).reverse();
       quietly(() => {
-        for (const [key, value] of Object.entries(main.$d)) {
+        for (const [key, value] of Object.entries(vars)) {
           const name = plainName(key);
           if (/^__.*__$/.test(name) || name.includes("$") || value === undefined) continue;
           // An imported name that was assigned something else since then is a variable
@@ -366,20 +479,40 @@
       return result;
     }
 
+    /** The program's global names, or those of the file where it is paused. Null if nothing has run. */
+    function globals() {
+      return main && describeNames(frame ? frame.$gbl : main.$d);
+    }
+
+    /** The local names of the function where the program is paused, or null if it isn't in one. */
+    function locals() {
+      if (!inFunction()) return null;
+      const vars = {};
+      for (const place of places().reverse()) {
+        for (const [key, value] of Object.entries(place)) if (value !== undefined && !key.startsWith("$")) vars[key] = value;
+      }
+      return describeNames(vars);
+    }
+
     /** Forget the program's variables. */
     function reset() {
       main = null;
     }
 
-    return { run, test, shell, stop, reset, globals, isRunning: () => running !== null };
+    return { run, test, debug, step, shell, stop, reset, globals, locals, isRunning: () => running !== null, isPaused: () => frame !== null };
   }
+
+  /** Whether to pause before a line, for Sk.breakpoints. Skulpt pauses before every line unless this is set. */
+  const never = () => false;
+  const atLine = (filename, line, column) => !Sk.pytrail.skipped.has([filename, line, column].join());
 
   /** A name as the student wrote it. Skulpt changes some, such as name, which JavaScript uses. */
   const plainName = key => Sk.unfixReserved(key);
 
   /** Run code that may call a student's __repr__, without its output, and without letting it run for long. */
   function quietly(work) {
-    const { output, execLimit } = Sk;
+    const { output, execLimit, breakpoints } = Sk;
+    Sk.breakpoints = never;
     Sk.output = () => {};
     Sk.execLimit = 200;
     Sk.execStart = Sk.lastYield = new Date();
@@ -388,6 +521,7 @@
     } finally {
       Sk.output = output;
       Sk.execLimit = execLimit;
+      Sk.breakpoints = breakpoints;
     }
   }
 
@@ -612,6 +746,64 @@
     };
   }
 
+  /**
+   * Make Skulpt pause before each line of the student's files, when Sk.pytrail.isStudents is set. It can already do most
+   * of this, with Sk.debugging. But for each pass of a loop, it pauses after getting the next item or testing the
+   * condition (as Sk.delay, which pause() ignores), so this adds a pause before it. It also finds the lines where
+   * nothing happens, to skip.
+   */
+  function addDebugging() {
+    // The start of a while loop: its block, line, and column. The comments have the program's code.
+    const WHILE = /case (\d+): \/\* --- while test --- \*\/(?:\s*\/\/[^\n]*\n)*\s*\$currLineNo = (\d+);\s*\$currColNo = (\d+);/g;
+    const { compile, astFromParse: parse } = Sk;
+    Sk.compile = function (code, filename, ...rest) {
+      const { isStudents } = Sk.pytrail;
+      if (!isStudents || !isStudents(filename)) return compile.call(this, code, filename, ...rest);
+      Sk.debugging = true;
+      try {
+        const compiled = compile.call(this, code, filename, ...rest);
+        compiled.code = compiled.code
+          .replaceAll("/* --- for start --- */$ret = Sk.abstr.iternext(", "/* --- for start --- */$ret = Sk.pauseBeforeNext(")
+          .replace(WHILE, (all, block, line, column) => all.replace("*/", `*/if (Sk.pausesBeforeTest()) {
+            var $susp = $saveSuspension(Sk.testPause, ${JSON.stringify(filename)}, ${line}, ${column});
+            $susp.$blk = ${block};
+            return $susp;
+          }`));
+        return compiled;
+      } finally {
+        Sk.debugging = false;
+      }
+    };
+    Sk.pauseBeforeNext = function (iterator) {
+      const next = () => Sk.abstr.iternext(iterator, true);
+      if (Sk.breakpoints === never) return next();
+      const suspension = new Sk.misceval.Suspension();
+      return Object.assign(suspension, { data: { type: LOOP }, optional: true, resume: next });
+    };
+
+    // After a pause, the code before the test runs again, so this remembers not to pause a second time
+    let tested = false;
+    Sk.testPause = { data: { type: LOOP }, optional: true, resume: () => { tested = true; } };
+    Sk.pausesBeforeTest = function () {
+      const pauses = !tested && Sk.breakpoints !== never;
+      tested = false;
+      return pauses;
+    };
+
+    const isIdle = node => ["Global", "Nonlocal"].includes(node._astname) || node.isHint || (node._astname === "Expr" && node.value._astname === "Str");
+    Sk.astFromParse = function (cst, filename, ...rest) {
+      const tree = parse.call(this, cst, filename, ...rest), { skipped } = Sk.pytrail;
+      const look = node => {
+        if (Array.isArray(node)) node.forEach(look);
+        if (!node || node._astname === undefined) return;
+        if (isIdle(node)) skipped.add([filename, node.lineno, node.col_offset].join());
+        Object.values(node).filter(Array.isArray).forEach(look);   // statements are always in a list
+      };
+      if (Sk.debugging) look(tree.body);
+      return tree;
+    };
+  }
+
   let installed = null, helpers = null;   // the variables of the _open and _tests modules
 
   /** Make the app's open() and FileNotFoundError built in, so that imported files have them too. */
@@ -621,6 +813,7 @@
       installed = Sk.sysmodules.quick$lookup(new Sk.builtin.str("_open")).$d;
       helpers = Sk.sysmodules.quick$lookup(new Sk.builtin.str("_tests")).$d;
       rewriteAsserts();
+      addDebugging();
       for (const name of ["compare", "negate", "value"]) Sk.builtins[`__pytrail_${name}__`] = helpers[name];
     }
     Sk.builtins.open = installed.open;

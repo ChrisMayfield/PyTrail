@@ -114,7 +114,7 @@
         value.forEach((node, i) => {
           if (node && node._astname === "AnnAssign") {
             const at = [node.lineno, node.col_offset];
-            value[i] = node.value ? new Assign([node.target], node.value, ...at) : new Pass(...at);
+            value[i] = node.value ? new Assign([node.target], node.value, ...at) : Object.assign(new Pass(...at), { isHint: true });
           } else remove(node);
         });
       } else if (value && value._astname !== undefined) {

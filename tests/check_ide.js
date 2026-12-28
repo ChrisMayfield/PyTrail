@@ -2,7 +2,10 @@
  * Usage: node tests/check_ide.js <folder with skulpt.min.js and skulpt-stdlib.js> < scenarios.json
  * Reads a JSON object of scenarios, by name: { files, inputs, steps }. Each step is [method, argument] for the
  * session, such as ["run", "main.py"] or ["shell", "x + 1"], with an optional third item: how many
- * milliseconds to wait before calling stop(). Prints a JSON object with each scenario's results: one
+ * milliseconds to wait before calling stop(). For a "debug" step, the third item is instead an object of what to do
+ * at some of the pauses, by number from 1: a string is a shell command, and null is stop(); it steps after each of the
+ * others, and after a command. The step's result has the pauses: { file, line, locals, globals, reply }.
+ * Prints a JSON object with each scenario's results: one
  * { status, error, output } per step (with the tests that ran, for a "test" step), the files afterward, and
  * the names of the files written.
  */
@@ -33,10 +36,24 @@ const scenarios = JSON.parse(require("fs").readFileSync(0, "utf8"));
     });
     for (const [method, argument, stopAfter] of steps) {
       output = "";
-      if (stopAfter !== undefined) setTimeout(session.stop, stopAfter);
-      const tests = [];
-      const result = await session[method](argument, t => tests.push(t));
-      results.push({ ...result, output, ...(method === "test" && { tests }) });
+      const tests = [], pauses = [];
+      if (typeof stopAfter === "number") setTimeout(session.stop, stopAfter);
+      async function onPause(place) {
+        const todo = (stopAfter || {})[pauses.length + 1];
+        const pause = { ...place, locals: session.locals(), globals: session.globals() };
+        pauses.push(pause);
+        if (todo === null) return session.stop();
+        if (todo !== undefined) {
+          const before = output;
+          output = "";
+          pause.reply = { ...await session.shell(todo), output, paused: session.isPaused() };
+          output = before;
+          pause.after = session.locals();
+        }
+        session.step();
+      }
+      const result = await session[method](argument, method === "debug" ? onPause : t => tests.push(t));
+      results.push({ ...result, output, ...(method === "test" && { tests }), ...(method === "debug" && { pauses }) });
     }
     all[name] = { results, files, written };
   }

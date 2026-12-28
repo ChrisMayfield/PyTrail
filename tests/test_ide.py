@@ -1267,6 +1267,205 @@ SECOND = ["y = 'abc\n", "y = \"\"\"abc\n", "y = f'abc\n", "if x:\n        a\n   
           "y = (1]\n", "y = 012\n", "y = 1abc\n", "y =\u00a05\n", "y = \\ 5\n", "y = \u201ca\u201d\n", "y = (1\n"]
 MISTAKES += [first + "z = 0\n" + second for first in FIRST for second in SECOND]
 
+# Programs to step through in the debugger, and in real Python. They have no "with" statement or list comprehension,
+# since Python stops at those lines more than once, and the tracing below leaves out what the debugger can't show.
+STEPS = {
+    "loops": {
+        "main.py": """def total(nums):
+    '''Add them.'''
+    result: int = 0
+    for n in nums:
+        if n == 2:
+            continue
+        result += n
+    else:
+        result += 100
+    return result
+
+
+print(total([1, 2, 3]), total([]))
+count = 0
+while count < 3:
+    count += 1
+    if count == 2:
+        break
+else:
+    print("never")
+for row in range(2):
+    for col in "ab":
+        print(row, col)
+""",
+    },
+    "recursion": {
+        "main.py": """def fact(n):
+    if n == 0:
+        return 1
+    return n * fact(n - 1)
+
+
+print(fact(3))
+""",
+    },
+    "closures": {
+        "main.py": """def outer(n, name="x"):
+    total = n
+    def inner(z):
+        step = z + total
+        return step
+    total += 1
+    return inner(1) + inner(2)
+
+
+def compute(items, scale):
+    parts = [scale]
+    return sum(x * scale for x in items + parts)
+
+
+outer(1)
+print(compute([1, 2], 3))
+""",
+    },
+    "generators": {
+        "main.py": """def count(name, n):
+    x = 0
+    while x < n:
+        yield name * x
+        x += 1
+
+
+for text in count("a", 2):
+    print(text)
+print(list(count("b", 1)))
+""",
+    },
+    "try": {
+        "main.py": """def risky(x):
+    y = None
+    try:
+        y = 10 // x
+    except ZeroDivisionError:
+        y = -1
+    else:
+        y += 1
+    finally:
+        x = 7
+    return y
+
+
+print(risky(0), risky(5))
+try:
+    int("a")
+except ValueError:
+    print("bad")
+""",
+    },
+    "classes": {
+        "main.py": """class Dog:
+    kind = "dog"
+
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self, times):
+        words = "Woof " * times
+        return words + self.name
+
+
+rex = Dog("Rex")
+print(rex.speak(2))
+""",
+    },
+    "imports": {
+        "main.py": """import helper
+from helper import twice
+
+
+def use(n):
+    return twice(n) + 1
+
+
+print(use(3), helper.SIZE)
+""",
+        "helper.py": """import random
+SIZE = 3
+
+
+def twice(n):
+    total = n + n
+    return total
+""",
+    },
+    "misc": {
+        "main.py": """x = 1
+total = 0
+
+
+def add(n):
+    global total
+    total += n
+    return total
+
+
+if x == 2:
+    pass
+elif x == 1:
+    add(3)
+while True:
+    add(1)
+    if total > 5:
+        break
+key = lambda v: add(v)
+key(1)
+print(max([1, 2], key=add))
+a, b = add(1), add(2)
+assert a
+del a
+""",
+    },
+    "crash": {
+        "main.py": """def f(n):
+    return 1 / n
+
+
+f(0)
+""",
+    },
+}
+
+# Runs main.py, and prints each line that Python is about to run: [file, line, locals], where locals is null at the top level
+TRACER = '''
+import inspect, json, linecache, os, re, sys
+
+here, steps = os.getcwd(), []
+
+def show(value):
+    return re.sub(" at 0x[0-9a-f]+", "", repr(value))
+
+def trace(frame, event, _):
+    code, name = frame.f_code, os.path.basename(frame.f_code.co_filename)
+    is_top = code.co_name == "<module>"
+    if os.path.dirname(code.co_filename) != here or not (is_top or code.co_flags & inspect.CO_OPTIMIZED):
+        return None   # the library, or the body of a class
+    is_except = linecache.getline(code.co_filename, frame.f_lineno).strip().startswith("except")
+    if event == "line" and code.co_name not in ("<lambda>", "<genexpr>") and not is_except:
+        values = None if is_top else {k: show(v) for k, v in frame.f_locals.items() if not inspect.isfunction(v)}
+        steps.append([name, frame.f_lineno, values])
+    return trace
+
+path = os.path.join(here, "main.py")
+sys.path.insert(0, here)
+with open(path) as file:
+    program = compile(file.read(), path, "exec")
+output, sys.stdout = sys.stdout, open(os.devnull, "w")
+sys.settrace(trace)
+try:
+    exec(program, {"__name__": "__main__"})
+except ZeroDivisionError:
+    pass
+sys.settrace(None)
+print(json.dumps(steps), file=output)
+'''
+
 SETUP = "x = 5\n\ndef double(n):\n    return n * 2\n\ndef get_x():\n    return x\n"
 SCENARIOS = {
     "shell": {
@@ -1564,6 +1763,94 @@ def test_last():
         "steps": [["run", "main.py"], ["shell", "help(Cat)"], ["shell", "help(zoo)"], ["shell", "help()"], ["shell", "help('nothing')"]],
     },
     "missing module": {"files": {"main.py": "import numpy\n"}, "steps": [["run", "main.py"]]},
+    "step with": {
+        "files": {"main.py": 'def save():\n    with open("a.txt", "w") as f:\n        f.write("a")\n    return [n for n in "ab"]\n\nsave()\n'},
+        "steps": [["debug", "main.py"]],
+    },
+    "paused shell": {
+        "files": {
+            "main.py": """import helper
+x = 10
+
+def add(a, b, name="n"):
+    total = a + b
+    total += 1
+    return total, name
+
+print(add(1, 2), x)
+print(helper.scale(3))
+""",
+            "helper.py": "FACTOR = 2\n\ndef scale(n):\n    return n * FACTOR\n",
+        },
+        # The lines: 1, 1 and 3 of helper.py, 2, 4, 9, 5, 6, 7, 10, and 4 of helper.py
+        "steps": [["debug", "main.py", {
+            "5": "x = 20", "7": "a, name = 100, name + x * 'n'\nnew = add(1, 1)", "8": "[total + i for i in range(b)]",
+            "9": "new, total, a, x, len('ab')", "10": "add(0, 0)", "11": "FACTOR = n"}],
+                  ["shell", "x"], ["shell", "helper.scale(1)"], ["shell", "add(1, 1)"], ["globals"], ["locals"]],
+    },
+    "paused in closures and generators": {
+        "files": {"main.py": """def outer(n):
+    total = n
+    def inner(z):
+        return z + total
+    return inner(1)
+
+def count(name, n):
+    get = lambda: n
+    yield name
+    yield get()
+
+print(outer(5))
+print(list(count("a", 2)))
+"""},
+        # The lines: 1, 7, 12, 2, 3, 5, 4, 13, 8, 9, 10
+        "steps": [["debug", "main.py", {"6": "total = 50", "7": "z = total + z", "10": "name = name * n\nn = 7"}]],
+    },
+    "paused shell errors": {
+        "files": {"main.py": "def f(n):\n    return 1 / n\n\nprint(f(1))\n"},
+        "steps": [["debug", "main.py", {"3": "f(0)", "2": "x =", "1": "exit()"}]],
+    },
+    "paused shell deletes": {
+        "files": {"main.py": "def f(n):\n    n += 1\n    return n\n\nf(1)\n"},
+        "steps": [["debug", "main.py", {"4": "del n"}]],
+    },
+    "paused shell input": {
+        "files": {"main.py": "x = 1\nprint(x)\n"}, "inputs": ["7"],
+        "steps": [["debug", "main.py", {"2": 'x = int(input("? "))'}]],
+    },
+    "stop while paused": {
+        "files": {"main.py": "x = 1\nx = 2\nx = 3\n"},
+        "steps": [["debug", "main.py", {"3": None}], ["shell", "x"], ["run", "main.py"], ["shell", "x"]],
+    },
+    "stop input while debugging": {
+        "files": {"main.py": "x = input()\n"}, "steps": [["debug", "main.py", 50], ["shell", "1 + 1"]],
+    },
+    "step over what can't pause": {
+        "files": {"main.py": """class Dog:
+    def __init__(self, name):
+        self.name = name
+    def __str__(self):
+        for ch in self.name:
+            pass
+        while not ch:
+            pass
+        return self.name
+    def __repr__(self):
+        text = "Dog"
+        return text
+
+def key(n):
+    return -n
+
+d = Dog("Rex")
+print(d, sorted([1, 2], key=key))
+"""},
+        "steps": [["debug", "main.py"]],
+    },
+    "step through a long loop": {
+        "files": {"main.py": "total = 0\nfor i in range(3000):\n    total += i\nprint(total)\n"},
+        "steps": [["debug", "main.py"]],
+    },
     "exit message": {"files": {"main.py": 'import sys\nsys.exit("bye")\n'}, "steps": [["run", "main.py"]]},
 }
 
@@ -1579,6 +1866,8 @@ def results(skulpt):
         scenarios[f"unsupported:{number}"] = {"files": {"main.py": code}, "steps": [["run", "main.py"]]}
     for number, code in enumerate(MISTAKES):
         scenarios[f"mistake:{number}"] = {"files": {"main.py": code}, "steps": [["run", "main.py"]]}
+    for name, files in STEPS.items():
+        scenarios["steps:" + name] = {"files": files, "steps": [["debug", "main.py"], ["run", "main.py"]]}
     for name, files in CRASHES.items():
         scenarios["crash:" + name] = {"files": files, "steps": [["run", "main.py"]]}
     result = subprocess.run(["node", os.path.join(HERE, "check_ide.js"), skulpt], input=json.dumps(scenarios),
@@ -1642,6 +1931,85 @@ def test_tests_match_pytest(name, results, tmp_path):
     explained = re.sub(r"^(E .*== )([\d.]+) ± \S+$", r"\1approx(\2)", real.stdout, flags=re.M)
     for reason in reasons:
         assert f"{reason}\n" in explained, reason
+
+
+def lines(result):
+    return [pause["line"] for pause in result["pauses"]]
+
+
+def variables(names):
+    return names and {v["name"]: v["value"] for v in names["variables"]}
+
+
+@pytest.mark.parametrize("name", STEPS)
+def test_steps_match_python(name, results, tmp_path):
+    for file, text in STEPS[name].items():
+        (tmp_path / file).write_text(text, encoding="utf-8")
+    real = subprocess.run([sys.executable, "-B", "-c", TRACER], capture_output=True, text=True, cwd=tmp_path)
+    assert real.returncode == 0, real.stderr
+    debugged, ran = results["steps:" + name]["results"]
+    steps = [[pause["file"], pause["line"], variables(pause["locals"])] for pause in debugged["pauses"]]
+    assert steps == json.loads(real.stdout)
+    assert {key: debugged[key] for key in ran} == ran   # debugging doesn't change what the program does
+
+
+def test_step_with_and_comprehension(results):
+    assert lines(results["step with"]["results"][0]) == [1, 6, 2, 3, 4]
+    assert results["step with"]["files"]["a.txt"] == "a"
+
+
+def test_paused_shell(results):
+    debugged, *after = results["paused shell"]["results"]
+    pauses = debugged["pauses"]
+    assert [(p["file"], p["line"]) for p in pauses] == [
+        ("main.py", 1), ("helper.py", 1), ("helper.py", 3), ("main.py", 2), ("main.py", 4), ("main.py", 9),
+        ("main.py", 5), ("main.py", 6), ("main.py", 7), ("main.py", 10), ("helper.py", 4)]
+    replies = {i: p["reply"] for i, p in enumerate(pauses, 1) if "reply" in p}
+    assert all(r["status"] == "ok" and r["paused"] for r in replies.values()), replies
+    assert [r["output"] for r in replies.values()] == ["", "", "[102, 103]\n", "((3, 'n'), 103, 100, 20, 2)\n", "(1, 'n')\n", ""]
+    assert variables(pauses[6]["locals"]) == {"a": "1", "b": "2", "name": "'n'"}
+    assert variables(pauses[6]["after"]) == {"a": "100", "b": "2", "name": repr("n" * 21), "new": "(3, 'n')"}
+    assert variables(pauses[10]["globals"]) == {"FACTOR": "2"}   # helper.py's own
+    assert debugged["output"] == f"(103, '{'n' * 21}') 20\n6\n"   # FACTOR = n made a local, as in Python
+    assert [step["output"] for step in after[:3]] == ["20\n", "2\n", "(3, 'n')\n"]
+    assert variables(after[3]) == {"x": "20"}
+    assert [f["name"] for f in after[3]["functions"]] == ["add"]
+    assert set(after[4]) == {"output"}   # no locals once it ends
+
+
+def test_paused_in_closures_and_generators(results):
+    result = results["paused in closures and generators"]["results"][0]
+    assert lines(result) == [1, 7, 12, 2, 3, 5, 4, 13, 8, 9, 10]
+    assert variables(result["pauses"][6]["locals"]) == {"z": "1", "total": "50"}
+    assert [f["name"] for f in result["pauses"][5]["locals"]["functions"]] == ["inner"]
+    assert result["output"] == "101\n['aa', 7]\n"
+
+
+def test_paused_shell_errors(results):
+    result = results["paused shell errors"]["results"][0]
+    replies = [pause["reply"] for pause in result["pauses"][:3]]
+    assert [r["error"] and r["error"]["name"] for r in replies] == [None, "SyntaxError", "ZeroDivisionError"]
+    assert [(f["file"], f["line"]) for f in replies[2]["error"]["frames"]] == [(None, 1), ("main.py", 2)]
+    assert (result["status"], result["output"]) == ("ok", "1.0\n")
+    result = results["paused shell deletes"]["results"][0]
+    assert result["error"]["name"] == "UnboundLocalError"
+    assert results["paused shell input"]["results"][0]["output"] == "7\n"
+
+
+def test_stop_debugging(results):
+    debugged, *after = results["stop while paused"]["results"]
+    assert (debugged["status"], lines(debugged)) == ("stopped", [1, 2, 3])
+    assert [step["output"] for step in after] == ["2\n", "", "3\n"]
+    debugged, after = results["stop input while debugging"]["results"]
+    assert (debugged["status"], after["output"]) == ("stopped", "2\n")
+
+
+def test_steps_that_can_not_pause(results):
+    result = results["step over what can't pause"]["results"][0]
+    assert lines(result) == [1, 14, 17, 3, 18]
+    assert result["output"] == "Rex [2, 1]\n"
+    result = results["step through a long loop"]["results"][0]
+    assert (len(result["pauses"]), result["output"]) == (6003, "4498500\n")
 
 
 def test_test_details(results):
