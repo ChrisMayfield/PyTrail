@@ -5,6 +5,11 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+### Added
+
+- In the IDE's shell, `%Run hello.py` and `%Test hello.py` run a file or its tests. To run a program again, press the up
+  arrow and then Enter.
+
 ### Changed
 
 - In the IDE, the Run button becomes Stop while a program is running. `F6` runs the tests, next to `F5` for Run.

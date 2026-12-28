@@ -20,6 +20,9 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
 - **Shell:** works before any program has run, and afterward has the program's variables and functions, even if
   it crashed or was stopped. `input()` is typed here too, in blue. **Reset** clears the shell and all the
   variables.
+- **Commands:** `%Run hello.py` and `%Test hello.py`, typed in the shell, open that file and do the same as the
+  buttons. The `.py` is optional, and with no name they use the current file. Running a file in any way adds its command
+  to the shell's history, so the up arrow and then Enter runs it again.
 - **Errors** show Python's traceback, with a link to each line, and then, for some errors, a hint in plain
   language.
 - **Globals** lists the variables, functions, classes, and imported names that exist after a program or shell

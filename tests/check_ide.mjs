@@ -349,6 +349,42 @@ try {
   check("The shell works after Reset, without the old variables.", (await output()).includes("NameError: name 'x' is not defined"), true);
   await shell("y = 1");
   check("New names appear after Reset.", await names(), ["Variables", "y: int = 1"]);
+  // Commands such as %Run
+  await js("files['hello.py'] = 'print(1)\\n\\ndef test_one():\\n    pass'; files['notes.txt'] = ''; drawFiles()");
+  const place = () => js("[space.active, shellInput.hasFocus()]");
+  check("%Run opens a file and runs it, and the focus stays in the shell.",
+    [await shell("%Run hello.py"), await place()], [[">>> %Run hello.py", "1"], ["hello.py", true]]);
+  await js("openFile('main.py')");
+  check("The commands don't need .py or capital letters, or a name for the current file.",
+    [await shell("%test hello"), await place(), await shell("%RUN")],
+    [[">>> %Test hello.py", "1", "✓ test_one", "1 passed"], ["hello.py", true], [">>> %Run hello.py", "1"]]);
+  const mistakes = [];
+  for (const command of ["%Run helo.py", "%Test notes.txt", "%Run hello.py 2", "%Walk", "%"]) mistakes.push((await shell(command)).slice(1));
+  check("The commands explain mistakes.", mistakes, [["There is no file named helo.py in this workspace."], ["notes.txt isn't a Python file."],
+    ["%Run takes only one file name (Ex: %Run hello.py)."], ["There is no %Walk command. Use %Run or %Test."], ["There is no % command. Use %Run or %Test."]]);
+  await shell("kept = 1");
+  await shell("%Run helo.py");
+  check("A mistake keeps the variables, and can be corrected.", [(await names()).includes("kept: int = 1"), await js("space.history.at(-1)")], [true, "%Run helo.py"]);
+  await js("[...space.tabs].forEach(closeTab)");
+  check("With no file open, a command asks for a name.", (await shell("%Run"))[1], "No file is open. Add the name of a file (Ex: %Run hello.py).");
+  await js("openFile('hello.py')");
+  await click("#run-button");
+  await sleep(30);
+  await idle();
+  await click("#run-button");
+  await sleep(30);
+  await idle();
+  await clear();
+  await js("shellInput.focus()");
+  await press("ArrowUp");
+  const last = await js("shellInput.getValue()");
+  await press("Enter");
+  await sleep(30);
+  await idle();
+  check("After clicking Run, Up and Enter run the program again.",
+    [last, await output(), await js("space.history.slice(-2)")], ["%Run hello.py", [">>> %Run hello.py", "1"], ["%Run", "%Run hello.py"]]);
+  await js("closeTab('hello.py'); delete files['hello.py']; delete files['notes.txt']; openFile('main.py')");
+
   check("Reset keeps the files and the shell's history.", await js("[files[space.active].startsWith('x = 5'), space.history.length > 3]"), [true, true]);
 
   // Tests

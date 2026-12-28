@@ -983,7 +983,7 @@ async function resetShell() {
 $("#reset-button").addEventListener("click", resetShell);
 
 const runButton = $("#run-button");
-const canRun = () => space.active !== null && isPython(space.active);
+const isRunnable = name => name !== null && isPython(name);
 let stops = false;      // whether the Run button says Stop
 let swapped = 0;        // when that last changed
 let busyTimer = null;
@@ -992,8 +992,8 @@ function drawButtons() {
   runButton.innerHTML = stops ? '<span aria-hidden="true">■</span> Stop' : '<span aria-hidden="true">▶</span> Run';
   runButton.title = stops ? "Stop the program" : "Run the current file (F5 or Ctrl+Enter)";
   runButton.classList.toggle("primary", !stops);
-  runButton.disabled = !stops && !canRun();
-  $("#test-button").disabled = !canRun();
+  $("#test-button").disabled = !isRunnable(space.active);
+  runButton.disabled = !stops && !isRunnable(space.active);
 }
 
 /** Make the Run button say Stop, or Run again. */
@@ -1014,20 +1014,25 @@ function showRunning(running) {
   atEnd();
 }
 
-function runFile() {
-  if (!canRun()) return;
-  const name = space.active;
+/** Show a file and save, before running it from a button, a key, or the shell. */
+function prepare(command, name) {
+  if (name !== space.active) openFile(name, false);
+  remember(`${command} ${name}`);
   save();
+}
+
+function runFile(name = space.active) {
+  if (!isRunnable(name)) return;
+  prepare("%Run", name);
   setHidden("shell", false);
   execute(`%Run ${name}`, () => session.run(name), true);
 }
 
 /** Run the tests in the current file, showing each one as it finishes, and then how many passed. */
-function testFile() {
-  if (!canRun()) return;
-  const name = space.active;
+function testFile(name = space.active) {
+  if (!isRunnable(name)) return;
   let failed = 0, broken = false;
-  save();
+  prepare("%Test", name);
   setHidden("shell", false);
   execute(`%Test ${name}`, () => session.test(name, result => {
     endLine();
@@ -1067,7 +1072,7 @@ function showTest({ name, error, printed, loading }, mark) {
   }
 }
 
-$("#test-button").addEventListener("click", testFile);
+$("#test-button").addEventListener("click", () => testFile());
 runButton.addEventListener("click", e => {
   // Meant for the other label (Ex: a double click on Run). A busy program can delay this, so use the time of the click.
   if (e.timeStamp - swapped < SWAP_MS) return;
@@ -1109,22 +1114,54 @@ function needsMore(code) {
 let recalled = null;   // where the shell is in its history, or null for a new command
 let draft = "";        // the new command, while an older one is shown
 
+/** Add a command to the history, which the up arrow goes back through. */
+function remember(command) {
+  recalled = null;
+  if (!command || space.history.at(-1) === command) return;
+  space.history = [...space.history, command].slice(-MAX_HISTORY);
+  changed();
+}
+
+// The commands that aren't Python, which do the same as the buttons
+const MAGIC = { "%Run": runFile, "%Test": testFile };
+
+/** Run a command such as %Run hello.py, or say what is wrong with it. With no file name, it uses the current file. */
+function runMagic(text) {
+  const [typed, ...names] = text.split(/\s+/);
+  const command = Object.keys(MAGIC).find(key => key.toLowerCase() === typed.toLowerCase());
+  const name = names.length ? fullName(names[0]) : space.active;
+  let problem = "";
+  if (!command) problem = `There is no ${typed} command. Use ${Object.keys(MAGIC).join(" or ")}.`;
+  else if (names.length > 1) problem = `${command} takes only one file name (Ex: ${command} hello.py).`;
+  else if (name === null) problem = `No file is open. Add the name of a file (Ex: ${command} hello.py).`;
+  else if (!Object.hasOwn(files, name)) problem = `There is no file named ${name} in this workspace.`;
+  else if (!isRunnable(name)) problem = `${name} isn't a Python file.`;
+  if (!problem) {
+    MAGIC[command](name);
+    return;
+  }
+  remember(text);   // so that it can be corrected
+  addLine(">>> " + text, "command");
+  addLine(problem, "error");
+  atEnd();
+}
+
 const shellInput = makeEditor($("#shell-input"), "", {
   oneLine: true,
   onEnter: cm => {
-    const code = cm.getValue(), { line } = cm.getCursor();
-    if (line < cm.lastLine() || needsMore(code)) {
+    const code = cm.getValue(), { line } = cm.getCursor(), isMagic = code.startsWith("%");
+    if (!isMagic && (line < cm.lastLine() || needsMore(code))) {
       cm.execCommand("newlineAndIndent");
       atEnd();
       return;
     }
     cm.setValue("");
-    recalled = null;
     const command = code.trimEnd();
-    if (command && space.history[space.history.length - 1] !== command) {
-      space.history = [...space.history, command].slice(-MAX_HISTORY);
-      changed();
+    if (isMagic) {
+      runMagic(command);
+      return;
     }
+    remember(command);
     execute(command, () => session.shell(command));
   },
 });
@@ -1277,6 +1314,7 @@ function openHelp() {
       <dt><kbd>Ctrl+S</kbd></dt><dd>Save now (it also saves as you type)</dd>
       <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Earlier and later commands, in the shell</dd>
       <dt><kbd>Shift+Enter</kbd></dt><dd>Start a new line in the shell</dd>
+      <dt><kbd>%Run hello.py</kbd></dt><dd>Run a file, in the shell (or <kbd>%Test</kbd> to run its tests)</dd>
       <dt><kbd>Ctrl+C</kbd></dt><dd>Stop the program, in the shell</dd>
       <dt>Drag a tab</dt><dd>Move it (or <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> on the tab)</dd>
       <dt>Drag a divider</dt><dd>Change the size of a pane</dd>
