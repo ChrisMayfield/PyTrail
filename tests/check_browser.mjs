@@ -531,10 +531,10 @@ try {
 
   // Pasting from a phone keyboard's clipboard: an edit that adds many characters at once counts as pasted,
   // while typing, even a long word composed a letter at a time, doesn't (after the sample, which it changes)
-  await js(`delete state.levels["count-long-words"]`);
-  await go("#/level/count-long-words");
+  await js(`delete state.levels["tally-letters"]`);
+  await go("#/level/tally-letters");
   const pasting = await js(`(async () => {
-    const box = document.querySelector(".CodeMirror textarea"), r = () => state.levels["count-long-words"];
+    const box = document.querySelector(".CodeMirror textarea"), r = () => state.levels["tally-letters"];
     box.focus();
     document.execCommand("insertText", false, "x");
     const typed = r().pasted;

@@ -80,24 +80,72 @@ Nested loops: the inner loop runs fully each time.
 
 ## Every pair once
 id: every-pair
-type: predict
+type: arrange
 
 To compare each element with every other one, use nested loops over the indexes.
 Starting the inner loop at `i + 1` visits each pair only once, and never pairs an element with itself.
+For example, this code prints `Ada Bo`, `Ada Cy`, and `Bo Cy`:
 
-### Task
-What does this program print?
-
-### Code
 ```python
-names = ["Ada", "Bo", "Cy", "Di"]
+names = ["Ada", "Bo", "Cy"]
 for i in range(len(names)):
     for j in range(i + 1, len(names)):
         print(names[i], names[j])
 ```
 
+### Task
+Arrange the lines to finish the function `has_pair`, which takes a list of integers and a target, and returns `True` if elements at two different indexes add up to the target, and `False` otherwise.
+
+### Starter
+```python
+def has_pair(nums: list[int], target: int) -> bool:
+```
+
+### Solution
+```python
+def has_pair(nums: list[int], target: int) -> bool:
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                return True
+    return False
+```
+
+### Extra
+```python
+for j in range(len(nums)):
+```
+
+### Check
+```python
+expect("has_pair([2, 7, 5], 12)", has_pair([2, 7, 5], 12), True)
+expect("has_pair([2, 7, 5], 10)", has_pair([2, 7, 5], 10), False)
+expect("has_pair([3, 1, 3], 6)", has_pair([3, 1, 3], 6), True)
+expect("has_pair([], 0)", has_pair([], 0), False)
+```
+
+### Wrong
+```python
+def has_pair(nums: list[int], target: int) -> bool:
+    for i in range(len(nums)):
+        for j in range(len(nums)):
+            if nums[i] + nums[j] == target:
+                return True
+    return False
+```
+
+### Wrong
+```python
+def has_pair(nums: list[int], target: int) -> bool:
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                return True
+        return False
+```
+
 ### Hint
-When `i` is `0`, `j` goes from `1` to the end. When `i` is `1`, `j` starts at `2`. When `i` is the last index, the inner loop doesn't run.
+Follow `has_pair([2, 7, 5], 10)` through your code. Does it ever add an element to itself? When do you know that no pair works?
 
 ### Toolbox
 ```python

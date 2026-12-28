@@ -320,8 +320,7 @@ Find the key with the largest value.
 
 ## Group into lists
 id: group-lists
-type: write
-require: for, append
+type: arrange
 
 A dictionary's values can be lists.
 To *group* data into lists, make each shared key a key of the dictionary, and append each piece of data to the list for its key.
@@ -334,7 +333,7 @@ rosters[team].append(player)
 ```
 
 ### Task
-Write a function named `group_by_letter` that takes a list of words and returns a dictionary that maps each first letter to the list of words that start with it, in their original order.
+Arrange the lines to finish the function `group_by_letter`, which takes a list of words and returns a dictionary that maps each first letter to the list of words that start with it, in their original order.
 
 ### Starter
 ```python
@@ -353,6 +352,11 @@ def group_by_letter(words: list[str]) -> dict[str, list[str]]:
     return groups
 ```
 
+### Extra
+```python
+groups[letter] = [word]
+```
+
 ### Check
 ```python
 expect('group_by_letter(["ant", "bee", "ape", "cat", "bat"])', group_by_letter(["ant", "bee", "ape", "cat", "bat"]), {"a": ["ant", "ape"], "b": ["bee", "bat"], "c": ["cat"]})
@@ -360,8 +364,20 @@ expect('group_by_letter(["one"])', group_by_letter(["one"]), {"o": ["one"]})
 expect("group_by_letter([])", group_by_letter([]), {})
 ```
 
+### Wrong
+```python
+def group_by_letter(words: list[str]) -> dict[str, list[str]]:
+    groups = {}
+    for word in words:
+        letter = word[0]
+        if letter not in groups:
+            groups[letter] = [word]
+        groups[letter].append(word)
+    return groups
+```
+
 ### Hint
-For each word, the key is `word[0]`. If that letter is not in `groups`, set `groups[letter] = []` first; then append the word.
+Follow `group_by_letter(["one"])` through your code. How many times is `"one"` added to a list?
 
 ### Toolbox
 ```python

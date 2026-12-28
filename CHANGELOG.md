@@ -7,7 +7,7 @@ and `docs/development.md` says how to add to it.
 
 ### Added
 
-- A new type of level, where you put lines of code in order and indent them, by clicking or dragging. Seven levels
+- A new type of level, where you put lines of code in order and indent them, by clicking or dragging. Eleven levels
   in Chapters 4 to 19 are now this type, such as "Letter grades" and "Row totals".
 
 ## [1.11.0] - 2026-12-28

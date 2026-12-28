@@ -1,5 +1,5 @@
 {
- "version": "2cb29d73",
+ "version": "af7cbda0",
  "chapters": [
   {
    "id": "values",
@@ -796,15 +796,13 @@
    "id": "skip-bad-data",
    "title": "Skip the bad data",
    "chapter": "files",
-   "type": "write",
-   "starter": "def total(path: str) -> int:"
+   "type": "arrange"
   },
   {
    "id": "count-long-words",
    "title": "Count the long words",
    "chapter": "files",
-   "type": "write",
-   "starter": "def count_long_words(path: str) -> int:"
+   "type": "arrange"
   },
   {
    "id": "set-or-dict",
@@ -854,8 +852,7 @@
    "id": "group-lists",
    "title": "Group into lists",
    "chapter": "dicts",
-   "type": "write",
-   "starter": "def group_by_letter(words: list[str]) -> dict[str, list[str]]:"
+   "type": "arrange"
   },
   {
    "id": "read-comprehension",
@@ -915,7 +912,7 @@
    "id": "every-pair",
    "title": "Every pair once",
    "chapter": "nested",
-   "type": "predict"
+   "type": "arrange"
   },
   {
    "id": "row-totals",

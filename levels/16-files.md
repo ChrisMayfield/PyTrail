@@ -377,8 +377,7 @@ Handle a file that doesn't exist.
 
 ## Skip the bad data
 id: skip-bad-data
-type: write
-require: try, except ValueError
+type: arrange
 
 Real data files have mistakes in them: blank lines, typos, a word where a number should be.
 Catching the `ValueError` from `int()` lets a program skip the bad lines and use the good ones.
@@ -390,7 +389,7 @@ def save_report(path: str) -> None:
 ```
 
 ### Task
-Each line of `numbers.txt` should hold a whole number, but some don't. Write a function named `total` that takes the name of a file and returns the sum of the numbers in it, skipping any line that `int()` can't convert.
+Each line of `numbers.txt` should hold a whole number, but some don't. Arrange the lines to finish the function `total`, which takes the name of a file and returns the sum of the numbers in it, skipping any line that `int()` can't convert.
 
 ### Files
 `numbers.txt`:
@@ -439,7 +438,7 @@ def total(path: str) -> int:
 ```
 
 ### Hint
-Only the conversion can fail, so put just that line in a `try` block. In the `except`, there's nothing to do.
+An error skips the rest of the `try` block. When `int()` can't convert `twelve`, how much should be skipped, and what should still run?
 
 ### Toolbox
 ```python
@@ -456,14 +455,13 @@ Skip lines that aren't numbers.
 
 ## Count the long words
 id: count-long-words
-type: write
-require: open, split
+type: arrange
 
 This level puts the whole chapter together: open a file, read it line by line, split the lines into words, and count.
 The loop over the words of a line goes inside the loop over the lines, which makes a **nested loop**.
 
 ### Task
-Write a function named `count_long_words` that takes the name of a file and returns how many words in the file have more than 3 letters. Words are separated by spaces, and may be on several lines.
+Arrange the lines to finish the function `count_long_words`, which takes the name of a file and returns how many words in the file have more than 3 letters. Words are separated by spaces, and may be on several lines.
 
 ### Files
 `fox.txt`:
@@ -493,6 +491,11 @@ def count_long_words(path: str) -> int:
     return count
 ```
 
+### Extra
+```python
+for word in line:
+```
+
 ### Check
 ```python
 expect('count_long_words("fox.txt")', count_long_words("fox.txt"), 5)
@@ -505,14 +508,14 @@ def count_long_words(path: str) -> int:
     count = 0
     with open(path) as file:
         for line in file:
-            for word in line.split():
-                if len(word) >= 3:
+            for word in line:
+                if len(word) > 3:
                     count += 1
     return count
 ```
 
 ### Hint
-Loop over the lines of the file, and inside that, loop over `line.split()`. Count the words with `len(word) > 3`.
+Which lines should run once, which should run once for each line of the file, and which should run once for each word? When you loop over a string, what do you get each time?
 
 ### Toolbox
 ```python

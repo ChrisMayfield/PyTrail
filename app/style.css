@@ -314,7 +314,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 20px; }
 .program .fixed { padding: 0 9px; white-space: pre; background: none; font-size: 1em; }
 .program .piece { position: relative; margin-left: calc(var(--indent) * var(--step)); }
 .program .piece::before {   /* a guide for each indent, under the first letter of the lines that it matches */
-  content: ""; position: absolute; top: 50%; right: 100%; width: calc(var(--indent) * var(--step)); height: var(--row);
+  content: ""; position: absolute; top: 50%; left: calc(-1 * var(--indent) * var(--step)); width: calc(var(--indent) * var(--step) - 2px); height: var(--row);
   transform: translate(9px, -50%); pointer-events: none;
   background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px var(--step));
 }
