@@ -74,8 +74,9 @@ How the app works for students, and the decisions behind it.
   progress file on another computer, merging it with what is there (for each level, whichever record is
   further along is kept). The result shows in green above the totals, which update right away, and each
   level's answer comes along too (from the file's `draft`, or for an older file its last attempt), so the
-  levels look the same on the new computer. It loads only the student's own, unedited file (the same
-  email, and a checksum that matches). Levels taken from a loaded file stay marked with their source, and
+  levels look the same on the new computer. It loads only an unedited file (the checksum must match)
+  that is the student's own: its email must be the same as this browser's, if one was entered here. If not, the
+  file's name and email are filled in. Levels taken from a loaded file stay marked with their source, and
   the app keeps a history of the email, so the autograder can point out work that came from someone else
   even if the email was changed (see [grading.md](grading.md)). **Reset progress** erases everything the
   levels have saved in the browser (but not the IDE's files), after a confirmation that suggests downloading
@@ -93,7 +94,8 @@ How the app works for students, and the decisions behind it.
   programs (see [ide.md](ide.md)). Its name links back to PyTrail.
 - **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level, as on the course
   website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing). `Enter` checks
-  in a one-line editor or a blank, and moves to the next empty box (or checks) in a list of Predict items.
+  in a one-line editor or a blank, and moves to the next box if it's empty (or checks) in a list of Predict items
+  or a trace table.
 - **Footer:** the version and a link to "What's new", except on the start page, which shows those under its
   title; its footer has the author's name instead, linked to the author's web page, so visitors know whom
   to contact.

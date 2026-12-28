@@ -6,7 +6,7 @@ const APP = "pytrail";
 const STORE = "pytrail";
 const SALT = "cs149:pytrail:v1";   // must match the autograder
 const SHOW_AFTER = 3;        // different wrong answers before "Show me" appears
-const IDLE_MS = 60000;       // the clock stops after this long without typing or clicking
+const IDLE_MS = 60000;       // the clock stops after this long without typing, clicking, or scrolling
 const WIDE_TOOL = 40;        // characters in a toolbox line that won't fit half of a printed page
 const MAX_ATTEMPTS = 20;     // attempts kept per level
 const MAX_ANSWER = 2000;     // characters kept per answer
@@ -1133,8 +1133,8 @@ function fillSpace(level, r, el) {
 }
 
 /**
- * A Predict level with a trace table: a row for each time the loop's line is reached (the first filled in,
- * as a model) and a column for each variable. The draft is the cells, row by row.
+ * A Predict level with a trace table: a row for each step of the loop, and one before a while loop (the
+ * first filled in, as a model), and a column for each variable. The draft is the cells, row by row.
  */
 function traceSpace(level, r, el) {
   const { names, rows } = level.table;

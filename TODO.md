@@ -83,8 +83,8 @@ have changed since this list was made. A level that is removed outright goes in
    as does `input-until-repeat`. `review-unique` contains the pattern of `first-repeat`, plus building a
    list.
 2. **Merge `random-basics` into `roll-until-six` (While).** The lesson on the `random` module would move
-   into `roll-until-six`. But that level uses only `randint`, so `choice`, `shuffle`, and `seed` would no
-   longer be practiced.
+   into `roll-until-six`. But that level uses only `randint`, so `choice` would no longer be
+   practiced, and `shuffle` and `seed` would no longer be explained.
 3. **Merge `mixed-types` into `type-conversion` (Expressions).** They overlap, as both evaluate
    expressions like `"Age: " + 19` and `int("3")`. But `mixed-types` was added on purpose to fill a gap
    found in the homework and quizzes (see [plans/plan2.md](plans/plan2.md)), so the merged level

@@ -30,7 +30,7 @@ How the app's code is organized, and how it runs Python.
   `blank` for the Clear button; each calls `edited()` when the student changes the answer. `doCheck()` records
   attempts and results, and `showFeedback()` shows them.
 - Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `ASK_AFTER`,
-  `IDLE_MS`, `MAX_ATTEMPTS`, `MAX_ANSWER`, `WIDE_CHARS`, and `FORMAT`, the version of the saved progress
+  `IDLE_MS`, `WIDE_TOOL`, `MAX_ATTEMPTS`, `MAX_ANSWER`, `WIDE_CHARS`, and `FORMAT`, the version of the saved progress
   (now 2; see `unaliasLoads()`). `migrate()` brings saved progress up to date when it is loaded: it fills
   in any missing fields and moves the records of renamed levels to their new ids (from each level's
   `formerly`). A change to the saved format adds a step there and raises `FORMAT`. A saved draft is
@@ -55,15 +55,15 @@ How the app's code is organized, and how it runs Python.
   character, and typing adds to the end. Nothing in the page can see that selection, so the Clear button is
   the way around it. CodeMirror's textarea input does handle "Select all", but on a phone it weakens the
   keyboard's suggestions and loses long-press selection of a word, so the app keeps the default.
-- External libraries, pinned: CodeMirror 5.65.16 from cdnjs (in both pages), and Skulpt 1.2.0 from
-  jsDelivr (loaded by `python.js` on first use).
+- External libraries, pinned: CodeMirror 5.65.16 from cdnjs (in both pages), and Skulpt 1.2.0 from jsDelivr (loaded by
+  `python.js` when the page opens). Both pages also load GoatCounter, which counts visits to pytrail.org.
 
 ## Python in the browser
 
 `python.js` wraps Skulpt 1.2.0. When it loads Skulpt, `fixes.js` and `errors.js` correct some of what Skulpt gets
-wrong, and `modules.js` adds to its library; they apply to the levels and the IDE. Every run starts with three hidden
-lines that install the app's own `open()` and `FileNotFoundError` (line numbers in error messages are adjusted to
-match the student's code), and `addModules()` in `modules.js` adds these to Skulpt's library:
+wrong, and `modules.js` adds to its library; they apply to the levels and the IDE. In the levels, every run starts with
+three hidden lines that install the app's own `open()` and `FileNotFoundError` (line numbers in error messages are
+adjusted to match the student's code), and `addModules()` in `modules.js` adds these to Skulpt's library:
 
 - `_check`: `expect`, `expect_output`, and `printed`, for checks.
 - `_open`: in-memory files. Skulpt can't write files, and in a browser its own `open()` reads from the
@@ -147,14 +147,14 @@ the ones in a `def` line.) And `allowSubscripts()` makes `dict[str, int]` mean t
   mistakes, it chooses the one that Python does: after any mistake but an unexpected indent, Python looks ahead for some
   others, such as a quote that's never closed.
 
-Skulpt also can't run some syntax that is right in Python. The error then says "PyTrail can't run ..." and what to use
-instead, both in the IDE and in the levels. `unsupported()` has the syntax that Skulpt can't parse, and
+Skulpt also can't run some syntax that is right in Python. The error then says "PyTrail can't run ...", and usually
+what to use instead, both in the IDE and in the levels. `unsupported()` has the syntax that Skulpt can't parse, and
 `findUnsupported()` has what it parses but can't compile (it also makes `...` work, by changing it to `Ellipsis`). For
 anything else that Skulpt fails to compile, the error says only that PyTrail can't run part of the file, and the
-browser's console has the JavaScript error. `removeMissingModules()` removes the 200 modules that are in Skulpt's
-library only to say that they're missing, so that importing one is a `ModuleNotFoundError`.
+browser's console has the JavaScript error. `removeMissingModules()` removes the modules (about 200) that are in
+Skulpt's library only to say that they're missing, so that importing one is a `ModuleNotFoundError`.
 
-Code runs with a 3-second time limit and stops after 500 lines of output, so infinite loops are caught.
+In the levels, code runs with a 3-second time limit and stops after 500 lines of output, so infinite loops are caught.
 
 ## Whole programs
 
@@ -173,7 +173,7 @@ in Node and compare it with real Python. It differs from `Py.run()`, which the l
   closes a file once nothing refers to it (Ex: when a function returns), and Skulpt can't tell when that is.
 - **Built-ins:** `open()` and `FileNotFoundError` are added to Skulpt's
   built-ins, so files that the program imports have them too, and there are no hidden lines in front.
-- **Errors** come with a traceback in Python's order, as data for the page to show, and a hint.
+- **Errors** come with a traceback in Python's order, as data for the page to show, and sometimes a hint.
 - **Tests:** `test(name)` runs a file's tests as pytest does, with no fixtures or plugins. To show what an
   assert compared, `rewriteAsserts()` changes the parsed file so that `assert a == b` calls a helper that
   remembers both values. Any error fails the test, and an error while loading the file is reported the same way,

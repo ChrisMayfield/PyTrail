@@ -50,7 +50,7 @@ One-line caption for the reference page.
 ````
 
 A chapter's `week` is the week of the course it reviews (an integer), and the text after the front matter
-is a one-sentence introduction shown in the toolbox.
+is a one-sentence introduction shown in the toolbox and above the chapter's first level.
 
 A level's id describes the level itself (lowercase words and hyphens, such as `filter-odds`), not where it
 is, so levels and chapters can be moved and reordered freely. Ids must be unique across all chapters.
@@ -89,11 +89,11 @@ rule about returning `True` or `False` already reject. Every level also gets a g
 `### Files` lists files for the level, each as a `` `name`: `` line followed by a code block; they are
 shown to the student above the editor, and the code can read and write them.
 
-Predict answers are compared after removing spaces outside of quotes and treating `"..."` like `'...'`.
-A type may be typed as `int` instead of `<class 'int'>`, and a set or dictionary may be typed in any order.
-Printed output must match exactly. When the only difference is strings typed in double quotes on a line
-where Python printed a list, dictionary, set, or tuple, the feedback says that Python prints them in single
-quotes, instead of just which line is wrong.
+Predict answers are compared after removing spaces outside of quotes and treating `"..."` like `'...'`. A type may be
+typed as `int` instead of `<class 'int'>`, and a set or dictionary may be typed in any order. Printed output must match
+exactly, except for spaces at the ends of lines and blank lines at the end. When the only difference is strings typed
+in double quotes on a line where Python printed a list, dictionary, set, or tuple, the feedback says that Python prints
+them in single quotes, instead of just which line is wrong.
 
 ## Difficulty
 

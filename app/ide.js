@@ -10,8 +10,8 @@ const MAX_LINES = 2000;         // lines kept in the shell
 const MAX_WIDTH = 5000;         // characters shown of one line of output
 const MAX_HISTORY = 50;         // shell commands kept
 const BIG_FILE = 50000;         // characters in a file before the editor draws only the lines on the screen
-const MAX_OPEN = 1000000;       // characters in a file opened from the computer
-// Modules a student's file could hide by having the same name
+const MAX_OPEN = 1000000;       // bytes in a file opened from the computer
+// Modules that a student's file is most likely to hide by having the same name
 const MODULES = ["collections", "copy", "csv", "datetime", "json", "math", "operator", "pytest", "random", "re", "statistics", "string", "sys", "time", "typing"];
 
 /* ---------- saved files ---------- */
@@ -1026,11 +1026,12 @@ $("#help-button").addEventListener("click", () => {
       <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Earlier and later commands, in the shell</dd>
       <dt>Drag a tab</dt><dd>Move it (or <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> on the tab)</dd>
       <dt><kbd>Shift+Enter</kbd></dt><dd>Start a new line in the shell</dd>
+      <dt><kbd>Ctrl+C</kbd></dt><dd>Stop the program, in the shell</dd>
       <dt>Drag a divider</dt><dd>Change the size of a pane (<b>Reset layout</b>, below, undoes this)</dd>
     </dl>
     <p><b>Test</b> calls each function in the current file whose name starts with <code>test_</code>, like pytest, and
-      shows which ones pass. You can import <code>approx</code>, <code>raises</code>, and
-      <code>mark.parametrize</code> from <code>pytest</code>, but it has no fixtures.</p>
+      shows which ones pass. <code>pytest</code> has only <code>approx</code>, <code>raises</code>, <code>fail</code>, and
+      <code>mark.parametrize</code>, with no fixtures.</p>
     <p><b>Your files are saved only in this browser, on this computer.</b> Clearing the browser's data erases them,
       and so does closing a private window. To keep a copy, or to move them to another computer, download them from
       the workspace menu in the Files pane.</p>

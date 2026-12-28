@@ -15,12 +15,13 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
   all of them as a zip. Text files such as `.csv` sit beside the code, and files that a program writes appear
   in the list. If a program doesn't close a file, what it wrote is saved when the program ends, crashes, or is
   stopped.
-- **Run** (`F5` or `Ctrl+Enter`) clears the shell and the old variables, and then runs the current file. There
-  is no time limit. **Stop** ends the program, and is enabled only while one is running.
+- **Run** (`F5` or `Ctrl+Enter`) clears the shell and the old variables, and then runs the current file. There is no
+  time limit. **Stop** (or `Ctrl+C` in the shell) ends the program, and is enabled only while one is running.
 - **Shell:** works before any program has run, and afterward has the program's variables and functions, even if
   it crashed or was stopped. `input()` is typed here too, in blue. **Reset** clears the shell and all the
   variables.
-- **Errors** show Python's traceback, with a link to each line, and then a hint in plain language.
+- **Errors** show Python's traceback, with a link to each line, and then, for some errors, a hint in plain
+  language.
 - **Globals** lists the variables, functions, classes, and imported names that exist after a program or shell
   command ends. They look as they would in Python: `x: int = 5`, or `add(a: int, b: int) -> int`. A variable's
   type is that of its current value, and a function has type hints only if the student wrote them. The spacing
@@ -33,7 +34,7 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
 - **Saving:** everything is saved in the browser as the student types. Reopening the page restores the
   workspace, tabs, cursors, pane sizes, and shell history, but not the variables or the shell's output. If
   something can't be saved, the toolbar says why, and closing the page or switching workspaces asks first.
-- **Help** (the **?** button) lists the shortcuts and the differences from Python. It also has **Reset
+- **Help** (the **?** button) lists the shortcuts and the main differences from Python. It also has **Reset
   layout**, which returns the panes to their original sizes.
 
 ## For teachers
@@ -43,8 +44,8 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
   student logs out.
 - **There is no exam mode.** Students can see their other workspaces, the levels, and the rest of the web, so an
   exam needs its own proctoring, such as screen recording.
-- **It needs the internet** to load, since Skulpt, CodeMirror, and the fonts come from CDNs. Once the page has
-  loaded and run something, programs run in the browser.
+- **It needs the internet** to load, since Skulpt, CodeMirror, and the fonts come from CDNs. Once everything has
+  loaded, programs run in the browser without it.
 - **IDE work isn't graded or tracked.** It's separate from the levels' progress, isn't in the progress file, and
   is kept when a student uses Reset progress.
 
@@ -54,7 +55,8 @@ Python runs with Skulpt, so some of the language is missing or different (see
 [Python in the browser](internals.md#python-in-the-browser)):
 
 - There is no `match`, `:=`, `nonlocal`, or `eval()`. Nor is there `{**a}` for dictionaries (`a | b` works), `f"{x=}"`,
-  `f"{n:_}"`, or an f-string with its own kind of quotes inside the braces. The error says so, and what to use instead.
+  `f"{n:_}"`, or an f-string with its own kind of quotes inside the braces. The error says so, and usually what to use
+  instead.
 - Only some modules are available. Missing ones include `dataclasses` and `os`.
 - `typing` has only names for hints, which nothing checks. It doesn't have `NamedTuple`, `TypedDict`, or `Protocol`.
 - `statistics` has only averages (Ex: `mean`, `median`, `mode`) and measures of spread (Ex: `stdev`, `variance`).

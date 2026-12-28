@@ -196,8 +196,7 @@
 
   /**
    * Explain an error the way Python names it, followed by a hint in plain language.
-   * Skulpt's own wording is kept only where it matches CPython's; its syntax error
-   * messages ("bad input") don't, so those get a hint instead.
+   * For a syntax error, the hint takes the place of Python's message.
    */
   function explain(error, start, length) {
     let line = error.line;

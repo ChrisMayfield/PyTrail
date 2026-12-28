@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PyTrail (<https://pytrail.org>) is a static web app that teaches the building blocks of Python in 150 short
 levels, for students in a first programming course. It also has an IDE, at `/ide`, for writing whole programs.
-`README.md` lists every file and what it's for. Read the page in `docs/` that covers your task before changing
+`README.md` lists the main files and what each is for. Read the page in `docs/` that covers your task before changing
 anything:
 
 - `docs/objectives.md` for the learning objectives that the levels are based on
@@ -40,7 +40,8 @@ python -m http.server -d app        # try the app at http://localhost:8000/
 
 `build.py` reads `levels/*.md` and `CHANGELOG.md`, and writes three generated things: `app/levels.js`,
 `grader/levels.json`, and the `?v=` hashes in `app/index.html` and `app/ide.html`. Never edit those by hand;
-run `python build.py` and commit its output with the change that caused it. `pytest` fails if the hashes or
+run `python build.py` and commit its output with the change that caused it. It also adds new ids to
+`levels/released.txt`. `pytest` fails if the hashes or
 version are out of date.
 
 Each push to `main` runs every check and then publishes `app/`, plus the autograder's zip, to pytrail.org

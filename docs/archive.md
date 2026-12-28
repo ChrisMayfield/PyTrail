@@ -13,8 +13,8 @@ The levels to look at first the next time one has to go are in [TODO.md](../TODO
 ### `remove-vowels` (Strings and characters)
 
 Retired to make room for `letter-codes` (`ord` and `chr`) in the same chapter. Its lesson said it "puts
-together two earlier ideas", and it was `count-vowels` with `count += 1` changed to `result += ch`, the
-first of the [topics to cut](../TODO.md#topics-to-cut).
+together two earlier ideas", and it was `count-vowels` with `count += 1` changed to `result += ch`, first
+on the list of topics to cut.
 
 ````markdown
 ## Remove the vowels
@@ -76,8 +76,8 @@ Filter the characters of a string.
 ### `while-indexes` (While loops)
 
 Retired because a while loop that steps through a list by index does the job of a for loop, the
-anti-pattern that `for-or-while` teaches students to avoid ("Recognize when a `while` loop is the wrong tool
-for a job a `for` loop should do," in the Week 9 objectives). It was added for the gaps found in the
+anti-pattern that `for-or-while` teaches students to avoid ("Recognize when a `for` loop is a better
+choice than a `while` loop," in the [objectives](objectives.md)). It was added for the gaps found in the
 homework and quizzes ([plan2.md](../plans/plan2.md)), after a Fall 2024 practice quiz used that pattern.
 
 ````markdown

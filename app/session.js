@@ -615,7 +615,7 @@
 
   let installed = null, helpers = null;   // the variables of the _open and _tests modules
 
-  /** Make the app's open() and the errors that Skulpt lacks built in, so that imported files have them too. */
+  /** Make the app's open() and FileNotFoundError built in, so that imported files have them too. */
   async function installBuiltins(drive) {
     if (!installed) {
       await drive(() => Sk.importMainWithBody("<setup>", false, "import _open\nimport _tests", true));

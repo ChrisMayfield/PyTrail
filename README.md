@@ -25,7 +25,8 @@ autograder in `grader/` scores achievement and effort, and points out anything u
 [docs/grading.md](docs/grading.md) for how it works, how to set it up, and a suggested pace.
 
 To adapt PyTrail to your course, fork this repository, edit the Markdown files in `levels/`, and publish
-the `app/` folder on any web server. [docs/levels.md](docs/levels.md) explains the format.
+the `app/` folder on any web server. Remove the GoatCounter line from `index.html` and `ide.html`, or change it to
+your own account. [docs/levels.md](docs/levels.md) explains the format.
 
 ## Quick start
 
@@ -77,7 +78,7 @@ publishing. See `.github/workflows/deploy.yml`.
 | --- | --- |
 | `levels/*.md` | The levels, one file per chapter, in order of file name. **Edit these.** |
 | `levels/released.txt` | Every level id ever built, so none can disappear unnoticed. |
-| `build.py` | Builds `app/levels.js` and `grader/levels.json` from `levels/`, computing the Predict answers with real Python. |
+| `build.py` | Builds `app/levels.js` and `grader/levels.json` from `levels/`, computing the Predict answers with real Python. Also updates `released.txt` and the hashes in the pages. |
 | `app/` | The website: only the files that are published. |
 | `app/index.html`, `app/style.css`, `app/app.js` | The app. |
 | `app/common.js` | What the app's pages share: small helpers, the code editor, and the light/dark button. |
