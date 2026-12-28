@@ -294,7 +294,7 @@ function route() {
   current.level = null;
   current.space = null;
   closeList();
-  document.body.classList.remove("on-start");   // the start page's footer has the credit, not the version
+  document.body.classList.remove("show-credit");   // the footer has the version, except on two pages
   if (page === "level" && BY_ID[id]) renderLevel(BY_ID[id], from);
   else if (page === "toolbox") renderToolbox();
   else if (page === "changelog") renderChangelog();
@@ -614,7 +614,7 @@ function setStudent(name, email) {
 /* ---------- start page ---------- */
 
 function renderStart() {
-  document.body.classList.add("on-start");
+  document.body.classList.add("show-credit");   // the version is under the title
   const started = Object.keys(state.levels).length > 0;
   // Continue where the student was, if that level is unfinished, or else at the first unfinished level
   const next = started && BY_ID[state.current] && !resultOf(state.current) ? BY_ID[state.current] : firstUnfinished();
@@ -690,6 +690,7 @@ function renderStart() {
 /* ---------- what's new ---------- */
 
 function renderChangelog() {
+  document.body.classList.add("show-credit");   // the other footer links to this page
   // The changelog's rating symbols are drawn as on the levels, not as emoji, and kept with their names
   const symbols = { "🟢": 0, "🟦": 1, "◆◆": 3, "◆": 2 };
   view.innerHTML = `<div class="start changelog">
@@ -1853,7 +1854,7 @@ closeFromBackdrop(dialog);
 /* ---------- start ---------- */
 
 for (const svg of document.querySelectorAll("[data-indy]")) svg.outerHTML = INDY;
-for (const el of document.querySelectorAll("[data-version]")) el.textContent = APP_VERSION;
+$("#version").textContent = APP_VERSION;
 addEventListener("hashchange", () => { if (dialog.open) dialog.close(); route(); });
 route();
 Py.load().catch(() => { /* reported when the student first checks */ });

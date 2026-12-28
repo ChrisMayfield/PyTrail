@@ -5,6 +5,10 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+### Added
+
+- The IDE's help shows the version of PyTrail, with a link to "What's new".
+
 ## [1.10.0] - 2026-12-28
 
 ### Added

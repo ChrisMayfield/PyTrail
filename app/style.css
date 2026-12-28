@@ -375,7 +375,7 @@ mark { background: var(--gold-soft); color: var(--ink); border-radius: 2px; padd
 .changelog ul { margin: 0 0 8px; padding-left: 20px; }
 .changelog li { margin: 4px 0; }
 .changelog .nowrap { white-space: nowrap; }
-.on-start .foot-version, body:not(.on-start) .foot-credit { display: none; }
+.show-credit .foot-version, body:not(.show-credit) .foot-credit { display: none; }
 .foot { border-top: 1px solid var(--line); padding: 14px 20px; text-align: center; font-size: 0.85rem; color: var(--muted); }
 .notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; font-size: 0.9rem; }
 

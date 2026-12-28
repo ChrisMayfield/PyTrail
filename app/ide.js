@@ -1568,6 +1568,7 @@ function openHelp() {
         </div>
       </div>
     </div>
+    <p class="help-foot">PyTrail ${APP_VERSION} · <a href="./#/changelog" target="_blank" rel="noopener">What's new</a></p>
   </form>`;
   $("#layout-button").addEventListener("click", resetLayout);
   $("#backup-button").addEventListener("click", downloadBackup);

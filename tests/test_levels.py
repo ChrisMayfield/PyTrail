@@ -323,10 +323,11 @@ def test_a_vanished_level_is_caught():
 
 @pytest.mark.parametrize("path", build.PAGES, ids=os.path.basename)
 def test_page_links_are_current(path):
-    # Run build.py after changing a script or stylesheet in app/, so browsers fetch the new version
+    # Run build.py after changing a script or stylesheet in app/, so browsers fetch the new version,
+    # and after a release, so the pages have the right version
     with open(path, encoding="utf-8") as file:
         page = file.read()
-    assert build.stamped(page) == page, f"{path} links to an old file; run python build.py"
+    assert build.stamped(page) == page, f"{path} has an old link or version; run python build.py"
 
 
 def test_difficulty_rules():
@@ -367,8 +368,9 @@ def test_changelog(tmp_path):
     assert re.fullmatch(r"\d+\.\d+\.\d+", version)
     assert "Unreleased" not in page and "Keep a Changelog" not in page
     assert f"<h2>{version} · " in page
-    with open(os.path.join(APP, "levels.js"), encoding="utf-8") as file:
-        assert f'const APP_VERSION = "{version}";' in file.read(), "run python build.py"
+    for path in build.PAGES:
+        with open(path, encoding="utf-8") as file:
+            assert f' data-version="{version}">' in file.read(), "run python build.py"
     wrong = tmp_path / "CHANGELOG.md"
     wrong.write_text("# Changelog\n\n## [1.0.0] - 2026-10-31\n\n## [1.1.0] - 2026-11-01\n", encoding="utf-8")
     with pytest.raises(SystemExit, match="newest to oldest"):

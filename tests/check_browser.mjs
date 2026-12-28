@@ -317,6 +317,17 @@ try {
   console.log(vocab.length ? `Vocabulary links wrong: ${vocab.join(", ")}` : "A vocabulary term leads to its level, from the search and the glossary.");
   if (vocab.length) fails.push("vocabulary links");
 
+  // The footer has the version and What's new, or the credit where that would repeat the page or link to itself
+  const footers = [];
+  for (const hash of ["#/start", "#/toolbox", "#/changelog", "#/level/function-parts"]) {
+    await go(hash);
+    footers.push(await js(`document.querySelector(".foot").innerText.trim()`));
+  }
+  const credit = "PyTrail is made by Chris Mayfield · GitHub", release = `PyTrail ${await js("APP_VERSION")} · What's new`;
+  const footersOk = JSON.stringify(footers) === JSON.stringify([credit, release, credit, release]);
+  console.log(footersOk ? "Each page has the right footer." : `The footers are wrong: ${JSON.stringify(footers)}`);
+  if (!footersOk) fails.push("footers");
+
   // Expand all and Collapse all open and close every chapter of the toolbox
   await go("#/toolbox");
   const drawers = await js(`(() => {

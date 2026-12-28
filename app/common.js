@@ -2,6 +2,8 @@
  * after CodeMirror and before the page's own script. */
 "use strict";
 
+const APP_VERSION = document.body.dataset.version;   // build.py sets it in each page, from CHANGELOG.md
+
 const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true"><title>Indy, your trail guide</title>
   <g fill="none" stroke-linecap="round">
     <path d="M8 40 C8 35.5 40 35.5 40 39" stroke="var(--snake-dark)" stroke-width="5.5"/>

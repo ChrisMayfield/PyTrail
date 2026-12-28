@@ -9,9 +9,10 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { sleep, startChrome } from "./chrome.mjs";
+import { ROOT, sleep, startChrome } from "./chrome.mjs";
 
 const SHOTS = process.argv[2];
+const VERSION = readFileSync(join(ROOT, "CHANGELOG.md"), "utf-8").match(/^## \[(\d+\.\d+\.\d+)\]/m)[1];   // the newest release
 const chrome = await startChrome(8150, 9334);
 const { js, send } = chrome;
 let fails = 0;
@@ -128,6 +129,9 @@ try {
   }`);
   check("The dividers change the panes' sizes.", await sizes(), defaults.map(size => size + 20));
   await click("#help-button");
+  check("Help has the version, and a link to What's new that leaves the IDE open.",
+    await js("[$('.help-foot').textContent, $('.help-foot a').target, new URL($('.help-foot a').href).hash]"),
+    [`PyTrail ${VERSION} · What's new`, "_blank", "#/changelog"]);
   await js("$('#layout-button').scrollIntoView()");
   await click("#layout-button");
   await js("save()");

@@ -40,9 +40,9 @@ How the app's code is organized, and how it runs Python.
   keyboard's clipboard inserts text, with no paste event. The autograder flags levels answered mostly by
   pasting ([grading.md](grading.md#the-autograder)).
 - **Versions:** the app has three, which change for different reasons. `APP_VERSION` (Ex: `1.4.0`) is
-  the newest release in `CHANGELOG.md`, which `build.py` copies into `levels.js` along with the changelog
-  as HTML (`CHANGELOG`) for the "What's new" page; it's for people. `FORMAT` (above) is the version of the
-  saved progress, and changes only when `migrate()` needs a new step. And `build.py` gives the levels a
+  the newest release in `CHANGELOG.md`, which `build.py` writes in each page as the body's `data-version`,
+  and `common.js` reads; it's for people. (The changelog itself goes in `levels.js` as HTML, as `CHANGELOG`, for the
+  "What's new" page.) `FORMAT` (above) is the version of the saved progress, and changes only when `migrate()` needs a new step. And `build.py` gives the levels a
   version, as `LEVELS_VERSION` in `levels.js` and `version` in `grader/levels.json`. It's a hash of the
   autograder's list of levels (each one's id, title, chapter, week, type, starter code, and former ids), so it
   changes when what is scored changes, but not for a change to a lesson, hint, solution, or check.

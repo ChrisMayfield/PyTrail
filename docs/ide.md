@@ -65,6 +65,7 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
   - **Reset layout**, which returns the panes to their original sizes, and shows any that are hidden.
   - **Erase all files**, which deletes everything the IDE has saved in the browser (but not the levels' progress),
     after the student types `erase`.
+  - PyTrail's version, and a link to "What's new", which opens in a new tab so that it doesn't end a program.
 - **Indy**, in the corner, goes back to PyTrail's start page.
 
 ## For teachers

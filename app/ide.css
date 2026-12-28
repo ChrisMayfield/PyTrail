@@ -150,6 +150,7 @@ main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-
 .dialog-body .after-row { margin-top: 6px; }
 .dialog-body p { margin: 0; }
 .dialog-body .confirm p { margin-bottom: 10px; }
+.dialog-body .help-foot { border-top: 1px solid var(--line); padding-top: 14px; text-align: center; font-size: 0.85rem; color: var(--muted); }
 
 @media (max-width: 700px) {
   .ide-top, .ide-side { gap: 6px; }
