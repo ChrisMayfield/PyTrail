@@ -1,6 +1,19 @@
 # PyTrail: plan for closer Python
 
-**Status:** planned on 2026-12-23, and not started. One small part goes in 1.6, and the rest is version 1.7.
+**Status:** done, with each commit reviewed before it was made. Commit F went into 1.6.0, and the rest is on the
+`pytrail-python` branch, finished on 2026-12-27 but not yet released as 1.7. These things changed along the way:
+
+- J corrects a message when the error is created, so `print(error)` shows Python's wording too. It's in a file of its
+  own, `app/errors.js`, and explains most syntax errors as Python does, not only brackets and quotes.
+- H also fixed `super().__init__(message)` in a student's own exception, which Skulpt ignored.
+- K also covers names with accented letters, `yield from`, and other rare syntax. `"\n"` works inside an f-string's
+  braces, and importing a module that Skulpt lacks is a `ModuleNotFoundError`.
+- It took about 2,300 more lines of JavaScript and 34 KB of compressed download, which is 3 times the estimate below.
+
+In the final test, all 285 runs of the homework solutions matched Python, both in Node and in the real page in Chrome,
+and so did all 92 tests. Besides the limits below, these differences remain, and no solution needs them: the order of a
+set, the wording of a few rare errors, `"\N{...}"` in a string, `del` of a global that doesn't exist, a class inside a
+function that uses the function's variables in its body, and calling a generator function with keyword arguments.
 
 ## Context
 
