@@ -22,7 +22,7 @@ where PyTrail was developed in Fall 2026, but the lessons don't assume any one c
 
 To give credit, have students download their **progress file** and submit it to Gradescope, where the
 autograder in `grader/` scores achievement and effort, and points out anything unusual. See
-[docs/grading.md](docs/grading.md) for how it works, how to set it up, and a suggested pace.
+[docs/grading.md](docs/grading.md) for how it works, how to set it up, and how to follow students' progress.
 
 To adapt PyTrail to your course, fork this repository, edit the Markdown files in `levels/`, and publish
 the `app/` folder on any web server. Remove the GoatCounter line from `index.html` and `ide.html`, or change it to

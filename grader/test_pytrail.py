@@ -1,7 +1,7 @@
 """Grade a PyTrail progress file.
 
 Achievement is 1 point per level solved (SHOWN_CREDIT for Show me), and effort
-is worth the rest of TOTAL, as the share of levels worked on. A third check lists
+is worth a fourth of that, as the share of levels worked on. A third check lists
 anything unusual about the file, for the instructor; it is worth no points. See
 ../docs/grading.md for how the course uses this.
 
@@ -13,6 +13,7 @@ count as unfinished.
 
 import hashlib
 import json
+import math
 import os
 from datetime import datetime
 
@@ -24,7 +25,6 @@ ADDITIONAL_FILES = ["levels.json"]
 HERE = os.path.dirname(os.path.abspath(__file__))
 SALT = "cs149:pytrail:v1"  # must match app.js
 
-TOTAL = 200         # points for the assignment: 1 per level solved, and the rest for effort
 SHOWN_CREDIT = 0.5  # points for a level finished with Show me (instead of 1)
 MIN_SECONDS = 10    # active time for a level to count as worked on
 FAST_SECONDS = 5    # finishing a level faster than this is unusual...
@@ -189,15 +189,15 @@ def effort(data, levels):
 
 
 def effort_points(levels):
-    """Compute the points for effort: whatever achievement leaves of the total.
+    """Compute the points for effort: a fourth of the points for achievement.
 
     Args:
         levels (list): The levels to score.
 
     Returns:
-        int: TOTAL minus one point per level.
+        int: The points, rounded up to a whole number.
     """
-    return TOTAL - len(levels)
+    return math.ceil(len(levels) / 4)
 
 
 def concerns(data, levels, submitter):

@@ -39,12 +39,12 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 
 ## The autograder
 
-`grader/test_pytrail.py` scores a progress file out of 200 points:
+`grader/test_pytrail.py` scores a progress file. With 150 levels, it's out of 188 points:
 
 - **Achievement:** 1 point for each level solved (with or without a hint), and 0.5 for a level finished
   with Show me. With 150 levels, that is 150 points.
-- **Effort:** the rest of the 200 (50 points with 150 levels), times the share of levels with at least
-  one attempt and 10 seconds of active time.
+- **Effort:** a fourth of the points for achievement, rounded up (38 points with 150 levels), times the share of
+  levels with at least one attempt and 10 seconds of active time.
 - **File checks (0 points):** anything unusual, for the instructor to look at. Students see these too,
   along with how many levels of each chapter they've finished, and how many of those with Show me. The
   checks are:
@@ -67,30 +67,17 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
   Emails are compared ignoring case. @jmu.edu and @dukes.jmu.edu are different, since faculty have one and
   students the other.
 
-The points and thresholds are constants at the top of the file. Neither typing check is hard to get
+The thresholds are constants at the top of the file. Neither typing check is hard to get
 around (type the answer in slowly, or wait before checking), so like the checksum they are for
 participation credit, not proof. `levels.json` gives each level's `type`, and a Write level's `starter`,
-for the typing check. Adding levels keeps achievement at 1 point
-per level and takes the extra points from effort, so the total is always 200.
+for the typing check. Adding levels raises the total.
 
-### Suggested pace
+### Checking progress during the course
 
-In CS 149, students keep their progress file in their course git repository, and submit it to Gradescope
-when their instructor asks (for example, before Quiz 5 and before the final); Gradescope keeps the earlier
-submissions, so faculty can follow a student's progress. A level that is solved and worked on is
-worth 200 ÷ (number of levels) in all, so these are the scores for finishing every level taught before
-each quiz:
-
-| Before | Chapters | Levels | Total | Score |
-| --- | --- | --- | --- | --- |
-| Quiz 1 | 1–3 | 23 | 23 | 31 |
-| Quiz 2 | 4–6 | 21 | 44 | 59 |
-| Quiz 3 | 7–12 | 41 | 85 | 113 |
-| Quiz 4 | 13–16 | 33 | 118 | 157 |
-| Quiz 5 | 17–20 | 32 | 150 | 200 |
-
-Use the table as guidance for students, not as required minimums. `test_grader.py` fails if it no longer
-matches the levels.
+You can ask students to submit their progress file more than once (for example, before each exam). Gradescope keeps
+the earlier submissions, so you can follow a student's progress. The score is always out of the points for every level,
+so it starts low and grows. A level that is solved and worked on is worth about 1.25 points in all, so a student who has
+finished the first 40 levels has about 50 points. The toolbox shows how many levels each chapter has.
 
 ### Gradescope
 

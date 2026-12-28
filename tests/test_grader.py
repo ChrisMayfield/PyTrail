@@ -8,7 +8,6 @@ checksum as the app's JavaScript.
 import copy
 import importlib.util
 import os
-import re
 
 import pytest
 
@@ -43,7 +42,7 @@ def test_checksum_matches_the_app():
 def test_full_credit(data):
     assert grader.problem(data) == ""
     assert grader.achievement(data, LEVELS)[0] == len(LEVELS)
-    assert grader.effort(data, LEVELS)[0] == grader.TOTAL - len(LEVELS)
+    assert grader.effort(data, LEVELS)[0] == grader.effort_points(LEVELS)
     assert grader.concerns(data, LEVELS, ADA) == []
     assert grader.concerns(data, LEVELS, "") == []
 
@@ -198,35 +197,12 @@ def test_not_a_progress_file(bad):
     assert grader.problem(bad)
 
 
-def test_total_doesnt_depend_on_the_number_of_levels(data):
-    # As if levels had been removed: still 1 point per level, and effort takes up the rest
-    fewer = LEVELS[:50]
-    assert grader.achievement(data, fewer)[0] == 50
-    assert grader.achievement(data, fewer)[0] + grader.effort(data, fewer)[0] == grader.TOTAL
-
-
-def test_pace_table_is_current():
-    # grading.md lists the levels in each group of chapters, and the score once they're done; together the
-    # rows cover every level once
-    with open(os.path.join(ROOT, "docs", "grading.md"), encoding="utf-8") as file:
-        rows = re.findall(r"^\| [^|]+ \| ([\d–, ]+?) +\| (\d+) +\| (\d+) +\| (\d+) +\|$", file.read(), re.M)
-    levels = grader.LEVELS
-    titles = list(dict.fromkeys(level["chapter"] for level in levels))
-    chapters = [titles.index(level["chapter"]) + 1 for level in levels]
-    seen: list[int] = []
-    done = 0
-    for listed, count, total, score in rows:
-        numbers = set()
-        for part in listed.split(","):
-            first, _, last = part.strip().partition("–")
-            numbers |= set(range(int(first), int(last or first) + 1))
-        seen += numbers
-        new = sum(chapter in numbers for chapter in chapters)
-        done += new
-        assert int(count) == new, "redo the table in docs/grading.md; the level counts changed"
-        assert int(total) == done
-        assert int(score) == round(done * grader.TOTAL / len(levels))
-    assert sorted(seen) == sorted(set(chapters)) and done == len(levels)
+@pytest.mark.parametrize("count, points", [(1, 1), (50, 13), (90, 23), (100, 25)])
+def test_points_depend_on_the_number_of_levels(data, count, points):
+    # 1 point per level, and a fourth of that for effort, rounded up
+    fewer = LEVELS[:count]
+    assert grader.achievement(data, fewer)[0] == count
+    assert grader.effort(data, fewer)[0] == grader.effort_points(fewer) == points
 
 
 def test_renamed_levels_keep_their_credit(data):

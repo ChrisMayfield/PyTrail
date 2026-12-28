@@ -89,13 +89,14 @@ A course that counts only some of the levels, for 100 points in all, might use:
 - **Autograder:** the first line of the achievement feedback says how many levels count, without "from Weeks 2–12".
 - **Docs:** in `levels.md`, the rules about what a level may use name chapters instead of weeks (and so does the front
   matter example). Also `design.md`, `internals.md`, and the README if needed.
-- **Pace table:** in `grading.md`, list chapters instead of weeks. `test_grader.py` checks it by week now. Its scores
-  change in the next commit, with the points for effort.
+- **Pace table:** in `grading.md`, list chapters instead of weeks. `test_grader.py` checks it by week now. The
+  next commit removes the table.
 
 ### 2. Make effort a fourth of achievement
 
 - `grader/test_pytrail.py` computes the points for effort from the points for achievement, not from a fixed total.
-- `grading.md` explains the points, with new scores in the pace table.
+- `grading.md` explains the points. Its pace table goes by CS 149's quizzes, so replace it with advice for any course, and
+  remove its test.
 
 ### 3. Set the points in `settings.json`
 
