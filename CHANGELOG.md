@@ -24,6 +24,8 @@ and the README says how to add to it.
 ### Fixed
 
 - In the IDE, you can stop a file that has many short tests, and each result appears as soon as it's ready.
+- `in` and `+=` work with a generator, or a class with its own `__contains__()`, that takes over 0.1 seconds. Before,
+  `in` was always `True`.
 - A function that uses `yield` can have a parameter called `name`, and can use its parameters in a list comprehension.
 
 ## [1.8.0] - 2026-12-27

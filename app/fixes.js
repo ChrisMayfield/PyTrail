@@ -130,6 +130,20 @@
     };
   }
 
+  /**
+   * Finish an operator that pauses. Skulpt lets the student's code pause during "in" and "+=" (Ex: in a generator, or
+   * __contains__), but then uses the pause as if it was the result, so "in" was always true.
+   */
+  function finishOperators() {
+    const { richCompareBool } = Sk.misceval, { numberInplaceBinOp } = Sk.abstr;
+    Sk.misceval.richCompareBool = function (left, right, op, canSuspend) {
+      return richCompareBool.call(this, left, right, op, canSuspend && op !== "In" && op !== "NotIn");
+    };
+    Sk.abstr.numberInplaceBinOp = function (...args) {
+      return Sk.misceval.retryOptionalSuspensionOrThrow(numberInplaceBinOp.apply(this, args));
+    };
+  }
+
   /** Allow list[int], dict[str, int], and so on (Ex: Grid = list[list[int]]); they mean the same as list and dict. */
   function allowSubscripts() {
     for (const type of ["list", "dict", "set", "tuple"]) {
@@ -761,6 +775,7 @@
     scopeComprehensions();
     removeHints();
     allowSubscripts();
+    finishOperators();
     fixFloats();
     fixSum();
     fixInts();

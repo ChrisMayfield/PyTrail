@@ -54,7 +54,7 @@
     }
 
     function configure() {
-      Sk.pytrail = { files, output: "", onSave: onFileWrite, signature: signatureText, skipped: new Set() };
+      Sk.pytrail = { files, output: "", onSave: onFileWrite, signature: signatureText, skipped: new Set(), functions: [] };
       if (debugging) Sk.pytrail.isStudents = filename => Boolean((source(filename) || {}).file);
       Sk.configure({
         output: text => {
@@ -203,8 +203,11 @@
       for (let part = suspension; part; part = part.child) if (part.$filename) calls.push(part);
       const inner = calls.at(-1), { $filename, $lineno, $colno } = inner;
       const place = [calls.length, $filename, $lineno, $colno].join();
-      if (suspension.data.type === LOOP && place === debugging.last) return null;
-      debugging.last = place;
+      if (suspension.data.type === LOOP && (suspension.data.isFirst || place === debugging.last)) {
+        debugging.last = "";   // show the next pass, even if there was nothing to show in this one
+        return null;
+      }
+      debugging.last = suspension.data.type === LOOP ? "" : place;
       // Skulpt has one $loc object for each call, even if the function calls itself
       if (!debugging.calls.has(inner.$loc)) debugging.calls.set(inner.$loc, { id: ++debugging.count });
       const call = debugging.calls.get(inner.$loc);
@@ -237,21 +240,31 @@
 
     /**
      * A paused function's variables, for shell code to use as if they were a module's: its local variables, and then
-     * the globals of its file. As in Python, a new name is local. It goes in $loc, which lasts as long as the call.
+     * the globals of its file. As in Python, a new name is local, unless the function or the code has a global statement
+     * for it. It goes in $loc, which lasts as long as the call.
      */
-    function frameVariables() {
-      const all = places(), { $loc, $gbl } = frame;
-      const holder = key => all.find(vars => Object.hasOwn(vars, key) && vars[key] !== undefined);
+    function frameVariables(code) {
+      const all = places(), { $loc, $gbl, $filename, $lineno } = frame;
+      const typed = [...code.matchAll(/(?:^|;)[ \t]*global[ \t]+([\w, \t]+)/gm)].flatMap(([, names]) => names.split(",").map(name => name.trim()));
+      const inside = Sk.pytrail.functions.filter(({ filename, first, last }) => filename === $filename && first <= $lineno && $lineno <= last);
+      const declared = new Set([...typed, ...(inside.length ? inside.at(-1).globals : [])]);   // the last is the innermost
+      const isGlobal = key => typeof key === "string" && declared.has(plainName(key));
+      const holder = key => (isGlobal(key) ? undefined : all.find(vars => Object.hasOwn(vars, key) && vars[key] !== undefined));
       return new Proxy($gbl, {
         get: (_, key) => (holder(key) || $gbl)[key],
         has: (_, key) => Boolean(holder(key)) || key in $gbl,
         set(_, key, value) {
+          if (isGlobal(key)) {
+            $gbl[key] = value;
+            return true;
+          }
           (holder(key) || all.find(vars => Object.hasOwn(vars, key)) || $loc)[key] = value;
           return true;
         },
         deleteProperty(_, key) {
           const vars = holder(key);
           if (vars) vars[key] = undefined;
+          else if (isGlobal(key)) delete $gbl[key];
           return true;
         },
       });
@@ -391,7 +404,7 @@
      */
     async function shell(code) {
       if (frame && !replying) {
-        const vars = inFunction() ? frameVariables() : frame.$gbl;
+        const vars = inFunction() ? frameVariables(code) : frame.$gbl;
         replying = true;
         try {
           return await attempt(drive => runTyped(code, vars, drive));
@@ -460,7 +473,7 @@
     function signatureText(func) {
       const file = Sk.ffi.remapToJs(func.$module) + ".py";
       const places = Object.keys(sources).filter(name => name === file).concat(Object.keys(sources).filter(name => name.startsWith("<")).reverse());
-      const headers = places.flatMap(name => functionHeaders(sources[name]).reverse());
+      const headers = places.flatMap(name => [...functionHeaders(sources[name])].reverse());
       const header = findHeader(func, headers);
       return header ? header.signature.map(([text]) => text).join("") : null;
     }
@@ -619,13 +632,24 @@
     return text;
   }
 
+  const knownHeaders = new Map();   // by their code
+
+  /** The result of readHeaders(). It remembers them, since the debugger needs them for every step. */
+  function functionHeaders(code) {
+    if (!knownHeaders.has(code)) {
+      if (knownHeaders.size > 100) knownHeaders.clear();   // Ex: after many shell commands
+      knownHeaders.set(code, readHeaders(code));
+    }
+    return knownHeaders.get(code);
+  }
+
   /**
    * The functions defined in some code: { name, owner, params, signature }, where owner is the class that a method
    * is in, params has the parameters' names, and signature is a list of [text, whether it's a type], which join to
    * make "(n: int = 1) -> str". It has standard spacing, on one line. This reads the code because Skulpt doesn't
    * keep type hints when it runs it.
    */
-  function functionHeaders(code) {
+  function readHeaders(code) {
     // The same code with strings and comments blanked out, so that what's in them isn't mistaken for code
     const bare = code.replace(TOKEN, (text, comment, string) => (comment || string ? "_".repeat(text.length) : text));
     const found = [];
@@ -793,7 +817,7 @@
         const compiled = compile.call(this, code, filename, ...rest);
         compiled.code = compiled.code
           .replaceAll("/* --- for start --- */$ret = Sk.abstr.iternext(", "/* --- for start --- */$ret = Sk.pauseBeforeNext(")
-          .replace(WHILE, (all, block, line, column) => all.replace("*/", `*/if (Sk.pausesBeforeTest()) {
+          .replace(WHILE, (all, block, line, column) => all.replace("*/", `*/if (typeof $saveSuspension !== "undefined" && Sk.pausesBeforeTest()) {
             var $susp = $saveSuspension(Sk.testPause, ${JSON.stringify(filename)}, ${line}, ${column});
             $susp.$blk = ${block};
             return $susp;
@@ -806,12 +830,11 @@
     const started = new WeakSet();   // the iterators of loops that have had their first pass
     Sk.pauseBeforeNext = function (iterator) {
       const next = () => Sk.abstr.iternext(iterator, true);
-      if (Sk.breakpoints === never || !started.has(iterator)) {
-        started.add(iterator);   // the pause before the statement was enough
-        return next();
-      }
+      if (Sk.breakpoints === never) return next();
+      const isFirst = !started.has(iterator);   // the pause before the statement was enough
+      started.add(iterator);
       const suspension = new Sk.misceval.Suspension();
-      return Object.assign(suspension, { data: { type: LOOP }, optional: true, resume: next });
+      return Object.assign(suspension, { data: { type: LOOP, isFirst }, optional: true, resume: next });
     };
 
     // After a pause, the code before the test runs again, so this remembers not to pause a second time
@@ -833,6 +856,10 @@
     const childNodes = node => Object.values(node).flat().filter(child => child && child._astname !== undefined);
     const hasYield = node => /^Yield/.test(node._astname) || !["FunctionDef", "Lambda", "ClassDef"].includes(node._astname) && childNodes(node).some(hasYield);
 
+    // The nodes in a function, but not in functions inside of it
+    const ownNodes = node => childNodes(node).flatMap(child => [child, ...(child._astname === "FunctionDef" ? [] : ownNodes(child))]);
+    const allLines = node => [node.lineno || 0, ...childNodes(node).flatMap(allLines)];
+
     /** Add the pauses before returns. A generator has none, since its caller doesn't get what it returns. */
     function addReturns(node, skipped, filename, isGenerator = false) {
       const call = (name, values, at) => new Call(new Name(new Sk.builtin.str(name), Load, ...at), values, [], ...at);
@@ -841,6 +868,8 @@
         node.value = call("__pytrail_return__", node.value ? [node.value] : [], at);
       }
       if (node._astname === "FunctionDef") {
+        const inside = ownNodes(node), names = inside.filter(child => child._astname === "Global").flatMap(child => child.names);
+        Sk.pytrail.functions.push({ filename, first: node.lineno, last: Math.max(...allLines(node)), globals: names.map(name => plainName(name.v)) });
         isGenerator = node.body.some(hasYield);
         const last = node.body.at(-1), at = [last.lineno, -1];   // a column of its own, to skip its line
         if (!isGenerator && !["Return", "Raise"].includes(last._astname)) {

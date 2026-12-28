@@ -43,7 +43,7 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
     the current line. If the student's device asks for less motion, it stays until the next step. A shell command's
     changes are highlighted too, even when no program is running.
   - The shell can use the same variables, and change them. As in Python, assigning a new name inside a function makes a
-    local variable, even if there's a global with that name.
+    local variable, even if there's a global with that name, unless the function has a `global` statement for it.
   - The code can't be edited. **Stop** ends the program, and then it can.
 - **Test** (`F6` or `Ctrl+Shift+Enter`) runs the tests in the current file, as pytest does. For an assert that fails, it
   shows the values that were compared, such as `assert 3 == 4`. Any other error fails the test, too. An

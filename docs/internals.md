@@ -190,6 +190,8 @@ in Node and compare it with real Python. It differs from `Py.run()`, which the l
   `__pytrail_return__(x)`, and a function without one ends with `return __pytrail_end__()`. `Sk.breakpoints` must
   always be set, since by default Skulpt pauses everywhere.
   `test_ide.py` compares the lines, and the local variables at each one, with real Python's.
+  Skulpt sometimes uses a pause as if it was a value. `finishOperators()` in `fixes.js` corrects the two places we
+  found, and `operators.py` has a case for each operator and built-in that can call a student's code.
 - **A paused program:** `frame` is what Skulpt saved of the innermost call, including its variables, which are in up to
   four objects (`places()`). Skulpt reads them back when the program continues, so changing one there changes the program.
   `frameVariables()` makes them look like a module's variables, so that the shell can use them. `globals()` and the shell

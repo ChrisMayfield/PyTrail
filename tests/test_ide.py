@@ -14,6 +14,8 @@ import sys
 
 import pytest
 
+import operators
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Programs to compare with real Python: the files (main.py is the one that runs), and what is typed
@@ -1433,6 +1435,29 @@ find("ab", "c")
 print(make()(1), make()(0))
 """,
     },
+    "class loops": {
+        "main.py": """class K:
+    n = 0
+    while n < 2:
+        n += 1
+
+
+def f():
+    class Q:
+        n = 0
+        while n < 2:
+            n += 1
+
+        def m(self):
+            while self.n > 0:
+                self.n -= 1
+    q = Q()
+    q.m()
+
+
+f()
+""",
+    },
     "misc": {
         "main.py": """x = 1
 total = 0
@@ -1478,7 +1503,8 @@ import inspect, json, linecache, os, re, sys
 here, steps, returns, failing = os.getcwd(), [], [], set()
 
 def show(value):
-    return re.sub(" at 0x[0-9a-f]+", "", repr(value))
+    # Skulpt leaves out addresses, and that a name is from inside a function (Ex: "make.<locals>.inner")
+    return re.sub(" at 0x[0-9a-f]+|[^ .]+[.]<locals>[.]", "", repr(value))
 
 def trace(frame, event, value):
     code, name = frame.f_code, os.path.basename(frame.f_code.co_filename)
@@ -1487,7 +1513,7 @@ def trace(frame, event, value):
         return None   # the library, or the body of a class
     is_except = linecache.getline(code.co_filename, frame.f_lineno).strip().startswith("except")
     if event == "line" and code.co_name not in ("<lambda>", "<genexpr>") and not is_except:
-        values = None if is_top else {k: show(v) for k, v in frame.f_locals.items() if not inspect.isfunction(v)}
+        values = None if is_top else {k: show(v) for k, v in frame.f_locals.items() if not inspect.isfunction(v) and not inspect.isclass(v)}
         steps.append([name, frame.f_lineno, values])
     # After an exception that the function doesn't handle, there is a "return" event, too
     if event == "exception":
@@ -1815,6 +1841,56 @@ def test_last():
         "steps": [["run", "main.py"], ["shell", "help(Cat)"], ["shell", "help(zoo)"], ["shell", "help()"], ["shell", "help('nothing')"]],
     },
     "missing module": {"files": {"main.py": "import numpy\n"}, "steps": [["run", "main.py"]]},
+    "operators": {"files": {"main.py": operators.program()}, "steps": [["run", "main.py"], ["debug", "main.py"]]},
+    "slow contains": {   # Skulpt pauses every 0.1 seconds, even without debugging
+        "files": {"main.py": """import time
+
+class Slow:
+    def __contains__(self, x):
+        end = time.time() + 0.25
+        while time.time() < end:
+            pass
+        return False
+
+def slow():
+    end = time.time() + 0.25
+    while time.time() < end:
+        pass
+    yield 1
+
+print(5 in Slow(), 5 not in Slow())
+nums = [0]
+nums += slow()
+print(nums)
+"""},
+        "steps": [["run", "main.py"]],
+    },
+    "step in loops with nothing to do": {
+        "files": {
+            "main.py": "for i in range(3):\n    'x'\nn = 0\nwhile n < 0:\n    'x'\nfor i in 'ab':\n    x: int\nprint(i)\n",
+            "forever.py": "while True:\n    'to do'\n",
+        },
+        "steps": [["debug", "main.py"], ["debug", "forever.py", {"5": None}]],
+    },
+    "paused shell changes globals": {
+        "files": {"main.py": """count = 0
+name = "a"
+
+def f():
+    global count, name
+    count += 1
+    def g():
+        x = count
+        return x
+    count += 1
+    return g()
+
+print(f(), name)
+"""},
+        # The lines: 1, 2, 4, 13, 6, 7, 10, 11, 8, 9
+        "steps": [["debug", "main.py", {
+            "7": "count = 10\nname = 'b'", "8": "count, name", "9": "global count; count = 50", "10": "count = 7"}], ["shell", "count"]],
+    },
     "step into a docstring": {
         "files": {"main.py": "def quiet():\n    'Do nothing.'\n\nprint(quiet())\n"}, "steps": [["debug", "main.py"]],
     },
@@ -2007,8 +2083,7 @@ def test_steps_match_python(name, results, tmp_path):
     real_steps, real_returns = json.loads(real.stdout)
     assert steps == real_steps
     returns = [[r["file"], r["line"], r["locals"]["returned"]["value"], r["after"]] for r in debugged["returns"]]
-    # Python names an inner function "make.<locals>.inner"
-    assert returns == [[f, n, re.sub(r"[\w.]+\.<locals>\.", "", value), after] for f, n, value, after in real_returns]
+    assert returns == real_returns
     assert {key: debugged[key] for key in ran} == ran   # debugging doesn't change what the program does
 
 
@@ -2021,6 +2096,36 @@ def test_returns(results):
     assert (lines(quiet), [r["line"] for r in quiet["returns"]], quiet["output"]) == ([1, 4], [2], "None\n")
     crash = results["paused shell errors"]["results"][0]["returns"]
     assert [r["locals"]["returned"] for r in crash] == [{"value": "1.0", "type": "float", "isImplicit": False}]
+
+
+def test_operators(results):
+    real = subprocess.run([sys.executable, "-c", operators.program()], capture_output=True, text=True)
+    assert real.returncode == 0, real.stderr
+    expected = real.stdout.split("\n")
+    for step in results["operators"]["results"]:
+        assert step["error"] is None
+        assert step["output"].split("\n") == expected
+
+
+def test_slow_operators(results):
+    assert results["slow contains"]["results"][0]["output"] == "False True\n[0, 1]\n"
+
+
+def test_step_in_loops_with_nothing_to_do(results):
+    debugged, forever = results["step in loops with nothing to do"]["results"]
+    assert lines(debugged) == [1, 1, 1, 1, 3, 4, 6, 6, 6, 8]
+    assert (forever["status"], lines(forever)) == ("stopped", [1, 1, 1, 1, 1])
+
+
+def test_paused_shell_changes_globals(results):
+    debugged, after = results["paused shell changes globals"]["results"]
+    pauses = debugged["pauses"]
+    assert lines(debugged) == [1, 2, 4, 13, 6, 7, 10, 11, 8, 9]
+    assert variables(pauses[6]["after"]) == {}   # they aren't locals
+    assert pauses[7]["reply"]["output"] == "(11, 'b')\n"
+    assert variables(pauses[8]["after"]) == {}   # because of the global statement that was typed
+    assert variables(pauses[9]["after"]) == {"x": "50", "count": "7"}   # g() has no global statement
+    assert (debugged["output"], after["output"]) == ("50 b\n", "50\n")
 
 
 def test_step_with_and_comprehension(results):

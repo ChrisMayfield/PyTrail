@@ -1111,6 +1111,9 @@ function showBusy(busy) {
   atEnd();
 }
 
+/** The file that Run and Test use: the one that is open, or while debugging, the one that Debug started with. */
+const current = () => (debugged in files ? debugged : space.active);
+
 /** Show a file and save, before running it from a button, a key, or the shell. */
 function prepare(command, name) {
   if (name !== space.active) openFile(name, false);
@@ -1118,7 +1121,7 @@ function prepare(command, name) {
   save();
 }
 
-function runFile(name = space.active) {
+function runFile(name = current()) {
   if (!isRunnable(name)) return;
   prepare("%Run", name);
   setHidden("shell", false);
@@ -1222,7 +1225,7 @@ editor.on("keydown", (cm, e) => {
 $("#debug-button").addEventListener("click", debugOrStep);
 
 /** Run the tests in the current file, showing each one as it finishes, and then how many passed. */
-function testFile(name = space.active) {
+function testFile(name = current()) {
   if (!isRunnable(name)) return;
   let failed = 0, broken = false;
   prepare("%Test", name);

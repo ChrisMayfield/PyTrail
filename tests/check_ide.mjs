@@ -403,6 +403,20 @@ try {
     await js("showPane(null)");
     await send("Emulation.clearDeviceMetricsOverride");
 
+    // F5 while paused in another file
+    await sleep(320);
+    await press("F7");
+    await sleep(50);
+    await steps(1);
+    const from = await place();
+    await press("F5");
+    await waitFor("!stdin.hidden");
+    check("Run uses the file that is being debugged, not the one that it's paused in.",
+      [from, (await output())[0], await js("space.active")], [["helper.py", 1], ">>> %Run main.py", "main.py"]);
+    await type("ok");
+    await press("Enter");
+    await idle();
+
     // Doing other things while paused
     await sleep(320);
     await press("F7");
