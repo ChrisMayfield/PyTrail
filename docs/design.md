@@ -118,9 +118,10 @@ These were settled by the author (Chris Mayfield) during development:
   [Matching the course](levels.md#matching-the-course)).
 - **Vocabulary matters:** task wording follows exam wording ("Write a function named `x` that takes ...
   and returns ..."), and each level defines its new terms.
-- **Skulpt, not Pyodide:** Skulpt is what students meet on the computer quizzes, it loads quickly, and it
-  stops infinite loops without reloading the page. Its gaps are covered by the app (see
-  [Python in the browser](internals.md#python-in-the-browser)).
+- **Skulpt, not Pyodide:** Skulpt is a small download (0.25 MB, compared with 6.2 MB) that starts quickly even
+  on a slow computer, and it's what students meet on the computer quizzes. Its gaps are covered by the app (see
+  [Python in the browser](internals.md#python-in-the-browser)). We looked at this again in December 2026, and
+  [pyodide.md](pyodide.md) has the measurements and when to reconsider.
 - **Colors:** JMU purple marks the task and the student's answers (the task box, Check, selections, the
   current level); JMU gold marks help and rewards (Hint, Show me, the toolbox). Everything else is
   neutral. All text has at least 4.5:1 contrast in both light and dark themes (`test_contrast.py`). The

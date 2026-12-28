@@ -14,6 +14,7 @@ anything:
 - `docs/internals.md` to change the JavaScript in `app/`, including the gaps in Skulpt to avoid
 - `docs/design.md` for how the app should behave for students, and the decisions already made
 - `docs/ide.md` for how the IDE should behave, and the decisions already made
+- `docs/pyodide.md` before replacing or upgrading Skulpt: what was measured, and why it stayed
 - `docs/grading.md` for the progress file and the Gradescope autograder
 - `docs/archive.md` to retire a level or restore one; it keeps the Markdown of the retired levels
 

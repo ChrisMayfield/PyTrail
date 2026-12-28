@@ -109,6 +109,7 @@ publishing. See `.github/workflows/deploy.yml`.
 | [`docs/objectives.md`](docs/objectives.md) | see what students should be able to do after each group of chapters |
 | [`docs/levels.md`](docs/levels.md) | write or change levels, and match them to what a course teaches |
 | [`docs/internals.md`](docs/internals.md) | change the app itself, or understand how it runs Python |
+| [`docs/pyodide.md`](docs/pyodide.md) | see why PyTrail uses Skulpt instead of Pyodide, and when to reconsider |
 | [`docs/grading.md`](docs/grading.md) | understand the progress file, or set up the Gradescope autograder |
 | [`docs/archive.md`](docs/archive.md) | find a retired level, so it can be restored |
 
