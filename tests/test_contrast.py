@@ -15,7 +15,7 @@ with open(os.path.join(ROOT, "app", "style.css"), encoding="utf-8") as file:
 
 # Text color, and the backgrounds it is shown on
 TEXT = {
-    "ink": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft", "ok-soft", "bad-soft"],
+    "ink": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft", "ok-soft", "bad-soft", "current-line"],
     "muted": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft"],
     "accent": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft"],
     "accent-ink": ["accent"],
@@ -23,18 +23,18 @@ TEXT = {
     "ok": ["surface", "code-bg", "ok-soft"],
     "bad": ["surface", "code-bg", "bad-soft"],
     "danger-ink": ["bad"],
-    "tok-kw": ["code-bg", "surface-2", "surface"],
-    "tok-fn": ["code-bg", "surface-2", "surface"],
-    "tok-str": ["code-bg", "surface-2", "surface"],
-    "tok-num": ["code-bg", "surface-2", "surface"],
-    "tok-com": ["code-bg", "surface-2", "surface"],
+    "tok-kw": ["code-bg", "surface-2", "surface", "current-line"],
+    "tok-fn": ["code-bg", "surface-2", "surface", "current-line"],
+    "tok-str": ["code-bg", "surface-2", "surface", "current-line"],
+    "tok-num": ["code-bg", "surface-2", "surface", "current-line"],
+    "tok-com": ["code-bg", "surface-2", "surface", "current-line"],
     "term-ink": ["term-bg"],
     "typed": ["code-bg"],             # what the student types for input(), in the IDE's shell
 }
 # Indicators that aren't text
 OTHER = {
     "accent": ["surface-2"],          # progress bar, solved part
-    "gold-strong": ["surface-2", "surface", "gold-soft"],   # progress bar, outlines
+    "gold-strong": ["surface-2", "surface", "gold-soft", "code-bg"],   # progress bar, outlines, the current line
     "line-strong": ["surface", "code-bg", "surface-2"],     # form fields
     "ok": ["surface"],                # edge of the success message
     "blue-run": ["surface"],          # difficulty: the blue square

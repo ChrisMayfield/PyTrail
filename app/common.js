@@ -97,7 +97,7 @@ function unindent(cm) {
  *
  * With oneLine, it has no line numbers, and Enter calls onEnter(editor) instead of starting a new line. onChange
  * gets the code after each change. The editor's markError(line) highlights a line until the next change, or
- * until clearError().
+ * until clearError(). markLine(line) highlights the current line of a program that is paused, or none if it's null.
  */
 function makeEditor(host, value, { oneLine = false, onChange = () => {}, onEnter = () => {} } = {}) {
   const cm = CodeMirror(host, {
@@ -117,7 +117,12 @@ function makeEditor(host, value, { oneLine = false, onChange = () => {}, onEnter
       Enter: oneLine ? c => onEnter(c) : "newlineAndIndent",
     },
   });
-  let marked = null;
+  let marked = null, current = null;
+  cm.markLine = line => {
+    if (current) cm.removeLineClass(current, "background", "current-line");
+    current = line === null ? null : cm.getLineHandle(line - 1);
+    if (current) cm.addLineClass(current, "background", "current-line");
+  };
   cm.clearError = () => {
     if (marked !== null) { cm.removeLineClass(marked, "background", "error-line"); marked = null; }
   };

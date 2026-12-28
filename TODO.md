@@ -13,6 +13,8 @@ The interpreter works more like Python in 1.7 (see [plan6.md](plans/plan6.md)).
 
 In 1.8, the IDE can hide its panes, move every workspace to another browser, and fit better on a phone.
 
+In 1.9, the IDE has a debugger (see [plan7.md](plans/plan7.md)).
+
 Nothing else is planned. The sections below are ideas for a future revision.
 
 ## Ideas for the IDE
@@ -71,7 +73,7 @@ added that way.
 - `raise` and `finally`.
 - `lambda` and `*args`.
 - `global`; `local-global` covers scope without it.
-- The debugger and VS Code, which the app can't practice.
+- The debugger and VS Code, which the levels can't practice. (The IDE has a simple debugger.)
 - Set operations such as union and intersection; the course uses only `set()`, `add`, `in`, and `len`.
 
 ## Topics to cut

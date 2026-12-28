@@ -181,7 +181,7 @@ function openFile(name, focus = true) {
     editor.refresh();
     if (focus) editor.focus();
   }
-  showPane(null);
+  if (focus) showPane(null);
   drawFiles();
   changed();
 }
@@ -766,7 +766,7 @@ document.addEventListener("click", e => {
   const again = !menu.hidden && button === menuFor;   // a second click on the button closes its menu
   if (!menu.contains(e.target)) closeMenu();
   // On a small screen, a click outside the open pane closes it, except in what the pane itself opened
-  if (!e.target.closest(".files-pane, .globals-pane, .menu, dialog")) showPane(null);
+  if (!e.target.closest(".files-pane, .globals-pane, .menu, dialog, #debug-button")) showPane(null);
   if (!button || again) return;
   const { open, more, close, line, file } = button.dataset;
   if (open) {
@@ -783,7 +783,7 @@ document.addEventListener("click", e => {
   } else if (button.id === "menu-button") {
     openMenu(button, [
       { label: "Files", act: () => showPane("files") },
-      { label: "Globals", act: () => showPane("globals") },
+      { label: debugged ? "Globals and locals" : "Globals", act: () => showPane("globals") },
       null,
       { label: "Help", act: openHelp },
       { label: isDark() ? "Light theme" : "Dark theme", act: () => $("#theme-button").click() },
@@ -842,9 +842,10 @@ function endLine() {
   draw();
 }
 
-function showError(error) {
+/** Show an error, and with mark, highlight its line in the editor. */
+function showError(error, mark = true) {
   if (error.frames.length) addLine("Traceback (most recent call last):", "error");
-  showFrames(error.frames);
+  showFrames(error.frames, mark);
   showMessage(error);
 }
 
@@ -870,16 +871,20 @@ function showFrames(frames, mark = true) {
   if (mark && last && last.file === space.active) editor.markError(last.line);
 }
 
+/** Show a command as if it was typed at the prompt. */
+function addCommand(command) {
+  command.split("\n").forEach((line, i) => addLine((i ? "... " : ">>> ") + line, "command"));
+}
+
 function clearShell() {
   draw();
   out.textContent = "";
 }
 
-/* ---------- the globals pane ---------- */
+/* ---------- the globals and locals panes ---------- */
 
-/** List the names that the program and the shell have created, by kind, as they would look in Python. */
-function drawGlobals() {
-  const found = session.globals();
+/** List names from the session by kind, as they would look in Python, or show a message if there are none. */
+function drawNames(list, found, message) {
   const typeName = text => `<span class="type">${esc(text)}</span>`;
   const section = (title, kind, rows) => (rows.length ? `<h3>${title}</h3><ul class="${kind}">${rows.join("")}</ul>` : "");
   const html = found ? [
@@ -888,7 +893,14 @@ function drawGlobals() {
     section("Classes", "classes", found.classes.map(({ name }) => `<li><b>${esc(name)}</b></li>`)),
     section("Imported", "imported", found.imported.map(({ name, note }) => `<li><b>${esc(name)}</b> <span class="note">${esc(note)}</span></li>`)),
   ].join("") : "";
-  $("#globals").innerHTML = html || `<p>${found ? "No names have been created." : "Run your program to see the names it creates."}</p>`;
+  list.innerHTML = html || `<p>${message}</p>`;
+}
+
+/** Show the names that the program and the shell have created, or while debugging, the ones that the current line can use. */
+function drawGlobals() {
+  const found = session.globals(), local = session.locals();
+  drawNames($("#globals"), found, found ? "No names have been created." : "Run your program to see the names it creates.");
+  drawNames($("#locals"), local, local ? "No names have been created." : "Not in a function.");
 }
 
 /* ---------- running programs ---------- */
@@ -901,6 +913,7 @@ const session = createSession({
   onOutput: print,
   onInput: () => new Promise(resolve => {
     draw();
+    showBusy(true);
     answer = resolve;
     stdin.value = "";
     stdin.hidden = false;
@@ -934,9 +947,10 @@ let turns = 0;
 
 /**
  * Stop whatever is running, then run something else, with a clear shell if asked. If this is called again before
- * the last program has stopped, only the newest runs. finish(result) shows more at the end.
+ * the last program has stopped, only the newest runs. finish(result) shows more at the end if it worked, and
+ * after(result) is called before that, however it ended.
  */
-async function execute(command, start, clear = false, finish = () => {}) {
+async function execute(command, start, clear = false, finish = () => {}, after = () => {}) {
   const turn = ++turns;
   session.stop();
   await last;
@@ -944,12 +958,13 @@ async function execute(command, start, clear = false, finish = () => {}) {
   let done;
   last = new Promise(resolve => { done = resolve; });
   if (clear) clearShell();
-  command.split("\n").forEach((line, i) => addLine((i ? "... " : ">>> ") + line, "command"));
+  addCommand(command);
   editor.clearError();
   showRunning(true);
   let typing = false;
   try {
     const result = await start();
+    after(result);
     // Where the focus is about to be lost, or is on Stop, which is about to be Run
     typing = !stdin.hidden || document.activeElement === document.body || (result.status === "stopped" && document.activeElement === runButton);
     stdin.hidden = true;
@@ -987,8 +1002,14 @@ const isRunnable = name => name !== null && isPython(name);
 let stops = false;      // whether the Run button says Stop
 let swapped = 0;        // when that last changed
 let busyTimer = null;
+let debugged = null;    // the file being debugged
+let debugEnded = 0;     // when the last one ended
 
 function drawButtons() {
+  const debugButton = $("#debug-button");
+  debugButton.innerHTML = debugged ? '<span aria-hidden="true">↓</span> Step' : '<span aria-hidden="true">▷</span> Debug';
+  debugButton.title = `${debugged ? "Run the next line" : "Run the current file one line at a time"} (F7 or Ctrl+Alt+Enter)`;
+  debugButton.disabled = !debugged && !isRunnable(space.active);
   runButton.innerHTML = stops ? '<span aria-hidden="true">■</span> Stop' : '<span aria-hidden="true">▶</span> Run';
   runButton.title = stops ? "Stop the program" : "Run the current file (F5 or Ctrl+Enter)";
   runButton.classList.toggle("primary", !stops);
@@ -1008,9 +1029,14 @@ function showRunning(running) {
   clearTimeout(busyTimer);
   if (running) busyTimer = setTimeout(() => showStop(true), BUSY_MS);
   else showStop(false);
-  $("#globals").classList.toggle("old", running);
-  $("#shell-prompt").hidden = $("#shell-input").hidden = running;
-  if (!running) shellInput.refresh();
+  showBusy(running);
+}
+
+/** Dim the names and hide the shell's prompt, or bring them back. */
+function showBusy(busy) {
+  for (const list of document.querySelectorAll(".name-list")) list.classList.toggle("old", busy);
+  $("#shell-prompt").hidden = $("#shell-input").hidden = busy;
+  if (!busy) shellInput.refresh();
   atEnd();
 }
 
@@ -1027,6 +1053,100 @@ function runFile(name = space.active) {
   setHidden("shell", false);
   execute(`%Run ${name}`, () => session.run(name), true);
 }
+
+/** Run a file one line at a time. It pauses before each line, until step() or Stop. */
+function debugFile(name = space.active) {
+  if (!isRunnable(name)) return;
+  prepare("%Debug", name);
+  for (const pane of ["shell", "editor", "globals"]) setHidden(pane, false);
+  execute(`%Debug ${name}`, async () => {
+    setDebugged(name);
+    try {
+      return await session.debug(name, showPause);
+    } finally {
+      setDebugged(null);
+    }
+  }, true, () => {}, ({ error }) => {
+    if (!error && name !== space.active && name in files) openFile(name, false);   // it may have ended in another file
+  });
+}
+
+/** Set up the page for debugging a file, or with null, for editing again. */
+function setDebugged(name) {
+  debugged = name;
+  if (name === null) {
+    debugEnded = performance.now();
+    clearTimeout(stepTimer);
+    editor.markLine(null);
+    $("#globals-title").textContent = "Globals";
+    if ($("#save-status").textContent === NO_EDITS) showStatus("");
+  } else showStop(true);
+  editor.setOption("readOnly", name !== null);
+  $("#locals-pane").hidden = name === null;
+  drawButtons();
+}
+
+/** Show where a program is paused: the line that is about to run, and the names that it can use. */
+function showPause({ file, line }) {
+  clearTimeout(stepTimer);
+  draw();
+  editor.markLine(null);
+  if (file in files) {
+    if (file !== space.active) openFile(file, false);
+    editor.clearError();
+    editor.markLine(line);
+    editor.scrollIntoView({ line: line - 1, ch: 0 }, 60);
+  }
+  $("#globals-title").innerHTML = file === debugged ? "Globals" : `Globals <span class="file">(${esc(file)})</span>`;
+  drawGlobals();
+  showBusy(false);
+  if (document.activeElement === document.body) shellInput.focus();   // it was in the shell or input() before
+}
+
+let stepTimer = null;
+
+/** Run the line where the program is paused. */
+function step() {
+  if (!session.isPaused() || replying) return;
+  session.step();
+  stepTimer = setTimeout(() => showBusy(true), BUSY_MS);
+}
+
+/** Start debugging, or step. One step too many, just after the program ends, doesn't start it over. */
+function debugOrStep(e) {
+  if (debugged) step();
+  else if (!e.repeat && e.timeStamp - debugEnded >= SWAP_MS) debugFile();
+}
+
+let replying = false;   // whether the shell is running code while the program is paused
+
+/** Run a shell command while the program is paused, and leave it paused. */
+async function reply(command) {
+  replying = true;
+  addCommand(command);
+  showBusy(true);
+  let result;
+  try {
+    result = await session.shell(command);
+  } finally {
+    replying = false;
+  }
+  if (result.status === "stopped") return;   // execute() shows it
+  stdin.hidden = true;
+  endLine();
+  if (result.error) showError(result.error, false);
+  drawGlobals();
+  showBusy(false);
+  if (document.activeElement === document.body) shellInput.focus();
+}
+
+const NO_EDITS = "Stop the program to edit.";
+editor.on("keydown", (cm, e) => {
+  const edits = e.key.length === 1 || ["Backspace", "Delete", "Enter", "Tab"].includes(e.key);
+  if (debugged && edits && !e.ctrlKey && !e.metaKey) showStatus(NO_EDITS, true);
+});
+
+$("#debug-button").addEventListener("click", debugOrStep);
 
 /** Run the tests in the current file, showing each one as it finishes, and then how many passed. */
 function testFile(name = space.active) {
@@ -1123,7 +1243,7 @@ function remember(command) {
 }
 
 // The commands that aren't Python, which do the same as the buttons
-const MAGIC = { "%Run": runFile, "%Test": testFile };
+const MAGIC = { "%Run": runFile, "%Test": testFile, "%Debug": debugFile, "%Stop": () => session.stop() };
 
 /** Run a command such as %Run hello.py, or say what is wrong with it. With no file name, it uses the current file. */
 function runMagic(text) {
@@ -1131,17 +1251,22 @@ function runMagic(text) {
   const command = Object.keys(MAGIC).find(key => key.toLowerCase() === typed.toLowerCase());
   const name = names.length ? fullName(names[0]) : space.active;
   let problem = "";
-  if (!command) problem = `There is no ${typed} command. Use ${Object.keys(MAGIC).join(" or ")}.`;
+  if (!command) problem = `There is no ${typed} command. Use ${Object.keys(MAGIC).join(", ").replace(/, (?=\S+$)/, ", or ")}.`;
+  else if (command === "%Stop") {
+    if (names.length) problem = "%Stop doesn't take a file name.";
+    else if (!session.isPaused()) problem = "No program is running.";
+  } else if (session.isPaused()) problem = "Stop the program first, with %Stop or the Stop button.";
   else if (names.length > 1) problem = `${command} takes only one file name (Ex: ${command} hello.py).`;
   else if (name === null) problem = `No file is open. Add the name of a file (Ex: ${command} hello.py).`;
   else if (!Object.hasOwn(files, name)) problem = `There is no file named ${name} in this workspace.`;
   else if (!isRunnable(name)) problem = `${name} isn't a Python file.`;
   if (!problem) {
+    if (command === "%Stop") addCommand(command);   // but not to the history, where %Debug is more useful
     MAGIC[command](name);
     return;
   }
   remember(text);   // so that it can be corrected
-  addLine(">>> " + text, "command");
+  addCommand(text);
   addLine(problem, "error");
   atEnd();
 }
@@ -1162,7 +1287,8 @@ const shellInput = makeEditor($("#shell-input"), "", {
       return;
     }
     remember(command);
-    execute(command, () => session.shell(command));
+    if (session.isPaused()) reply(command);
+    else execute(command, () => session.shell(command));
   },
 });
 shellInput.setOption("lineWrapping", true);
@@ -1188,7 +1314,7 @@ shellInput.addKeyMap({
 shell.addEventListener("click", e => {
   if (e.target.closest("button, .CodeMirror") || !getSelection().isCollapsed) return;
   if (!stdin.hidden) stdin.focus();
-  else if (!session.isRunning()) shellInput.focus();
+  else if (!$("#shell-input").hidden) shellInput.focus();
 });
 
 /* ---------- keys, panes, and help ---------- */
@@ -1198,11 +1324,12 @@ document.addEventListener("keydown", e => {
   const ctrl = (e.ctrlKey || e.metaKey) && !e.altKey;
   if ((e.key === "F5" && !e.ctrlKey && !e.shiftKey) || (ctrl && !e.shiftKey && e.key === "Enter")) runFile();
   else if ((e.key === "F6" && !e.ctrlKey && !e.shiftKey) || (ctrl && e.shiftKey && e.key === "Enter")) testFile();
+  else if ((e.key === "F7" && !e.ctrlKey && !e.shiftKey) || ((e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey && e.key === "Enter")) debugOrStep(e);
   else if (ctrl && !e.shiftKey && e.key.toLowerCase() === "s") {
     unsaved = true;   // so that "Saved" shows, even with nothing new
     showStatus("");
     save();
-  } else if (e.ctrlKey && e.key === "c" && session.isRunning() && shell.contains(e.target) && stdin.selectionStart === stdin.selectionEnd && getSelection().isCollapsed) session.stop();
+  } else if (e.ctrlKey && e.key === "c" && session.isRunning() && shell.contains(e.target) && stdin.selectionStart === stdin.selectionEnd && !shellInput.somethingSelected() && getSelection().isCollapsed) session.stop();
   else return;
   e.preventDefault();
   e.stopPropagation();
@@ -1310,16 +1437,20 @@ function openHelp() {
     <dl class="shortcuts">
       <dt><kbd>F5</kbd> or <kbd>Ctrl+Enter</kbd></dt><dd>Run the current file</dd>
       <dt><kbd>F6</kbd> or <kbd>Ctrl+Shift+Enter</kbd></dt><dd>Run the tests in the current file</dd>
+      <dt><kbd>F7</kbd> or <kbd>Ctrl+Alt+Enter</kbd></dt><dd>Debug the current file, and then step</dd>
       <dt><kbd>Ctrl+/</kbd></dt><dd>Comment or uncomment the selected lines</dd>
       <dt><kbd>Ctrl+S</kbd></dt><dd>Save now (it also saves as you type)</dd>
       <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Earlier and later commands, in the shell</dd>
       <dt><kbd>Shift+Enter</kbd></dt><dd>Start a new line in the shell</dd>
-      <dt><kbd>%Run hello.py</kbd></dt><dd>Run a file, in the shell (or <kbd>%Test</kbd> to run its tests)</dd>
+      <dt><kbd>%Run hello.py</kbd></dt><dd>Run a file, in the shell (or <kbd>%Test</kbd> or <kbd>%Debug</kbd>)</dd>
       <dt><kbd>Ctrl+C</kbd></dt><dd>Stop the program, in the shell</dd>
       <dt>Drag a tab</dt><dd>Move it (or <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> on the tab)</dd>
       <dt>Drag a divider</dt><dd>Change the size of a pane</dd>
       <dt>Arrows on a divider</dt><dd>Hide a pane, or show it again</dd>
     </dl>
+    <p class="note-small"><b>Debug</b> pauses the program before each line, which is highlighted, and <b>Step</b> runs that line.
+      <b>Locals</b> shows the variables of the current function. In the shell, you can use the program's variables and
+      change them. Click <b>Stop</b> before you edit your code.</p>
     <p class="note-small"><b>Test</b> calls each function in the current file whose name starts with <code>test_</code>, like
       pytest, and shows which ones pass. <code>pytest</code> has only <code>approx</code>, <code>raises</code>,
       <code>fail</code>, and <code>mark.parametrize</code>, with no fixtures.</p>

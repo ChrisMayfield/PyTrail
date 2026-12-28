@@ -5,7 +5,9 @@ body.ide { height: 100vh; height: 100dvh; display: flex; flex-direction: column;
 .ide-top .brand { font-size: 1.05rem; margin-right: 8px; }
 .ide-top .brand svg { width: 28px; height: 28px; }
 .ide-buttons { display: flex; gap: 8px; }
-#run-button { justify-content: center; min-width: 84px; }   /* the same for Run and Stop, so that nothing moves */
+/* The same for both of a button's labels, so that nothing moves */
+#run-button, #debug-button { justify-content: center; min-width: 84px; }
+#debug-button { min-width: 98px; }
 /* The two sides are equally wide, which centers the buttons between them */
 .ide-side { flex: 1 1 0; display: flex; align-items: center; gap: 12px; }
 .ide-side.right { justify-content: flex-end; }
@@ -18,7 +20,8 @@ body.ide { height: 100vh; height: 100dvh; display: flex; flex-direction: column;
 /* Panes: --files, --globals, and --shell are set by dragging the splitters. The fold buttons hide a pane, which
  * adds a class to the body: hide-files, hide-globals, hide-shell, or hide-editor. */
 main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-size: clamp(110px, var(--globals, 25vw), 40vw); flex: 1; min-height: 0; max-width: none; width: 100%; margin: 0; padding: 0; display: grid; grid-template-columns: var(--files-size) auto minmax(0, 1fr) auto var(--globals-size); }
-.files-pane, .globals-pane { min-width: 0; overflow-y: auto; background: var(--surface); }
+.files-pane, .globals-pane { min-width: 0; background: var(--surface); }
+.files-pane { overflow-y: auto; }
 .work-pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .pane-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; box-sizing: border-box; height: 38px; padding: 0 10px; background: var(--surface); }
 .pane-title h2 { margin: 0; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -88,18 +91,25 @@ main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-
 .code-pane, .no-file { flex: 1; min-height: 0; margin: 0; background: var(--code-bg); overflow: hidden; }
 .no-file { padding: 20px; color: var(--muted); }
 .code-pane .CodeMirror { height: 100%; }
+.code-pane .current-line { background: var(--current-line); box-shadow: inset 4px 0 var(--gold-strong); }
 
-/* Globals */
-#globals { padding: 0 10px 10px; font-size: 0.88rem; }
-#globals.old { opacity: 0.6; }
-#globals h3 { margin: 0 -10px 4px; padding: 3px 10px; font-size: 0.85rem; color: var(--ink); background: var(--surface-2); }
-#globals p { margin: 4px 0; color: var(--muted); }
-#globals ul { list-style: none; margin: 0 0 12px; padding: 0; font-family: var(--mono); font-feature-settings: "calt" 0, "liga" 0; }
-#globals li { padding: 1px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#globals .functions li { white-space: normal; overflow-wrap: anywhere; padding-left: 2ch; text-indent: -2ch; }
-#globals b { font-weight: 600; }
-#globals .type { color: var(--muted); }
-#globals .note { margin-left: 1ch; color: var(--muted); font-family: var(--ui); }
+/* Globals and, while debugging, Locals, which share the height */
+.globals-pane { display: flex; flex-direction: column; }
+.names { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.names[hidden] { display: none; }
+.names + .names { border-top: 7px solid var(--line); }
+.names h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.names .file { text-transform: none; letter-spacing: 0; }
+.name-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 10px 10px; font-size: 0.88rem; }
+.name-list.old { opacity: 0.6; }
+.name-list h3 { margin: 0 -10px 4px; padding: 3px 10px; font-size: 0.85rem; color: var(--ink); background: var(--surface-2); }
+.name-list p { margin: 4px 0; color: var(--muted); }
+.name-list ul { list-style: none; margin: 0 0 12px; padding: 0; font-family: var(--mono); font-feature-settings: "calt" 0, "liga" 0; }
+.name-list li { padding: 1px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.name-list .functions li { white-space: normal; overflow-wrap: anywhere; padding-left: 2ch; text-indent: -2ch; }
+.name-list b { font-weight: 600; }
+.name-list .type { color: var(--muted); }
+.name-list .note { margin-left: 1ch; color: var(--muted); font-family: var(--ui); }
 
 /* Shell */
 .shell-pane { flex: none; height: clamp(80px, var(--shell, 35vh), 75vh); display: flex; flex-direction: column; background: var(--code-bg); }
@@ -141,6 +151,7 @@ main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-
   .ide-buttons { gap: 6px; }
   .ide-buttons .btn { padding-inline: 11px; }
   #run-button { min-width: 60px; }
+  #debug-button { min-width: 71px; }
   #menu-button { display: inline-flex; }
   #help-button, #theme-button { display: none; }   /* these are in the menu */
   /* A long message goes under the buttons, and an empty space takes its place so that they don't move */
@@ -149,7 +160,9 @@ main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-
   #save-status.bad { order: 1; flex-basis: 100%; text-align: left; }
   main.ide-main { grid-template-columns: minmax(0, 1fr); position: relative; }
   .files-pane, #files-divider, .globals-pane, #globals-divider { display: none; }
-  .show-files .files-pane, .show-globals .globals-pane { display: block; position: absolute; inset: 0 auto 0 0; z-index: 10; width: min(260px, 80vw); border-right: 1px solid var(--line-strong); box-shadow: var(--shadow); }
+  .show-files .files-pane { display: block; }
+  .show-globals .globals-pane { display: flex; }
+  .show-files .files-pane, .show-globals .globals-pane { position: absolute; inset: 0 auto 0 0; z-index: 10; width: min(260px, 80vw); border-right: 1px solid var(--line-strong); box-shadow: var(--shadow); }
   .show-files .pane-scrim, .show-globals .pane-scrim { display: block; position: absolute; inset: 0; z-index: 9; background: rgba(20, 10, 30, 0.35); }
   .show-globals .globals-pane { inset: 0 0 0 auto; border-right: none; border-left: 1px solid var(--line-strong); }
 }

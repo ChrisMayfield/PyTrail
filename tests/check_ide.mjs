@@ -24,8 +24,8 @@ function check(what, actual, expected = true) {
   console.log(`FAILED: ${what}\n  expected ${JSON.stringify(expected)}\n  but got  ${JSON.stringify(actual)}`);
 }
 
-const KEYS = { Enter: 13, F5: 116, F6: 117, ArrowLeft: 37, ArrowUp: 38, ArrowDown: 40, "/": 191 };
-const CTRL = 2, SHIFT = 8;
+const KEYS = { Enter: 13, F5: 116, F6: 117, F7: 118, ArrowLeft: 37, ArrowUp: 38, ArrowDown: 40, "/": 191 };
+const ALT = 1, CTRL = 2, SHIFT = 8;
 async function press(key, modifiers = 0) {
   const code = key === "/" ? "Slash" : key;
   const info = { key, code, modifiers, windowsVirtualKeyCode: KEYS[key] };
@@ -201,7 +201,7 @@ try {
   await js("showStatus('Not saved: your files are too big. Delete some to make room.', true)");
   const long = await js("$('.ide-top').offsetHeight < 60");
   await js("showStatus('Saved')");
-  check("Run and Test are centered, and a long message fits beside them.", [wide, long], [true, true]);
+  check("Run, Test, and Debug are centered, and a long message fits beside them.", [wide, long], [true, true]);
 
   // A phone the size of a Pixel 7a, with real taps
   for (const width of [412, 360]) {
@@ -212,7 +212,7 @@ try {
     const gaps = await js(`(() => {
       const box = s => $(s).getBoundingClientRect(), text = document.createRange();
       text.selectNodeContents($("#save-status"));
-      return [box("#run-button").left - box("#menu-button").right, text.getBoundingClientRect().left - box("#test-button").right];
+      return [box("#run-button").left - box("#menu-button").right, text.getBoundingClientRect().left - box("#debug-button").right];
     })()`);
     const spots = () => js("[...document.querySelectorAll('.ide-buttons .btn')].map(e => Math.round(e.getBoundingClientRect().left))");
     const quiet = await spots();
@@ -289,6 +289,145 @@ try {
   await idle();
   check("Running again stops a program that is waiting, and clears the shell.", await output(), [">>> %Run main.py", "again"]);
 
+  // The debugger
+  {
+    await js("files['helper.py'] = 'SIZE = 3\\n\\ndef twice(n):\\n    total = n + n\\n    return total\\n'; drawFiles()");
+    await setCode("import helper\n\ndef use(name):\n    size = helper.twice(len(name))\n    return size\n\nprint(use('Ada'))\nanswer = input('? ')\nprint(answer)");
+    const labels = () => js("[runButton, $('#test-button'), $('#debug-button')].map(b => b.textContent.slice(2))");
+    const locals = () => js("$('#locals-pane').hidden ? null : [...document.querySelectorAll('#locals p, #locals li')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())");
+    // Where it is paused: the file that is open, and the line that is highlighted
+    const place = () => js("(() => { for (let i = 0; i < editor.lineCount(); i++) if (/current-line/.test(editor.lineInfo(i).bgClass)) return [space.active, i + 1]; return null; })()");
+    const steps = async (n, how = () => press("F7")) => { for (let i = 0; i < n; i++) { await how(); await sleep(30); } };
+    await reset();
+    const before = [await labels(), await locals()];
+    await js("setHidden('globals', true); editor.focus()");
+    await press("F7");
+    await sleep(50);
+    check("Debug pauses at the first line, and its button becomes Step.", [before, await labels(), await place(), await output()],
+      [[["Run", "Test", "Debug"], null], ["Stop", "Test", "Step"], ["main.py", 1], [">>> %Debug main.py"]]);
+    check("Locals appears under Globals, with the same height, even if Globals was hidden.",
+      [await locals(), await js("(() => { const [a, b] = [...document.querySelectorAll('.names')].map(e => e.getBoundingClientRect()); return [Math.abs(a.height - b.height) < 9, a.bottom <= b.top, isHidden('globals')]; })()")],
+      [["Not in a function."], [true, true, false]]);
+    await steps(1, () => click("#debug-button"));
+    check("Step goes into an imported file, and opens it.", [await place(), await js("[$('#globals-title').textContent, editor.hasFocus()]")], [["helper.py", 1], ["Globals (helper.py)", true]]);
+    await steps(3);
+    check("It comes back to the first file.", [await place(), await js("$('#globals-title').textContent"), await names()],
+      [["main.py", 7], "Globals", ["Functions", "use(name)", "Imported", "helper"]]);
+    await steps(1, () => press("Enter", CTRL + ALT));
+    check("Ctrl+Alt+Enter steps, too, and Locals has the parameter.", [await place(), await locals()], [["main.py", 4], ["name: str = 'Ada'"]]);
+    await steps(1);
+    await shot("debug");
+    const typed = await js("editor.getValue()");
+    await js("editor.focus()");
+    await type("zzz");
+    await press("Enter");
+    check("The code can't be edited while debugging, and the toolbar says why.",
+      [await js("editor.getValue()") === typed, await js("$('#save-status').textContent")], [true, "Stop the program to edit."]);
+
+    // The shell, while paused
+    const ask = async command => { await clear(); await js("shellInput.focus()"); await type(command); await press("Enter"); await sleep(60); return output(); };
+    check("The shell has the paused function's variables, and stays ready.", [await ask("n + SIZE"), await js("shellInput.hasFocus()"), await place()], [[">>> n + SIZE", "6"], true, ["helper.py", 4]]);
+    await ask("n = 10");
+    check("The shell can change them.", await locals(), ["n: int = 10"]);
+    const oops = await ask("n / 0");
+    check("An error in the shell doesn't end the program.", [oops.at(-1), await js("session.isPaused()"), await place()], ["ZeroDivisionError: division by zero", true, ["helper.py", 4]]);
+    const refused = "Stop the program first, with %Stop or the Stop button.";
+    check("The other commands are refused while debugging.", [(await ask("%Run main.py"))[1], (await ask("%Debug"))[1], await place()], [refused, refused, ["helper.py", 4]]);
+    await clear();
+    await steps(5);
+    await waitFor("!stdin.hidden");
+    await steps(2);
+    check("Step waits for input().", [await output(), await place(), await js("document.activeElement.id")], [["20"], ["main.py", 8], "stdin"]);
+    await type("ok");
+    await press("Enter");
+    await sleep(50);
+    check("After input(), the next line is highlighted.", [await place(), await js("shellInput.hasFocus()")], [["main.py", 9], true]);
+    await steps(1);
+    await idle();
+    check("At the end, the buttons and the editor go back.", [await labels(), await place(), await locals(), await js("[editor.getOption('readOnly'), $('#save-status').textContent]"), (await output()).at(-1)],
+      [["Run", "Test", "Debug"], null, null, [false, ""], "ok"]);
+    await press("F7");
+    await sleep(50);
+    check("One step too many doesn't start over.", [await js("session.isRunning()"), (await output()).at(-1)], [false, "ok"]);
+
+    // On a phone, stepping keeps the pane open, even when the file changes
+    await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 785, deviceScaleFactor: 1, mobile: true });
+    await sleep(300);
+    await press("F7");
+    await sleep(50);
+    const spot = () => js("[...document.querySelectorAll('.ide-buttons .btn')].map(e => Math.round(e.getBoundingClientRect().left))");
+    const menuText = await js("(() => { $('#menu-button').click(); const text = menu.children[1].textContent; menu.children[1].click(); return text; })()");
+    const spots = [await spot()];
+    await steps(1, () => click("#debug-button"));
+    await shot("debug-phone");
+    check("On a phone, Globals and Locals stay open while stepping.",
+      [menuText, await place(), await js("[document.body.classList.contains('show-globals'), $('.ide-top').offsetHeight < 60, document.documentElement.scrollWidth <= innerWidth]")],
+      ["Globals and locals", ["helper.py", 1], [true, true, true]]);
+    await sleep(320);
+    await click("#run-button");
+    await idle();
+    spots.push(await spot());
+    check("The buttons don't move when their labels change.", spots[0], spots[1]);
+    await js("showPane(null)");
+    await send("Emulation.clearDeviceMetricsOverride");
+
+    // Doing other things while paused
+    await sleep(320);
+    await press("F7");
+    await sleep(50);
+    await steps(1);
+    await click('[data-open="main.py"]');
+    const looking = [await place(), await js("editor.getOption('readOnly')")];
+    await steps(1);
+    check("Another file can be opened while paused, and Step returns to the current line.", [looking, await place()], [[null, true], ["helper.py", 3]]);
+    await js("closeTab('helper.py')");
+    await steps(1);
+    check("Closing the tab of the current line does no harm.", await place(), ["main.py", 3]);
+    await js("window.first = index.current; switchTo(addSpace(index.spaces, 'Other'))");
+    await idle();
+    check("Switching workspaces ends the program.", [await labels(), await locals(), await js("editor.getOption('readOnly')"), await js("files['helper.py'] === undefined")],
+      [["Run", "Test", "Debug"], null, false, true]);
+    await js("window.other = index.current; switchTo(first)");
+    await js("index.spaces = index.spaces.filter(s => s.id !== other); localStorage.removeItem(keyOf(other)); save()");
+    await sleep(320);
+
+    // Ending in other ways
+    await sleep(300);
+    await click("#debug-button");
+    await sleep(50);
+    await steps(1);
+    const inHelper = await place();
+    await ask("%Stop");
+    await idle();
+    check("%Stop ends it, and the editor returns to the file.", [inHelper, await output(), await js("[space.active, space.history.at(-1)]"), await labels()],
+      [["helper.py", 1], [">>> %Stop", "Stopped."], ["main.py", "%Debug main.py"], ["Run", "Test", "Debug"]]);
+    check("%Stop says when nothing is running.", [(await shell("%Stop"))[1], (await shell("%Stop now"))[1]], ["No program is running.", "%Stop doesn't take a file name."]);
+    await ask("%debug helper");
+    const other = await js("[session.isRunning(), space.active]");
+    await sleep(320);
+    await click("#run-button");
+    await sleep(50);
+    check("%Debug opens a file, and Stop ends it.", [other, await js("session.isRunning()")], [[true, "helper.py"], false]);
+    await js("files['helper.py'] = 'def twice(n):\\n    return n / 0\\n'; syncDoc('helper.py'); openFile('main.py')");
+    await sleep(320);
+    await press("F7");
+    await sleep(50);
+    await steps(6);
+    await idle();
+    check("After an error, its line is highlighted.", await js("[space.active, editor.lineInfo(1).bgClass, session.isRunning()]"), ["helper.py", "error-line", false]);
+    await js("openFile('main.py')");
+    await setCode("while True:\n    pass");
+    await sleep(320);
+    await press("F7");
+    await sleep(50);
+    await js("shellInput.focus()"); await type("while True: pass"); await press("Enter"); await press("Enter"); await sleep(400);
+    await click("#run-button");
+    await idle();
+    check("Stop ends a shell command, along with the program.", [(await output()).at(-1), await labels()], ["Stopped.", ["Run", "Test", "Debug"]]);
+    await js("closeTab('helper.py'); delete files['helper.py']; delete docs['helper.py']; openFile('main.py')");
+    await sleep(320);
+  }
+
   // The Run button while a program runs, with real clicks
   const button = () => js("(() => { const { left, width } = runButton.getBoundingClientRect(); return { label: runButton.textContent.slice(2), left, width }; })()");
   await setCode("while True:\n    pass");
@@ -361,7 +500,7 @@ try {
   const mistakes = [];
   for (const command of ["%Run helo.py", "%Test notes.txt", "%Run hello.py 2", "%Walk", "%"]) mistakes.push((await shell(command)).slice(1));
   check("The commands explain mistakes.", mistakes, [["There is no file named helo.py in this workspace."], ["notes.txt isn't a Python file."],
-    ["%Run takes only one file name (Ex: %Run hello.py)."], ["There is no %Walk command. Use %Run or %Test."], ["There is no % command. Use %Run or %Test."]]);
+    ["%Run takes only one file name (Ex: %Run hello.py)."], ["There is no %Walk command. Use %Run, %Test, %Debug, or %Stop."], ["There is no % command. Use %Run, %Test, %Debug, or %Stop."]]);
   await shell("kept = 1");
   await shell("%Run helo.py");
   check("A mistake keeps the variables, and can be corrected.", [(await names()).includes("kept: int = 1"), await js("space.history.at(-1)")], [true, "%Run helo.py"]);
@@ -744,7 +883,7 @@ try {
     await js("Object.assign(files, { 'main.py': '', 'scores.csv': '', 'test_main.py': '' }); openFile('test_main.py')");
     await click('[data-open="main.py"]');
     await runCode('"""Average some scores."""\n\nimport math\nfrom random import randint\n\n\ndef average(scores: list[float]) -> float:\n    total = 0\n    for score in scores:\n        total += score\n    return total / len(scores)\n\n\nscores = [88, 92.5, 71]\nprint("Average:", average(scores))\n');
-    await js("void session.shell('name = input(\"Name? \")')"); await waitFor("!stdin.hidden"); await type("Ada Lovelace"); await press("Enter"); await sleep(100);
+    await js("shellInput.focus()"); await type('name = input("Name? ")'); await press("Enter"); await waitFor("!stdin.hidden"); await type("Ada Lovelace"); await press("Enter"); await sleep(100);
     await js("shellInput.focus()"); await type("average([1, 2])"); await press("Enter"); await sleep(100); await idle();
     await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 660, deviceScaleFactor: 1, mobile: false });
     for (const theme of ["light", "dark"]) {

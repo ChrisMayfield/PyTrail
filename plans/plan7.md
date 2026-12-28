@@ -1,6 +1,10 @@
 # PyTrail: plan for a debugger in the IDE
 
-**Status:** in progress, on the `pytrail-debugger` branch, to be released as 1.9.0.
+**Status:** done, on the `pytrail-debugger` branch, to be released as 1.9.0. These things changed along the way:
+
+- The Run button's label changes only after 0.1 seconds for programs too, not just for shell commands.
+- Skulpt also paused too late in a `while` loop, so both kinds of loop have a pause of their own.
+- Step visits a `with` line, or one with a list comprehension, only once. Python's own tracing visits them again.
 
 ## Context
 

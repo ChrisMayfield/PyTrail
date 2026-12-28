@@ -20,16 +20,25 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
 - **Shell:** works before any program has run, and afterward has the program's variables and functions, even if
   it crashed or was stopped. `input()` is typed here too, in blue. **Reset** clears the shell and all the
   variables.
-- **Commands:** `%Run hello.py` and `%Test hello.py`, typed in the shell, open that file and do the same as the
-  buttons. The `.py` is optional, and with no name they use the current file. Running a file in any way adds its command
+- **Commands:** `%Run hello.py`, `%Test hello.py`, and `%Debug hello.py`, typed in the shell, open that file and do the
+  same as the buttons. The `.py` is optional, and with no name they use the current file. While debugging, only
+  `%Stop` works. Running a file in any way adds its command
   to the shell's history, so the up arrow and then Enter runs it again.
 - **Errors** show Python's traceback, with a link to each line, and then, for some errors, a hint in plain
   language.
 - **Globals** lists the variables, functions, classes, and imported names that exist after a program or shell
   command ends. They look as they would in Python: `x: int = 5`, or `add(a: int, b: int) -> int`. A variable's
   type is that of its current value, and a function has type hints only if the student wrote them. The spacing
-  is standard, however it was typed. It can't show a function's local variables, since they're gone once the
-  function returns.
+  is standard, however it was typed. A function's local variables are gone once it returns, so only the debugger
+  shows them.
+- **Debug** (`F7` or `Ctrl+Alt+Enter`) runs the current file one line at a time. It pauses before the first line, and
+  the button becomes **Step**, which runs the line that is highlighted and pauses before the next one. It goes into
+  functions, and opens other files as needed. While a program is paused:
+  - **Locals**, under Globals, shows the variables of the current function. Globals shows those of the file that is
+    highlighted, and names that file if it isn't the one being debugged.
+  - The shell can use the same variables, and change them. As in Python, assigning a new name inside a function makes a
+    local variable, even if there's a global with that name.
+  - The code can't be edited. **Stop** ends the program, and then it can.
 - **Test** (`F6` or `Ctrl+Shift+Enter`) runs the tests in the current file, as pytest does. For an assert that fails, it
   shows the values that were compared, such as `assert 3 == 4`. Any other error fails the test, too. An
   error while the file is loading, such as from calling `test_add()` at the bottom, is reported before any
@@ -85,6 +94,10 @@ Python runs with Skulpt, so some of the language is missing or different (see
   out the methods that every class has.
 - Names of variables and functions can't have accented letters (`café = 1`), though strings can.
 - `random.seed()` with a string gives a different sequence of numbers than in Python. With a number, it's the same.
+- Step doesn't go into `__str__()`, `__eq__()`, and other methods that Python calls for an operator or a built-in, a
+  function that `sorted()` calls (`key=`), or the body of a class. It runs them all at once. It also doesn't stop at an
+  `except` line, only at the lines inside.
+- After `except ValueError as error:`, the variable `error` still exists. Python deletes it.
 - One huge operation, such as `"x" * 10**9`, can freeze the page. The files are saved before each run.
 - Opening a file again shows what was written to it, even if it hasn't been closed. In Python, the text may be
   missing.
@@ -94,16 +107,20 @@ Python runs with Skulpt, so some of the language is missing or different (see
 
 These were settled by the author (Chris Mayfield) while it was built. The plan is in [plan5.md](../plans/plan5.md).
 
-- **Simple on purpose:** no debugger, folders, packages, turtle graphics, find and replace, or linting.
+- **A debugger with one kind of step:** no breakpoints, step over, step out, watch expressions, or call stack, so a
+  beginner can run code one line at a time without learning what they mean (see [plan7.md](../plans/plan7.md)).
+- **Simple on purpose:** no folders, packages, turtle graphics, find and replace, or linting.
 - **Workspaces are flat,** so every import is a file in the same list.
 - **Run and Test use only the current file,** so it's always clear which code ran.
-- **The pane is called Globals,** not Variables, because it can't show local variables, and it lists functions
-  and imports too.
+- **The pane is called Globals,** not Variables, because it lists functions and imports too, and local variables have
+  their own pane.
 - **No duplicate controls:** each action has one button. New, Open, and the workspace menu are in the Files pane,
   since they're about files. That also leaves room for the toolbar to fit on one row of a phone.
 - **Run and Stop are one button,** since only one of them is useful at a time. After its label changes, it ignores
   clicks for 0.3 seconds, so that a double click on Run doesn't stop the program. The label doesn't change for code
-  that ends within 0.1 seconds, so that a shell command doesn't make it flicker.
+  that ends within 0.1 seconds, so that a shell command doesn't make it flicker. Likewise, a click on Debug is ignored
+  just after debugging ends, since it was probably meant for Step.
+- **The code is read-only while debugging,** since the highlighted line would be wrong after an edit.
 - **Arrows on the dividers,** as in Overleaf, instead of buttons to maximize and restore: one kind of button hides
   any pane, and it stays where the pane was.
 - **Reset, not Clear:** an empty shell with old variables still in it would be confusing. Stop doesn't reset

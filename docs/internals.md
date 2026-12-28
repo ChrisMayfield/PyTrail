@@ -227,6 +227,9 @@ See [ide.md](ide.md) for how it works for students.
   and which way each fold button points. On a small screen, `showPane()` opens the files or globals over the
   editor instead (the `show-` classes).
 - **The editor:** one CodeMirror with a document (`docs`) for each open file, which keeps its own undo history.
+- **Debugging:** `debugFile()` starts it, and `showPause()` runs at each pause. A shell command then goes to `reply()`
+  instead of `execute()`, which would stop the program. A step that takes less than `BUSY_MS` leaves the prompt and the
+  names as they are, so that they don't flicker.
 - **The shell:** output is collected and drawn every `DRAW_MS`, and only the last `MAX_LINES` lines are kept (and
   the first `MAX_WIDTH` characters of each), so a program that prints forever doesn't slow the page down. `needsMore()` decides whether Enter runs a
   command or starts a new line.
