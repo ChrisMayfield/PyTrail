@@ -32,16 +32,29 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
   error while the file is loading, such as from calling `test_add()` at the bottom, is reported before any
   tests run.
 - **Saving:** everything is saved in the browser as the student types. Reopening the page restores the
-  workspace, tabs, cursors, pane sizes, and shell history, but not the variables or the shell's output. If
+  workspace, tabs, cursors, pane sizes, hidden panes, and shell history, but not the variables or the
+  shell's output. If
   something can't be saved, the toolbar says why, and closing the page or switching workspaces asks first.
-- **Help** (the **?** button) lists the shortcuts and the main differences from Python. It also has **Reset
-  layout**, which returns the panes to their original sizes.
+- **Panes:** dragging a divider changes the size of a pane, and the arrows in the middle of a divider hide the pane
+  and bring it back. The shell's divider can go down, which hides the shell, or up, which hides the editor, so
+  either one can fill the window. Running a program or its tests shows the shell again, and opening a file shows
+  the editor. On a phone, Files and Globals are in the ☰ menu, with Help and the theme. They open over the
+  editor, and a tap outside closes them.
+- **Help** (the **?** button, or in the ☰ menu on a phone) lists the shortcuts and the main differences from
+  Python. It also has:
+  - **Download zip file**, which saves every workspace in one zip file, `pytrail-ide.zip`, with a folder for each.
+  - **Upload zip file**, which adds that zip's files to the workspaces in this browser. It keeps all the
+    others, and asks before replacing any with a different version. The zip from the workspace menu works, too.
+  - **Reset layout**, which returns the panes to their original sizes, and shows any that are hidden.
+  - **Erase all files**, which deletes everything the IDE has saved in the browser (but not the levels' progress),
+    after the student types `erase`.
+- **Indy**, in the corner, goes back to PyTrail's start page.
 
 ## For teachers
 
 - **Files are only in that browser, on that computer.** Students should download their work to submit it or keep
-  it. Clearing the browser's data, or closing a private window, erases it. Lab computers may do this when a
-  student logs out.
+  it, and can use Download zip file and Upload zip file to move it to another browser. Clearing the browser's
+  data, or closing a private window, erases it. Lab computers may do this when a student logs out.
 - **There is no exam mode.** Students can see their other workspaces, the levels, and the rest of the web, so an
   exam needs its own proctoring, such as screen recording.
 - **It needs the internet** to load, since Skulpt, CodeMirror, and the fonts come from CDNs. Once everything has
@@ -83,8 +96,11 @@ These were settled by the author (Chris Mayfield) while it was built. The plan i
 - **Run and Test use only the current file,** so it's always clear which code ran.
 - **The pane is called Globals,** not Variables, because it can't show local variables, and it lists functions
   and imports too.
-- **No duplicate controls:** each action has one button. New and Open are in the toolbar, as in most apps, and
-  the workspace menu is in the Files pane, since a workspace is a set of files.
+- **No duplicate controls:** each action has one button. New, Open, and the workspace menu are in the Files pane,
+  since they're about files. That also leaves room for the toolbar to fit on one row of a phone.
+- **Arrows on the dividers,** as in Overleaf, instead of buttons to maximize and restore: one kind of button hides
+  any pane, and it stays where the pane was.
 - **Reset, not Clear:** an empty shell with old variables still in it would be confusing. Stop doesn't reset
   anything, so that students can look at the variables after they stop an infinite loop.
-- **Nothing is overwritten without asking,** including files opened from the computer.
+- **Nothing is overwritten without asking,** including files opened from the computer. Upload zip file
+  doesn't ask about files that are already the same.

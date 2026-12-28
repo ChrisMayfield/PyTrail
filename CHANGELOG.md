@@ -5,6 +5,21 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+### Added
+
+- In the IDE, **Download zip file** and **Upload zip file** (under **?**) move all of your workspaces to another
+  browser.
+- The arrows on the IDE's dividers hide a pane and bring it back, so the editor or the shell can fill the window.
+- **Erase all files** (under **?**) deletes everything in the IDE, if you want to start over.
+
+### Changed
+
+- Run, Test, and Stop are in the center of the IDE's toolbar.
+- The IDE's New and Open buttons are in the Files pane.
+- On a phone, the IDE's toolbar fits on one row, with Files, Globals, Help, and the theme in the ☰ menu. Tapping
+  outside of Files or Globals closes it.
+- Indy, in the corner of the IDE, takes you back to PyTrail's start page.
+
 ## [1.7.0] - 2026-12-27
 
 ### Added

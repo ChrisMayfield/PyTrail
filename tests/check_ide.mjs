@@ -115,7 +115,8 @@ try {
   // The toolbar, in a window just wide enough for the laptop layout
   await send("Emulation.setDeviceMetricsOverride", { width: 720, height: 660, deviceScaleFactor: 1, mobile: false });
   await sleep(50);
-  check("The toolbar fits on one row in a narrow window.", await js("$('.ide-top').offsetHeight < 60"), true);
+  check("The toolbar, and the buttons above the files, fit in a narrow window.",
+    await js("[$('.ide-top').offsetHeight < 60, filesPane.scrollWidth <= filesPane.clientWidth]"), [true, true]);
   await send("Emulation.clearDeviceMetricsOverride");
 
   // Resizing each pane, and resetting the layout from the help
@@ -159,6 +160,100 @@ try {
   check("needsMore() knows when a command is finished.", await js(`["f(1,", "f(1)", "x = '''a", "if x: y", "if x:", "if x:\\n  y",
     "if x:\\n  y\\n", "'a: ' # b:", "d = {1:\\n 2}", "@f", "x = '('", "a \\\\", "s[1:]"].map(needsMore)`),
   [true, false, true, false, true, true, false, false, false, true, false, true, false]);
+
+  // Hiding panes with the buttons on the dividers
+  const shown = () => js(`[".files-pane", ".globals-pane", ".shell-pane", "#code"].map(s => {
+    const e = $(s);
+    return e.offsetWidth > 0 && e.offsetHeight > 0 && getComputedStyle(e).visibility === "visible";
+  })`);
+  const label = id => js(`$("#${id}-fold").title`);
+  await click("#files-fold");
+  await click("#globals-fold");
+  const sides = [await shown(), await label("files"), await js("$('.work-pane').offsetWidth >= innerWidth - 40")];
+  await click("#down-fold");
+  check("The dividers' buttons hide the files, the globals, and the shell, so the editor fills the window.",
+    [sides, await shown(), await js("$('#code').offsetHeight > innerHeight - 120")],
+    [[[false, false, true, true], "Show the files", true], [false, false, false, true], true]);
+  await shot("editor-only");
+  await click("#up-fold");
+  const middle = await shown();
+  await click("#up-fold");
+  check("The shell's divider goes back up, and then hides the editor.", [middle, await shown(), await label("down")],
+    [[false, false, true, true], [false, false, true, false], "Show the editor"]);
+  await shot("shell-only");
+  await js("save()");
+  await open();
+  check("Hidden panes stay hidden after reopening the page.", await shown(), [false, false, true, false]);
+  await click("#files-fold");
+  await click("#globals-fold");
+  await click("#down-fold");
+  check("The same buttons bring the panes back at their old sizes.", [await shown(), await sizes()], [[true, true, true, true], defaults]);
+  await click("#down-fold");
+  await pressRun();
+  await idle();
+  check("Running a program shows the shell.", await shown(), [true, true, true, true]);
+  await click("#up-fold");
+  await click('#file-list [data-open="main.py"]');
+  check("Opening a file shows the editor.", await shown(), [true, true, true, true]);
+
+  const centered = () => js("(() => { const { left, right } = $('.ide-buttons').getBoundingClientRect(); return Math.abs(left + right - innerWidth) < 4; })()");
+  const wide = await centered();
+  await js("showStatus('Not saved: your files are too big. Delete some to make room.', true)");
+  const long = await js("$('.ide-top').offsetHeight < 60");
+  await js("showStatus('Saved')");
+  check("Run, Test, and Stop are centered, and a long message fits beside them.", [wide, long], [true, true]);
+
+  // A phone the size of a Pixel 7a, with real taps
+  for (const width of [412, 360]) {
+    await send("Emulation.setDeviceMetricsOverride", { width, height: 785, deviceScaleFactor: 1, mobile: true });
+    await sleep(100);
+    check(`The toolbar fits on one row of a phone (${width} pixels wide).`,
+      await js("[$('.ide-top').offsetHeight < 60, document.documentElement.scrollWidth <= innerWidth, $('#save-status').textContent]"), [true, true, "Saved"]);
+    const gaps = await js(`(() => {
+      const box = s => $(s).getBoundingClientRect(), text = document.createRange();
+      text.selectNodeContents($("#save-status"));
+      return [box("#run-button").left - box("#menu-button").right, text.getBoundingClientRect().left - box("#stop-button").right];
+    })()`);
+    const spots = () => js("[...document.querySelectorAll('.ide-buttons .btn')].map(e => Math.round(e.getBoundingClientRect().left))");
+    const quiet = await spots();
+    await js("showStatus('')");
+    const empty = await spots();
+    await js("showStatus('Not saved: your files are too big. Delete some to make room.', true)");
+    const warned = await spots();
+    await js("showStatus('Saved')");
+    check("Its buttons have equal gaps on both sides, and don't move when the message changes.",
+      [Math.abs(gaps[0] - gaps[1]) < 3, empty, warned], [true, quiet, quiet]);
+  }
+  await send("Emulation.setDeviceMetricsOverride", { width: 412, height: 785, deviceScaleFactor: 1, mobile: true });
+  const tap = async (x, y) => { await mouse("mousePressed", x, y, 1); await mouse("mouseReleased", x, y, 0); await sleep(30); };
+  const pane = async n => { await click("#menu-button"); await click(`#menu button:nth-child(${n})`); };
+  const looks = [await js("isDark()")];
+  for (let i = 0; i < 2; i++) { await pane(5); looks.push(await js("isDark()")); }
+  await js("delete document.documentElement.dataset.theme; localStorage.removeItem('pytrail-theme'); paintThemeButton()");
+  await pane(4);
+  check("On a phone, the menu has the theme and the help.", [looks[1] !== looks[0], looks[2] === looks[0], await js("dialog.open && dialog.textContent.includes('PyTrail IDE')")], [true, true, true]);
+  await js("dialog.close()");
+  const overlay = () => js("['files', 'globals'].filter(p => document.body.classList.contains(`show-${p}`))");
+  for (const [n, name, x] of [[1, "files", 380], [2, "globals", 30]]) {
+    await js("document.activeElement.blur()");
+    await pane(n);
+    const opened = await overlay();
+    await shot(`phone-${name}`);
+    await tap(x, 300);
+    check(`On a phone, a tap outside of ${name} closes it, without moving to the editor.`,
+      [opened, await overlay(), await js("editor.hasFocus()")], [[name], [], false]);
+  }
+  await pane(1);
+  await click("#space-button");
+  await js("closeMenu()");
+  const during = await overlay();
+  await click("#new-button");
+  await click("#ask-no");
+  check("The pane stays open while its menus and dialogs are used.", [during, await overlay()], [["files"], ["files"]]);
+  await click('#file-list [data-open="main.py"]');
+  check("Choosing a file closes the pane.", await overlay(), []);
+  await send("Emulation.clearDeviceMetricsOverride");
+  await sleep(50);
 
   // input() waits in the shell, after the prompt
   await reset();
@@ -433,8 +528,8 @@ try {
   const unzip = "import json, sys, time, zipfile\nz = zipfile.ZipFile(sys.argv[1])\nassert z.testzip() is None\n"
     + "assert abs(time.mktime(z.infolist()[0].date_time + (0, 0, -1)) - time.time()) < 100\n"
     + "print(json.dumps({n: z.read(n).decode() for n in z.namelist()}))";
-  check("The zip holds every file, and Python can read it.",
-    JSON.parse(execFileSync("python3", ["-I", "-c", unzip, join(scratch, "Week 1-2- é.zip")], { encoding: "utf-8" })), await js("files"));
+  const zipped = JSON.parse(execFileSync("python3", ["-I", "-c", unzip, join(scratch, "Week 1-2- é.zip")], { encoding: "utf-8" }));
+  check("The zip holds every file, and Python can read it.", zipped, await js("files"));
 
   // Workspaces
   const menuItem = async label => {
@@ -472,6 +567,85 @@ try {
   await waitFor("spaceName() === 'Quiz 03'");
   await open();
   check("Reopening the page returns to the same workspace.", await js("[spaceName(), document.title, editor.getValue()]"), ["Quiz 03", "Quiz 03 - PyTrail IDE", "while True:\n    pass"]);
+
+  // Moving every workspace to another browser, and erasing them all
+  let asked = "";   // the last question about replacing files
+  const original = await js("JSON.stringify(localStorage)");   // to put back at the end
+  await js("void switchTo(addSpace(index.spaces, 'Empty'))");
+  await waitFor("spaceName() === 'Empty' && read(spaceKey())");
+  await menuItem("Quiz 03");
+  await waitFor("spaceName() === 'Quiz 03'");
+  await js("files['data/out.txt'] = 'a\\r\\n'; drawFiles(); changed(); save()");
+  const everything = () => js("Object.fromEntries(index.spaces.map(s => [s.name, savedSpace(s.id).files]))");
+  const saved = await everything();
+  await click("#help-button");
+  await click("#backup-button");
+  await arrive("pytrail-ide.zip");
+  const list = "import json, sys, zipfile\nz = zipfile.ZipFile(sys.argv[1])\nassert z.testzip() is None\nprint(json.dumps(sorted(z.namelist())))";
+  const backup = join(scratch, "pytrail-ide.zip");
+  check("Download zip file has a folder for each workspace.",
+    JSON.parse(execFileSync("python3", ["-I", "-c", list, backup], { encoding: "utf-8" })),
+    ["Empty/", "Quiz 03/data/out.txt", "Quiz 03/main.py", ...Object.keys(saved["Week 1/2: é"]).map(n => `Week 1-2- é/${n}`)].sort());
+  const upload = async (path, replace = null) => {   // replace is the button to click when it asks, if it should
+    const { result: { root } } = await send("DOM.getDocument");
+    const { result: { nodeId } } = await send("DOM.querySelector", { nodeId: root.nodeId, selector: "#upload-input" });
+    await js("$('#upload-note').hidden = true");
+    await send("DOM.setFileInputFiles", { nodeId, files: [path] });
+    if (replace) {
+      await waitFor("$('#ask-yes')", "the question about replacing files");
+      asked = await js("$('.dialog-body p').textContent");
+      if (SHOTS) await shot("upload-asks");
+      await click(replace);
+      await waitFor("dialog.open && $('#upload-note')");
+      if (replace === "#ask-no") return null;
+    }
+    await waitFor("$('#upload-note') && !$('#upload-note').hidden");
+    return js("$('#upload-note').textContent");
+  };
+  await js("files['main.py'] = 'changed'; files['mine.py'] = 'kept'; syncDoc('main.py'); changed()");
+  const unchanged = await everything();
+  await upload(backup, "#ask-no");
+  check("Upload zip file asks before replacing files, naming only those that are different, and Cancel changes nothing.",
+    [asked.includes("Quiz 03/main.py. Replace it?"), await everything()], [true, unchanged]);
+  await upload(backup, "#ask-yes");
+  check("Upload zip file replaces files with the same names, and keeps the others.",
+    [await everything(), await js("[editor.getValue(), read(spaceKey()).files['mine.py']]")],
+    [{ ...saved, "Quiz 03": { ...saved["Quiz 03"], "mine.py": "kept" } }, [saved["Quiz 03"]["main.py"], "kept"]]);
+
+  await click("#erase-button");
+  await type("eras");
+  const early = await js("$('#erase-yes').disabled");
+  await type("e");
+  await click("#erase-yes");
+  await waitFor("spaceName() === 'My files' && index.spaces.length === 1");
+  check("Erase all files asks for a word, and then starts over.",
+    [early, await everything(), await js("[dialog.open, Object.keys(localStorage).filter(k => k.startsWith(STORE)).length, localStorage.getItem('pytrail')]")],
+    [true, { "My files": { "main.py": "" } }, [false, 2, progress]]);
+  await click("#help-button");
+  const message = await upload(backup);
+  const moved = { "My files": { "main.py": "" }, "Week 1-2- é": saved["Week 1/2: é"], "Quiz 03": saved["Quiz 03"], Empty: {} };
+  check("Upload zip file brings back every workspace.", [await everything(), message.startsWith("✓ Uploaded")], [moved, true]);
+  // As a Mac makes it: unzipped, and zipped again with compression, the outer folder, and extra files
+  const rezip = "import sys, zipfile\na = zipfile.ZipFile(sys.argv[1])\nb = zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_DEFLATED)\n"
+    + "b.writestr('pytrail-ide 2/', '')\nb.writestr('__MACOSX/pytrail-ide 2/._x', b'\\xff')\n"
+    + "for n in a.namelist(): b.writestr('pytrail-ide 2/' + n, a.read(n))\n"
+    + "b.writestr('pytrail-ide 2/Quiz 03/long.txt', 'word ' * 1000)\nb.writestr('pytrail-ide 2/Quiz 03/photo.png', b'\\x89PNG\\xff')\nb.close()";
+  execFileSync("python3", ["-I", "-c", rezip, backup, join(scratch, "again.zip")]);
+  const again = await upload(join(scratch, "again.zip"));
+  moved["Quiz 03"]["long.txt"] = "word ".repeat(1000);
+  check("Upload zip file reads a zip made by another program, and says what it skipped.", [await everything(), again.includes("photo.png")], [moved, true]);
+  await upload(join(scratch, "Week 1-2- é.zip"), "#ask-yes");   // it has an older dropped.py
+  Object.assign(moved["Week 1-2- é"], zipped);
+  check("Uploading the zip of one workspace adds to that workspace.", await everything(), moved);
+  const big = "import sys, zipfile\nz = zipfile.ZipFile(sys.argv[1], 'w')\nfor i in range(3): z.writestr(f'Big/{i}.txt', 'x' * 900000)\nz.close()";
+  execFileSync("python3", ["-I", "-c", big, join(scratch, "big.zip")]);
+  const tooBig = await upload(join(scratch, "big.zip"));
+  check("An upload that's too big, or isn't a zip, changes nothing.",
+    [tooBig, await upload(join(scratch, "dropped.py")), await everything()],
+    ["Nothing was uploaded, because there isn't enough room for all of the files.", "That file couldn't be read. Choose a zip file that you downloaded from the IDE.", moved]);
+  await js("dialog.close()");
+  await js(`clearTimeout(saveTimer); unsaved = false; localStorage.clear(); Object.assign(localStorage, ${original})`);
+  await open();
 
   // Another tab deletes this workspace, and then this tab deletes the last one
   const gone = await js("spaceKey()");
@@ -511,9 +685,8 @@ try {
     }
     await click("#help-button"); await sleep(150); await shot("help"); await js("$('#layout-button').scrollIntoView()"); await sleep(50); await shot("help-end"); await js("dialog.close()");
     await click("#new-button"); await type("random"); await sleep(100); await shot("new"); await js("dialog.close()");
-    await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 780, deviceScaleFactor: 1, mobile: true });
+    await send("Emulation.setDeviceMetricsOverride", { width: 412, height: 785, deviceScaleFactor: 1, mobile: true });
     await sleep(200); await shot("phone");
-    await click("#files-button"); await sleep(100); await shot("phone-files"); await click("#globals-button"); await sleep(100); await shot("phone-globals");
   }
   await send("Emulation.clearDeviceMetricsOverride");
 
@@ -536,9 +709,14 @@ try {
   check("The header's buttons fit on a phone.", await js("$(\"header a[href='ide.html']\").getBoundingClientRect().right <= 360 - 8"), true);
   await shot("start-phone");
   await send("Emulation.clearDeviceMetricsOverride");
+  await js("location.hash = '#/level/' + LEVELS[3].id");   // so there's a level to come back to
+  await waitFor("state.current === LEVELS[3].id");
   await click("header a[href='ide.html']");
   await waitFor("location.pathname === '/ide.html' && document.querySelector('#run-button')");
   check("The IDE button opens the IDE.", await js("document.title.endsWith('PyTrail IDE')"), true);
+  await click(".ide-top .brand");
+  await waitFor("location.pathname === '/' && document.querySelector('#start-button')");
+  check("Indy in the IDE goes back to the start page.", await js("location.hash"), "#/start");
   check("The page had no errors.", chrome.errors, []);
   process.exitCode = fails ? 1 : 0;
 } catch (e) {

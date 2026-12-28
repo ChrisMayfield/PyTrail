@@ -91,7 +91,7 @@ How the app works for students, and the decisions behind it.
   of any word ("hint" finds *type hint*). It shows at most 3, best first, and says how many more there
   are.
 - **IDE:** a button in the header, and a note on the start page, open the IDE, a separate page for writing whole
-  programs (see [ide.md](ide.md)). Its name links back to PyTrail.
+  programs (see [ide.md](ide.md)). Its name and Indy link back to the start page.
 - **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level, as on the course
   website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing). `Enter` checks
   in a one-line editor or a blank, and moves to the next empty box (or checks) in a list of Predict items

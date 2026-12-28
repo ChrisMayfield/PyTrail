@@ -2,26 +2,60 @@
 body.ide { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
 .ide-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 6px 12px; border-bottom: 1px solid var(--line); }
-.ide-top .brand { font-size: 1.05rem; margin-right: clamp(0px, 100vw - 740px, 16px); }
+.ide-top .brand { font-size: 1.05rem; margin-right: 8px; }
 .ide-top .brand svg { width: 28px; height: 28px; }
 .ide-buttons { display: flex; gap: 8px; }
+/* The two sides are equally wide, which centers the buttons between them */
+.ide-side { flex: 1 1 0; display: flex; align-items: center; gap: 12px; }
+.ide-side.right { justify-content: flex-end; }
 .space-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
-#save-status { margin-left: auto; font-size: 0.85rem; color: var(--muted); }
+#save-status { font-size: 0.85rem; line-height: 1.3; text-align: right; color: var(--muted); }
 #save-status.bad { color: var(--bad); font-weight: 700; }
-#files-button, #globals-button { display: none; }
+#menu-button { display: none; }
 #help-button { width: 38px; justify-content: center; }
 
-/* Panes: --files, --globals, and --shell are set by dragging the splitters */
-main.ide-main { flex: 1; min-height: 0; max-width: none; width: 100%; margin: 0; padding: 0; display: grid; grid-template-columns: clamp(110px, var(--files, 15vw), 40vw) auto minmax(0, 1fr) auto clamp(110px, var(--globals, 25vw), 40vw); }
+/* Panes: --files, --globals, and --shell are set by dragging the splitters. The fold buttons hide a pane, which
+ * adds a class to the body: hide-files, hide-globals, hide-shell, or hide-editor. */
+main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-size: clamp(110px, var(--globals, 25vw), 40vw); flex: 1; min-height: 0; max-width: none; width: 100%; margin: 0; padding: 0; display: grid; grid-template-columns: var(--files-size) auto minmax(0, 1fr) auto var(--globals-size); }
 .files-pane, .globals-pane { min-width: 0; overflow-y: auto; background: var(--surface); }
 .work-pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .pane-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; box-sizing: border-box; height: 38px; padding: 0 10px; background: var(--surface); }
 .pane-title h2 { margin: 0; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .pane-title .btn { padding-inline: 8px; }
-.splitter { background: var(--line); flex: none; touch-action: none; }
+.pane-buttons { display: flex; gap: 6px; }
+.pane-scrim { display: none; }
+.divider { position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; background: var(--line); }
+.divider.across { width: 7px; }
+.divider.down { height: 7px; }
+.splitter { position: absolute; inset: 0; touch-action: none; }
 .splitter:hover, .splitter:focus-visible, .splitter.dragging { background: var(--accent); outline: none; }
-.splitter.across { width: 5px; cursor: col-resize; }
-.splitter.down { height: 5px; cursor: row-resize; }
+.across .splitter { cursor: col-resize; }
+.down .splitter { cursor: row-resize; }
+.fold { position: relative; display: grid; place-items: center; padding: 0; border: none; border-radius: 2px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.fold:hover { background: var(--accent); color: var(--accent-ink); }
+.across .fold { width: 7px; height: 40px; }
+.down .fold { width: 40px; height: 7px; }
+.fold svg { width: 7px; height: 7px; }
+.fold[data-to="left"] svg { transform: rotate(180deg); }
+.fold[data-to="up"] svg { transform: rotate(-90deg); }
+.fold[data-to="down"] svg { transform: rotate(90deg); }
+.hide-shell .shell-pane, .hide-editor .tabs, .hide-editor .code-pane, .hide-editor .no-file { display: none; }
+.hide-editor .shell-pane { flex: 1; min-height: 0; }
+@media (min-width: 701px) {   /* on a small screen, these two open over the editor instead */
+  .hide-files .ide-main { --files-size: 0px; }
+  .hide-globals .ide-main { --globals-size: 0px; }
+  .hide-files .files-pane, .hide-globals .globals-pane { visibility: hidden; }
+}
+@media (pointer: coarse) {   /* room for a finger: a tap just outside of a button counts, too */
+  .divider.across { width: 10px; }
+  .divider.down { height: 10px; }
+  .across .fold { width: 10px; height: 52px; }
+  .down .fold { width: 52px; height: 10px; }
+  .fold { z-index: 2; }
+  .fold::after { content: ""; position: absolute; inset: -9px; }
+  .down .fold::after { inset: -9px -2px; }   /* two are side by side */
+  .fold svg { width: 9px; height: 9px; }
+}
 
 /* Files */
 #space-button { display: flex; justify-content: space-between; width: calc(100% - 12px); margin: 0 6px 8px; padding: 4px 10px; }
@@ -88,17 +122,32 @@ main.ide-main { flex: 1; min-height: 0; max-width: none; width: 100%; margin: 0;
 .shell-input .CodeMirror-lines { padding: 0; }
 .shell-input .CodeMirror pre.CodeMirror-line { padding: 0; }
 
-.shortcuts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+.shortcuts { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 0; font-size: 0.9rem; }
 .shortcuts dt { white-space: nowrap; }
 .shortcuts dd { margin: 0; }
-.dialog-body ul { margin: 0; padding-left: 20px; }
+.dialog-body .after-row { margin-top: 6px; }
 .dialog-body p { margin: 0; }
+.dialog-body .confirm p { margin-bottom: 10px; }
 
 @media (max-width: 700px) {
-  #files-button, #globals-button { display: inline-flex; }
-  .ide-top .word { display: none; }
+  .ide-top, .ide-side { gap: 6px; }
+  /* The sides are too different here for the middle of the window to look centered, so the gaps are equal instead */
+  .ide-top { padding-inline: 8px; justify-content: space-between; }
+  .ide-side { flex: none; }
+  #save-status { min-width: 38px; }   /* the width of "Saved", so the buttons don't move when it's empty */
+  .ide-top .brand { margin: 0; }
+  .ide-top .word, .ide-buttons .btn span { display: none; }
+  .ide-buttons { gap: 6px; }
+  .ide-buttons .btn { padding-inline: 11px; }
+  #menu-button { display: inline-flex; }
+  #help-button, #theme-button { display: none; }   /* these are in the menu */
+  /* A long message goes under the buttons, and an empty space takes its place so that they don't move */
+  .ide-top:has(#save-status.bad) .right { display: contents; }
+  .ide-top:has(#save-status.bad)::after { content: ""; width: 38px; }
+  #save-status.bad { order: 1; flex-basis: 100%; text-align: left; }
   main.ide-main { grid-template-columns: minmax(0, 1fr); position: relative; }
-  .files-pane, #files-splitter, .globals-pane, #globals-splitter { display: none; }
+  .files-pane, #files-divider, .globals-pane, #globals-divider { display: none; }
   .show-files .files-pane, .show-globals .globals-pane { display: block; position: absolute; inset: 0 auto 0 0; z-index: 10; width: min(260px, 80vw); border-right: 1px solid var(--line-strong); box-shadow: var(--shadow); }
+  .show-files .pane-scrim, .show-globals .pane-scrim { display: block; position: absolute; inset: 0; z-index: 9; background: rgba(20, 10, 30, 0.35); }
   .show-globals .globals-pane { inset: 0 0 0 auto; border-right: none; border-left: 1px solid var(--line-strong); }
 }

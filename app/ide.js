@@ -164,7 +164,7 @@ function openFile(name, focus = true) {
   space.active = name;
   $("#code").hidden = name === null;
   $("#no-file").hidden = name !== null;
-  $("#no-file").textContent = Object.keys(files).length ? "Open a file from the list, or make a new one." : "This workspace is empty. Use New or Open to add files.";
+  $("#no-file").textContent = Object.keys(files).length ? "Open a file from the list, or make a new one." : "This workspace is empty. Use New or Open in the Files pane to add files.";
   if (name !== null) {
     if (!space.tabs.includes(name)) space.tabs.push(name);
     const fresh = !docs[name];
@@ -195,6 +195,7 @@ function closeTab(name) {
 /** Go to a line of a file, from a link in a traceback. */
 function goTo(name, line) {
   if (!(name in files)) return;
+  setHidden("editor", false);
   openFile(name);
   editor.setCursor(line - 1, 0);
   editor.scrollIntoView(null, 80);
@@ -331,6 +332,7 @@ async function newFile() {
   if (typed === null) return;
   const name = fullName(typed);
   files[name] = "";
+  setHidden("editor", false);
   openFile(name);
   save();
 }
@@ -395,6 +397,7 @@ async function openFromComputer(list) {
   Object.assign(files, opened);
   names.forEach(syncDoc);
   for (const name of names) if (!space.tabs.includes(name)) space.tabs.push(name);
+  setHidden("editor", false);
   openFile(names[0]);
   save();
 }
@@ -428,9 +431,16 @@ const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, n) => {
   return n;
 });
 
+function crc32(data) {
+  let crc = 0xFFFFFFFF;
+  for (const byte of data) crc = CRC_TABLE[(crc ^ byte) & 255] ^ (crc >>> 8);
+  return ~crc >>> 0;
+}
+
 /**
- * Make a zip file, without compression, from an object that maps names to text. Each file has a header and then
- * its data, and the end of the zip lists them all: https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT
+ * Make a zip file, without compression, from an object that maps paths to text. A path that ends with a slash is
+ * an empty folder. Each file has a header and then its data, and the end of the zip lists them all:
+ * https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT
  */
 function makeZip(contents, now = new Date()) {
   const time = now.getHours() << 11 | now.getMinutes() << 5 | now.getSeconds() >> 1;
@@ -440,11 +450,9 @@ function makeZip(contents, now = new Date()) {
   // Each field is [how many bytes, value], with the lowest byte first
   const pack = fields => Uint8Array.from(fields.flatMap(([size, value]) => Array.from({ length: size }, (_, i) => value >>> (8 * i) & 255)));
   for (const [name, text] of Object.entries(contents)) {
-    const path = encoder.encode(name.replace(/[/\\]/g, "_")), data = encoder.encode(text);
-    let crc = 0xFFFFFFFF;
-    for (const byte of data) crc = CRC_TABLE[(crc ^ byte) & 255] ^ (crc >>> 8);
+    const path = encoder.encode(name), data = encoder.encode(text);
     // The version needed, a flag for UTF-8 names, no compression, and what is the same in both headers
-    const shared = [[2, 20], [2, 0x800], [2, 0], [2, time], [2, date], [4, ~crc], [4, data.length], [4, data.length], [2, path.length], [2, 0]];
+    const shared = [[2, 20], [2, 0x800], [2, 0], [2, time], [2, date], [4, crc32(data)], [4, data.length], [4, data.length], [2, path.length], [2, 0]];
     const header = pack([[4, 0x04034B50], ...shared]);
     const entry = pack([[4, 0x02014B50], [2, 20], ...shared, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]]);
     parts.push(header, path, data);
@@ -458,7 +466,165 @@ function makeZip(contents, now = new Date()) {
 
 const BYTES = "application/octet-stream";   // so that the browser keeps the file's own extension
 const downloadFile = name => download(name, files[name], BYTES);
-const downloadAll = () => download(`${spaceName().replace(/[\\/:*?"<>|]/g, "-")}.zip`, makeZip(files), "application/zip");
+/** A workspace's name, changed if necessary to one that a file or folder can have on any computer. */
+const safeName = name => name.replace(/[\\/:*?"<>|]|\.+$/g, "-");
+const downloadAll = () => download(`${safeName(spaceName())}.zip`, makeZip(Object.fromEntries(Object.entries(files).map(([name, text]) => [name.replace(/[/\\]/g, "_"), text]))), "application/zip");
+
+/* ---------- moving every workspace to another browser ---------- */
+
+const MAX_LISTED = 10;          // files named when asking whether to replace them
+const BACKUP = "pytrail-ide";   // the name of the zip, which has a folder for each workspace
+
+/** The workspaces' folders in the zip: a Map from each name to the workspace's id. */
+function backupFolders(spaces) {
+  const folders = new Map(), used = new Set();
+  for (const { id, name } of spaces) {
+    let folder = safeName(name);
+    for (let n = 2; used.has(folder.toLowerCase()); n++) folder = `${safeName(name)} (${n})`;   // Ex: a/b and a-b
+    used.add(folder.toLowerCase());
+    folders.set(folder, id);
+  }
+  return folders;
+}
+
+/** The saved form of any workspace. The current one may have changes that aren't saved yet. */
+const savedSpace = id => (id === index.current ? space : Object.assign(emptySpace(), read(keyOf(id))));
+
+function downloadBackup() {
+  const contents = {};
+  for (const [folder, id] of backupFolders(index.spaces)) {
+    const saved = Object.entries(savedSpace(id).files);
+    if (!saved.length) contents[`${folder}/`] = "";
+    for (const [name, text] of saved) contents[`${folder}/${name}`] = text;
+  }
+  download(`${BACKUP}.zip`, makeZip(contents), "application/zip");
+}
+
+/**
+ * Read a zip file, including one made by another program. Returns a Map from each path to its bytes, or to null if
+ * it's too big to be one of the IDE's files.
+ */
+async function readZip(blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer()), view = new DataView(bytes.buffer), found = new Map();
+  let end = bytes.length - 22;
+  while (end >= 0 && view.getUint32(end, true) !== 0x06054B50) end--;   // a comment may follow it
+  if (end < 0) throw new Error("not a zip file");
+  let at = view.getUint32(end + 16, true);
+  for (let left = view.getUint16(end + 10, true); left > 0; left--) {
+    if (view.getUint32(at, true) !== 0x02014B50) throw new Error("a damaged zip file");
+    const [crc, packed, size] = [16, 20, 24].map(i => view.getUint32(at + i, true));
+    const [method, nameSize, extraSize, noteSize] = [10, 28, 30, 32].map(i => view.getUint16(at + i, true));
+    const start = view.getUint32(at + 42, true);
+    const path = new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameSize)).replace(/\\/g, "/");
+    at += 46 + nameSize + extraSize + noteSize;
+    if (size > MAX_SAVED) {
+      found.set(path, null);
+      continue;
+    }
+    const from = start + 30 + view.getUint16(start + 26, true) + view.getUint16(start + 28, true);
+    let data = bytes.subarray(from, from + packed);
+    if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    if (crc32(data) !== crc) throw new Error("damaged, encrypted, or another kind of compression");
+    found.set(path, data);
+  }
+  return found;
+}
+
+/**
+ * Work out what the workspaces would be with more files, without changing anything: the list of spaces, the merged
+ * ones by id, what to write in localStorage, and the files that would be replaced by different ones.
+ */
+function mergeBackup(added) {
+  keepCursor();
+  const spaces = [...index.spaces], merged = new Map([[index.current, space]]), replaced = [];
+  for (const [folder, texts] of added) {
+    const wanted = (folder.trim() || FIRST_SPACE).slice(0, 40);
+    const match = [...backupFolders(spaces)].find(([other]) => other.toLowerCase() === safeName(wanted).toLowerCase());
+    const id = match ? match[1] : addSpace(spaces, wanted);
+    const old = merged.get(id) || savedSpace(id), { name } = spaces.find(s => s.id === id);
+    for (const file in texts) if (file in old.files && old.files[file] !== texts[file]) replaced.push(`${name}/${file}`);
+    merged.set(id, { ...old, files: { ...old.files, ...texts } });
+  }
+  const writes = [...merged].map(([id, saved]) => [keyOf(id), JSON.stringify(saved)]);
+  let size = writes.reduce((sum, [, text]) => sum + text.length, 0);
+  for (const { id } of spaces) if (!merged.has(id)) size += (localStorage.getItem(keyOf(id)) || "").length;
+  if (size > MAX_SAVED) throw new Error("Nothing was uploaded, because there isn't enough room for all of the files.");
+  writes.push([STORE, JSON.stringify({ ...index, spaces })]);
+  return { spaces, merged, writes, replaced };
+}
+
+/**
+ * Add the files in a zip to the workspaces with the same names as its folders, making any that don't exist. Files
+ * with the same names are replaced, after asking, and all others are kept. Returns a message that says what was
+ * added, or null if canceled. Throws an Error with a message for the student if it can't be done.
+ */
+async function uploadBackup(file) {
+  let entries;
+  try {
+    entries = [...await readZip(file)].filter(([path]) => !/(^|\/)(__MACOSX\/|\._|\.DS_Store$)/.test(path));   // added by a Mac
+  } catch (e) {
+    throw new Error("That file couldn't be read. Choose a zip file that you downloaded from the IDE.");
+  }
+  // The zip may have been unzipped, and then zipped again with the folder that it was in
+  const inside = entries.map(([path, data]) => [path.replace(/^[^/]*\//, ""), data]).filter(([path]) => path);
+  if (entries.every(([path]) => path.startsWith(BACKUP) && path.includes("/")) && inside.every(([path]) => path.includes("/"))) entries = inside;
+
+  const added = new Map(), skipped = [];   // added has the new files for each folder
+  let count = 0;
+  const addTo = folder => added.get(folder) || added.set(folder, {}).get(folder);
+  // Files that aren't in a folder came from downloading one workspace, which the zip is named for
+  const zipName = file.name.replace(/( ?\(\d+\))?\.zip$/i, "");
+  for (const [path, data] of entries) {
+    const slash = path.indexOf("/"), folder = slash < 0 ? zipName : path.slice(0, slash), name = path.slice(slash + 1);
+    if (!name) addTo(folder);
+    if (!name || name.endsWith("/")) continue;
+    try {
+      if (!data) throw new Error("too big");
+      const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(data);
+      addTo(folder)[name] = text;
+      count++;
+    } catch (e) { skipped.push(path); }
+  }
+  if (!added.size) throw new Error(skipped.length ? "That zip file has no text files." : "That zip file is empty.");
+
+  const { replaced } = mergeBackup(added);   // before asking, in case there isn't enough room
+  if (replaced.length) {
+    if (dialog.open) await new Promise(resolve => { dialog.addEventListener("close", resolve, { once: true }); dialog.close(); });
+    const more = replaced.length - MAX_LISTED;
+    if (!await ask({
+      title: replaced.length > 1 ? "Replace files" : "Replace file",
+      text: `The zip file has ${replaced.length > 1 ? "different versions of files" : "a different version of a file"} that you already have: ${replaced.slice(0, MAX_LISTED).map(path => `\`${path}\``).join(", ")}${more > 0 ? `, and ${more} more` : ""}. Replace ${replaced.length > 1 ? "them" : "it"}? This can't be undone.`,
+      button: "Replace",
+      danger: true,
+    })) return null;
+  }
+  const { spaces, merged, writes } = mergeBackup(added);   // again, since a program may have written a file by now
+  try {
+    for (const [key, text] of writes) localStorage.setItem(key, text);
+  } catch (e) {
+    throw new Error("The files couldn't be saved, because the browser's storage is full or turned off.");
+  }
+  index.spaces = spaces;
+  Object.assign(files, merged.get(index.current).files);
+  Object.keys(files).forEach(syncDoc);
+  drawFiles();
+  if (space.active === null) openFile(null);   // its message depends on whether there are files
+  changed();
+  save();
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  return `✓ Uploaded ${plural(count, "file")} in ${plural(added.size, "workspace")}.${skipped.length ? ` Skipped, since the IDE has only text files: ${skipped.join(", ")}` : ""}`;
+}
+
+/** Erase everything that the IDE has saved, and start over as on the first visit. */
+async function eraseAll() {
+  dialog.close();
+  const id = addSpace(index.spaces, FIRST_SPACE);
+  await switchTo(id, false);
+  index.spaces = index.spaces.filter(s => s.id === id);
+  for (const key of Object.keys(localStorage)) if (key.startsWith(`${STORE}:`) && key !== keyOf(id)) localStorage.removeItem(key);
+  resetLayout();
+  save();
+}
 
 /* ---------- workspaces ---------- */
 
@@ -594,19 +760,31 @@ menu.addEventListener("keydown", e => {
 });
 
 document.addEventListener("click", e => {
-  const button = e.target.closest("#space-button, [data-open], [data-more], [data-close], [data-line]");
+  const button = e.target.closest("#space-button, #menu-button, [data-open], [data-more], [data-close], [data-line]");
   const again = !menu.hidden && button === menuFor;   // a second click on the button closes its menu
   if (!menu.contains(e.target)) closeMenu();
+  // On a small screen, a click outside the open pane closes it, except in what the pane itself opened
+  if (!e.target.closest(".files-pane, .globals-pane, .menu, dialog")) showPane(null);
   if (!button || again) return;
   const { open, more, close, line, file } = button.dataset;
-  if (open) openFile(open);
-  else if (close) closeTab(close);
+  if (open) {
+    setHidden("editor", false);
+    openFile(open);
+  } else if (close) closeTab(close);
   else if (line) goTo(file, Number(line));
   else if (more) {
     openMenu(button, [
       { label: "Rename…", act: () => renameFile(more) },
       { label: "Download", act: () => downloadFile(more) },
       { label: "Delete…", act: () => deleteFile(more) },
+    ]);
+  } else if (button.id === "menu-button") {
+    openMenu(button, [
+      { label: "Files", act: () => showPane("files") },
+      { label: "Globals", act: () => showPane("globals") },
+      null,
+      { label: "Help", act: openHelp },
+      { label: isDark() ? "Light theme" : "Dark theme", act: () => $("#theme-button").click() },
     ]);
   } else openSpaceMenu(button);
 });
@@ -813,6 +991,7 @@ function runFile() {
   if ($("#run-button").disabled) return;
   const name = space.active;
   save();
+  setHidden("shell", false);
   execute(`%Run ${name}`, () => session.run(name), true);
 }
 
@@ -822,6 +1001,7 @@ function testFile() {
   const name = space.active;
   let failed = 0, broken = false;
   save();
+  setHidden("shell", false);
   execute(`%Test ${name}`, () => session.test(name, result => {
     endLine();
     if (result.error) failed++;
@@ -981,13 +1161,57 @@ function makeSplitter(splitter, name, measure, keys) {
   });
 }
 
-/** Set the panes' sizes. One that hasn't been changed has its default size, from ide.css. */
+const isHidden = pane => (index.panes.hidden || []).includes(pane);
+
+/** Hide a pane (files, globals, shell, or editor), or show it again. */
+function setHidden(pane, hide) {
+  if (isHidden(pane) === hide) return;
+  const others = (index.panes.hidden || []).filter(name => name !== pane);
+  index.panes.hidden = hide ? [...others, pane] : others;
+  applyPanes();
+  changed();
+}
+
+// Each fold button points the way that its divider will move. The shell's divider has two: from the middle, it
+// can go up, which hides the editor, or down, which hides the shell.
+const FOLD = `<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 2l3 3-3 3M5.5 2l3 3-3 3"/></svg>`;
+for (const button of document.querySelectorAll(".fold")) {
+  button.innerHTML = FOLD;
+  button.addEventListener("click", () => {
+    const { pane, hide } = button.dataset;
+    setHidden(pane, hide === "true");
+    if (button.hidden) $(".fold:not([hidden])", button.parentElement).focus();
+    if (pane === "shell") atEnd();
+  });
+}
+
+function drawFold(id, to, pane, hide) {
+  const button = $(id), label = `${hide ? "Hide" : "Show"} the ${pane}`;
+  Object.assign(button.dataset, { to, pane, hide });
+  button.title = label;
+  button.setAttribute("aria-label", label);
+}
+
+/** Set the panes' sizes, and hide some. One that hasn't been changed has its default size, from ide.css. */
 function applyPanes() {
   for (const name of ["files", "globals", "shell"]) {
     if (name in index.panes) document.body.style.setProperty(`--${name}`, `${index.panes[name]}px`);
     else document.body.style.removeProperty(`--${name}`);
   }
+  const hidden = Object.fromEntries(["files", "globals", "shell", "editor"].map(name => [name, isHidden(name)]));
+  for (const name in hidden) document.body.classList.toggle(`hide-${name}`, hidden[name]);
+  drawFold("#files-fold", hidden.files ? "right" : "left", "files", !hidden.files);
+  drawFold("#globals-fold", hidden.globals ? "left" : "right", "globals", !hidden.globals);
+  drawFold("#up-fold", "up", hidden.shell ? "shell" : "editor", !hidden.shell);
+  drawFold("#down-fold", "down", hidden.editor ? "editor" : "shell", !hidden.editor);
+  $("#up-fold").hidden = hidden.editor;
+  $("#down-fold").hidden = hidden.shell;
+  // A divider can't be dragged when there's nothing on one side of it
+  $("#files-splitter").hidden = hidden.files;
+  $("#globals-splitter").hidden = hidden.globals;
+  $("#shell-splitter").hidden = hidden.shell || hidden.editor;
   editor.refresh();
+  shellInput.refresh();
 }
 
 function resetLayout() {
@@ -1005,47 +1229,84 @@ makeSplitter($("#globals-splitter"), "globals", { at: e => innerWidth - e.client
 function showPane(name) {
   for (const pane of ["files", "globals"]) {
     document.body.classList.toggle(`show-${pane}`, pane === name);
-    $(`#${pane}-button`).setAttribute("aria-expanded", String(pane === name));
   }
 }
-for (const pane of ["files", "globals"]) {
-  $(`#${pane}-button`).addEventListener("click", () => showPane(document.body.classList.contains(`show-${pane}`) ? null : pane));
-}
 
-$("#help-button").addEventListener("click", () => {
+function openHelp() {
   dialog.innerHTML = `<form method="dialog" class="dialog-body">
-    <h2>PyTrail IDE</h2>
-    <p>Write Python programs and run them in your browser. After a program ends, the Globals pane shows the names
-      it created, and you can use them in the shell. A function's local variables aren't shown, since they're gone
-      once the function returns. <b>Reset</b> clears the shell and all of these names, but not your files.</p>
+    <div class="panel-title"><h2>PyTrail IDE</h2>
+      <button class="close-x" value="close" aria-label="Close" title="Close">${CLOSE_X}</button></div>
+    <p class="load-note" id="upload-note" aria-live="polite" hidden></p>
+    <p>Write Python programs and run them in your browser. After a program ends, <b>Globals</b> shows the names it
+      created, and you can use them in the shell. <b>Reset</b> clears the shell and these names, but not your files.</p>
     <dl class="shortcuts">
       <dt><kbd>F5</kbd> or <kbd>Ctrl+Enter</kbd></dt><dd>Run the current file</dd>
       <dt><kbd>Ctrl+Shift+Enter</kbd></dt><dd>Run the tests in the current file</dd>
       <dt><kbd>Ctrl+/</kbd></dt><dd>Comment or uncomment the selected lines</dd>
       <dt><kbd>Ctrl+S</kbd></dt><dd>Save now (it also saves as you type)</dd>
       <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Earlier and later commands, in the shell</dd>
-      <dt>Drag a tab</dt><dd>Move it (or <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> on the tab)</dd>
       <dt><kbd>Shift+Enter</kbd></dt><dd>Start a new line in the shell</dd>
       <dt><kbd>Ctrl+C</kbd></dt><dd>Stop the program, in the shell</dd>
-      <dt>Drag a divider</dt><dd>Change the size of a pane (<b>Reset layout</b>, below, undoes this)</dd>
+      <dt>Drag a tab</dt><dd>Move it (or <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> on the tab)</dd>
+      <dt>Drag a divider</dt><dd>Change the size of a pane</dd>
+      <dt>Arrows on a divider</dt><dd>Hide a pane, or show it again</dd>
     </dl>
-    <p><b>Test</b> calls each function in the current file whose name starts with <code>test_</code>, like pytest, and
-      shows which ones pass. <code>pytest</code> has only <code>approx</code>, <code>raises</code>, <code>fail</code>, and
-      <code>mark.parametrize</code>, with no fixtures.</p>
-    <p><b>Your files are saved only in this browser, on this computer.</b> Clearing the browser's data erases them,
-      and so does closing a private window. To keep a copy, or to move them to another computer, download them from
-      the workspace menu in the Files pane.</p>
-    <p>PyTrail runs most of the Python in a first course, with some differences:</p>
-    <ul>
-      <li>There is no <code>match</code>, <code>:=</code>, <code>nonlocal</code>, or <code>eval()</code>.</li>
-      <li>Only some modules are available. Missing ones include <code>dataclasses</code> and <code>os</code>.</li>
-    </ul>
-    <div class="row"><button class="btn primary" value="close">Close</button>
-      <button class="btn" id="layout-button" value="layout" title="Return the panes to their original sizes">Reset layout</button></div>
+    <p class="note-small"><b>Test</b> calls each function in the current file whose name starts with <code>test_</code>, like
+      pytest, and shows which ones pass. <code>pytest</code> has only <code>approx</code>, <code>raises</code>,
+      <code>fail</code>, and <code>mark.parametrize</code>, with no fixtures.</p>
+    <p class="note-small">PyTrail runs most of the Python in a first course, but there is no <code>match</code>, <code>:=</code>,
+      <code>nonlocal</code>, or <code>eval()</code>, and modules are missing, such as <code>dataclasses</code> and <code>os</code>.</p>
+    <div>
+      <div class="row">
+        <button class="btn primary" id="backup-button" type="button">Download zip file</button>
+        <button class="btn" id="upload-button" type="button">Upload zip file</button>
+        <input type="file" id="upload-input" accept=".zip,application/zip" hidden>
+      </div>
+      <p class="note-small after-row">Your files are only in this browser, on this computer. Clearing the browser's data
+        erases them. To move to another browser, download all of your workspaces here, and upload the zip file there.
+        Uploading keeps your other files, and asks before it replaces any.</p>
+    </div>
+    <div>
+      <div class="label">Start over?</div>
+      <div class="row after-row">
+        <button class="btn" id="layout-button" value="layout" title="Return the panes to their original sizes">Reset layout</button>
+        <button class="btn danger-outline" id="erase-button" type="button">Erase all files…</button>
+      </div>
+      <div class="confirm" id="erase-confirm" hidden>
+        <p><strong>Erase everything in the IDE?</strong> This removes all of your workspaces and their files from this
+          browser. It can't be undone. Your progress in the levels is kept. If you might need your files, download them first.</p>
+        <div class="field">
+          <label for="erase-word">To confirm, type <kbd>erase</kbd> below.</label>
+          <input id="erase-word" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <div class="row">
+          <button class="btn danger" id="erase-yes" type="button" disabled>Erase my files</button>
+          <button class="btn" id="erase-no" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
   </form>`;
   $("#layout-button").addEventListener("click", resetLayout);
+  $("#backup-button").addEventListener("click", downloadBackup);
+  $("#upload-button").addEventListener("click", () => $("#upload-input").click());
+  $("#upload-input").addEventListener("change", async e => {
+    const file = e.target.files[0];
+    e.target.value = "";   // so uploading the same file again still counts as a change
+    if (!file) return;
+    let text, ok = true;
+    try { text = await uploadBackup(file); } catch (err) { text = err.message; ok = false; }
+    if (!dialog.open) openHelp();   // it closed to ask about replacing files
+    const note = $("#upload-note");
+    if (!text || !note) return;
+    note.textContent = text;
+    note.className = `load-note ${ok ? "ok" : "bad"}`;
+    note.hidden = false;
+    note.scrollIntoView({ block: "center" });
+  });
+  confirmErase("erase", dialog, eraseAll);
   dialog.showModal();
-});
+}
+$("#help-button").addEventListener("click", openHelp);
 
 /* ---------- start ---------- */
 

@@ -23,6 +23,9 @@ const INDY = `<svg viewBox="0 0 48 48" aria-hidden="true"><title>Indy, your trai
   <path d="M33.5 12.5 l3.4 1.3 m-3.4 -1.3 l2.3 2.6" stroke="var(--bad)" stroke-width="1.2" stroke-linecap="round" fill="none"/>
 </svg>`;
 
+const CLOSE_X = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"
+  stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+
 /* ---------- small helpers ---------- */
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -52,6 +55,31 @@ function closeFromBackdrop(dialog) {
   let pressed = false;   // a click on the backdrop lands on the dialog itself; its content fills it everywhere else
   dialog.addEventListener("pointerdown", e => { pressed = e.target === dialog; });
   dialog.addEventListener("click", e => { if (pressed && e.target === dialog) dialog.close(); });
+}
+
+/**
+ * Set up a button that erases something. Erasing takes typing a word, not just a second click, so it can't happen
+ * by accident. The elements' ids are the prefix and then -button, -confirm, -word, -yes, and -no.
+ */
+function confirmErase(prefix, root, erase) {
+  const [button, confirm, word, yes, no] = ["button", "confirm", "word", "yes", "no"].map(part => $(`#${prefix}-${part}`, root));
+  const typed = () => word.value.trim().toLowerCase() === "erase";
+  button.addEventListener("click", () => {
+    confirm.hidden = false;
+    word.focus();
+  });
+  word.addEventListener("input", () => { yes.disabled = !typed(); });
+  word.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();   // Enter would submit the form, which closes the dialog
+    if (typed()) yes.click();
+  });
+  no.addEventListener("click", () => {
+    confirm.hidden = true;
+    word.value = "";
+    yes.disabled = true;
+  });
+  yes.addEventListener("click", () => { if (typed()) erase(); });
 }
 
 /* ---------- the code editor ---------- */

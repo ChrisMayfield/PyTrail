@@ -192,8 +192,8 @@ See [ide.md](ide.md) for how it works for students.
 
 - **Saved files**, in `localStorage`. `pytrail-ide` has the `format` (`FORMAT`), the list of workspaces
   (`spaces`, each with an `id` and a `name`), the `current` one, and the sizes of any `panes` that were
-  changed. `pytrail-ide:<id>` has one workspace: its `files` (each name and its text), open `tabs`, the `active`
-  file, `cursors`, and shell `history`. It's saved half a second after a change, before each run, and when the
+  changed (`panes.hidden` lists those that are hidden). `pytrail-ide:<id>` has one workspace: its
+  `files` (each name and its text), open `tabs`, the `active` file, `cursors`, and shell `history`. It's saved half a second after a change, before each run, and when the
   page is hidden or closed. Nothing is saved past `MAX_SAVED` characters, since the levels' progress shares the
   browser's limit of about 5 MB. `save()` returns whether it worked, so that closing the page or switching
   workspaces can ask first if work would be lost.
@@ -205,6 +205,14 @@ See [ide.md](ide.md) for how it works for students.
   made on the first visit (`FIRST_SPACE`).
 - **Moving files:** Open and drag and drop accept only text (`openFromComputer()`), and change names to ones
   that could be typed in the IDE. `makeZip()` writes a zip without compression, so it needs no library.
+- **Moving every workspace:** `downloadBackup()` makes a zip with a folder for each workspace, whose name is changed
+  if a folder can't have it (`backupFolders()`). `uploadBackup()` matches the folders to the workspaces the same
+  way, and asks if any files would be replaced by different ones (`mergeBackup()`). `readZip()` also reads zips made
+  by other programs, which are compressed and may have an outer folder. A file's text is kept exactly, unlike with
+  Open.
+- **Panes:** `setHidden()` hides one or shows it, and `applyPanes()` sets the sizes, the `hide-` classes on the body,
+  and which way each fold button points. On a small screen, `showPane()` opens the files or globals over the
+  editor instead (the `show-` classes).
 - **The editor:** one CodeMirror with a document (`docs`) for each open file, which keeps its own undo history.
 - **The shell:** output is collected and drawn every `DRAW_MS`, and only the last `MAX_LINES` lines are kept (and
   the first `MAX_WIDTH` characters of each), so a program that prints forever doesn't slow the page down. `needsMore()` decides whether Enter runs a

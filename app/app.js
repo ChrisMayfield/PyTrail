@@ -27,8 +27,6 @@ const BY_ID = Object.fromEntries(LEVELS.map(level => [level.id, level]));
 const RENAMED = Object.fromEntries(LEVELS.flatMap(level => (level.formerly || []).map(old => [old, level.id])));
 const FORMAT = 2;   // of the saved progress; migrate() brings older saves up to date
 
-const CLOSE_X = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"
-  stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
 const PRAISE = ["Nice work!", "That's it!", "Exactly right.", "Well done!", "Correct!", "You've got it."];
 
 /* ---------- saved progress ---------- */
@@ -1779,26 +1777,7 @@ function openProgress() {
       </div>
     </div>
   </form>`;
-  // Erasing takes typing a word, not just a second click, so it can't happen by accident
-  const resetWord = $("#reset-word", dialog), resetYes = $("#reset-yes", dialog);
-  const resetTyped = () => resetWord.value.trim().toLowerCase() === "erase";
-  $("#reset-button", dialog).addEventListener("click", () => {
-    $("#reset-confirm", dialog).hidden = false;
-    resetWord.focus();
-  });
-  resetWord.addEventListener("input", () => { resetYes.disabled = !resetTyped(); });
-  resetWord.addEventListener("keydown", e => {
-    if (e.key !== "Enter") return;
-    e.preventDefault();   // Enter would submit the form, which closes the dialog
-    if (resetTyped()) resetYes.click();
-  });
-  $("#reset-no", dialog).addEventListener("click", () => {
-    $("#reset-confirm", dialog).hidden = true;
-    resetWord.value = "";
-    resetYes.disabled = true;
-  });
-  resetYes.addEventListener("click", () => {
-    if (!resetTyped()) return;
+  confirmErase("reset", dialog, () => {
     try {
       localStorage.removeItem(STORE);
       localStorage.removeItem(THEME);
