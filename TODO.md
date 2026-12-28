@@ -20,7 +20,7 @@ starts, since what we learn from one release will change the next. Until then, i
 
 | Release | What it does | Plan |
 | --- | --- | --- |
-| 1.10 | In the IDE, fix [`super().__init__()`](#fix-first-super__init__) and add [command-line arguments](#command-line-arguments) | none needed |
+| 1.10 | In the IDE, fix `super().__init__()` (done) and add [command-line arguments](#command-line-arguments) | none needed |
 | 1.11 | Remove the week numbers, and let teachers choose which chapters and levels count | [plan8.md](plans/plan8.md) |
 | 1.12 | Add a type of level for [Parsons problems](#parsons-problems), and convert some levels to it | not written |
 | 1.13 | Add [chapter exercises](#chapter-exercises), and then retire Chapter 20 | not written |
@@ -48,29 +48,6 @@ starts, since what we learn from one release will change the next. Until then, i
 | **Total** | **200** |
 
 These are estimates. One of the three cuts may already be covered by retiring Chapter 20 (`review-unique`).
-
-## Fix first: `super().__init__()`
-
-In 1.9.0, `super().__init__(name)` crashes if the parent class has a `__str__` or `__repr__` that uses an attribute
-that `__init__` sets. Skulpt calls that method before `__init__` has run, so the student sees `'Cat' object has no
-attribute 'name'`. The same code works in Python, and `Animal.__init__(self, name)` works in both. It affects the IDE
-now, and the Inheritance chapter needs it.
-
-```python
-class Animal:
-    def __init__(self, name):
-        self.name = name
-
-    def __repr__(self):
-        return f"Animal({self.name})"
-
-class Cat(Animal):
-    def __init__(self, name, age):
-        super().__init__(name)
-        self.age = age
-
-print(Cat("Tom", 3))
-```
 
 ## Command-line arguments
 
@@ -162,8 +139,8 @@ chapters, not extras, since each course can choose which ones count.
 - `Counter` and `defaultdict`.
 - The `global` statement, as an item in `local-global`, not a level.
 
-**What Skulpt needs:** these topics already run, except for `dataclasses`, which it doesn't have, and the
-[bug above](#fix-first-super__init__). The [objectives](docs/objectives.md) also need sections for the new chapters.
+**What Skulpt needs:** these topics already run, except for `dataclasses`, which it doesn't have. The
+[objectives](docs/objectives.md) also need sections for the new chapters.
 
 ## Possible future topics
 

@@ -503,6 +503,58 @@ for make in [lambda: Bad(1), lambda: Bad(value=1), lambda: Worse(2), lambda: Pla
     except Exception as error:
         print(type(error).__name__, f"[{error}]", error.args)
 """}, []),
+    "super": ({"main.py": """
+class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def __repr__(self):
+        print("(repr)")
+        return f"Animal({self.name!r})"
+
+    def __str__(self):
+        return self.name
+
+
+class Cat(Animal):
+    def __init__(self, name, age):
+        super().__init__(name)
+        self.age = age
+
+    def __repr__(self):
+        return "Cat, " + super().__repr__()
+
+    def __str__(self):
+        return f"{super().__str__()}, {self.age}"
+
+
+class Kitten(Cat):
+    def __init__(self, name):
+        super().__init__(name, 0)
+
+    def __str__(self):
+        return super().__str__() + "!"
+
+
+class Window(Animal):
+    def __init__(self):
+        super().__init__("window")
+
+
+for animal in [Cat("Tom", 3), Kitten("Kit"), Window()]:
+    print(animal)
+    print([animal])
+
+
+def outside():
+    return super()
+
+
+try:
+    outside()
+except RuntimeError as error:
+    print(error)
+"""}, []),
     "math": ({"main.py": """
 import math
 

@@ -111,7 +111,8 @@ the ones in a `def` line.) And `allowSubscripts()` makes `dict[str, int]` mean t
 
 - `fixCompiled()`: Skulpt pauses a running program every 100 ms so the page can respond, and a function that
   was paused could lose its return value, with no error. Also, an error that passed through a `with` or `try`
-  statement was listed twice in the traceback.
+  statement was listed twice in the traceback. And `super()` called the object's `__repr__()` or `__str__()`, which
+  failed if it used an attribute that `__init__()` hadn't set yet, or if it called `super()` too.
 - `fixGenerators()`: a generator function failed if it had a parameter with a name that JavaScript uses (Ex: `name` or
   `length`), or one that a comprehension or an inner function used.
 - `scopeComprehensions()`: a list, set, or dict comprehension changed any variable outside it that had the

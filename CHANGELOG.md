@@ -5,6 +5,11 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+### Fixed
+
+- `super()` works in a class that has a `__str__()` or `__repr__()`. Before, `super().__init__()` could fail with an
+  `AttributeError`, and `super().__str__()` with a `RecursionError`.
+
 ## [1.9.0] - 2026-12-28
 
 ### Added

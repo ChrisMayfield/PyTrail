@@ -561,6 +561,9 @@ try {
   await js("document.querySelectorAll('#shell-out .link')[1].click()");
   check("Its links go to the line.", await js("[editor.getCursor().line, document.querySelectorAll('.error-line').length > 0]"), [1, true]);
   check("Output isn't treated as HTML.", (await runCode("print('<b>&amp;</b>')"))[1], "<b>&amp;</b>");
+  // Outside of a method, self is the browser's window
+  check("super() outside of a method is an error.", (await runCode("def f():\n    super()\n\ntry:\n    f()\nexcept RuntimeError as error:\n    print(error)"))[1],
+    "super(): no arguments");
 
   // Reset, after a program ends and while one is running
   await setCode("x = 5\nwhile True:\n    pass");

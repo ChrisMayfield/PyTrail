@@ -4,7 +4,7 @@
   "use strict";
 
   /**
-   * Fix two bugs in the JavaScript that Skulpt compiles a program to.
+   * Fix three bugs in the JavaScript that Skulpt compiles a program to.
    *
    * Skulpt pauses a program every yieldLimit ms so the page can respond. When a paused function continues and
    * then takes longer than that to return, the code that called it pauses again before using the result, and
@@ -12,6 +12,9 @@
    *
    * An error that passes through a with or try statement is thrown again at the end of it, which adds the same
    * call to the traceback again. So the compiled code marks an error that it throws again, and doesn't add it.
+   *
+   * Outside of a method, self is the browser's window, which super() looked for with self.toString(). For an object,
+   * that calls the student's __repr__ or __str__, before __init__ has finished. So look for an object's type instead.
    */
   function fixCompiled() {
     const compile = Sk.compile;
@@ -20,7 +23,8 @@
       compiled.code = compiled.code
         .replaceAll("$ret=susp.child.resume();", "$ret=susp.child.resume();Sk.lastYield=Date.now();")
         .replace(/throw (\$err|\$finally_reraise\d+);/g, "{$1.$again=true;throw $1;}")
-        .replaceAll("err.traceback.push(", "if(err.$again)err.$again=false;else err.traceback.push(");
+        .replaceAll("err.traceback.push(", "if(err.$again)err.$again=false;else err.traceback.push(")
+        .replaceAll('self.toString().indexOf("Window") > 0', "!self.ob$type");
       return compiled;
     };
   }
