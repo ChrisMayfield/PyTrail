@@ -220,11 +220,12 @@ Check every new or changed level against these rules before you build it:
   questions. Give a Write level's `def` line as `### Starter` (with type hints from Chapter 9 on), so the
   student can focus on the body, and the type hints show what the task asks for, unless writing the `def`
   line is the skill (`def-double`, `hints-is-teen`, `count-negatives`, and `test-function`).
-- **Arrange the steps, not the syntax.** In an Arrange level, the lesson and the hint shouldn't show the whole
-  structure of the solution, or there is nothing left to plan. An `### Extra` line should be valid Python and a real
-  mistake (Ex: `largest = 0` when finding the largest), not a typing error, and one or two are enough. `test_levels.py`
-  checks that each one is used in a `### Wrong`. Don't write a `### Wrong` that loops forever, since `pytest` has no
-  time limit.
+- **Arrange the steps, not the syntax.** In an Arrange level, the hint shouldn't show the whole structure of the
+  solution, and the lesson should leave something to plan. But a clear lesson matters more: show a complete example if
+  a fragment would mislead (Ex: a `break` without its loop), or show a common bug and let students fix it. An
+  `### Extra` line should be valid Python and a real mistake (Ex: `largest = 0` when finding the largest), not a typing
+  error, and one or two are enough. `test_levels.py` checks that each one is used in a `### Wrong`. Don't write a
+  `### Wrong` that loops forever, since `pytest` has no time limit.
 - **Mind the order.** A level may use only what the levels before it teach, as well as the idioms of its
   chapter (see the next section).
 

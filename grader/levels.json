@@ -1,5 +1,5 @@
 {
- "version": "e0a3e569",
+ "version": "2cb29d73",
  "chapters": [
   {
    "id": "values",
@@ -243,7 +243,7 @@
    "id": "elif-letter-grade",
    "title": "Letter grades",
    "chapter": "logic",
-   "type": "write"
+   "type": "arrange"
   },
   {
    "id": "chained-comparison",
@@ -365,7 +365,7 @@
    "id": "find-largest",
    "title": "Find the largest",
    "chapter": "lists",
-   "type": "write"
+   "type": "arrange"
   },
   {
    "id": "accumulate-sum",
@@ -543,8 +543,7 @@
    "id": "search-digit",
    "title": "Search a string",
    "chapter": "chars",
-   "type": "write",
-   "starter": "def has_digit(text: str) -> bool:"
+   "type": "arrange"
   },
   {
    "id": "flag-variable",
@@ -601,8 +600,7 @@
    "id": "use-up-counts",
    "title": "Use up the counts",
    "chapter": "tally",
-   "type": "write",
-   "starter": "def can_spell(word: str, tiles: str) -> bool:"
+   "type": "arrange"
   },
   {
    "id": "while-parts",
@@ -659,7 +657,7 @@
    "id": "while-true-break",
    "title": "Loop until done",
    "chapter": "while",
-   "type": "write"
+   "type": "arrange"
   },
   {
    "id": "set-basics",
@@ -683,8 +681,7 @@
    "id": "first-repeat",
    "title": "First repeated word",
    "chapter": "sets",
-   "type": "write",
-   "starter": "def first_repeat(words: list[str]) -> str:"
+   "type": "arrange"
   },
   {
    "id": "input-until-repeat",

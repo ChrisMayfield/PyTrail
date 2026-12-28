@@ -213,24 +213,23 @@ Call a helper function instead of repeating its code.
 
 ## Search a string
 id: search-digit
-type: write
-require: for, isdigit
+type: arrange
 
 To **search**, loop until you find what you're looking for, and `return` right away.
-The loop has to check every character before you can be sure the search failed:
+The loop has to check every character before you can be sure the search failed.
+A common bug is to put `return False` in an `else` inside the loop, which gives up after checking only the first character:
 
 ```python
 def has_space(text: str) -> bool:
     for ch in text:
         if ch == " ":
             return True
-    return False  # after the loop, not in an else
+        else:
+            return False  # bug: the other characters are never checked
 ```
 
-A common bug is to put `return False` in an `else` inside the loop, which gives up after checking only the first character.
-
 ### Task
-Write a function named `has_digit` that takes a string and returns `True` if any of its characters is a digit, and `False` otherwise. Use a for loop and the string method `isdigit()`.
+Arrange the lines to finish the function `has_digit`, which takes a string and returns `True` if any of its characters is a digit, and `False` otherwise.
 
 ### Starter
 ```python
@@ -244,6 +243,11 @@ def has_digit(text: str) -> bool:
         if ch.isdigit():
             return True
     return False
+```
+
+### Extra
+```python
+else:
 ```
 
 ### Check
@@ -263,8 +267,18 @@ def has_digit(text: str) -> bool:
         return False
 ```
 
+### Wrong
+```python
+def has_digit(text: str) -> bool:
+    for ch in text:
+        if ch.isdigit():
+            return True
+        else:
+            return False
+```
+
 ### Hint
-You can return as soon as you find a digit. Only after checking every character do you know there are none.
+Follow `has_digit("abc1")` through your code. How many characters does it check before it returns?
 
 ### Toolbox
 ```python

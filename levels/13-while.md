@@ -505,8 +505,7 @@ Skip an iteration, or stop the loop early.
 
 ## Loop until done
 id: while-true-break
-type: write
-require: while True, break, input
+type: arrange
 
 Sometimes the natural place to stop is in the middle of the loop, right after reading the next value.
 Then you can write `while True:`, an **infinite loop** on purpose, since `True` never changes, and leave the loop with a *break statement* when you're done:
@@ -522,7 +521,7 @@ while True:
 Every `while True` loop needs a `break` that will eventually run.
 
 ### Task
-Use `while True` and `break` to read words with `input()` until the user types `done`, and collect the other words, in order, in a list named `words`.
+Arrange the lines to read words until the user types `done`, and collect the other words, in order, in a list named `words`.
 
 ### Input
 ```text
@@ -553,8 +552,18 @@ expect("words", words, ["apple", "kiwi"])
 expect("words when the user types done right away", words, [])
 ```
 
+### Wrong
+```python
+words = []
+while True:
+    word = input()
+    words.append(word)
+    if word == "done":
+        break
+```
+
 ### Hint
-Read a word at the top of the loop. Check for `"done"` before you add the word to the list.
+If the user types `done` right away, which lines should run, and which shouldn't?
 
 ### Toolbox
 ```python

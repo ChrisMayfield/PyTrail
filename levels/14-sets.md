@@ -147,16 +147,15 @@ Count the different values.
 
 ## First repeated word
 id: first-repeat
-type: write
-require: for, set, add
+type: arrange
 
 To find repeats, keep a set of the values you've **already seen**.
-For each new value, check whether it is in the set before adding it.
+Each time through the loop, the set tells you whether the current value came up earlier.
 
 A `return` inside a loop ends the function right away, so you can stop as soon as you find the answer.
 
 ### Task
-Write a function named `first_repeat` that takes a list of words and returns the first word that appears for a second time. If no word repeats, return the empty string `""`.
+Arrange the lines to finish the function `first_repeat`, which takes a list of words and returns the first word that appears for a second time. If no word repeats, return the empty string `""`.
 
 ### Starter
 ```python
@@ -194,7 +193,7 @@ def first_repeat(words: list[str]) -> str:
 ```
 
 ### Hint
-Keep a set of the words you've seen so far. A word that's already in the set is the first repeat.
+Follow `first_repeat(["a", "b"])` through your code. What is in the set when the loop checks the first word?
 
 ### Toolbox
 ```python

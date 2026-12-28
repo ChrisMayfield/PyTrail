@@ -174,8 +174,7 @@ Choose between two branches.
 
 ## Letter grades
 id: elif-letter-grade
-type: write
-require: elif
+type: arrange
 
 When there are more than two cases, use `elif` ("else if").
 Like `if` and `else`, `elif` is a **keyword**: a word that Python reserves for its own use, so it can't be used as a variable's name.
@@ -187,12 +186,10 @@ if size >= 10:
     label = "large"
 elif size >= 5:
     label = "medium"
-else:
-    label = "small"
 ```
 
 ### Task
-Assign a letter grade to a variable named `letter`, based on `score`: `"A"` for 90 and above, `"B"` for 80 to 89, `"C"` for 70 to 79, and `"F"` for anything below 70.
+Arrange the lines to assign a letter grade to a variable named `letter`, based on `score`: `"A"` for 90 and above, `"B"` for 80 to 89, `"C"` for 70 to 79, and `"F"` for anything below 70.
 
 ### Given
 ```python
@@ -209,6 +206,11 @@ elif score >= 70:
     letter = "C"
 else:
     letter = "F"
+```
+
+### Extra
+```python
+if score >= 80:
 ```
 
 ### Check
@@ -246,18 +248,30 @@ expect("letter when score is 12", letter, "F")
 
 ### Wrong
 ```python
-if score > 90:
+if score >= 90:
     letter = "A"
-elif score > 80:
+if score >= 80:
     letter = "B"
-elif score > 70:
+elif score >= 70:
     letter = "C"
 else:
     letter = "F"
 ```
 
+### Wrong
+```python
+if score >= 90:
+    letter = "A"
+elif score >= 70:
+    letter = "C"
+elif score >= 80:
+    letter = "B"
+else:
+    letter = "F"
+```
+
 ### Hint
-Start with the highest grade, and use `>=` so that 90, 80, and 70 land in the right branch.
+Follow a score of 95 through your code. Which conditions are checked, and is `letter` assigned more than once?
 
 ### Toolbox
 ```python

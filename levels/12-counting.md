@@ -221,16 +221,14 @@ Check for a key before looking it up.
 
 ## Use up the counts
 id: use-up-counts
-type: write
-require: -=
-forbid: get
+type: arrange
 
 A tally can also be used up: subtract 1 from a count each time you use one.
 Before subtracting, make sure there is one left.
 A count of 0 means they're all used up, and a missing key means there never were any.
 
 ### Task
-Write a function named `can_spell` that takes a word and a string of letter tiles, and returns `True` if the word can be spelled with the tiles (each tile used at most once), or `False` if it can't. Use the given `count_letters` function to tally the tiles.
+Arrange the lines to finish the function `can_spell`, which takes a word and a string of letter tiles, and returns `True` if the word can be spelled with the tiles (each tile used at most once), or `False` if it can't. The given `count_letters` function tallies the tiles.
 
 ### Given
 ```python
@@ -260,6 +258,11 @@ def can_spell(word: str, tiles: str) -> bool:
     return True
 ```
 
+### Extra
+```python
+if ch not in counts:
+```
+
 ### Check
 ```python
 expect('can_spell("cat", "tac")', can_spell("cat", "tac"), True)
@@ -281,7 +284,7 @@ def can_spell(word: str, tiles: str) -> bool:
 ```
 
 ### Hint
-Tally the tiles first. For each letter of the word, return `False` if none of that letter is left; otherwise, use one up.
+Follow `can_spell("book", "bok")` through your code. What is the count of `"o"` when the loop gets to the second `"o"`?
 
 ### Toolbox
 ```python

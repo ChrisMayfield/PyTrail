@@ -115,18 +115,16 @@ Do something with each element.
 
 ## Find the largest
 id: find-largest
-type: write
-require: for
-forbid: max
+type: arrange
 
 To find the largest value yourself, keep track of the **best so far**.
-Start with the first element, not with 0, so that the code works even when every number is negative.
-Then compare each element with the best so far.
+Compare each element with the best so far, and replace it when you find a better one.
+Choose the starting value carefully, so that the code works even when every number is negative.
 
 In real code you would just write `max(nums)`, but this pattern is the basis of many other searches, such as finding the longest word.
 
 ### Task
-Without using `max()`, use a for loop to assign the largest value in `nums` to a variable named `largest`. You may assume `nums` is not empty.
+Arrange the lines to assign the largest value in `nums` to a variable named `largest`. You may assume `nums` is not empty.
 
 ### Given
 ```python
@@ -139,6 +137,11 @@ largest = nums[0]
 for n in nums:
     if n > largest:
         largest = n
+```
+
+### Extra
+```python
+largest = 0
 ```
 
 ### Check
@@ -169,7 +172,7 @@ for n in nums:
 ```
 
 ### Hint
-Start with the first element as the largest so far. In the loop, replace it whenever an element is bigger.
+If `nums` is `[-5, -2, -9]`, what is `largest` before the loop starts? Is any element bigger than that?
 
 ### Toolbox
 ```python
