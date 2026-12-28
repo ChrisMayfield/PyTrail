@@ -8,8 +8,9 @@ and CS 149 used the app in Fall 2026. It has been piloted from start to finish, 
 fixed. PyTrail then moved from the course's repository to its own (see the [README](README.md)).
 
 Version 1.6 added the [IDE](docs/ide.md) (see [plan5.md](plans/plan5.md)), 1.7 made the interpreter work more like
-Python (see [plan6.md](plans/plan6.md)), 1.9 added a debugger to the IDE (see [plan7.md](plans/plan7.md)), and
-1.10 added command-line arguments.
+Python (see [plan6.md](plans/plan6.md)), 1.9 added a debugger to the IDE (see [plan7.md](plans/plan7.md)), 1.10
+added command-line arguments, and 1.11 removed the week numbers and let teachers choose what counts (see
+[plan8.md](plans/plan8.md)).
 
 The next goal is version 2.0, which makes PyTrail useful to more CS1 courses than CS 149. It's planned for before the
 Spring 2027 semester starts.
@@ -22,7 +23,7 @@ starts, since what we learn from one release will change the next. Until then, i
 | Release | What it does | Plan |
 | --- | --- | --- |
 | 1.10 (released) | In the IDE, fix `super().__init__()`, add command-line arguments, and let Step go into `__str__` and `__repr__` | none needed |
-| 1.11 | Remove the week numbers, and let teachers choose which chapters and levels count, and for how many points | [plan8.md](plans/plan8.md) |
+| 1.11 (released) | Remove the week numbers, and let teachers choose which chapters and levels count, and for how many points | [plan8.md](plans/plan8.md) |
 | 1.12 | Add a type of level for [Parsons problems](#parsons-problems), and convert some levels to it | not written |
 | 1.13 | Add [chapter exercises](#chapter-exercises), and then retire Chapter 20 | not written |
 | 2.0 | Add the [new topics and chapters](#new-topics), and more Parsons problems, up to 200 levels | not written |

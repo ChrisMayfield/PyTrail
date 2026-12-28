@@ -5,6 +5,8 @@ and `docs/development.md` says how to add to it.
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-28
+
 ### Added
 
 - The IDE's help shows the version of PyTrail, with a link to "What's new".
