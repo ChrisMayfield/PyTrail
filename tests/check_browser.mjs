@@ -353,6 +353,17 @@ try {
   console.log(quoting.length ? `Quotes in printed output wrong for: ${quoting.join(", ")}` : "Quotes in printed output are handled.");
   if (quoting.length) fails.push("quotes in printed output");
 
+  // Enter in a list of Predict items skips the boxes that are filled in
+  await go("#/level/" + await js("LEVELS.find(L => L.type === 'predict' && L.items && L.items.length > 2).id"));
+  const enter = await js(`(() => {
+    const boxes = [...document.querySelectorAll(".item input")];
+    boxes.forEach((box, i) => { box.value = i === 1 ? "0" : ""; box.dispatchEvent(new Event("input")); });
+    boxes[0].dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    return boxes.indexOf(document.activeElement);
+  })()`);
+  console.log(enter === 2 ? "Enter moves to the next empty box." : `Enter moved to box ${enter}, not the next empty one.`);
+  if (enter !== 2) fails.push("Enter in Predict items");
+
   if (SAMPLE) {
     const data = await js(`(async () => {
       state.student = { name: "Ada Lovelace", email: "lovelaam@dukes.jmu.edu" };

@@ -24,15 +24,16 @@ function check(what, actual, expected = true) {
   console.log(`FAILED: ${what}\n  expected ${JSON.stringify(expected)}\n  but got  ${JSON.stringify(actual)}`);
 }
 
-const KEYS = { Enter: 13, Tab: 9, Escape: 27, F5: 116, ArrowUp: 38, ArrowDown: 40, "/": 191, s: 83, a: 65, c: 67, Backspace: 8 };
+const KEYS = { Enter: 13, F5: 116, ArrowLeft: 37, ArrowUp: 38, ArrowDown: 40, "/": 191 };
 const CTRL = 2, SHIFT = 8;
 async function press(key, modifiers = 0) {
-  const code = key.length === 1 && key !== "/" ? "Key" + key.toUpperCase() : key === "/" ? "Slash" : key;
+  const code = key === "/" ? "Slash" : key;
   const info = { key, code, modifiers, windowsVirtualKeyCode: KEYS[key] };
   await send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...info });
   if (key === "Enter" && !modifiers) await send("Input.dispatchKeyEvent", { type: "char", text: "\r", ...info });
   await send("Input.dispatchKeyEvent", { type: "keyUp", ...info });
 }
+const mouse = (type, x, y, buttons) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons, clickCount: 1 });
 const type = text => send("Input.insertText", { text });
 const click = selector => js(`document.querySelector(${JSON.stringify(selector)}).click()`);
 async function waitFor(expr, what = expr) {
@@ -265,11 +266,10 @@ try {
   await click("#new-button");
   await type("a_name");
   const [boxLeft, boxY, edge] = await js("(() => { const r = $('#ask-name').getBoundingClientRect(); return [r.left + 30, r.top + r.height / 2, dialog.getBoundingClientRect().left]; })()");
-  const pointer = (type, x, buttons) => send("Input.dispatchMouseEvent", { type, x, y: boxY, button: "left", buttons, clickCount: 1 });
   const stillOpen = async (from, to) => {
-    await pointer("mousePressed", from, 1);
-    await pointer("mouseMoved", to, 1);
-    await pointer("mouseReleased", to, 0);
+    await mouse("mousePressed", from, boxY, 1);
+    await mouse("mouseMoved", to, boxY, 1);
+    await mouse("mouseReleased", to, boxY, 0);
     return js("dialog.open");
   };
   check("Selecting text past the edge of a dialog doesn't close it, but a click outside does.",
@@ -311,10 +311,9 @@ try {
   const drag = async (from, to) => {
     const spot = name => js(`(() => { const r = $('#tabs [data-tab="${name}"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
     const [x1, y] = await spot(from), [x2] = await spot(to);
-    const mouse = (type, x, buttons) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons, clickCount: 1 });
-    await mouse("mousePressed", x1, 1);
-    for (let i = 1; i <= 8; i++) await mouse("mouseMoved", x1 + (x2 - x1) * i / 8 + Math.sign(x2 - x1) * i, 1);
-    await mouse("mouseReleased", x2 + Math.sign(x2 - x1) * 8, 0);
+    await mouse("mousePressed", x1, y, 1);
+    for (let i = 1; i <= 8; i++) await mouse("mouseMoved", x1 + (x2 - x1) * i / 8 + Math.sign(x2 - x1) * i, y, 1);
+    await mouse("mouseReleased", x2 + Math.sign(x2 - x1) * 8, y, 0);
   };
   await js("files['c.py'] = ''; files['a_long_name.py'] = ''; openFile('c.py'); openFile('a_long_name.py')");
   const order = () => js("[space.tabs, [...tabRow.children].map(t => t.dataset.tab), space.active]");
@@ -328,8 +327,8 @@ try {
   await press("ArrowLeft", SHIFT);
   check("Shift and an arrow key move a tab, too.", (await order())[0], ["a_long_name.py", "tools.py", "main.py", "c.py"]);
   const [cx, cy] = await js(`(() => { const r = $('#tabs [data-open="c.py"]').getBoundingClientRect(); return [r.left + 20, r.top + 10]; })()`);
-  await send("Input.dispatchMouseEvent", { type: "mousePressed", x: cx, y: cy, button: "left", buttons: 1, clickCount: 1 });
-  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: cx + 2, y: cy, button: "left", clickCount: 1 });
+  await mouse("mousePressed", cx, cy, 1);
+  await mouse("mouseReleased", cx + 2, cy, 0);
   check("A click on a tab still opens it.", (await order())[2], "c.py");
   await js("for (const name of ['c.py', 'a_long_name.py']) { closeTab(name); delete files[name]; } moveTab('main.py', 0)");
 
@@ -358,7 +357,6 @@ try {
   const after = await js(look);
   check("Reopening the page restores the files, tabs, cursor, scrolling, history, and panes.", after, before);
   check("Reopening restored something worth restoring.", [before.top > 500, before.history.length > 1, before.width], [true, true, defaults[0] + 20]);
-  check("The levels' progress is unchanged.", await js("localStorage.getItem('pytrail')"), progress);
 
   // Another tab saves the same workspace
   check("Changes saved in another tab appear.", await js(`(() => {
@@ -465,7 +463,7 @@ try {
   await pressRun();
   await menuItem("Week 1");
   await waitFor("spaceName().startsWith('Week 1')");
-  check("Switching stops the program, and brings back the other files.", await js("[session.isRunning(), files]"), [false, { ...firstFiles, "main.py": firstFiles["main.py"], "dropped.py": "secret = 1" }]);
+  check("Switching stops the program, and brings back the other files.", await js("[session.isRunning(), files]"), [false, { ...firstFiles, "dropped.py": "secret = 1" }]);
   await menuItem("Quiz 3");
   await waitFor("spaceName() === 'Quiz 3'");
   await menuItem("Rename");
@@ -494,7 +492,7 @@ try {
   await click("#ask-yes");
   await waitFor("spaceName() === 'My files'");
   check("Deleting the last workspace starts a new one.", await js("[files, index.spaces.length, Object.keys(localStorage).filter(k => k.startsWith(STORE)).length]"), [{ "main.py": "" }, 1, 2]);
-  check("The levels' progress is still unchanged.", await js("localStorage.getItem('pytrail')"), progress);
+  check("The levels' progress is unchanged.", await js("localStorage.getItem('pytrail')"), progress);
 
   if (SHOTS) {
     for (const name of ["Week 1", "Week 2", "Quiz 3"]) await js(`switchTo(addSpace(index.spaces, ${JSON.stringify(name)}))`);

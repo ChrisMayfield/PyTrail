@@ -1287,8 +1287,8 @@ function predictSpace(level, r, el) {
       input.addEventListener("keydown", e => {
         if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
           e.preventDefault();
-          const nextRow = rows[i + 1];
-          if (nextRow && !$("input", nextRow).value) $("input", nextRow).focus(); else doCheck();
+          const next = rows.slice(i + 1).map(later => $("input", later)).find(box => !box.value);
+          if (next) next.focus(); else doCheck();
         }
       });
     });
@@ -1392,7 +1392,7 @@ function clickSpace(level, r, el) {
   let step = 0;
   const picked = new Set();
   el.innerHTML = `<div class="clickable"><pre><code>${html}</code></pre></div>
-    <ol class="step-list">${level.steps.map((s, i) => `<li data-s="${i}">${s.replace(/^<p>|<\/p>$/g, "")}</li>`).join("")}</ol>`;
+    <ol class="step-list">${level.steps.map(s => `<li>${s.replace(/^<p>|<\/p>$/g, "")}</li>`).join("")}</ol>`;
   const tokens = Array.from(el.querySelectorAll(".tok"));
   const lis = Array.from(el.querySelectorAll(".step-list li"));
   const paint = () => {
@@ -1456,7 +1456,7 @@ function chooseSpace(level, r, el) {
     const c = Array.isArray(r.draft) ? r.draft[i] : null;
     return Number.isInteger(c) && c < q.options.length ? c : null;
   });
-  el.innerHTML = `<div class="questions">${level.questions.map((q, qi) => `<div class="question" data-q="${qi}">
+  el.innerHTML = `<div class="questions">${level.questions.map((q, qi) => `<div class="question">
       <div class="prompt prose">${q.prompt}</div>
       <div class="options" role="group">${q.options.map((o, oi) => `<button type="button" class="option" data-o="${oi}"
         aria-pressed="${chosen[qi] === oi}"><span class="radio" aria-hidden="true"></span><span>${o}</span></button>`).join("")}</div>

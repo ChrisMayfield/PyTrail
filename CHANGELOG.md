@@ -34,6 +34,9 @@ and the README says how to add to it.
 - `except LookupError` and `except ArithmeticError` work.
 - Using a format such as `:.2f` with `None` or a list is a `TypeError`, as in Python, and so is `abs("a")`.
 - All type hints on variables work, including `name: str` with no value and `count: int | None = None`.
+- An extra line of spaces at the end of what your program prints no longer fails a level's check.
+- In a list of Predict questions, Enter moves to the next empty box, even when the one after it is filled in.
+- The IDE no longer blames PyTrail when your own program raises `NotImplementedError`.
 
 ## [1.6.0] - 2026-12-24
 

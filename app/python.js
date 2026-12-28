@@ -50,7 +50,7 @@
         if (Sk.builtinFiles.files[name] === undefined) throw new Error("File not found: " + name);
         return Sk.builtinFiles.files[name];
       },
-      inputfun: prompt => {
+      inputfun: () => {
         if (!queue.length) throw new Sk.builtin.EOFError("the program asked for more input than this level gives it");
         return queue.shift();
       },
@@ -230,16 +230,15 @@
     }
   }
 
-  function sameOutput(actual, expected) {
-    const clean = s => s.replace(/\r/g, "").split("\n").map(l => l.trimEnd()).join("\n").replace(/\n+$/, "");
-    return clean(actual) === clean(expected);
-  }
+  /** Printed output without what doesn't matter: spaces at the ends of lines, and blank lines at the end. */
+  const cleanOutput = text => text.replace(/\r/g, "").split("\n").map(line => line.trimEnd()).join("\n").replace(/\n+$/, "");
+  const sameOutput = (actual, expected) => cleanOutput(actual) === cleanOutput(expected);
 
   /** Why printed output doesn't match the expected output (the first wrong line), or "" if it does. */
   function outputMessage(actual, expected, label = "the output") {
-    const lines = s => {
-      const all = s.replace(/\r/g, "").replace(/\n+$/, "").split("\n").map(l => l.trimEnd());
-      return all.length === 1 && !all[0] ? [] : all;   // no output at all, rather than one empty line
+    const lines = text => {
+      const clean = cleanOutput(text);
+      return clean ? clean.split("\n") : [];
     };
     const got = lines(actual), want = lines(expected);
     const line = text => (text ? "\x02" + text + "\x03" : "an empty line");
@@ -297,7 +296,7 @@
     return { ok: true, output: first.output };
   }
 
-  const Py = { load, run, check, sameOutput, outputMessage, boolIf, SYNTAX_HINT, nameHint, exitText };
+  const Py = { load, run, check, sameOutput, boolIf, SYNTAX_HINT, nameHint, exitText };
   root.Py = Py;
   if (typeof module !== "undefined" && module.exports) module.exports = Py;
 })(typeof window !== "undefined" ? window : globalThis);

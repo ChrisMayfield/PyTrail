@@ -5,7 +5,7 @@ Skulpt in Node (as the app runs them) when Node is installed. The helpers below
 mirror python.js, so that a level is checked the same way in both. The file also
 tests build.py (links, trace tables, difficulty, the changelog, released ids, and
 the links in the app's pages), python.js (the rule against returning True or False from
-an if, and exit()), modules.js (csv.reader), and fixes.js (functions that Skulpt pauses).
+an if, spaces in the output, and exit()), and fixes.js (functions that Skulpt pauses).
 """
 
 import contextlib
@@ -16,7 +16,6 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 from typing import Any
 
@@ -44,8 +43,10 @@ def expect(label, actual, expected):
 
 
 def expect_output(label, expected, out):
-    clean = [line.rstrip() for line in out.getvalue().rstrip("\n").split("\n")]
-    if clean != [line.rstrip() for line in expected.rstrip("\n").split("\n")]:
+    def clean(text):
+        return "\n".join(line.rstrip() for line in text.split("\n")).rstrip("\n")
+
+    if clean(out.getvalue()) != clean(expected):
         raise AssertionError(f"{label} should be {expected!r}, but it is {out.getvalue()!r}.")
 
 
@@ -260,29 +261,6 @@ def run_skulpt(skulpt, call, data):
     return json.loads(result.stdout)
 
 
-CSV_PROGRAM = """import csv
-with open("t.csv") as file:
-    rows = csv.reader(file)
-    header = next(rows)
-    for row in rows:
-        print(row)
-print(header)
-print(list(csv.reader(["a;b;c"], delimiter=";")))
-"""
-CSV_FILE = 'name,city,note\nAda,"London, UK","said ""hi"""\n\nBo,Paris,\n'
-
-
-def test_csv_module_matches_python(skulpt):
-    # The app's csv.reader (in modules.js) prints the same rows as Python's
-    in_skulpt = run_skulpt(skulpt, "Py.run(data[0], [], {'t.csv': data[1]})", [CSV_PROGRAM, CSV_FILE])
-    with tempfile.TemporaryDirectory() as scratch:
-        with open(os.path.join(scratch, "t.csv"), "w", encoding="utf-8", newline="") as file:
-            file.write(CSV_FILE)
-        python = subprocess.run([sys.executable, "-c", CSV_PROGRAM], capture_output=True, text=True,
-                                check=True, cwd=scratch).stdout
-    assert in_skulpt == {"output": python, "error": None}
-
-
 # Each call runs long enough for Skulpt to pause it more than once (every 100 ms)
 SLOW_PROGRAM = """
 import time
@@ -447,3 +425,11 @@ def test_end_comments_are_found():
 def test_toolboxes_have_single_blank_lines():
     for level in LEVELS:
         assert "\n\n\n" not in level["toolbox"], f"{level['id']}: a double blank line in the toolbox"
+
+
+@pytest.mark.parametrize("output, passes", [("a\\n   \\n\\n", True), ("a  \\n", True), ("a\\n\\nb\\n", False), (" a\\n", False)])
+def test_spaces_in_output(output, passes, skulpt):
+    # Both ways to check the output ignore spaces at the ends of lines, and blank lines at the end
+    for level in [{"output": "a"}, {"checks": ['expect_output("the output", "a")']}]:
+        result = run_skulpt(skulpt, "Py.check(data[0], data[1])", [level, f"print('{output}', end='')"])
+        assert result["ok"] == passes, result

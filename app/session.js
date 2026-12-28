@@ -19,7 +19,7 @@
    *
    * files maps each file's name to its text. The session reads it as programs run, and adds what they write.
    * onOutput(text) gets what is printed, onInput() returns a promise of a line typed for input(), and
-   * onFileWrite(name, text) is called after a program writes a file. The tests make blockedMs shorter.
+   * onFileWrite(name) is called after a program writes a file. The tests make blockedMs shorter.
    */
   function createSession({ files = {}, onOutput = () => {}, onInput = () => Promise.resolve(""), onFileWrite = () => {}, blockedMs = BLOCKED_MS } = {}) {
     let main = null;       // the program's module, whose $d holds its global variables
@@ -302,7 +302,7 @@
       const omitted = frames.length - MAX_FRAMES;
       if (omitted > 0) frames.splice(MAX_FRAMES / 2, omitted, { omitted });
       const message = errorMessage(name, e);
-      return { name, message, frames, hint: hint(name, message) };
+      return { name, message, frames, hint: hint(name, message, frames) };
     }
 
     /** The names brought in by "from ... import" in the program or the shell: [name, module, its name there]. */
@@ -549,7 +549,7 @@
   }
 
   /** What to look for, in plain language, or "" if the message says enough. */
-  function hint(name, message) {
+  function hint(name, message, frames) {
     const missing = message.match(/^name '(\w+)' is not defined/);
     if (missing) return Py.nameHint(missing[1]);
     if (message.startsWith("PyTrail can't")) return "";
@@ -564,12 +564,11 @@
         return "The lines of a block line up, and are indented more than the line above the block, which ends with a colon.";
       case "RecursionError":
         return "A function kept calling itself. Does it have a base case, and does each call get closer to it?";
-      case "ImportError":
       case "ModuleNotFoundError":
-        return message.startsWith("No module named")
-          ? "Is the name spelled correctly? PyTrail has only some of Python's modules, and your own files must be in the same workspace."
-          : "";
+        return "Is the name spelled correctly? PyTrail has only some of Python's modules, and your own files must be in the same workspace.";
       case "NotImplementedError":
+        if (frames.length && /\braise\b/.test(frames.at(-1).text)) return "";   // the program's own
+        // falls through
       case "SuspensionError":
       case "ExternalError":
         return "PyTrail may not be able to run this part of Python.";

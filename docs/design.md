@@ -94,7 +94,7 @@ How the app works for students, and the decisions behind it.
   programs (see [ide.md](ide.md)). Its name links back to PyTrail.
 - **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level, as on the course
   website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing). `Enter` checks
-  in a one-line editor or a blank, and moves to the next box if it's empty (or checks) in a list of Predict items
+  in a one-line editor or a blank, and moves to the next empty box (or checks) in a list of Predict items
   or a trace table.
 - **Footer:** the version and a link to "What's new", except on the start page, which shows those under its
   title; its footer has the author's name instead, linked to the author's web page, so visitors know whom

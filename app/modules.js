@@ -857,9 +857,9 @@ def method_cases(cls, name):
   const IO_JS = `var $builtinmodule = function (name) {
   return {
     save: new Sk.builtin.func(function (n, t) {
-      var name = Sk.ffi.remapToJs(n), text = Sk.ffi.remapToJs(t);
-      Sk.pytrail.files[name] = text;
-      if (Sk.pytrail.onSave) Sk.pytrail.onSave(name, text);
+      var name = Sk.ffi.remapToJs(n);
+      Sk.pytrail.files[name] = Sk.ffi.remapToJs(t);
+      if (Sk.pytrail.onSave) Sk.pytrail.onSave(name);
       return Sk.builtin.none.none$;
     }),
     read: new Sk.builtin.func(function (n) {

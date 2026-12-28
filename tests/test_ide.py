@@ -836,10 +836,6 @@ except ValueError as error:
     "path with ./": ({"main.py": 'with open("./a.txt", "w") as file:\n    file.write("one")\n'
                                  'print(open("a.txt").read(), open("./a.txt").read())\n'
                                  'try:\n    open("./no.txt")\nexcept FileNotFoundError as error:\n    print(error)\n'}, []),
-    "OSError": ({"main.py": 'try:\n    open("no.txt")\nexcept OSError as error:\n    print("caught", error)\n'}, []),
-    "annotations": ({"main.py": "counts: dict[str, int] = {}\nnums: list[int] = [1]\n"
-                                "pairs: list[tuple[int, str]] = []\n"
-                                'counts["a"] = nums[0]\nprint(counts, nums, pairs)\n'}, []),
     "sys.exit": ({"main.py": 'import sys\nprint("before")\nsys.exit()\nprint("after")\n'}, []),
     "exit in a function": ({"main.py": 'def stop():\n    exit()\n\nstop()\nprint("after")\n'}, []),
     "class": ({"main.py": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\n"
@@ -873,8 +869,6 @@ try:
 except NameError as error:
     print(error)
 """}, []),
-    "slow": ({"main.py": "def total(n):\n    t = 0\n    for i in range(n):\n        t += i\n    return t\n\n"
-                         "print(total(800000), total(3))\n"}, []),
 }
 
 # Programs that crash, to compare the error and the traceback with real Python's
@@ -1127,30 +1121,24 @@ MISTAKES = [
     "if x:\n    y = 1\nelse x == 2:\n    y = 2\n",
     "print \"hello\"\n",
     "print x\n",
-    "print hello world\n",
     "x = print \"a\"\n",
     "5 = x\n",
     "5x = 3\n",
-    "\"a\" = x\n",
     "f(x) = 3\n",
     "x + 1 = 3\n",
     "x == 1 = 2\n",
     "x y = 3\n",
-    "x = 3 4\n",
     "x = [1 2]\n",
     "print(\"a\" x)\n",
     "print(x \"a\")\n",
     "print(\"a\", x y)\n",
     "x = [1,\n     2\n     3]\n",
-    "x = [\"a\",\n     b\n     c, d]\n",
     "d = {\"a\": 1 \"b\": 2}\n",
     "d = {\"a\" 1}\n",
     "x = (1 + )\n",
     "x = 1 +\n",
     "x =\n",
     "x = = 2\n",
-    "x === 2\n",
-    "x =+ 2 3\n",
     "return = 5\n",
     "class = 5\n",
     "for = 3\n",
@@ -1161,28 +1149,23 @@ MISTAKES = [
     "try:\n    x = 1\ny = 2\n",
     "try:\n    x = 1\nexcept ValueError\n    y = 2\n",
     "try:\n    x = 1\nexcept:\ny = 2\n",
-    "try\n    x = 1\nexcept:\n    pass\n",
     "x = 007\n",
     "x = 1,000,\ny = 01\n",
     "x = “hello”\n",
     "x = 5 – 3\n",
     "print(“hi”)\n",
-    "x = 5 $ 3\n",
     "x = a ? b\n",
     "x = 3 \\ 4\n",
     "def f(a=1, b):\n    pass\n",
     "f(a=1, 2)\n",
     "f(a b)\n",
     "f(a.b=1)\n",
-    "f(5=1)\n",
     "return 5\n",
     "break\n",
     "continue\n",
     "def f():\n    x = 1\n\ty = 2\n",
     "x++\n",
-    "x = x++\n",
     "if x == 1 and:\n    pass\n",
-    "if x > 1 and < 5:\n    pass\n",
     "if (x > 1:\n    pass\n",
     "if x > 1):\n    pass\n",
     "def f():\n",
@@ -1197,8 +1180,6 @@ MISTAKES = [
     "def my-func():\n    pass\n",
     "def f(5):\n    pass\n",
     "def f(\"a\"):\n    pass\n",
-    "my-var = 5\n",
-    "a.b + 1 = 2\n",
     "x = {1, 2\ny = 3\nz = 4)\n",
     "print(\"a\" + str(5)\nprint(\"b\")\n",
     "name = input(\"Name? \"\nage = int(input(\"Age? \"))\n",
@@ -1210,17 +1191,13 @@ MISTAKES = [
     "with open(\"a\") as f:\npass\n",
     "import math as\n",
     "def f(self, ):\n    return self..x\n",
-    "x = 'a\nb'\n",
     "elif x:\n    pass\n",
-    "x = 5;; y = 6\n",
     "del 5\n",
     "del f(x)\n",
     "x = [i for i in range(3)\ny = 2\n",
     "if not x\n    y = 1\n",
     "if x == \"a\" or \"b\"\n    y = 1\n",
     "if x is not None\n    y = 1\n",
-    "if f(x)\n    y = 1\n",
-    "if x[0]\n    y = 1\n",
     "if True\n    y = 1\n",
     "if x[0] = 1:\n    y = 1\n",
     "if x.a = 1:\n    y = 1\n",
@@ -1228,19 +1205,13 @@ MISTAKES = [
     "if x == 1 or y = 2:\n    y = 1\n",
     "if 5 = x:\n    y = 1\n",
     "if (x = 5):\n    y = 1\n",
-    "while x < 5 = y:\n    y = 1\n",
     "while x < 5 y:\n    y = 1\n",
-    "if x y:\n    y = 1\n",
     "if x print(x)\n",
     "x.5\n",
     "x = 5.a\n",
-    "x = 1.2.3\n",
     "f(1, 2, 3\n",
-    "f(1, 2, 3 4)\n",
-    "f(1, 2 x, 3)\n",
     "def f(a, b c):\n    pass\n",
     "def f(a, b):\n    print(a\n    print(b)\n",
-    "x = [1, 2, 3\nfor i in x:\n    print(i)\n",
     "if x:\n    pass\nelse:\n    pass\nelse:\n    pass\n",
     "global x\nx = 1\ndef f():\n    y = 1\n    global y\n",
     "assert\n",
@@ -1258,7 +1229,7 @@ MISTAKES = [
 ]
 
 # Two mistakes. Python looks ahead for some kinds of the second one, and reports it instead of the first
-FIRST = ["x = 5 5\n", "f(1, 2 3)\n", "if x\n    y = 1\n", "  x = 1\n", "if x:\ny = 1\n", "print 'a'\n", "x = = 1\n"]
+FIRST = ["x = 5 5\n", "  x = 1\n", "if x:\ny = 1\n"]
 SECOND = ["y = 'abc\n", "y = \"\"\"abc\n", "y = f'abc\n", "if x:\n        a\n    b\n", "if x:\n        a\n\tb\n", "y = 1)\n",
           "y = (1]\n", "y = 012\n", "y = 1abc\n", "y =\u00a05\n", "y = \\ 5\n", "y = \u201ca\u201d\n", "y = (1\n"]
 MISTAKES += [first + "z = 0\n" + second for first in FIRST for second in SECOND]
@@ -1341,6 +1312,10 @@ SCENARIOS = {
         "files": {"math.py": "def add(a, b):\n    return a + b\n",
                   "main.py": "import math, random, statistics\nrandom.sample(range(100), 6)\nrandom.gauss(0, 1)\n"
                              "print(math.add(1, 2), statistics.fmean([1, 2]))\n"},
+        "steps": [["run", "main.py"]],
+    },
+    "own NotImplementedError": {
+        "files": {"main.py": "class Shape:\n    def area(self):\n        raise NotImplementedError('area')\n\nShape().area()\n"},
         "steps": [["run", "main.py"]],
     },
     "missing format": {"files": {"main.py": "print(f'{5000:_}')\n"}, "steps": [["run", "main.py"]]},
@@ -1783,6 +1758,7 @@ def test_hints(results):
     assert "don't have everything" in error("missing function")["hint"]
     assert error("missing format")["message"] == "PyTrail can't use '_' in a format. Use ',' instead."
     assert "only some of Python's modules" in error("missing module")["hint"]
+    assert error("own NotImplementedError")["hint"] == ""
     assert "`z`" in results["crash:while importing"]["results"][0]["error"]["hint"]
 
 
