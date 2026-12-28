@@ -293,7 +293,7 @@ try {
   {
     await js("files['helper.py'] = 'SIZE = 3\\n\\ndef twice(n):\\n    total = n + n\\n    return total\\n'; drawFiles()");
     await setCode("import helper\n\ndef use(name):\n    size = helper.twice(len(name))\n    return size\n\nprint(use('Ada'))\nanswer = input('? ')\nprint(answer)");
-    const labels = () => js("[runButton, $('#test-button'), $('#debug-button')].map(b => b.textContent.slice(2))");
+    const labels = () => js("[runButton, $('#test-button'), $('#debug-button')].map(b => b.textContent)");
     const locals = () => js("$('#locals-pane').hidden ? null : [...document.querySelectorAll('#locals p, #locals li')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())");
     // Where it is paused: the file that is open, and the line that is highlighted
     const place = () => js("(() => { for (let i = 0; i < editor.lineCount(); i++) if (/current-line/.test(editor.lineInfo(i).bgClass)) return [space.active, i + 1]; return null; })()");
@@ -303,6 +303,9 @@ try {
     await js("setHidden('globals', true); editor.focus()");
     await press("F7");
     await sleep(50);
+    const boxes = await js("[...document.querySelectorAll('.ide-buttons .btn')].map(b => { const { width, height } = b.getBoundingClientRect(), icon = b.querySelector('svg').getBoundingClientRect(); return [width, height, icon.width, icon.height].join(); })");
+    check("The buttons are the same size, and so are their icons.", [new Set(boxes).size, boxes.length], [1, 3]);
+    check("While debugging, Step is the filled button.", await js("[...document.querySelectorAll('.ide-buttons .filled')].map(b => b.id)"), ["debug-button"]);
     check("Debug pauses at the first line, and its button becomes Step.", [before, await labels(), await place(), await output()],
       [[["Run", "Test", "Debug"], null], ["Stop", "Test", "Step"], ["main.py", 1], [">>> %Debug main.py"]]);
     check("Locals appears under Globals, with the same height, even if Globals was hidden.",
@@ -314,6 +317,8 @@ try {
     check("It comes back to the first file.", [await place(), await js("$('#globals-title').textContent"), await names()],
       [["main.py", 7], "Globals", ["Functions", "use(name)", "Imported", "helper"]]);
     await steps(1, () => press("Enter", CTRL + ALT));
+    const fresh = () => js("[...document.querySelectorAll('.new')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())");
+    check("What a step created is highlighted, and fades.", [await fresh(), await js("getComputedStyle($('.new')).animationName")], [["name: str = 'Ada'"], "fade"]);
     check("Ctrl+Alt+Enter steps, too, and Locals has the parameter.", [await place(), await locals()], [["main.py", 4], ["name: str = 'Ada'"]]);
     await steps(1);
     await shot("debug");
@@ -328,13 +333,18 @@ try {
     const ask = async command => { await clear(); await js("shellInput.focus()"); await type(command); await press("Enter"); await sleep(60); return output(); };
     check("The shell has the paused function's variables, and stays ready.", [await ask("n + SIZE"), await js("shellInput.hasFocus()"), await place()], [[">>> n + SIZE", "6"], true, ["helper.py", 4]]);
     await ask("n = 10");
-    check("The shell can change them.", await locals(), ["n: int = 10"]);
+    check("The shell can change them, which is highlighted.", [await locals(), await fresh()], [["n: int = 10"], ["n: int = 10"]]);
     const oops = await ask("n / 0");
     check("An error in the shell doesn't end the program.", [oops.at(-1), await js("session.isPaused()"), await place()], ["ZeroDivisionError: division by zero", true, ["helper.py", 4]]);
     const refused = "Stop the program first, with %Stop or the Stop button.";
     check("The other commands are refused while debugging.", [(await ask("%Run main.py"))[1], (await ask("%Debug"))[1], await place()], [refused, refused, ["helper.py", 4]]);
     await clear();
-    await steps(5);
+    await steps(2);
+    const returned = () => js("[...document.querySelectorAll('#locals .returned li')].map(e => e.textContent.trim())");
+    check("Before a function returns, Locals shows the value.", [await place(), await returned()], [["helper.py", 5], ["int = 20"]]);
+    await steps(1);
+    check("Back in the caller, only its new variable is highlighted.", [await place(), await returned(), await fresh()], [["main.py", 5], [], ["size: int = 20"]]);
+    await steps(3);
     await waitFor("!stdin.hidden");
     await steps(2);
     check("Step waits for input().", [await output(), await place(), await js("document.activeElement.id")], [["20"], ["main.py", 8], "stdin"]);
@@ -364,6 +374,7 @@ try {
       [menuText, await place(), await js("[document.body.classList.contains('show-globals'), $('.ide-top').offsetHeight < 60, document.documentElement.scrollWidth <= innerWidth]")],
       ["Globals and locals", ["helper.py", 1], [true, true, true]]);
     await sleep(320);
+    await js("$('#menu-button').blur()");
     await click("#run-button");
     await idle();
     spots.push(await spot());
@@ -429,7 +440,7 @@ try {
   }
 
   // The Run button while a program runs, with real clicks
-  const button = () => js("(() => { const { left, width } = runButton.getBoundingClientRect(); return { label: runButton.textContent.slice(2), left, width }; })()");
+  const button = () => js("(() => { const { left, width } = runButton.getBoundingClientRect(); return { label: runButton.textContent, left, width }; })()");
   await setCode("while True:\n    pass");
   await sleep(300);   // the button ignores clicks just after its label changes
   const ready = await button(), x = ready.left + ready.width / 2, y = await js("runButton.getBoundingClientRect().top + 10");
@@ -482,7 +493,7 @@ try {
   const wasRunning = await js("session.isRunning()");
   await reset();
   check("Reset stops the program, and clears the shell and the globals.",
-    [wasRunning, await js("[session.isRunning(), out.childElementCount, $('#globals').textContent, $('#run-button').textContent.slice(2)]"), await names()],
+    [wasRunning, await js("[session.isRunning(), out.childElementCount, $('#globals').textContent, $('#run-button').textContent]"), await names()],
     [true, [false, 0, "Run your program to see the names it creates.", "Run"], []]);
   await shell("x");
   check("The shell works after Reset, without the old variables.", (await output()).includes("NameError: name 'x' is not defined"), true);

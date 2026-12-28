@@ -883,24 +883,49 @@ function clearShell() {
 
 /* ---------- the globals and locals panes ---------- */
 
-/** List names from the session by kind, as they would look in Python, or show a message if there are none. */
-function drawNames(list, found, message) {
+/**
+ * List names from the session by kind, as they would look in Python, or show a message if there are none. The rows
+ * that aren't in before, a Set of rows, are highlighted for a moment. Returns the Set of the rows that are there now.
+ */
+function drawNames(list, found, message, before = null) {
+  const now = new Set();
+  const mark = row => {
+    now.add(row);
+    return before && !before.has(row) ? row.replace("<li", '<li class="new"') : row;
+  };
   const typeName = text => `<span class="type">${esc(text)}</span>`;
-  const section = (title, kind, rows) => (rows.length ? `<h3>${title}</h3><ul class="${kind}">${rows.join("")}</ul>` : "");
+  const section = (title, kind, rows) => (rows.length ? `<h3>${title}</h3><ul class="${kind}">${rows.map(mark).join("")}</ul>` : "");
   const html = found ? [
     section("Variables", "variables", found.variables.map(({ name, value, type }) => `<li><b>${esc(name)}</b>: ${typeName(type)} = ${esc(value)}</li>`)),
     section("Functions", "functions", found.functions.map(({ name, signature }) => `<li><b>${esc(name)}</b>${signature.map(([text, isType]) => (isType ? typeName(text) : esc(text))).join("")}</li>`)),
     section("Classes", "classes", found.classes.map(({ name }) => `<li><b>${esc(name)}</b></li>`)),
     section("Imported", "imported", found.imported.map(({ name, note }) => `<li><b>${esc(name)}</b> <span class="note">${esc(note)}</span></li>`)),
+    section("Return value", "returned", found.returned ? [returnedRow(found.returned)] : []),
   ].join("") : "";
   list.innerHTML = html || `<p>${message}</p>`;
+  const news = list.querySelectorAll(".new");
+  if (news.length) news[news.length - 1].scrollIntoView({ block: "nearest" });
+  return now;
 }
+
+/** What a function is about to return. */
+function returnedRow({ value, type, isImplicit }) {
+  if (type === "None") return `<li><b>None</b>${isImplicit ? ' <span class="note">no return statement</span>' : ""}</li>`;
+  return `<li><span class="type">${esc(type)}</span> = ${esc(value)}</li>`;
+}
+
+let seen = null;   // while debugging, the rows that were last shown for each file's globals and each call's locals
 
 /** Show the names that the program and the shell have created, or while debugging, the ones that the current line can use. */
 function drawGlobals() {
   const found = session.globals(), local = session.locals();
-  drawNames($("#globals"), found, found ? "No names have been created." : "Run your program to see the names it creates.");
-  drawNames($("#locals"), local, local ? "No names have been created." : "Not in a function.");
+  const draw = (list, key, ...rest) => {
+    const now = drawNames(list, ...rest, seen && (seen.rows.get(key) || new Set()));
+    if (seen) seen.rows.set(key, now);
+  };
+  draw($("#globals"), seen && seen.file, found, found ? "No names have been created." : "Run your program to see the names it creates.");
+  if (seen && seen.call === null) drawNames($("#locals"), null, "Not in a function.");
+  else draw($("#locals"), seen && seen.call, local, local ? "No names have been created." : "Not in a function.");
 }
 
 /* ---------- running programs ---------- */
@@ -973,7 +998,9 @@ async function execute(command, start, clear = false, finish = () => {}, after =
     if (result.status === "stopped") addLine("Stopped.", "note");
     if (result.error) showError(result.error);
     else if (result.status === "ok") finish(result);
+    if (seen) Object.assign(seen, { file: seen.main, call: null });   // it may have ended in another file
     drawGlobals();
+    seen = null;
   } finally {   // even if something above fails, or nothing else could run
     showRunning(false);
     if (typing) shellInput.focus();
@@ -1005,14 +1032,33 @@ let busyTimer = null;
 let debugged = null;    // the file being debugged
 let debugEnded = 0;     // when the last one ended
 
+// They are all drawn in a 16 by 16 box, so that they look the same size
+const ICONS = {
+  Run: '<path fill="currentColor" d="M3.5 1.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2a.8.8 0 0 0-1.2.7z"/>',
+  Stop: '<rect fill="currentColor" x="1.8" y="1.8" width="12.4" height="12.4" rx="1.6"/>',
+  Test: '<path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M1.9 8.8l4.2 4.5L14.1 3"/>',
+  Debug: '<path fill="currentColor" d="M8 5.6c2.5 0 4 1.8 4 4.7S10.4 15.2 8 15.200s-4-2-4-4.9 1.5-4.7 4-4.700zM5.3 4.500a2.7 2.7 0 0 1 5.4 0z"/>'
+    + '<path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M4 7.9 1.5 6.200M3.8 10.400H.900M4.2 12.600l-2.5 1.900M12 7.900l2.5-1.700M12.2 10.400h2.900M11.8 12.600l2.5 1.900M6.2 2.2 5 .8M9.8 2.2 11 .8"/>',
+  Step: '<path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M8 1.700v12M2.5 8.5 8 14l5.5-5.5"/>',
+};
+const LOOKS = Object.keys(ICONS).map(label => label.toLowerCase());
+
+/** Show a button's label, icon, and color. The filled button is the one that a student most likely wants next. */
+function drawButton(button, label, isFilled) {
+  button.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[label]}</svg>${label}`;
+  button.classList.remove(...LOOKS);
+  button.classList.add(label.toLowerCase());
+  button.classList.toggle("filled", isFilled);
+}
+
 function drawButtons() {
   const debugButton = $("#debug-button");
-  debugButton.innerHTML = debugged ? '<span aria-hidden="true">↓</span> Step' : '<span aria-hidden="true">▷</span> Debug';
+  drawButton(debugButton, debugged ? "Step" : "Debug", debugged !== null);
   debugButton.title = `${debugged ? "Run the next line" : "Run the current file one line at a time"} (F7 or Ctrl+Alt+Enter)`;
   debugButton.disabled = !debugged && !isRunnable(space.active);
-  runButton.innerHTML = stops ? '<span aria-hidden="true">■</span> Stop' : '<span aria-hidden="true">▶</span> Run';
+  drawButton(runButton, stops ? "Stop" : "Run", debugged === null);
   runButton.title = stops ? "Stop the program" : "Run the current file (F5 or Ctrl+Enter)";
-  runButton.classList.toggle("primary", !stops);
+  drawButton($("#test-button"), "Test", false);
   $("#test-button").disabled = !isRunnable(space.active);
   runButton.disabled = !stops && !isRunnable(space.active);
 }
@@ -1074,6 +1120,7 @@ function debugFile(name = space.active) {
 /** Set up the page for debugging a file, or with null, for editing again. */
 function setDebugged(name) {
   debugged = name;
+  if (name !== null) seen = { main: name, file: name, call: null, rows: new Map() };
   if (name === null) {
     debugEnded = performance.now();
     clearTimeout(stepTimer);
@@ -1087,8 +1134,9 @@ function setDebugged(name) {
 }
 
 /** Show where a program is paused: the line that is about to run, and the names that it can use. */
-function showPause({ file, line }) {
+function showPause({ file, line, call }) {
   clearTimeout(stepTimer);
+  Object.assign(seen, { file, call });
   draw();
   editor.markLine(null);
   if (file in files) {
@@ -1449,7 +1497,7 @@ function openHelp() {
       <dt>Arrows on a divider</dt><dd>Hide a pane, or show it again</dd>
     </dl>
     <p class="note-small"><b>Debug</b> pauses the program before each line, which is highlighted, and <b>Step</b> runs that line.
-      <b>Locals</b> shows the variables of the current function. In the shell, you can use the program's variables and
+      <b>Locals</b> shows the variables of the current function, and what it is about to return. In the shell, you can use the program's variables and
       change them. Click <b>Stop</b> before you edit your code.</p>
     <p class="note-small"><b>Test</b> calls each function in the current file whose name starts with <code>test_</code>, like
       pytest, and shows which ones pass. <code>pytest</code> has only <code>approx</code>, <code>raises</code>,

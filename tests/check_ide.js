@@ -4,7 +4,9 @@
  * session, such as ["run", "main.py"] or ["shell", "x + 1"], with an optional third item: how many
  * milliseconds to wait before calling stop(). For a "debug" step, the third item is instead an object of what to do
  * at some of the pauses, by number from 1: a string is a shell command, and null is stop(); it steps after each of the
- * others, and after a command. The step's result has the pauses: { file, line, locals, globals, reply }.
+ * others, and after a command. The step's result has the pauses: { file, line, call, locals, globals, reply }. Those
+ * for a function that is about to return aren't in the numbers, but have a list of their own, returns, where after is
+ * how many of the others came before it.
  * Prints a JSON object with each scenario's results: one
  * { status, error, output } per step (with the tests that ran, for a "test" step), the files afterward, and
  * the names of the files written.
@@ -36,11 +38,15 @@ const scenarios = JSON.parse(require("fs").readFileSync(0, "utf8"));
     });
     for (const [method, argument, stopAfter] of steps) {
       output = "";
-      const tests = [], pauses = [];
+      const tests = [], pauses = [], returns = [];
       if (typeof stopAfter === "number") setTimeout(session.stop, stopAfter);
       async function onPause(place) {
         const todo = (stopAfter || {})[pauses.length + 1];
         const pause = { ...place, locals: session.locals(), globals: session.globals() };
+        if (pause.locals && pause.locals.returned) {
+          returns.push({ ...pause, after: pauses.length });
+          return session.step();
+        }
         pauses.push(pause);
         if (todo === null) return session.stop();
         if (todo !== undefined) {
@@ -53,7 +59,7 @@ const scenarios = JSON.parse(require("fs").readFileSync(0, "utf8"));
         session.step();
       }
       const result = await session[method](argument, method === "debug" ? onPause : t => tests.push(t));
-      results.push({ ...result, output, ...(method === "test" && { tests }), ...(method === "debug" && { pauses }) });
+      results.push({ ...result, output, ...(method === "test" && { tests }), ...(method === "debug" && { pauses, returns }) });
     }
     all[name] = { results, files, written };
   }

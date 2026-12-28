@@ -36,6 +36,10 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
   functions, and opens other files as needed. While a program is paused:
   - **Locals**, under Globals, shows the variables of the current function. Globals shows those of the file that is
     highlighted, and names that file if it isn't the one being debugged.
+  - When a function is about to return, there is one more step, and Locals shows the value. If the function had no
+    return statement, it shows `None` and says so.
+  - Each value that a step created or changed is highlighted, and fades after 2 seconds. If the student's
+    device asks for less motion, it stays until the next step.
   - The shell can use the same variables, and change them. As in Python, assigning a new name inside a function makes a
     local variable, even if there's a global with that name.
   - The code can't be edited. **Stop** ends the program, and then it can.
@@ -96,7 +100,7 @@ Python runs with Skulpt, so some of the language is missing or different (see
 - `random.seed()` with a string gives a different sequence of numbers than in Python. With a number, it's the same.
 - Step doesn't go into `__str__()`, `__eq__()`, and other methods that Python calls for an operator or a built-in, a
   function that `sorted()` calls (`key=`), or the body of a class. It runs them all at once. It also doesn't stop at an
-  `except` line, only at the lines inside.
+  `except` line, only at the lines inside. Generators don't show what they return, and neither does a `lambda`.
 - After `except ValueError as error:`, the variable `error` still exists. Python deletes it.
 - One huge operation, such as `"x" * 10**9`, can freeze the page. The files are saved before each run.
 - Opening a file again shows what was written to it, even if it hasn't been closed. In Python, the text may be
@@ -120,6 +124,10 @@ These were settled by the author (Chris Mayfield) while it was built. The plan i
   clicks for 0.3 seconds, so that a double click on Run doesn't stop the program. The label doesn't change for code
   that ends within 0.1 seconds, so that a shell command doesn't make it flicker. Likewise, a click on Debug is ignored
   just after debugging ends, since it was probably meant for Step.
+- **One button is filled:** the one that a student most likely wants next. That's Run, or Stop while a program runs, or
+  Step while debugging, so Stop doesn't draw attention away from it. The others have only a colored icon. Run, Test, and
+  Stop are green, yellow, and red, as in a traffic light. Debug is purple, PyTrail's own color. Step is blue, to look
+  different from the rest. The color is never the only clue, since each button has a label.
 - **The code is read-only while debugging,** since the highlighted line would be wrong after an edit.
 - **Arrows on the dividers,** as in Overleaf, instead of buttons to maximize and restore: one kind of button hides
   any pane, and it stays where the pane was.

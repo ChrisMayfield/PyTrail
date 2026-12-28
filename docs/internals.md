@@ -185,7 +185,9 @@ in Node and compare it with real Python. It differs from `Py.run()`, which the l
   of this: with `Sk.debugging`, it compiles a call to `Sk.breakpoints()` before each statement, and suspends the program
   if that returns true. `addDebugging()` turns it on only for the student's files, only during `debug()`. It also corrects
   the pauses in loops, which came after getting the next item or testing the condition, and skips lines where nothing
-  happens (Ex: a docstring). `Sk.breakpoints` must always be set, since by default Skulpt pauses everywhere.
+  happens (Ex: a docstring). To pause before a return, it changes the syntax tree, so that `return x` calls
+  `__pytrail_return__(x)`, and a function without one ends with `return __pytrail_end__()`. `Sk.breakpoints` must
+  always be set, since by default Skulpt pauses everywhere.
   `test_ide.py` compares the lines, and the local variables at each one, with real Python's.
 - **A paused program:** `frame` is what Skulpt saved of the innermost call, including its variables, which are in up to
   four objects (`places()`). Skulpt reads them back when the program continues, so changing one there changes the program.
@@ -229,7 +231,8 @@ See [ide.md](ide.md) for how it works for students.
 - **The editor:** one CodeMirror with a document (`docs`) for each open file, which keeps its own undo history.
 - **Debugging:** `debugFile()` starts it, and `showPause()` runs at each pause. A shell command then goes to `reply()`
   instead of `execute()`, which would stop the program. A step that takes less than `BUSY_MS` leaves the prompt and the
-  names as they are, so that they don't flicker.
+  names as they are, so that they don't flicker. `seen` has the rows that were last shown for each file and each
+  call, so that `drawNames()` can highlight the new ones.
 - **The shell:** output is collected and drawn every `DRAW_MS`, and only the last `MAX_LINES` lines are kept (and
   the first `MAX_WIDTH` characters of each), so a program that prints forever doesn't slow the page down. `needsMore()` decides whether Enter runs a
   command or starts a new line.

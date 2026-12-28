@@ -1395,6 +1395,44 @@ def twice(n):
     return total
 """,
     },
+    "returns": {
+        "main.py": """def nums():
+    x = [1, 2]
+    return x
+
+
+def find(items, n):
+    for item in items:
+        if item == n:
+            return
+    print("not found")
+
+
+def make():
+    def inner(z):
+        if z:
+            y = z
+        else:
+            y = 0
+    return inner
+
+
+for n in nums():
+    print(n)
+i = 0
+
+
+def more():
+    return i < 2
+
+
+while more():
+    i += 1
+find("ab", "b")
+find("ab", "c")
+print(make()(1), make()(0))
+""",
+    },
     "misc": {
         "main.py": """x = 1
 total = 0
@@ -1432,16 +1470,17 @@ f(0)
     },
 }
 
-# Runs main.py, and prints each line that Python is about to run: [file, line, locals], where locals is null at the top level
+# Runs main.py, and prints two lists: each line that Python is about to run, [file, line, locals], where locals is null at
+# the top level, and what each function returned, [file, line, value, the number of lines before it]
 TRACER = '''
 import inspect, json, linecache, os, re, sys
 
-here, steps = os.getcwd(), []
+here, steps, returns, failing = os.getcwd(), [], [], set()
 
 def show(value):
     return re.sub(" at 0x[0-9a-f]+", "", repr(value))
 
-def trace(frame, event, _):
+def trace(frame, event, value):
     code, name = frame.f_code, os.path.basename(frame.f_code.co_filename)
     is_top = code.co_name == "<module>"
     if os.path.dirname(code.co_filename) != here or not (is_top or code.co_flags & inspect.CO_OPTIMIZED):
@@ -1450,6 +1489,14 @@ def trace(frame, event, _):
     if event == "line" and code.co_name not in ("<lambda>", "<genexpr>") and not is_except:
         values = None if is_top else {k: show(v) for k, v in frame.f_locals.items() if not inspect.isfunction(v)}
         steps.append([name, frame.f_lineno, values])
+    # After an exception that the function doesn't handle, there is a "return" event, too
+    if event == "exception":
+        failing.add(frame)
+    elif event == "line":
+        failing.discard(frame)
+    elif event == "return" and not is_top and code.co_name != "<lambda>" and not code.co_flags & inspect.CO_GENERATOR:
+        if frame not in failing:
+            returns.append([name, frame.f_lineno, show(value), len(steps)])
     return trace
 
 path = os.path.join(here, "main.py")
@@ -1463,7 +1510,7 @@ try:
 except ZeroDivisionError:
     pass
 sys.settrace(None)
-print(json.dumps(steps), file=output)
+print(json.dumps([steps, returns]), file=output)
 '''
 
 SETUP = "x = 5\n\ndef double(n):\n    return n * 2\n\ndef get_x():\n    return x\n"
@@ -1763,6 +1810,9 @@ def test_last():
         "steps": [["run", "main.py"], ["shell", "help(Cat)"], ["shell", "help(zoo)"], ["shell", "help()"], ["shell", "help('nothing')"]],
     },
     "missing module": {"files": {"main.py": "import numpy\n"}, "steps": [["run", "main.py"]]},
+    "step into a docstring": {
+        "files": {"main.py": "def quiet():\n    'Do nothing.'\n\nprint(quiet())\n"}, "steps": [["debug", "main.py"]],
+    },
     "step with": {
         "files": {"main.py": 'def save():\n    with open("a.txt", "w") as f:\n        f.write("a")\n    return [n for n in "ab"]\n\nsave()\n'},
         "steps": [["debug", "main.py"]],
@@ -1949,8 +1999,23 @@ def test_steps_match_python(name, results, tmp_path):
     assert real.returncode == 0, real.stderr
     debugged, ran = results["steps:" + name]["results"]
     steps = [[pause["file"], pause["line"], variables(pause["locals"])] for pause in debugged["pauses"]]
-    assert steps == json.loads(real.stdout)
+    real_steps, real_returns = json.loads(real.stdout)
+    assert steps == real_steps
+    returns = [[r["file"], r["line"], r["locals"]["returned"]["value"], r["after"]] for r in debugged["returns"]]
+    # Python names an inner function "make.<locals>.inner"
+    assert returns == [[f, n, re.sub(r"[\w.]+\.<locals>\.", "", value), after] for f, n, value, after in real_returns]
     assert {key: debugged[key] for key in ran} == ran   # debugging doesn't change what the program does
+
+
+def test_returns(results):
+    returns = results["steps:returns"]["results"][0]["returns"]
+    implicit = [r["line"] for r in returns if r["locals"]["returned"]["isImplicit"]]
+    assert implicit == [10, 16, 18]   # not line 9, which has a return
+    assert len({r["call"] for r in returns}) == len(returns)   # each call has its own number
+    quiet = results["step into a docstring"]["results"][0]
+    assert (lines(quiet), [r["line"] for r in quiet["returns"]], quiet["output"]) == ([1, 4], [2], "None\n")
+    crash = results["paused shell errors"]["results"][0]["returns"]
+    assert [r["locals"]["returned"] for r in crash] == [{"value": "1.0", "type": "float", "isImplicit": False}]
 
 
 def test_step_with_and_comprehension(results):

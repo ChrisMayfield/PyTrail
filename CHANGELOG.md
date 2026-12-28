@@ -8,7 +8,8 @@ and the README says how to add to it.
 ### Added
 
 - The IDE has a debugger. **Debug** (`F7`) pauses your program before each line, and **Step** runs that line. While it's
-  paused, you can see each function's local variables, and use or change them in the shell.
+  paused, you can see each function's local variables, and use or change them in the shell. New values are highlighted
+  for a moment, and you can see what each function returns.
 - In the IDE's shell, `%Run hello.py` and `%Test hello.py` run a file or its tests. To run a program again, press the up
   arrow and then Enter.
 

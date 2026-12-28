@@ -10,6 +10,7 @@
   const MAX_VALUE = 200;       // characters shown of a variable's value
   const MAX_PRINTED = 10000;   // characters kept of what a test prints
   const LOOP = "PyTrail.loop"; // the type of a pause at the top of a loop, when debugging
+  const RETURN = "PyTrail.return"; // and of one when a function is about to return
   const MAX_FRAMES = 10;       // lines of a traceback before the middle is left out
 
   /** Thrown to abandon a program. It never enters the Python code, so an except can't catch it. */
@@ -31,6 +32,7 @@
     let entries = 0;       // how many times the shell has been used since the last run
     let debugging = null;  // { onPause, last, resume } during debug(); see pause()
     let frame = null;      // the innermost call of a program that is paused, as Skulpt saved it
+    let returned = null;   // { value, isImplicit } if it is paused because that call is about to return
     let replying = false;  // whether the shell is running code while the program is paused
 
     const own = path => {
@@ -83,7 +85,7 @@
       let result = start();
       while (result instanceof Sk.misceval.Suspension) {
         const { data } = result;
-        if (["Sk.debug", "Sk.delay", LOOP].includes(data.type)) {
+        if (["Sk.debug", "Sk.delay", LOOP, RETURN].includes(data.type)) {
           const step = debugging && pause(result);
           if (step) await Promise.race([step, stopped]);
         } else if (data.promise) {
@@ -169,16 +171,17 @@
 
     /**
      * Run one of the files, starting over with no variables, and pause before each line of the student's code. Each
-     * time, onPause({ file, line }) is called, and the program waits for step() or stop().
+     * time, onPause({ file, line, call }) is called, and the program waits for step() or stop(). It also pauses when a
+     * function is about to return; see locals(). The call is a number for each call of a function, or null outside of one.
      */
     function debug(name, onPause) {
       startOver(name);
       return guard(async drive => {
-        debugging = { onPause, last: "", resume: null };
+        debugging = { onPause, last: "", resume: null, calls: new WeakMap(), count: 0 };
         try {
           await startMain(files[name], drive);
         } finally {
-          debugging = frame = null;
+          debugging = frame = returned = null;
           Sk.breakpoints = never;   // the shell may call functions that were compiled to pause
         }
       });
@@ -196,18 +199,24 @@
       const place = [calls.length, $filename, $lineno, $colno].join();
       if (suspension.data.type === LOOP && place === debugging.last) return null;
       debugging.last = place;
+      // Skulpt has one $loc object for each call, even if the function calls itself
+      if (!debugging.calls.has(inner.$loc)) debugging.calls.set(inner.$loc, { id: ++debugging.count });
+      const call = debugging.calls.get(inner.$loc);
+      returned = suspension.data.type === RETURN ? suspension.data : null;
+      // With no return statement, a function ends at whichever line was the last to run
+      if (!returned || !returned.isImplicit) call.line = $lineno;
       main = mainModule();
       frame = inner;
       Sk.breakpoints = never;
       const step = new Promise(resolve => { debugging.resume = resolve; });
-      debugging.onPause({ file: source($filename).file, line: $lineno });
+      debugging.onPause({ file: source($filename).file, line: call.line || $lineno, call: inFunction() ? call.id : null });
       return step;
     }
 
     /** Continue a paused program until the next line. */
     function step() {
       if (!frame || replying) return;
-      frame = null;
+      frame = returned = null;
       Sk.breakpoints = atLine;
       debugging.resume();
     }
@@ -454,6 +463,8 @@
      * functions: { name, signature }, classes: { name }, and imported: { name, note }, where the note says where
      * it's from if the name doesn't.
      */
+    const describeValue = value => ({ value: preview(value), type: value === Sk.builtin.none.none$ ? "None" : Sk.abstr.typeName(value) });
+
     function describeNames(vars) {
       const result = { variables: [], functions: [], classes: [], imported: [] };
       const imports = importedNames();
@@ -473,7 +484,7 @@
           } else if (from) result.imported.push({ name, note: `from ${from[1]}` });
           else if (value instanceof Sk.builtin.func) result.functions.push({ name, signature: signature(value, headers) });
           else if (value instanceof Sk.builtin.type && !Object.values(Sk.builtins).includes(value)) result.classes.push({ name });
-          else result.variables.push({ name, value: preview(value), type: value === Sk.builtin.none.none$ ? "None" : Sk.abstr.typeName(value) });
+          else result.variables.push({ name, ...describeValue(value) });
         }
       });
       return result;
@@ -484,14 +495,19 @@
       return main && describeNames(frame ? frame.$gbl : main.$d);
     }
 
-    /** The local names of the function where the program is paused, or null if it isn't in one. */
+    /**
+     * The local names of the function where the program is paused, or null if it isn't in one. If it is about to return,
+     * returned is { value, type, isImplicit }, where isImplicit means that it had no return statement.
+     */
     function locals() {
       if (!inFunction()) return null;
       const vars = {};
       for (const place of places().reverse()) {
         for (const [key, value] of Object.entries(place)) if (value !== undefined && !key.startsWith("$")) vars[key] = value;
       }
-      return describeNames(vars);
+      const names = describeNames(vars);
+      if (returned) quietly(() => { names.returned = { ...describeValue(returned.value), isImplicit: returned.isImplicit }; });
+      return names;
     }
 
     /** Forget the program's variables. */
@@ -750,7 +766,8 @@
    * Make Skulpt pause before each line of the student's files, when Sk.pytrail.isStudents is set. It can already do most
    * of this, with Sk.debugging. But for each pass of a loop, it pauses after getting the next item or testing the
    * condition (as Sk.delay, which pause() ignores), so this adds a pause before it. It also finds the lines where
-   * nothing happens, to skip.
+   * nothing happens, to skip, and adds a pause before each return, by changing "return x" to "return
+   * __pytrail_return__(x)".
    */
   function addDebugging() {
     // The start of a while loop: its block, line, and column. The comments have the program's code.
@@ -774,9 +791,13 @@
         Sk.debugging = false;
       }
     };
+    const started = new WeakSet();   // the iterators of loops that have had their first pass
     Sk.pauseBeforeNext = function (iterator) {
       const next = () => Sk.abstr.iternext(iterator, true);
-      if (Sk.breakpoints === never) return next();
+      if (Sk.breakpoints === never || !started.has(iterator)) {
+        started.add(iterator);   // the pause before the statement was enough
+        return next();
+      }
       const suspension = new Sk.misceval.Suspension();
       return Object.assign(suspension, { data: { type: LOOP }, optional: true, resume: next });
     };
@@ -790,6 +811,36 @@
       return pauses;
     };
 
+    const giveBack = (value, isImplicit) => {
+      if (Sk.breakpoints === never) return value;
+      return Object.assign(new Sk.misceval.Suspension(), { data: { type: RETURN, value, isImplicit }, optional: true, resume: () => value });
+    };
+    Sk.builtins.__pytrail_return__ = new Sk.builtin.func((value = Sk.builtin.none.none$) => giveBack(value, false));
+    Sk.builtins.__pytrail_end__ = new Sk.builtin.func(() => giveBack(Sk.builtin.none.none$, true));
+    const { Return, Call, Name, Load } = Sk.astnodes;
+    const childNodes = node => Object.values(node).flat().filter(child => child && child._astname !== undefined);
+    const hasYield = node => /^Yield/.test(node._astname) || !["FunctionDef", "Lambda", "ClassDef"].includes(node._astname) && childNodes(node).some(hasYield);
+
+    /** Add the pauses before returns. A generator has none, since its caller doesn't get what it returns. */
+    function addReturns(node, skipped, filename, isGenerator = false) {
+      const call = (name, values, at) => new Call(new Name(new Sk.builtin.str(name), Load, ...at), values, [], ...at);
+      if (node._astname === "Return" && !isGenerator) {
+        const at = [node.lineno, node.col_offset];
+        node.value = call("__pytrail_return__", node.value ? [node.value] : [], at);
+      }
+      if (node._astname === "FunctionDef") {
+        isGenerator = node.body.some(hasYield);
+        const last = node.body.at(-1), at = [last.lineno, -1];   // a column of its own, to skip its line
+        if (!isGenerator && !["Return", "Raise"].includes(last._astname)) {
+          node.body.push(new Return(call("__pytrail_end__", [], at), ...at));
+          skipped.add([filename, ...at].join());
+          node.body.slice(0, -1).forEach(child => addReturns(child, skipped, filename));
+          return;
+        }
+      }
+      childNodes(node).forEach(child => addReturns(child, skipped, filename, isGenerator));
+    }
+
     const isIdle = node => ["Global", "Nonlocal"].includes(node._astname) || node.isHint || (node._astname === "Expr" && node.value._astname === "Str");
     Sk.astFromParse = function (cst, filename, ...rest) {
       const tree = parse.call(this, cst, filename, ...rest), { skipped } = Sk.pytrail;
@@ -799,7 +850,10 @@
         if (isIdle(node)) skipped.add([filename, node.lineno, node.col_offset].join());
         Object.values(node).filter(Array.isArray).forEach(look);   // statements are always in a list
       };
-      if (Sk.debugging) look(tree.body);
+      if (Sk.debugging) {
+        look(tree.body);
+        tree.body.forEach(node => addReturns(node, skipped, filename));
+      }
       return tree;
     };
   }
