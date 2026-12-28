@@ -104,7 +104,7 @@ publishing. See `.github/workflows/deploy.yml`.
 
 | File | Read it to... |
 | --- | --- |
-| [`TODO.md`](TODO.md) | see where the project stands, the topics to add, and the topics to cut |
+| [`TODO.md`](TODO.md) | see where the project stands, the roadmap to 2.0, and the topics to add and cut |
 | [`docs/design.md`](docs/design.md) | learn how the app works for students, and why it was designed that way |
 | [`docs/ide.md`](docs/ide.md) | learn how the IDE works, what it can't do, and what to know before using it in a course |
 | [`docs/objectives.md`](docs/objectives.md) | see what students should be able to do after each group of chapters |
@@ -126,6 +126,7 @@ of the CS 149 course repository, which is private, so some of the files they men
 | [`plans/plan5.md`](plans/plan5.md) | the IDE |
 | [`plans/plan6.md`](plans/plan6.md) | making the interpreter work more like Python, for 1.7 |
 | [`plans/plan7.md`](plans/plan7.md) | a debugger for the IDE |
+| [`plans/plan8.md`](plans/plan8.md) | removing the week numbers, and choosing which levels count, for 1.11 (not started) |
 
 ## Releases
 
