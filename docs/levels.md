@@ -64,13 +64,14 @@ on `type`:
 | `predict` | `Code`, and optionally `Items` (one expression per line) or `Table` (variable names, separated by commas) | With `Items`, the student types each expression's value (its `repr`, but with strings in double quotes, as `build.py`'s `show_value` writes it; or the name of the error it raises). With `Table`, they fill in a trace table of those variables, with a row for each step of the first loop in `Code` that isn't indented: for a `while` loop, a row before the loop and one after each step; for a `for` loop, one after each step, since the loop variable has no value before it. The first row is filled in as a model, and there are at most 8 rows. `build.py` traces the code in real Python for the answers. Without either, they type what `Code` prints; if that includes a tab, a **Copy a tab** button lets them paste one. |
 | `click` | `Code` with `{{text|n}}` marks, and one `Step` per question | Step *n*'s answer is every mark whose list includes *n* (`{{x|1,3}}`). Mark distractors with `0`; only marked text is clickable. |
 | `choose` | One `Question` each, ending in `- [x]` / `- [ ]` options | Exactly one `[x]` per question. |
+| `arrange` | `Solution`, and `Check` and/or `Output`; optional `Extra`, `Given`, `Starter`, `Input`, `Files`, `Wrong` | A Parsons problem: the student puts the lines of `Solution` (after any `Starter`) in order, and indents them. `Extra` has lines that don't belong, and the app says how many there are. The program runs like a Write level's, so any order that works is right. `build.py` mixes up the lines, the same way each time. |
 
 Settings: `lines: 1` makes a one-line editor where Enter checks; `require:` and `forbid:` list things the
 code must or must not use (a word such as `for` matches whole words outside strings and comments; anything
 else, such as `.2f`, matches as text; `f"|f'` means either one). `difficulty:` overrides the level's rating (see
 [Difficulty](#difficulty)).
 
-Every Write and Fill level also rejects an if statement that only returns `True` or `False`, followed by a
+Every Write, Fill, and Arrange level also rejects an if statement that only returns `True` or `False`, followed by a
 return of the other (in an `else` or right after the `if`), and `return True if ... else False`; the
 student is asked to return the condition itself. An `if` inside a loop is left to the level's checks,
 since there the usual mistake is returning `False` before the loop is done, which "return the condition"
@@ -94,6 +95,22 @@ exactly, except for spaces at the ends of lines and blank lines at the end. When
 in double quotes on a line where Python printed a list, dictionary, set, or tuple, the feedback says that Python prints
 them in single quotes, instead of just which line is wrong.
 
+## Choosing a type
+
+The learning objective decides the type of a level: what should the student be able to *do*?
+
+| If the objective is to... | Use |
+| --- | --- |
+| write code from a description | Write |
+| recall one part of a pattern, such as a keyword or a method's name | Fill |
+| evaluate an expression, or follow what a program does | Predict |
+| recognize the parts of some code, or say which lines run | Click |
+| tell ideas apart, or decide which one fits | Choose |
+| plan a solution, where the order or the indentation of the steps is the point | Arrange |
+
+After that, give each chapter a variety of types. [TODO.md](../TODO.md#types-of-levels) lists the types that chapters
+are missing.
+
 ## Difficulty
 
 Each level shows a rating after its title, with the symbols of ski trails: 🟢 Beginner, 🟦 Intermediate,
@@ -106,12 +123,13 @@ evaluate, or write:
 | Click | the code has an `if` (a step asks which branch runs or which test fails) |
 | Fill | it has 4 or more blanks, or 3 in code with a loop or `if` |
 | Predict | it has 7 or more expressions, an answer that is an error, 3 or more lines of output, or a trace table; its code has a loop, `if`, function, or comprehension; or its code and expressions have 13 or more operators, calls, indexes, and attributes |
+| Arrange | the solution has a loop, `if`, or `try` |
 | Write | the solution has a loop, `if`, or comprehension, 4 or more lines, or 60 or more characters |
 
-Only Write levels go higher, since writing the code is what makes a level hard: Advanced with nested
-blocks (a loop, `if`, or `try` inside another one, not counting an `elif` or a `with`) or 6 or more lines, and
-Expert with nested blocks and 115 or more characters. Lines and characters don't count a `### Starter`
-line, and a run of spaces counts as one character. Most levels should be Beginner or Intermediate.
+Only Arrange and Write levels go higher. An Arrange level is Advanced with nested blocks and 6 or more lines to place.
+A Write level is Advanced with nested blocks (a loop, `if`, or `try` inside another one, not counting an `elif` or a
+`with`) or 6 or more lines, and Expert with nested blocks and 115 or more characters. Lines and characters don't count
+a `### Starter` line, and a run of spaces counts as one character. Most levels should be Beginner or Intermediate.
 
 Where the rules miss what makes a level hard for a beginner, set the rating with `difficulty:` and one of
 `beginner`, `intermediate`, `advanced`, or `expert` (Ex: `boolean-expressions`, whose string comparisons
@@ -202,6 +220,11 @@ Check every new or changed level against these rules before you build it:
   questions. Give a Write level's `def` line as `### Starter` (with type hints from Chapter 9 on), so the
   student can focus on the body, and the type hints show what the task asks for, unless writing the `def`
   line is the skill (`def-double`, `hints-is-teen`, `count-negatives`, and `test-function`).
+- **Arrange the steps, not the syntax.** In an Arrange level, the lesson and the hint shouldn't show the whole
+  structure of the solution, or there is nothing left to plan. An `### Extra` line should be valid Python and a real
+  mistake (Ex: `largest = 0` when finding the largest), not a typing error, and one or two are enough. `test_levels.py`
+  checks that each one is used in a `### Wrong`. Don't write a `### Wrong` that loops forever, since `pytest` has no
+  time limit.
 - **Mind the order.** A level may use only what the levels before it teach, as well as the idioms of its
   chapter (see the next section).
 

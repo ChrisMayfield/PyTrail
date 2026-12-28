@@ -109,15 +109,13 @@ Visit every pair once.
 
 ## Row totals
 id: row-totals
-type: write
-require: for
-forbid: sum
+type: arrange
 
 To compute something for each row of a table, put one loop inside another: the outer loop goes through the rows, and the inner loop goes through the values in one row.
 Anything that should start over for each row, like a running total, is initialized inside the outer loop.
 
 ### Task
-Without using `sum()`, write a function named `row_totals` that takes a list of lists of integers and returns a list of the total of each row, in order.
+Arrange the lines to finish the function `row_totals`, which takes a list of lists of integers and returns a list of the total of each row, in order.
 
 ### Starter
 ```python
@@ -157,7 +155,7 @@ def row_totals(grid: list[list[int]]) -> list[int]:
 ```
 
 ### Hint
-Set `total = 0` inside the outer loop, before the inner loop. Append `total` after the inner loop.
+Which lines should run once, which should run once for each row, and which should run once for each value?
 
 ### Toolbox
 ```python

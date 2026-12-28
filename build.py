@@ -40,10 +40,10 @@ MONTHS = ("January", "February", "March", "April", "May", "June", "July", "Augus
           "October", "November", "December")
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
-TYPES = ("write", "predict", "click", "choose", "fill")
+TYPES = ("write", "predict", "click", "choose", "fill", "arrange")
 SECTIONS = (
     "Task", "Given", "Starter", "Input", "Output", "Check", "Solution", "Hint",
-    "Code", "Items", "Table", "Step", "Question", "Toolbox", "Terms", "Files", "Wrong",
+    "Code", "Items", "Table", "Step", "Question", "Toolbox", "Terms", "Files", "Wrong", "Extra",
 )
 REPEATABLE = ("Check", "Step", "Question", "Wrong")  # sections a level may have more than once
 
@@ -320,7 +320,7 @@ class Sections:
 
 
 def add_runnable(level, sec):
-    """Add what a Write or Fill level needs to run the student's code.
+    """Add what a Write, Fill, or Arrange level needs to run the student's code.
 
     Args:
         level (dict): The level so far.
@@ -336,7 +336,7 @@ def add_runnable(level, sec):
     if sec.one("Output") is not None:
         level["output"] = sec.one("Output", code=True)
     level["checks"] = [code_block(c, f"{where}, ### Check") for c in sec.all("Check")]
-    if level["type"] == "write" and not level["checks"] and "output" not in level:
+    if level["type"] in ("write", "arrange") and not level["checks"] and "output" not in level:
         sys.exit(f"{where}: needs a ### Check or an ### Output")
     # Mistakes that must not pass, for the tests (for a Fill level, completed code)
     wrong = [code_block(w, f"{where}, ### Wrong") for w in sec.all("Wrong")]
@@ -369,6 +369,50 @@ def add_fill(level, sec):
     if not match:
         sys.exit(f"{sec.where}: the ### Solution doesn't line up with the blanks in ### Code")
     level["blanks"] = list(match.groups())
+
+
+def add_arrange(level, sec):
+    """Add the lines to put in order: the solution's, and any extra ones that don't belong.
+
+    They have no indentation, which is part of the problem, and are mixed up by a hash, so that they
+    are in the same order in every build.
+
+    Args:
+        level (dict): The level so far.
+        sec (Sections): The level's sections.
+    """
+    add_runnable(level, sec)
+    starter = level["starter"]
+    if not level["solution"].startswith(starter):
+        sys.exit(f"{sec.where}: the ### Solution doesn't begin with the ### Starter")
+    right = lines_to_place(level)
+    if len(right) < 3:
+        sys.exit(f"{sec.where}: needs at least 3 lines to put in order")
+    if any((len(line) - len(line.lstrip())) % 4 for line in right):
+        sys.exit(f"{sec.where}: the ### Solution must be indented by 4 spaces at a time")
+    right = [line.strip() for line in right]
+    extra = (sec.one("Extra", code=True) or "").split("\n")
+    extra = [line.strip() for line in extra if line.strip()]
+    level["extras"] = len(extra)
+    salt = 0
+    while True:   # until they aren't already in the right order
+        level["pieces"] = sorted(right + extra, key=lambda line: hashlib.sha256(
+            f"{level['id']} {salt} {line}".encode()).hexdigest())
+        if [line for line in level["pieces"] if line not in extra] != right:
+            break
+        salt += 1
+
+
+def lines_to_place(level):
+    """Find the lines of an Arrange level's solution that the student has to place.
+
+    Args:
+        level (dict): The level, with its starter code and solution.
+
+    Returns:
+        list: The lines after the starter code, with their indentation, leaving out blank ones.
+    """
+    return [line for line in level["solution"][len(level["starter"]):].split("\n") if line.strip()]
 
 
 def add_predict(level, sec):
@@ -428,7 +472,7 @@ def add_choose(level, sec):
 
 
 ADD = {"write": add_runnable, "fill": add_fill, "predict": add_predict, "click": add_click,
-       "choose": add_choose}
+       "choose": add_choose, "arrange": add_arrange}
 
 
 def parse_terms(text, where):
@@ -514,9 +558,9 @@ def operations(code):
 def rate(level):
     """Rate how hard a level is for a beginner: 0 (beginner) to 3 (expert).
 
-    Reading levels (Choose, Click, Predict, Fill) are beginner or intermediate; only Write levels,
-    where the student writes code of their own, are advanced or expert. See "Difficulty" in
-    docs/levels.md.
+    Reading levels (Choose, Click, Predict, Fill) are beginner or intermediate; an Arrange level can
+    be advanced, and only a Write level, where the student writes code of their own, can be expert.
+    See "Difficulty" in docs/levels.md.
 
     Args:
         level (dict): The level, with its type's sections added.
@@ -541,6 +585,11 @@ def rate(level):
                    or "table" in level
                    or uses(parse_python(level["code"]), BRANCHES + (ast.FunctionDef,))
                    or operations(level["code"]) + sum(operations(i["expr"]) for i in items) >= 13)
+    if kind == "arrange":
+        tree = parse_python(level["solution"])
+        if tree and nesting(tree) >= 2 and len(lines_to_place(level)) >= 6:
+            return 2
+        return int(uses(tree, BLOCKS))
     code = level["solution"]
     starter = level.get("starter", "")
     if starter and code.startswith(starter):   # the given def line isn't the student's work

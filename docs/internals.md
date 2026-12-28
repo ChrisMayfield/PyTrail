@@ -25,16 +25,20 @@ How the app's code is organized, and how it runs Python. [development.md](develo
   clicked, or scrolled in the last 60 seconds.
 - **Routes** are hashes: `#/start`, `#/toolbox`, `#/changelog` (What's new), and `#/level/<id>`.
 - Each type of level has a "workspace" function (`writeSpace`, `fillSpace`, `predictSpace`, `clickSpace`,
-  `chooseSpace`; a Predict level with a trace table uses `traceSpace`) that draws it and returns `check()`,
-  `answer()` (the text recorded in an attempt), and `reveal()` (for Show me), plus `state()`, `restore()`, and
-  `blank` for the Clear button; each calls `edited()` when the student changes the answer. `doCheck()` records
+  `chooseSpace`, `arrangeSpace`; a Predict level with a trace table uses `traceSpace`) that draws it and returns
+  `check()`, `answer()` (the text recorded in an attempt), and `reveal()` (for Show me), plus `state()`, `restore()`,
+  and `blank` for the Clear button; each calls `edited()` when the student changes the answer. `doCheck()` records
   attempts and results, and `showFeedback()` shows them.
-- Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `ASK_AFTER`,
-  `IDLE_MS`, `WIDE_TOOL`, `MAX_ATTEMPTS`, `MAX_ANSWER`, `WIDE_CHARS`, and `FORMAT`, the version of the saved progress
-  (now 2; see `unaliasLoads()`). `migrate()` brings saved progress up to date when it is loaded: it fills
-  in any missing fields and moves the records of renamed levels to their new ids (from each level's
-  `formerly`). A change to the saved format adds a step there and raises `FORMAT`. A saved draft is
-  discarded if its level has changed type, and ignored where it no longer fits (Ex: fewer blanks).
+- **Arrange levels:** `build.py` writes the mixed-up lines as `pieces`, without indentation, and the number of
+  `extras`. The draft is the lines placed so far, as they would be typed, so it doesn't depend on the order of
+  `pieces`. `placeLines()` matches a draft with the pieces, and returns null if a line isn't one of them, such as in an
+  answer from when the level was a Write level. An attempt has the whole program, with the starter code.
+- Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `ASK_AFTER`, `IDLE_MS`,
+  `WIDE_TOOL`, `MAX_ATTEMPTS`, `MAX_ANSWER`, `WIDE_CHARS`, and `FORMAT`, the version of the saved progress (now 2; see
+  `unaliasLoads()`). `migrate()` brings saved progress up to date when it is loaded: it fills in any missing fields and
+  moves the records of renamed levels to their new ids (from each level's `formerly`). A change to the saved format
+  adds a step there and raises `FORMAT`. A saved draft is discarded if its level has changed type (the rest of the
+  record stays), and ignored where it no longer fits (Ex: fewer blanks).
 - **Pastes:** `countPasted()` adds up the characters (not spaces) pasted or dropped into an unfinished
   level's answer, and any single edit that adds `TYPED_AT_ONCE` (20) or more at once, which is how a phone
   keyboard's clipboard inserts text, with no paste event. The autograder flags levels answered mostly by

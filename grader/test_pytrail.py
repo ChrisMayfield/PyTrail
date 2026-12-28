@@ -469,7 +469,8 @@ def pasted_answers(data, levels):
 
     The app records "pasted": the characters (not counting whitespace) pasted or dropped
     into a level's answer before it was finished. Files from before the app did this
-    don't have it.
+    don't have it. Levels answered by clicking don't count, though one may have pastes from
+    before its type changed.
 
     Args:
         data (dict): The progress file.
@@ -480,6 +481,8 @@ def pasted_answers(data, levels):
     """
     count = 0
     for level, record in records(data, levels):
+        if level.get("type") not in TYPED_TYPES:
+            continue
         pasted = record.get("pasted", 0) if isinstance(record.get("pasted"), (int, float)) else 0
         attempt = correct_answer(record)
         if attempt and pasted >= PASTED_MIN and pasted >= PASTED_SHARE * typed(level, attempt.get("answer", "")):

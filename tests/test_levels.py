@@ -1,6 +1,6 @@
 """Check that every level can be solved, and that its checks catch a wrong answer.
 
-The Write and Fill solutions are run twice: with real Python here, and with
+The Write, Fill, and Arrange solutions are run twice: with real Python here, and with
 Skulpt in Node (as the app runs them) when Node is installed. The helpers below
 mirror python.js, so that a level is checked the same way in both. The file also
 tests build.py (links, trace tables, difficulty, the changelog, released ids, and
@@ -31,7 +31,7 @@ CHAPTERS = build.load_chapters()
 LEVELS = [level for chapter in CHAPTERS for level in chapter["levels"]]
 RUNNABLE = [
     level for level in LEVELS
-    if level["type"] == "write" or (level["type"] == "fill" and (level["checks"] or "output" in level))
+    if level["type"] in ("write", "arrange") or (level["type"] == "fill" and (level["checks"] or "output" in level))
 ]
 
 
@@ -232,6 +232,80 @@ def test_wrong_sections_are_read():
     assert level["wrong"] == ["n = 0", "n = 2"]
 
 
+ARRANGE = """## Add them up
+id: add-up
+type: arrange
+
+A lesson.
+
+### Task
+Add.
+
+### Starter
+```python
+def add_up(nums):
+```
+
+### Solution
+```python
+def add_up(nums):
+    total = 0
+
+    for n in nums:
+        total += n
+    return total
+```
+
+### Extra
+```python
+total = n
+```
+
+### Check
+```python
+expect("add_up([1, 2])", add_up([1, 2]), 3)
+```
+
+### Hint
+One.
+
+### Toolbox
+Two.
+"""
+
+
+def test_arrange_pieces():
+    level = build.parse_level(ARRANGE, "a test")
+    right = ["total = 0", "for n in nums:", "total += n", "return total"]
+    assert sorted(level["pieces"]) == sorted([*right, "total = n"]) and level["extras"] == 1
+    assert [line for line in level["pieces"] if line != "total = n"] != right
+    assert build.parse_level(ARRANGE, "a test")["pieces"] == level["pieces"]   # the same in every build
+    for old, new, why in [("def add_up(nums):\n```\n\n### Sol", "def add(nums):\n```\n\n### Sol", "begin with"),
+                          ("        total += n", "      total += n", "4 spaces"),
+                          ("    for n in nums:\n        total += n\n", "", "at least 3"),
+                          ("### Check", "### Wrong", "needs a ### Check")]:
+        assert old in ARRANGE
+        with pytest.raises(SystemExit, match=why):
+            build.parse_level(ARRANGE.replace(old, new), "a test")
+
+
+@pytest.mark.parametrize("level", [v for v in LEVELS if v["type"] == "arrange"], ids=lambda level: level["id"])
+def test_arrange_mistakes_can_be_made(level):
+    # Each ### Wrong answer uses only the level's lines, and each extra line is in one, so it's really wrong
+    fixed = level["starter"].split("\n") if level["starter"] else []
+    used = set()
+    for code in level.get("wrong", []):
+        lines = code.split("\n")
+        assert lines[:len(fixed)] == fixed
+        left = list(level["pieces"])
+        for line in lines[len(fixed):]:
+            if line.strip():
+                left.remove(line.strip())   # an error if it isn't one of the lines
+                used.add(line.strip())
+    right = [line.strip() for line in level["solution"].split("\n")]
+    assert [p for p in level["pieces"] if p not in right and p not in used] == []
+
+
 def test_trace_tables():
     code = "n = 20\nhalvings = 0\nwhile n > 1:\n    n = n // 2\n    halvings += 1\nprint(halvings)"
     rows = build.trace_loop(code, ["n", "halvings"], "a test")
@@ -311,6 +385,13 @@ def test_error_in_a_level(code, start, skulpt):
     assert result["message"].startswith(start)
 
 
+def test_syntax_error_in_an_arrange_level(skulpt):
+    # The lines have no typing mistakes, so the hint is about where they are
+    level = {"type": "arrange", "output": "a\n"}
+    result = run_skulpt(skulpt, "Py.check(...data)", [level, "for x in 'a':\nprint(x)"])
+    assert result["line"] == 2 and "check the order and the indentation" in result["message"]
+
+
 def test_released_levels_still_exist():
     # build.py records every level id in levels/released.txt; none may vanish without a trace
     assert build.missing_released(CHAPTERS, build.read_released()) == []
@@ -356,6 +437,12 @@ def test_difficulty_rules():
     assert rate({"type": "predict", "code": "", "items": [{"expr": "int('x')", "answer": "ValueError"}]}) == 1
     assert rate({"type": "predict", "code": "print(1)\nprint(2)\nprint(3)", "output": "1\n2\n3"}) == 1
     assert rate({"type": "predict", "code": "for i in a:\n    print(i)", "output": "1"}) == 1
+    # Arrange levels go up to advanced
+    lines = "best = nums[0]\nfor n in nums:\n    if n > best:\n        best = n"
+    assert rate({"type": "arrange", "starter": "", "solution": "a = 1\nb = 2\nprint(a + b)"}) == 0
+    assert rate({"type": "arrange", "starter": "", "solution": lines}) == 1   # nested, but short
+    assert rate({"type": "arrange", "starter": "", "solution": "x = 1\ny = 2\n" + lines}) == 2
+    assert rate({"type": "arrange", "starter": "x = 1\ny = 2", "solution": "x = 1\ny = 2\n" + lines}) == 1
     # Write levels go up to expert
     assert rate({"type": "write", "solution": "x = 123"}) == 0
     assert rate({"type": "write", "solution": "for n in nums:\n    print(n)"}) == 1

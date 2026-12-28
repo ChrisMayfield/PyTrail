@@ -22,7 +22,7 @@ How the app works for students, and the decisions behind it.
   one, and that Reset progress erases the emails the browser remembers. If a file is refused because its email
   is different, the message says to change the email first if the file's email is the right one. Downloading
   the progress file requires both.
-- **Levels:** the lesson and its vocabulary are on the left; the task is on the right. There are five
+- **Levels:** the lesson and its vocabulary are on the left; the task is on the right. There are six
   types of levels:
 
   | Type | The student... |
@@ -32,12 +32,19 @@ How the app works for students, and the decisions behind it.
   | Choose | picks one answer to each of several multiple-choice questions |
   | Click | clicks the parts of some code that match a term (Ex: every *argument*) |
   | Fill | fills in the blanks in some code |
+  | Arrange | puts lines of code in order and indents them (a Parsons problem); the program is run and checked |
 
   Each level shows its difficulty on the right of its title ("Difficulty: ◆"), with the symbols of ski
   trails (🟢 Beginner, 🟦 Intermediate, ◆ Advanced, ◆◆ Expert), which the start page explains; the name is
   the symbol's tooltip, and the Levels panel shows it in each level's tooltip. See
   [levels.md](levels.md#difficulty) for how levels are rated.
 
+- **Arrange levels** have two lists: "Your program", with line numbers and any starter code at the top, and "Lines to
+  use", which says how many are extra. Clicking or tapping a line adds it after the selected line, or at the end,
+  indented as the editor would (one more after a colon), and selects it. Buttons move the selected line up or down,
+  indent it less or more, or take it out. With the keyboard, `Tab` and the up and down arrows go from line to line,
+  `Enter` adds or selects one, the arrows then move and indent it, `Delete` takes it out, and `Esc` ends the selection.
+  An error marks its line in red. A check with lines left over, when none are extra, isn't an attempt.
 - **Focus:** a new level puts the cursor in its answer box, so the student can start typing, unless the
   box is below the screen (on a phone, where the lesson comes first); focusing it there would scroll past
   the lesson and open the keyboard.
@@ -120,6 +127,9 @@ These were settled by the author (Chris Mayfield) during development:
 - **Course objectives first:** levels follow the [learning objectives](objectives.md) and general CS1
   practice, not only one instructor's materials. Each chapter uses only the constructs taught by then (see
   [Matching the course](levels.md#matching-the-course)).
+- **Parsons problems run:** the app checks what an Arrange level's program does, not the order of its lines, so any
+  order that works is right. Students set the indentation too, since that is part of the plan. No level needs dragging,
+  which would conflict with scrolling on a phone.
 - **Vocabulary matters:** task wording follows exam wording ("Write a function named `x` that takes ...
   and returns ..."), and each level defines its new terms.
 - **Skulpt, not Pyodide:** Skulpt is a small download (0.25 MB, compared with 6.2 MB) that starts quickly even

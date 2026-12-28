@@ -151,6 +151,7 @@ def test_typing_speed_counts_only_what_was_typed():
     assert grader.typed({"type": "predict"}, "Hello, world!\n") == 12
     assert grader.typed({"type": "choose"}, '["a long option the student clicked"]') == 0
     assert grader.typed({"type": "click"}, "step 1: x, y") == 0
+    assert grader.typed({"type": "arrange"}, "for n in nums:\n    print(n)") == 0
 
 
 def test_pasted_answers(data):
@@ -162,6 +163,9 @@ def test_pasted_answers(data):
     record["pasted"] = 45
     found = grader.concerns(signed(data), LEVELS, ADA)
     assert "1 finished level was answered mostly by pasting." in found
+    # A level that students used to type, and now put in order, isn't counted for an old paste
+    levels = [dict(lv, type="arrange") if lv is level else lv for lv in LEVELS]
+    assert grader.pasted_answers(data, levels) == 0
 
 
 def test_loaded_from_someone_else(data):

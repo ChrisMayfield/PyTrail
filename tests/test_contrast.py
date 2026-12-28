@@ -16,18 +16,18 @@ with open(os.path.join(ROOT, "app", "style.css"), encoding="utf-8") as file:
 # Text color, and the backgrounds it is shown on
 TEXT = {
     "ink": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft", "ok-soft", "bad-soft", "current-line", "changed"],
-    "muted": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft", "changed"],
+    "muted": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft", "changed", "bad-soft"],
     "accent": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft"],
     "accent-ink": ["accent", "ok", "bad", "blue-run"],   # filled buttons
     "shown": ["surface", "gold-soft"],
     "ok": ["surface", "code-bg", "ok-soft"],
     "bad": ["surface", "code-bg", "bad-soft"],
     "danger-ink": ["bad"],
-    "tok-kw": ["code-bg", "surface-2", "surface", "current-line"],
-    "tok-fn": ["code-bg", "surface-2", "surface", "current-line"],
-    "tok-str": ["code-bg", "surface-2", "surface", "current-line"],
-    "tok-num": ["code-bg", "surface-2", "surface", "current-line"],
-    "tok-com": ["code-bg", "surface-2", "surface", "current-line"],
+    "tok-kw": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft"],
+    "tok-fn": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft"],
+    "tok-str": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft"],
+    "tok-num": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft"],
+    "tok-com": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft"],
     "term-ink": ["term-bg"],
     "typed": ["code-bg"],             # what the student types for input(), in the IDE's shell
 }

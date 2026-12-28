@@ -215,10 +215,15 @@ function fileDraft(level, lv, attempts) {
   const text = level.type === "write" || (level.type === "predict" && !level.items && !level.table);
   const fits = d => (text ? typeof d === "string"
     : level.type === "choose" ? Array.isArray(d) && d.length === level.questions.length
-      : level.type === "fill" || level.type === "predict" ? Array.isArray(d) && d.every(v => typeof v === "string") : false);
+      : level.type === "arrange" ? placeLines(level, d) !== null
+        : level.type === "fill" || level.type === "predict" ? Array.isArray(d) && d.every(v => typeof v === "string") : false);
   if (fits(lv.draft)) return lv.draft;
   const last = attempts[attempts.length - 1];
   if (!last || typeof last.answer !== "string") return null;
+  if (level.type === "arrange") {   // null if it was typed, before the level's type changed
+    const lines = last.answer.startsWith(level.starter) ? last.answer.slice(level.starter.length).split("\n").filter(l => l.trim()) : null;
+    return fits(lines) ? lines : null;
+  }
   if (text) return last.answer;
   try {
     const values = JSON.parse(last.answer);
@@ -654,7 +659,7 @@ function renderStart() {
       <h2>How PyTrail works</h2>
       <ol class="steps">
         <li><b>Learn</b> Each level covers one idea, in a short explanation. Pay attention to the <strong>vocabulary</strong>, the language that quiz and exam questions use.</li>
-        <li><b>Practice</b> Then comes a small task: <strong>read</strong> code and predict the result, or <strong>write</strong> a line or two of code. Try again as often as you like.</li>
+        <li><b>Practice</b> Then comes a small task: <strong>read</strong> code and predict the result, <strong>write</strong> a line or two, or put lines in order. Try as often as you like.</li>
         <li><b>Collect</b> Finishing a level adds a tool to your <strong>Toolbox</strong>, a reference page of everything you've practiced. Go in order or jump around.</li>
       </ol>
     </section>
@@ -985,7 +990,7 @@ addEventListener("keydown", e => {
   }
 });
 
-/* ---------- the five kinds of workspace ---------- */
+/* ---------- the six kinds of workspace ---------- */
 
 /**
  * Put the cursor in a new level's answer, unless the answer starts below the screen (on a phone, where the
@@ -997,11 +1002,11 @@ function autoFocus(el, focus = () => el.focus({ preventScroll: true })) {
   if (top + Math.min(el.offsetHeight, 40) <= window.innerHeight) focus();
 }
 
-/** The output a Write or Fill level's code must print, if it has one. */
+/** The output that the code of a Write, Fill, or Arrange level must print, if it has one. */
 const expectedHtml = level => (level.output === undefined ? "" : `<div class="expected"><div class="label">Expected output</div>
   <pre><code class="language-text">${esc(level.output)}</code></pre></div>`);
 
-/** The level's files, shown above the code (for Write and Fill levels). */
+/** The level's files, shown above the code (for Write, Fill, and Arrange levels). */
 const filesHtml = level => Object.entries(level.files || {}).map(([name, text]) => `<div><div class="label">The file <code>${esc(name)}</code>${text ? "" : " (empty)"}</div>
   <pre><code class="language-text">${esc(text.replace(/\n$/, ""))}</code></pre></div>`).join("");
 
@@ -1016,13 +1021,16 @@ function startCode(starter) {
   return starter + "\n" + indent;
 }
 
-function writeSpace(level, r, el) {
-  const oneLine = level.lines === 1;
-  el.innerHTML = `
+/** What a Write or Arrange level shows above the student's code: what is given, the files, the input, and the output. */
+const setupHtml = level => `
     ${level.given ? `<div><div class="label">Given: this runs before your code</div>${codeBlock(level.given)}</div>` : ""}
     ${filesHtml(level)}
     ${level.input.length ? `<div><div class="label">Input: what the user types when your code calls input()</div><pre><code class="language-text">${esc(level.input.join("\n"))}</code></pre></div>` : ""}
-    ${expectedHtml(level)}
+    ${expectedHtml(level)}`;
+
+function writeSpace(level, r, el) {
+  const oneLine = level.lines === 1;
+  el.innerHTML = `${setupHtml(level)}
     <div><div class="label">Your code${oneLine ? " (one line; press Enter to check)" : ""}</div><div class="editor${oneLine ? " one-line" : ""}" id="editor"></div></div>`;
   // A blank draft (Ex: the starter code was deleted) brings the starter code back
   const draft = typeof r.draft === "string" && r.draft.trim() ? r.draft : null;
@@ -1507,7 +1515,189 @@ function chooseSpace(level, r, el) {
   };
 }
 
-const SPACES = { write: writeSpace, fill: fillSpace, predict: predictSpace, click: clickSpace, choose: chooseSpace };
+const MAX_INDENT = 6;   // of a line in an Arrange level
+
+/**
+ * Match lines of code (Ex: from a draft) with the pieces of an Arrange level. Returns a list of {k, indent}, where k is
+ * the index of the piece and 4 spaces are 1 indent, or null if any of the lines isn't one of the pieces.
+ */
+function placeLines(level, lines) {
+  if (!Array.isArray(lines)) return null;
+  const placed = [];
+  for (const line of lines) {
+    const text = String(line).trim();
+    const k = level.pieces.findIndex((piece, i) => piece === text && !placed.some(p => p.k === i));
+    if (k < 0) return null;
+    placed.push({ k, indent: Math.min(MAX_INDENT, Math.floor(String(line).search(/\S/) / 4)) });
+  }
+  return placed;
+}
+
+/**
+ * An Arrange level (a Parsons problem): the student builds a program from lines, choosing their order and
+ * indentation. The draft is the lines placed so far, as they would be typed, but without the starter code.
+ */
+function arrangeSpace(level, r, el) {
+  const pieces = level.pieces;
+  const starter = level.starter ? level.starter.split("\n") : [];
+  let placed = placeLines(level, r.draft) || [];
+  let selected = null;    // the index in placed of the line that the buttons and arrow keys change
+  let wrongLine = null;   // the line of the program with an error, until the next change
+  const extra = level.extras ? ` (${level.extras} of these ${level.extras === 1 ? "is" : "are"} extra)` : "";
+  const tool = (what, label, icon) => `<button type="button" class="btn line-tool" data-do="${what}" title="${label}" aria-label="${label}">${icon}</button>`;
+  el.innerHTML = `${setupHtml(level)}
+    <div>
+      <div class="program-head"><div class="label" id="program-label">Your program</div>
+        <div class="line-tools" role="group" aria-label="Change the selected line">
+          ${tool("up", "Move up", "↑")}${tool("down", "Move down", "↓")}${tool("out", "Indent less", "←")}${tool("in", "Indent more", "→")}${tool("remove", "Take out", "✕")}
+        </div></div>
+      <ol class="program" aria-labelledby="program-label" style="--rows:${starter.length + pieces.length - level.extras}"></ol>
+    </div>
+    <div class="pool-box"><div class="label" id="pool-label">Lines to use${extra}</div>
+      <ul class="pool" aria-labelledby="pool-label"></ul></div>
+    <p class="sr-only" id="arrange-status" aria-live="polite"></p>`;
+  const program = $(".program", el), pool = $(".pool", el), tools = Array.from(el.querySelectorAll(".line-tool"));
+
+  const lines = () => placed.map(p => "    ".repeat(p.indent) + pieces[p.k]);
+  const unused = () => pieces.map((_, k) => k).filter(k => !placed.some(p => p.k === k));
+  const buttons = () => Array.from(el.querySelectorAll(".piece"));
+  const placedButton = i => $(`.program .piece[data-i="${i}"]`, el);
+  const poolButton = k => $(`.pool .piece[data-k="${k}"]`, el);
+  const say = text => { $("#arrange-status", el).textContent = text; };
+  const where = i => `Line ${starter.length + i + 1}, indented ${placed[i].indent}`;
+
+  function draw() {
+    const row = (n, inside) => `<li class="row${n === wrongLine ? " bad" : ""}"><span class="line-no" aria-hidden="true">${n}</span>${inside}</li>`;
+    program.innerHTML = starter.map((line, i) => row(i + 1, `<code class="fixed">${highlight(line)}</code>`)).join("")
+      + placed.map((p, i) => row(starter.length + i + 1, `<button type="button" class="piece" data-i="${i}" style="--indent:${p.indent}"
+          aria-pressed="${i === selected}" aria-label="${where(i)}: ${esc(pieces[p.k])}"><code>${highlight(pieces[p.k])}</code></button>`)).join("")
+      + (placed.length ? "" : '<li class="empty">Click or tap a line below to add it here.</li>');
+    const left = unused();
+    pool.innerHTML = left.map(k => `<li><button type="button" class="piece" data-k="${k}"><code>${highlight(pieces[k])}</code></button></li>`).join("")
+      || '<li class="empty">You have used every line.</li>';
+    for (const button of tools) button.disabled = selected === null;
+  }
+  /** Draw the program again after the student changes it, and save it. */
+  function changed() {
+    wrongLine = null;
+    draw();
+    r.draft = lines();
+    save();
+    edited();
+  }
+  const focus = button => { if (button) button.focus({ preventScroll: true }); };
+
+  /** Put a line after the selected one, or at the end, indented like the line above it (or one more after a colon). */
+  function add(k) {
+    const at = selected === null ? placed.length : selected + 1;
+    const next = unused()[unused().indexOf(k) + 1];
+    const above = at > 0 ? lines()[at - 1] : starter.length ? starter[starter.length - 1] : "";
+    const indent = above.match(/^ */)[0].length / 4 + (above.trimEnd().endsWith(":") ? 1 : 0);
+    placed.splice(at, 0, { k, indent: Math.min(MAX_INDENT, indent) });
+    selected = at;
+    changed();
+    say(`Added. ${where(at)}.`);
+    // On to the next line to add, for anyone using the keyboard
+    const left = unused();
+    focus(left.length ? poolButton(next ?? left[left.length - 1]) : placedButton(at));
+  }
+
+  /** Move, indent, or take out the selected line. */
+  function change(what) {
+    if (selected === null) return;
+    const line = placed[selected];
+    if (what === "remove") {
+      placed.splice(selected, 1);
+      selected = null;
+      changed();
+      say("Taken out.");
+      focus(poolButton(line.k));
+      return;
+    }
+    if (what === "in" || what === "out") {
+      const indent = line.indent + (what === "in" ? 1 : -1);
+      if (indent < 0 || indent > MAX_INDENT) return;
+      line.indent = indent;
+    } else {
+      const to = selected + (what === "up" ? -1 : 1);
+      if (to < 0 || to >= placed.length) return;
+      placed.splice(selected, 1);
+      placed.splice(to, 0, line);
+      selected = to;
+    }
+    changed();
+    say(`${where(selected)}.`);
+  }
+
+  function select(i) {
+    selected = i;
+    const focused = document.activeElement && document.activeElement.dataset.i;
+    draw();
+    if (focused !== undefined) focus(placedButton(focused));
+  }
+
+  for (const button of tools) button.addEventListener("click", () => change(button.dataset.do));
+  program.addEventListener("click", e => {
+    const piece = e.target.closest(".piece");
+    if (!piece) return;
+    const i = +piece.dataset.i;
+    select(i === selected ? null : i);
+    focus(placedButton(i));
+  });
+  pool.addEventListener("click", e => {
+    const piece = e.target.closest(".piece");
+    if (piece) add(+piece.dataset.k);
+  });
+  // The arrow keys change the selected line, and otherwise go from line to line
+  const KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "out", ArrowRight: "in", Delete: "remove", Backspace: "remove" };
+  el.addEventListener("keydown", e => {
+    const piece = e.target.closest(".piece");
+    if (!piece || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (selected !== null && piece.dataset.i === String(selected)) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        select(null);
+      } else if (KEYS[e.key]) {
+        e.preventDefault();
+        change(KEYS[e.key]);
+        if (selected !== null) focus(placedButton(selected));
+      }
+    } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      e.preventDefault();
+      const all = buttons();
+      focus(all[all.indexOf(piece) + (e.key === "ArrowUp" ? -1 : 1)]);
+    }
+  });
+  draw();
+
+  const answer = () => [...starter, ...lines()].join("\n");
+  return {
+    state: lines,
+    restore: list => {
+      placed = placeLines(level, list) || [];
+      selected = null;
+      changed();
+    },
+    blank: [],
+    focus: () => {},
+    answer,
+    async check() {
+      const left = unused().length;
+      if (!placed.length) return { ok: false, skip: true, message: "Add some lines to your program first." };
+      if (left && !level.extras) {
+        return { ok: false, skip: true, message: `Use every line first. ${left === 1 ? "There is 1" : `There are ${left}`} left.` };
+      }
+      const result = await Py.check(level, answer());
+      wrongLine = result.ok ? null : result.line || null;
+      select(null);
+      return result;
+    },
+    reveal: () => `<div class="label">One correct answer</div>${codeBlock(level.solution)}
+      <p>Make sure you see why each line goes where it does.</p>`,
+  };
+}
+
+const SPACES = { write: writeSpace, fill: fillSpace, predict: predictSpace, click: clickSpace, choose: chooseSpace, arrange: arrangeSpace };
 
 /* ---------- toolbox ---------- */
 

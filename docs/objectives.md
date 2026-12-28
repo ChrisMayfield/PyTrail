@@ -44,6 +44,8 @@ grouped by PyTrail's chapters, not by week, since a course may teach the topics 
   arguments.
 - Predict how many times a loop runs, and what it produces.
 - Choose between looping over values and looping over indexes.
+- Put the steps of a solution in order, and decide which ones go inside a loop or an `if` statement. (Later chapters
+  practice this too.)
 - Use a loop to accumulate a total, find a maximum or minimum, or filter values into a new list.
 - Change a list in place with `append()`, `insert()`, `pop()`, `remove()`, `sort()`, and index assignment, and
   say what each one returns.

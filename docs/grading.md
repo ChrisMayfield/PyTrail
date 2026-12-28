@@ -56,8 +56,8 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
     Show me;
   - finished levels whose correct answer has at least 40 typed characters, more than 10 for each second of
     active time on the level (the time includes reading the lesson, so this is the slowest the answer could
-    have been typed). Whitespace, a Write level's starter code, and levels answered by clicking (Click and
-    Choose) don't count. This works on any progress file;
+    have been typed). Whitespace, a Write level's starter code, and levels answered by clicking (Click,
+    Choose, and Arrange) don't count. This works on any progress file;
   - finished levels whose answer was mostly pasted: at least 20 characters pasted, and at least half as many
     as the correct answer has typed characters. Since whitespace doesn't count, pasting from the **Copy a
     tab** button doesn't either;

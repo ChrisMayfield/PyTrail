@@ -1,5 +1,5 @@
 {
- "version": "095215d4",
+ "version": "e0a3e569",
  "chapters": [
   {
    "id": "values",
@@ -924,8 +924,7 @@
    "id": "row-totals",
    "title": "Row totals",
    "chapter": "nested",
-   "type": "write",
-   "starter": "def row_totals(grid: list[list[int]]) -> list[int]:"
+   "type": "arrange"
   },
   {
    "id": "list-of-dicts",

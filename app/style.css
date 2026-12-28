@@ -298,6 +298,32 @@ main { max-width: 1240px; margin: 0 auto; padding: 20px; }
 .step-list li.done::before { content: "✓ "; }
 .step-list p { display: inline; margin: 0; }
 
+/* Arrange: the student's program, a row for each line, and below it the lines that aren't in it yet */
+.program-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 4px 12px; margin-bottom: 6px; }
+.program-head .label { margin: 0; }
+.line-tools { display: flex; gap: 6px; }
+.line-tool { justify-content: center; width: 36px; height: 34px; padding: 0; }
+.program, .pool { list-style: none; margin: 0; font-family: var(--mono); font-size: 0.88rem; --step: 4ch; --row: 34px; }
+.program {
+  padding: 6px 10px 6px 0; min-height: calc(var(--rows) * var(--row) + 14px); overflow-x: auto;
+  border: 1px solid var(--line-strong); border-radius: 8px; background: var(--code-bg);
+}
+.program .row { display: flex; align-items: center; min-height: var(--row); width: max-content; min-width: 100%; }
+.program .row.bad { background: var(--bad-soft); }
+.line-no { flex: none; width: 2.6em; padding-right: 0.7em; text-align: right; color: var(--muted); font-size: 0.85em; }
+.program .fixed { padding: 0 9px; white-space: pre; background: none; font-size: 1em; }
+.program .piece { margin-left: calc(var(--indent) * var(--step)); }
+.piece {
+  padding: 3px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface);
+  text-align: left; white-space: pre; cursor: pointer; font: inherit; line-height: 1.45;
+}
+.piece code { background: none; padding: 0; font-size: 1em; white-space: pre; }
+.piece:hover { border-color: var(--accent); }
+.piece[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+.pool { display: grid; justify-items: start; gap: 6px; overflow-x: auto; padding: 2px; }
+.program .empty, .pool .empty { padding: 5px 12px; color: var(--muted); font-family: var(--ui); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* Choose */
 .questions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .question .prompt { margin-bottom: 6px; }
@@ -476,6 +502,9 @@ dialog::backdrop { background: rgba(20, 10, 30, 0.45); }
   .item { grid-template-columns: minmax(0, 1fr) 22px; }
   .item code { grid-column: 1 / -1; }
   .controls .keys { display: none; }
+  .program, .pool { --step: 2ch; --row: 40px; }
+  .piece { padding-block: 7px; }
+  .line-tool { width: 44px; height: 40px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .brand .word { display: none; }
   .top .actions { gap: 6px; }

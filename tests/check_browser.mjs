@@ -16,7 +16,7 @@ const SAMPLE = process.argv.includes("--sample");
 const chrome = await startChrome(8149, 9333);
 
 try {
-  const { js } = chrome;
+  const { js, send } = chrome;
   const go = hash => chrome.go("index.html" + hash);
 
   await go("");
@@ -25,6 +25,8 @@ try {
     await sleep(250);
   }
   const ids = await js("LEVELS.map(l => l.id)");
+  // The solution of an Arrange level as its lines to place (go() changes only the hash, so this stays defined)
+  await js(`window.arranged = L => L.solution.slice(L.starter.length).split("\\n").filter(line => line.trim()); 0`);
   const fails = [];
   for (const levelId of ids) {
     await go("#/level/" + levelId);
@@ -45,6 +47,7 @@ try {
         if (k < 0) return "no wrong part to click";
         document.querySelector('.tok[data-k="' + k + '"]').click();
       }
+      if (L.type === "arrange") space.restore(L.pieces);   // every line, in the wrong order, with no indentation
       const result = await space.check();
       space.restore(space.blank);
       return result.ok ? "passed" : result.skip ? "skipped: " + result.message : "";
@@ -60,6 +63,16 @@ try {
           document.querySelectorAll(".cell").forEach((b, i) => { b.value = answers[i]; b.dispatchEvent(new Event("input")); });
         }
         else { const a = document.querySelector("#answer"); a.value = L.output; a.dispatchEvent(new Event("input")); } })()`);
+    }
+    if (type === "arrange") {   // click each line, and then the buttons until its indentation is right
+      const placed = await js(`(() => { const L = ${L}, want = arranged(L);
+        for (const line of want) {
+          [...document.querySelectorAll(".pool .piece")].find(b => b.textContent === line.trim()).click();
+          const extra = () => (current.space.state().at(-1).search(/\\S/) - line.search(/\\S/)) / 4;
+          for (let i = 0; i < 9 && extra(); i++) document.querySelector('[data-do="' + (extra() > 0 ? "out" : "in") + '"]').click();
+        }
+        return JSON.stringify(current.space.state()) === JSON.stringify(want); })()`);
+      if (!placed) fails.push(`${levelId}: clicking the lines didn't put them in order`);
     }
     if (type === "choose") await js(`${L}.questions.forEach((q, qi) => document.querySelectorAll(".question")[qi].querySelectorAll(".option")[q.answer].click())`);
     if (type === "click") {
@@ -172,7 +185,7 @@ try {
   // Clear empties the answer (a Write level goes back to its starter code), Undo clear brings it back, and
   // changing the answer after a Clear makes the button Clear again
   const clearing = [];
-  for (const levelId of ["find-largest", "group-lists", "hints-fill", "value-types", "append-file", "trace-while", "pep8-style", "function-parts"]) {
+  for (const levelId of ["filter-odds", "tally-letters", "row-totals", "hints-fill", "value-types", "append-file", "trace-while", "pep8-style", "function-parts"]) {
     await go("#/level/" + levelId);
     clearing.push(...await js(`(async () => {
       const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -183,6 +196,7 @@ try {
         if (L.type === "write") document.querySelector(".CodeMirror").CodeMirror.replaceRange("x = 1", { line: 99 });
         else if (L.type === "choose") document.querySelector(".question .option").click();
         else if (L.type === "click") document.querySelector(".tok").click();
+        else if (L.type === "arrange") (document.querySelector(".pool .piece") || document.querySelector(".program .piece")).click();
         else {
           const box = document.querySelector(".blank, .item input, .cell, #answer");
           box.value += "x";
@@ -209,7 +223,7 @@ try {
   // On an unfinished level, Show me finishes it as shown (and a Click level's lists every step's answer).
   // A second click hides the answer, with any answers outlined in the workspace, and a third shows it again.
   const showing = [];
-  for (const levelId of ["find-largest", "function-parts", "pep8-style"]) {
+  for (const levelId of ["filter-odds", "row-totals", "function-parts", "pep8-style"]) {
     await go("#/level/" + levelId);
     showing.push(...await js(`(async () => {
       const wrong = [], id = ${JSON.stringify(levelId)}, saved = state;
@@ -224,7 +238,7 @@ try {
       if (box.hidden) wrong.push("first click doesn't show the answer");
       if (resultOf(id) !== "shown") wrong.push("not finished as shown");
       if (!/counts as half credit/.test(document.querySelector("#feedback").textContent)) wrong.push("no feedback");
-      if (BY_ID[id].type !== "write" && !outlined()) wrong.push("no outlined answer");
+      if (!["write", "arrange"].includes(BY_ID[id].type) && !outlined()) wrong.push("no outlined answer");
       if (BY_ID[id].type === "click" && document.querySelectorAll("#reveal .step-answers li").length !== BY_ID[id].steps.length) {
         wrong.push("not every step's answer");
       }
@@ -266,6 +280,79 @@ try {
   console.log(clickTries === 2 ? "A Click level counts a wrong step and the whole task as attempts."
     : `A Click level with one wrong step counted ${clickTries} attempts, not 2.`);
   if (clickTries !== 2) fails.push("attempts on a Click level");
+
+  // An Arrange level with only the keyboard: Tab and the arrows reach a line, Enter adds or selects it, and the
+  // arrows, Delete, and Escape change it
+  const arranging = [];
+  const expectArranged = async (what, want, expr = "current.space.state()") => {
+    const got = await js(expr);
+    if (JSON.stringify(got) !== JSON.stringify(want)) arranging.push(`${what} (${JSON.stringify(got)})`);
+  };
+  const CODES = { Enter: 13, Escape: 27, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
+  const press = async (...keys) => {
+    for (const key of keys) {
+      const info = { key, code: key, windowsVirtualKeyCode: CODES[key] };
+      await send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...info });
+      if (key === "Enter") await send("Input.dispatchKeyEvent", { type: "char", text: "\r", ...info });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", ...info });
+    }
+  };
+  await js(`window.savedState = state; state = freshState(); 0`);
+  await go("#/level/row-totals");
+  await js("route()");
+  const focused = "document.activeElement.textContent";
+  const [one, two, three] = await js(`BY_ID["row-totals"].pieces`);
+  await js(`document.querySelector(".pool .piece").focus()`);
+  await press("ArrowDown", "Enter");
+  await expectArranged("Enter adds a line, indented under the def", ["    " + two]);
+  await expectArranged("the focus goes to the next line", three, focused);
+  await press("ArrowUp", "ArrowUp");
+  await expectArranged("the arrows go from the lines to the program", two, focused);
+  await press("ArrowRight", "ArrowRight", "ArrowLeft");
+  await expectArranged("the arrows indent the selected line", ["        " + two]);
+  await press("Escape", "ArrowDown", "Enter");
+  await expectArranged("a line is added at the end, indented like the one above", ["        " + two, "        " + one]);
+  await js(`document.querySelectorAll(".program .piece")[1].focus()`);
+  await press("ArrowUp");
+  await expectArranged("the arrows move the selected line", ["        " + one, "        " + two]);
+  await expectArranged("the focus stays on the line that moved", one, focused);
+  await press("Delete");
+  await expectArranged("Delete takes out the selected line", ["        " + two]);
+  await expectArranged("the focus follows the line that was taken out", one, focused);
+  await expectArranged("the draft is saved", ["        " + two], `JSON.parse(localStorage.getItem("pytrail")).levels["row-totals"].draft`);
+  await js("route()");
+  await expectArranged("the draft comes back", ["        " + two]);
+  // Lines left over, or none used, isn't an attempt; and an error marks its line, counting the starter code
+  await js("doCheck()");
+  await expectArranged("a check with lines left over", [0, true], `[rec("row-totals").tries, /There are 6 left/.test(document.querySelector("#feedback").textContent)]`);
+  await js(`current.space.restore([]); doCheck()`);
+  await expectArranged("a check with no lines", 0, `rec("row-totals").tries`);
+  await js(`current.space.restore(["    totals = []", "    for row in grid:", "    total = 0", "        for value in row:",
+    "            total += value", "        totals.append(total)", "    return totals"]); doCheck()`);
+  await expectArranged("the line with an error", ["4"], `[...document.querySelectorAll(".program .bad .line-no")].map(n => n.textContent)`);
+  // The wide lines scroll inside the program on a phone, instead of widening the page
+  await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 740, deviceScaleFactor: 1, mobile: true });
+  await sleep(100);
+  await expectArranged("the page fits on a phone", true, "document.documentElement.scrollWidth <= 360");
+  await send("Emulation.clearDeviceMetricsOverride");
+  // A level finished before its type changed keeps its credit and attempts, and loses only the draft, whether it was
+  // saved in this browser or comes from a progress file
+  await js(`(() => {
+    const code = BY_ID["row-totals"].solution.replace("total = 0", "total = 0  # start over");
+    window.typed = { finished: "2026-11-01T10:00:00Z", result: "solved", tries: 2, draft: code,
+      attempts: [{ t: 5, answer: "pass", ok: false, error: "Check" }, { t: 60, answer: code, ok: true }] };
+    state = freshState();
+    Object.assign(rec("row-totals"), JSON.parse(JSON.stringify(typed)), { draftType: "write" });
+    route();
+  })()`);
+  const kept = `[state.levels["row-totals"].result, state.levels["row-totals"].attempts.length, current.space.state()]`;
+  await expectArranged("a level finished as a Write level", ["solved", 2, []], kept);
+  await js(`state = freshState(); importData({ student: {}, levels: { "row-totals": typed } }); route()`);
+  await expectArranged("a file from before the change", ["solved", 2, []], kept);
+  await js(`state = savedState; save(); route()`);
+  console.log(arranging.length ? `An Arrange level is wrong: ${arranging.join("; ")}`
+    : "An Arrange level works with only the keyboard, keeps its draft, and keeps the credit of a level that changed type.");
+  if (arranging.length) fails.push("Arrange levels");
 
   // Clear my answers, in a toolbox drawer, erases the chapter's saved answers after asking, and keeps the records
   await go("#/toolbox");
