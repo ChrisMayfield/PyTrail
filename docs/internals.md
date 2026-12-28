@@ -232,7 +232,7 @@ See [ide.md](ide.md) for how it works for students.
 - **Debugging:** `debugFile()` starts it, and `showPause()` runs at each pause. A shell command then goes to `reply()`
   instead of `execute()`, which would stop the program. A step that takes less than `BUSY_MS` leaves the prompt and the
   names as they are, so that they don't flicker. `seen` has the rows that were last shown for each file and each
-  call, so that `drawNames()` can highlight the new ones.
+  call (or only the globals, when not debugging), so that `drawNames()` can highlight the new ones.
 - **The shell:** output is collected and drawn every `DRAW_MS`, and only the last `MAX_LINES` lines are kept (and
   the first `MAX_WIDTH` characters of each), so a program that prints forever doesn't slow the page down. `needsMore()` decides whether Enter runs a
   command or starts a new line.

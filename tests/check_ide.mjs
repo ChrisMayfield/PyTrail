@@ -318,7 +318,7 @@ try {
       [["main.py", 7], "Globals", ["Functions", "use(name)", "Imported", "helper"]]);
     await steps(1, () => press("Enter", CTRL + ALT));
     const fresh = () => js("[...document.querySelectorAll('.new')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())");
-    check("What a step created is highlighted, and fades.", [await fresh(), await js("getComputedStyle($('.new')).animationName")], [["name: str = 'Ada'"], "fade"]);
+    check("What a step created is highlighted, and fades.", [await fresh(), await js("getComputedStyle($('.new')).animationName")], [["name: str = 'Ada'"], "glow"]);
     check("Ctrl+Alt+Enter steps, too, and Locals has the parameter.", [await place(), await locals()], [["main.py", 4], ["name: str = 'Ada'"]]);
     await steps(1);
     await shot("debug");
@@ -341,7 +341,13 @@ try {
     await clear();
     await steps(2);
     const returned = () => js("[...document.querySelectorAll('#locals .returned li')].map(e => e.textContent.trim())");
-    check("Before a function returns, Locals shows the value.", [await place(), await returned()], [["helper.py", 5], ["int = 20"]]);
+    check("Before a function returns, Locals shows the value.", [await place(), await returned()], [["helper.py", 5], ["20 int"]]);
+    const calm = value => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value }] });
+    await calm("reduce");
+    check("With less motion, the highlight stays instead of fading.", await js("(() => { const { animationName, backgroundColor } = getComputedStyle($('.new')); return [animationName, backgroundColor !== 'rgba(0, 0, 0, 0)']; })()"), ["none", true]);
+    await shot("returned");
+    if (SHOTS) { await js("document.documentElement.dataset.theme = 'dark'"); await sleep(100); await shot("returned-dark"); await js("delete document.documentElement.dataset.theme"); }
+    await calm("");
     await steps(1);
     check("Back in the caller, only its new variable is highlighted.", [await place(), await returned(), await fresh()], [["main.py", 5], [], ["size: int = 20"]]);
     await steps(3);
@@ -359,6 +365,21 @@ try {
     await press("F7");
     await sleep(50);
     check("One step too many doesn't start over.", [await js("session.isRunning()"), (await output()).at(-1)], [false, "ok"]);
+
+    // Highlighting what the shell changes, with no program running
+    const freshAfter = async command => { await shell(command); return fresh(); };
+    check("After debugging, what a shell command changes is highlighted.",
+      [await freshAfter("answer = 5"), await freshAfter("answer = 5"), await freshAfter("size = answer")], [["answer: int = 5"], [], ["size: int = 5"]]);
+    await sleep(320);
+    await js("runFile()");
+    await waitFor("!stdin.hidden");
+    await type("ok");
+    await press("Enter");
+    await idle();
+    check("After Run, only what the shell changes is highlighted, not what the program created.",
+      [await fresh(), await freshAfter("answer = 5"), await freshAfter("print(answer)")], [[], ["answer: int = 5"], []]);
+    await reset();
+    check("After Reset, too.", [await fresh(), await freshAfter("x = 1")], [[], ["x: int = 1"]]);
 
     // On a phone, stepping keeps the pane open, even when the file changes
     await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 785, deviceScaleFactor: 1, mobile: true });

@@ -119,10 +119,10 @@ main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-
 .name-list li { padding: 1px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .name-list .functions li { white-space: normal; overflow-wrap: anywhere; padding-left: 2ch; text-indent: -2ch; }
 .name-list b { font-weight: 600; }
-/* What a step changed. With less motion, it stays until the next step instead of fading. */
-.name-list .new { background: var(--current-line); animation: fade 2s ease-in forwards; }
-@keyframes fade { to { background: transparent; } }
-@media (prefers-reduced-motion: reduce) { .name-list .new { animation: none; } }
+/* What a step or a shell command changed, in blue like Step. With less motion, it stays until the next one. */
+.name-list .new { animation: glow 1.2s ease-in-out; }
+@keyframes glow { 25%, 45% { background: var(--changed); } }
+@media (prefers-reduced-motion: reduce) { .name-list .new { background: var(--changed); animation: none; } }
 .name-list .type { color: var(--muted); }
 .name-list .note { margin-left: 1ch; color: var(--muted); font-family: var(--ui); }
 

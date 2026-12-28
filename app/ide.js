@@ -647,6 +647,7 @@ async function switchTo(id, keep = true) {
   clearTimeout(saveTimer);
   unsaved = false;
   session.reset();
+  startSeen();
   drawGlobals();
   index.current = id;
   for (const name of Object.keys(docs)) delete docs[name];
@@ -911,21 +912,26 @@ function drawNames(list, found, message, before = null) {
 /** What a function is about to return. */
 function returnedRow({ value, type, isImplicit }) {
   if (type === "None") return `<li><b>None</b>${isImplicit ? ' <span class="note">no return statement</span>' : ""}</li>`;
-  return `<li><span class="type">${esc(type)}</span> = ${esc(value)}</li>`;
+  return `<li>${esc(value)} <span class="note">${esc(type)}</span></li>`;
 }
 
-let seen = null;   // while debugging, the rows that were last shown for each file's globals and each call's locals
+/**
+ * The rows that were last shown for each file's globals and each call's locals, to highlight what changes. Without
+ * debugging, there is only one list of globals, and what a program creates isn't highlighted, since that's all of it.
+ */
+let seen;
+const startSeen = (main = null) => { seen = { main, file: main, call: null, rows: new Map() }; };
+startSeen();
 
 /** Show the names that the program and the shell have created, or while debugging, the ones that the current line can use. */
 function drawGlobals() {
   const found = session.globals(), local = session.locals();
   const draw = (list, key, ...rest) => {
-    const now = drawNames(list, ...rest, seen && (seen.rows.get(key) || new Set()));
-    if (seen) seen.rows.set(key, now);
+    seen.rows.set(key, drawNames(list, ...rest, seen.rows.get(key) || (seen.main === null ? null : new Set())));
   };
-  draw($("#globals"), seen && seen.file, found, found ? "No names have been created." : "Run your program to see the names it creates.");
-  if (seen && seen.call === null) drawNames($("#locals"), null, "Not in a function.");
-  else draw($("#locals"), seen && seen.call, local, local ? "No names have been created." : "Not in a function.");
+  draw($("#globals"), seen.file, found, found ? "No names have been created." : "Run your program to see the names it creates.");
+  if (seen.call === null) drawNames($("#locals"), null, "Not in a function.");
+  else draw($("#locals"), seen.call, local, "No names have been created.");
 }
 
 /* ---------- running programs ---------- */
@@ -982,7 +988,10 @@ async function execute(command, start, clear = false, finish = () => {}, after =
   if (turn !== turns) return;
   let done;
   last = new Promise(resolve => { done = resolve; });
-  if (clear) clearShell();
+  if (clear) {
+    clearShell();
+    startSeen();
+  }
   addCommand(command);
   editor.clearError();
   showRunning(true);
@@ -998,9 +1007,8 @@ async function execute(command, start, clear = false, finish = () => {}, after =
     if (result.status === "stopped") addLine("Stopped.", "note");
     if (result.error) showError(result.error);
     else if (result.status === "ok") finish(result);
-    if (seen) Object.assign(seen, { file: seen.main, call: null });   // it may have ended in another file
+    Object.assign(seen, { file: seen.main, call: null });   // it may have ended in another file
     drawGlobals();
-    seen = null;
   } finally {   // even if something above fails, or nothing else could run
     showRunning(false);
     if (typing) shellInput.focus();
@@ -1016,6 +1024,7 @@ async function resetShell() {
   await last;
   if (turn !== turns) return;   // something else was started, which begins with no variables anyway
   session.reset();
+  startSeen();
   drawGlobals();
   clearShell();
   editor.clearError();
@@ -1120,7 +1129,7 @@ function debugFile(name = space.active) {
 /** Set up the page for debugging a file, or with null, for editing again. */
 function setDebugged(name) {
   debugged = name;
-  if (name !== null) seen = { main: name, file: name, call: null, rows: new Map() };
+  if (name !== null) startSeen(name);
   if (name === null) {
     debugEnded = performance.now();
     clearTimeout(stepTimer);

@@ -15,8 +15,8 @@ with open(os.path.join(ROOT, "app", "style.css"), encoding="utf-8") as file:
 
 # Text color, and the backgrounds it is shown on
 TEXT = {
-    "ink": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft", "ok-soft", "bad-soft", "current-line"],
-    "muted": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft", "current-line"],
+    "ink": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft", "ok-soft", "bad-soft", "current-line", "changed"],
+    "muted": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft", "changed"],
     "accent": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft"],
     "accent-ink": ["accent", "ok", "bad", "blue-run"],   # filled buttons
     "shown": ["surface", "gold-soft"],

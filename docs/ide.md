@@ -38,8 +38,9 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
     highlighted, and names that file if it isn't the one being debugged.
   - When a function is about to return, there is one more step, and Locals shows the value. If the function had no
     return statement, it shows `None` and says so.
-  - Each value that a step created or changed is highlighted, and fades after 2 seconds. If the student's
-    device asks for less motion, it stays until the next step.
+  - Each value that a step created or changed is highlighted for about a second, in blue like Step, since yellow marks
+    the current line. If the student's device asks for less motion, it stays until the next step. A shell command's
+    changes are highlighted too, even when no program is running.
   - The shell can use the same variables, and change them. As in Python, assigning a new name inside a function makes a
     local variable, even if there's a global with that name.
   - The code can't be edited. **Stop** ends the program, and then it can.
