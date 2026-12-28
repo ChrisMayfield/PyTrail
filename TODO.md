@@ -22,7 +22,7 @@ starts, since what we learn from one release will change the next. Until then, i
 | Release | What it does | Plan |
 | --- | --- | --- |
 | 1.10 (released) | In the IDE, fix `super().__init__()`, add command-line arguments, and let Step go into `__str__` and `__repr__` | none needed |
-| 1.11 | Remove the week numbers, and let teachers choose which chapters and levels count | [plan8.md](plans/plan8.md) |
+| 1.11 | Remove the week numbers, and let teachers choose which chapters and levels count, and for how many points | [plan8.md](plans/plan8.md) |
 | 1.12 | Add a type of level for [Parsons problems](#parsons-problems), and convert some levels to it | not written |
 | 1.13 | Add [chapter exercises](#chapter-exercises), and then retire Chapter 20 | not written |
 | 2.0 | Add the [new topics and chapters](#new-topics), and more Parsons problems, up to 200 levels | not written |
@@ -164,4 +164,4 @@ have changed since this list was made. A level that is removed outright goes in
    would have to keep its "find each operand's type first" idea.
 
 Not to cut: `split-fields` (Slicing) and `parse-fields` (Files) look alike, but `parse-fields` adds
-reading a file, a week later in the course.
+reading a file, in the next chapter.

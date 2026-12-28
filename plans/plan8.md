@@ -1,6 +1,6 @@
 # PyTrail: plan to remove the weeks and choose what counts
 
-**Status:** a draft, not started. To be released as 1.11.0, part of the
+**Status:** in progress. To be released as 1.11.0, part of the
 [roadmap to 2.0](../TODO.md#roadmap-to-20).
 
 ## Context
@@ -21,13 +21,14 @@ It also gives 1 point per level and the rest of 200 for effort, so with 200 leve
 | --- | --- |
 | Weeks | Removed everywhere. Chapter numbers and titles take their place. |
 | Which levels count | Each teacher can choose whole chapters, individual levels, or both. Everything counts by default. |
-| Where to choose | `settings.json`, a small file in the autograder's zip. |
-| Achievement | 1 point for each level that counts, as now. |
-| Effort | A fourth of achievement. It's a third now (50 points for 150 levels). |
+| What each part is worth | Each teacher can also set the points for achievement and for effort. |
+| Where to choose | `settings.json`, a small file in the autograder's zip. It's optional, and so is everything in it, but the zip comes with one as a starting point. |
+| Achievement | By default, 1 point for each level that counts, as now. |
+| Effort | By default, a fourth of achievement. It's a third now (50 points for 150 levels). |
 
 ### Points
 
-Effort is rounded up to a whole number, so the total is too:
+These are the defaults. Effort is rounded up to a whole number, so the total is too:
 
 | Levels that count | Achievement | Effort | Total |
 | --- | --- | --- | --- |
@@ -38,20 +39,43 @@ Effort is rounded up to a whole number, so the total is too:
 The goal is 250 points in version 2.0: 200 for the levels and 50 for effort. Until then, the total for 150 levels is
 188 instead of 200, which doesn't matter between semesters.
 
+A teacher who wants another total sets the points, and the levels share them. For example, with 80 points for
+achievement and 20 for effort, finishing half of the levels earns 50, however many levels count. Show me is still worth
+half of a level.
+
 ### `settings.json`
+
+The one in the zip has the defaults, so it does the same as having no file:
 
 ```json
 {
+  "achievement": "auto",
+  "effort": "auto",
+  "count": "all",
+  "except": []
+}
+```
+
+A course that counts only some of the levels, for 100 points in all, might use:
+
+```json
+{
+  "achievement": 80,
+  "effort": 20,
   "count": ["values", "io", "expr", "read-comprehension"],
   "except": ["float-roundoff"]
 }
 ```
 
+- `achievement` and `effort` are each a number of points, or `"auto"`, which is the default. For effort, `"auto"` is a
+  fourth of the points for achievement, even if those were set. Effort can be 0, for a course that doesn't want it.
 - `count` is a list of ids, or `"all"`, which is the default. A chapter's id counts all of its levels, and a level's id
   counts only that one. `except` leaves out chapters or levels, and is usually empty.
 - Ids don't change when chapters and levels are added or moved, but numbers do. A renamed level's old id still works.
-- An id that doesn't exist stops the autograder with a message that names it, instead of quietly counting fewer levels.
-  So does a list that leaves nothing to count.
+- A setting left out has its default. A mistake stops the autograder with a message that names it, instead of quietly
+  grading something else: a setting that doesn't exist (Ex: `"efort"`), points that aren't a number or are negative, an
+  id that doesn't exist, a list that leaves nothing to count, or a file that isn't valid JSON. The teacher sees it when
+  testing the autograder, so the message has to show up on Gradescope.
 - `grading.md` needs a list of the ids, since teachers don't see them in the app. `build.py` could write it.
 
 ## Commits
@@ -68,20 +92,32 @@ The goal is 250 points in version 2.0: 200 for the levels and 50 for effort. Unt
 - **Pace table:** in `grading.md`, list chapters instead of weeks. `test_grader.py` checks it by week now. Its scores
   change in the next commit, with the points for effort.
 
-### 2. Choose the chapters and levels that count
+### 2. Make effort a fourth of achievement
+
+- `grader/test_pytrail.py` computes the points for effort from the points for achievement, not from a fixed total.
+- `grading.md` explains the points, with new scores in the pace table.
+
+### 3. Set the points in `settings.json`
+
+- Add `grader/settings.json` with the points, and add it to `ADDITIONAL_FILES`, which puts it in the zip.
+- `grader/test_pytrail.py` reads it, checks it, and divides the points for achievement among the levels.
+- `test_grader.py` tests the defaults, no file, some settings left out, other points, no points for effort, and each
+  kind of mistake.
+- `grading.md` explains the points, and how to put the edited file back in the zip.
+
+### 4. Choose the chapters and levels that count
 
 - `build.py` adds each chapter's id to `grader/levels.json`, which has only its title now.
-- `grader/test_pytrail.py` reads `settings.json`, keeps only the levels that count, and computes the points for
-  effort from how many are left. The file also has to be added to `ADDITIONAL_FILES`.
+- `settings.json` gets `count` and `except`, and `grader/test_pytrail.py` keeps only the levels that count.
 - The feedback lists only the chapters with levels that count, with their usual numbers. It numbers them from 1 now,
   which would be wrong if one were skipped.
 - The file checks (such as levels finished too fast) also look only at the levels that count, as they do now.
-- `test_grader.py` tests everything, some chapters, a chapter skipped in the middle, single levels added and left out, a
+- `test_grader.py` tests every level, some chapters, a chapter skipped in the middle, single levels added and left out, a
   renamed level's old id, and an id that doesn't exist.
 - `test_levels.py` checks that no chapter has the same id as a level. None do now.
-- `grading.md` explains the setting, the points, and how to put the edited file back in the zip.
+- `grading.md` explains these settings, and lists the ids.
 
-### 3. Release 1.11.0
+### 5. Release 1.11.0
 
 - Move the changelog's lines to a new heading, and update `TODO.md` and this plan's status.
 
@@ -106,4 +142,5 @@ the format of the progress file doesn't change.
   workspaces, and nothing about the course's schedule.
 - Grade the sample file before and after, with everything counted: achievement is the same, and effort is 38/50 of
   what it was.
-- Build the zip, and try it on Gradescope with everything counted, and with a few chapters and levels.
+- Build the zip, and try it on Gradescope as it is, without `settings.json`, with other points and a few chapters and
+  levels, and with a mistake in the file.

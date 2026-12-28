@@ -126,7 +126,7 @@ of the CS 149 course repository, which is private, so some of the files they men
 | [`plans/plan5.md`](plans/plan5.md) | the IDE |
 | [`plans/plan6.md`](plans/plan6.md) | making the interpreter work more like Python, for 1.7 |
 | [`plans/plan7.md`](plans/plan7.md) | a debugger for the IDE |
-| [`plans/plan8.md`](plans/plan8.md) | removing the week numbers, and choosing which levels count, for 1.11 (not started) |
+| [`plans/plan8.md`](plans/plan8.md) | removing the week numbers, and choosing which levels count and for how many points, for 1.11 (in progress) |
 
 ## Releases
 
