@@ -66,6 +66,7 @@
     [/^(int\(\) base must be >= 2 and <= 36)$/, "$1, or 0"],
     [/^(ord\(\) expected) a (string of length 1)/, "$1 $2"],
     [/^No module named ([^' ]+)$/, "No module named '$1'"],
+    [/^(tee|dict\.\w+|[\w.]+(?=\(\)))(?:\(\))? is not yet implemented in Skulpt$/, "PyTrail can't run $1()"],
     [/^([^ ]+) is not yet implemented in Skulpt$/, "No module named '$1'"],
     [/^(\w+)\(\) takes exactly (\d+) arguments? \((\d+) given\)$/, (name, n, got) => `${name} expected ${count(n, "argument")}, got ${got}`],
     [/^(\w+)\(\) takes (at least|at most) (\d+) arguments? \((\d+) given\)$/,
@@ -94,15 +95,18 @@
 
   /**
    * Correct the wording of an error when Skulpt creates it. The constructor sets args to its message first; for an
-   * error that Python code creates, args is empty at first, so its message is never changed.
+   * error that Python code creates, args is empty at first, so its message is never changed. Skulpt itself creates the
+   * errors for assert and sys.exit(), but their messages are the program's too.
    */
   function rewordErrors() {
+    const { AssertionError, KeyError, SystemExit } = Sk.builtin;
+    const asWritten = error => [AssertionError, KeyError, SystemExit].some(type => error instanceof type);
     const { prototype } = Sk.builtin.BaseException;
     const descriptor = prototype.args;   // what a program uses for error.args
     Object.defineProperty(prototype, "args", {
       get() { return this.$args === undefined ? descriptor : this.$args; },
       set(args) {
-        if (this.$args === undefined && args.v[0] instanceof Sk.builtin.str && !(this instanceof Sk.builtin.KeyError)) {
+        if (this.$args === undefined && args.v[0] instanceof Sk.builtin.str && !asWritten(this)) {
           args = new Sk.builtin.tuple([new Sk.builtin.str(reword(args.v[0].v))]);
           if (this instanceof Sk.builtin.ImportError && /^No module named /.test(args.v[0].v)) {
             Object.setPrototypeOf(this, Sk.builtin.ModuleNotFoundError.prototype);
@@ -120,12 +124,15 @@
   const typeName = value => Sk.abstr.typeName(value);
   const typeError = message => new Sk.builtin.TypeError(message);
 
-  /** Call work, and if it raises a type of error, raise the error that change(message) returns, if any, instead. */
+  /**
+   * Call work, and if it raises a type of error, raise the error that change(message) returns, if any, instead. An error
+   * with a traceback is left alone, since it came from Python code that work called (Ex: the key function of max()).
+   */
   function changing(type, work, change) {
     try {
       return work();
     } catch (e) {
-      const better = e instanceof type && e.args.v[0] instanceof Sk.builtin.str && change(e.args.v[0].v);
+      const better = e instanceof type && !e.traceback.length && e.args.v[0] instanceof Sk.builtin.str && change(e.args.v[0].v);
       if (!better) throw e;
       throw better === true ? e : better;
     }
@@ -146,7 +153,7 @@
 
     for (const name of ["max", "min"]) {
       wrap(builtins[name], "$meth", ValueError, message =>
-        /empty sequence$/.test(message) && new ValueError(`${name}() iterable argument is empty`));
+        message === "min() arg is an empty sequence" && new ValueError(`${name}() iterable argument is empty`));
     }
     wrap(builtins.round, "$meth", TypeError, (message, value) =>
       message === "a float is required" && typeError(`type ${typeName(value)} doesn't define __round__ method`));
@@ -244,7 +251,7 @@
   const STRING = /(?:[rR]?[bBfF]|[bBfF][rR]|[rRuU])?("""|'''|"|')/y;
   const NUMBER = /0[xX][\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|(?:\d[\d_]*\.?[\d_]*|\.\d[\d_]*)(?:[eE][-+]?\d+)?[jJ]?/y;
   const NAME = /[\p{XID_Start}_]\p{XID_Continue}*/uy;
-  const OPERATOR = /\*\*=?|\/\/=?|>>=?|<<=?|->|:=|[-+*/%@&|^=<>!]=|[^\s]/uy;
+  const OPERATOR = /\*\*=?|\/\/=?|>>=?|<<=?|->|:=|[-+*/%@&|^=<>!]=|[^]/uy;
 
   /**
    * Where the f-string at an index ends, or -1. Since Python 3.12, the code in its braces can use the same quotes as
@@ -291,13 +298,16 @@
   /**
    * Split a program into logical lines: { line, indent, tokens }, where each token is { type, text, line, col, level }, and
    * level is the brackets it's inside. Also returns the brackets never closed, and the first mistake in the text
-   * itself, such as a string that never ends, as { name, message, line }.
+   * itself, such as a string that never ends, as { name, message, line, col, ahead }. Python looks ahead for some of
+   * these after any other mistake, and reports them instead.
    */
   function scan(source) {
     const sameQuotes = "PyTrail can't run an f-string that uses its own kind of quotes inside the braces. Use the other kind there.";
     const rows = [], open = [], indents = [0], lines = source.split("\n");
     let at = 0, line = 1, start = 0, row = null;   // start is where the current line starts
-    const result = (message, where = line, name = "SyntaxError") => ({ rows, open, problem: { name, message, line: where } });
+    const last = source.trimEnd().split("\n").length;
+    const result = (message, ahead = true) => ({ rows, open, last, problem: { name: "SyntaxError", message, line, col: at - start, ahead } });
+    const badIndent = (name, message) => ({ rows, open, last, problem: { name, message, line, col: 0, ahead: false } });
     const match = pattern => {
       pattern.lastIndex = at;
       return pattern.exec(source);
@@ -322,7 +332,7 @@
       } else if (/[ \t\f\r]/.test(ch)) at++;
       else if (ch === "#") at = (source.indexOf("\n", at) + source.length + 1) % (source.length + 1);
       else if (ch === "\\") {
-        if (!/^\\\r?\n/.test(source.slice(at, at + 3))) return result("unexpected character after line continuation character");
+        if (!/^\\\r?\n/.test(source.slice(at, at + 3))) return result("unexpected character after line continuation character", false);
         at = source.indexOf("\n", at);
         newLines("\n");
         at++;
@@ -332,10 +342,10 @@
           const indent = [...spaces].reduce((n, space) => (space === "\t" ? 8 * Math.floor(n / 8 + 1) : n + 1), 0);
           if (indent > indents.at(-1)) indents.push(indent);
           while (indent < indents.at(-1)) indents.pop();
-          if (indent !== indents.at(-1)) return result("unindent does not match any outer indentation level", line, "IndentationError");
+          if (indent !== indents.at(-1)) return badIndent("IndentationError", "unindent does not match any outer indentation level");
           const before = rows.at(-1);
           if (before && spaces && before.spaces && (spaces.startsWith(before.spaces) || before.spaces.startsWith(spaces)) === false) {
-            return result("inconsistent use of tabs and spaces in indentation", line, "TabError");
+            return badIndent("TabError", "inconsistent use of tabs and spaces in indentation");
           }
           rows.push(row = { line, indent, spaces, tokens: [] });
         }
@@ -349,12 +359,12 @@
           const rest = end.exec(source);
           if (f) {
             const nested = fStringEnd(source, at);
-            if (nested >= 0 && !(rest && nested === end.lastIndex)) return result(sameQuotes);
+            if (nested >= 0 && !(rest && nested === end.lastIndex)) return result(sameQuotes, false);
           }
           if (!rest) {
             return quote.length === 3
-              ? result(`unterminated triple-quoted ${f}string literal (detected at line ${lines.length - (lines.at(-1) ? 0 : 1)})`)
-              : result(`unterminated ${f}string literal (detected at line ${line})`);
+              ? result(`unterminated triple-quoted ${f}string literal (detected at line ${lines.length - (lines.at(-1) ? 0 : 1)})`, !f)
+              : result(`unterminated ${f}string literal (detected at line ${line})`, !f);
           }
           push("string", text + rest[0]);
         } else if ((found = match(NUMBER))) {
@@ -367,7 +377,7 @@
         } else if ((found = match(NAME))) push(KEYWORDS.has(found[0]) ? "keyword" : "name", found[0]);
         else {
           const [text] = match(OPERATOR);
-          if (text > "~") {
+          if (text > "~" || text < " ") {
             const code = `U+${text.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}`;
             return result(/[\p{C}\p{Z}]/u.test(text) ? `invalid non-printable character ${code}` : `invalid character '${text}' (${code})`);
           }
@@ -386,7 +396,7 @@
         }
       }
     }
-    return { rows, open, problem: null, last: source.trimEnd().split("\n").length };
+    return { rows, open, last, problem: null };
   }
 
   const endsValue = token => token && (["name", "number", "string", "close"].includes(token.type) || /^(True|False|None)$/.test(token.text));
@@ -431,8 +441,14 @@
    * or undefined at the end of the program.
    */
   function explainSyntax(source, place) {
-    const { rows, open, problem, last } = scan(source);
-    if (problem) return problem;
+    const scanned = scan(source), { problem } = scanned;
+    if (problem && (!place || problem.line < place[0] || (problem.line === place[0] && problem.col <= place[1]))) return problem;
+    const found = explainPlace(scanned, place);
+    return problem && problem.ahead && found.message !== "unexpected indent" ? problem : found;
+  }
+
+  /** Explain the mistake at the place where Skulpt stopped, from the lines that scan() found. */
+  function explainPlace({ rows, open, last }, place) {
     const [line, col] = place || [Infinity, 0], unclosed = open.at(-1);
     if (unclosed && line > unclosed.line) return { name: "SyntaxError", message: `'${unclosed.text}' was never closed`, line: unclosed.line };
     const error = (message, where = Math.min(line, last), name = "SyntaxError") => ({ name, message, line: where });
@@ -492,7 +508,7 @@
 
   /**
    * Look for what Skulpt can parse but not run, in a list of statements or anything in one, and raise a SyntaxError
-   * for it. The generator is the function around the node, if it has a yield.
+   * for it. Also change each ... to the name Ellipsis, since Skulpt can't compile it (see fixEllipsis()). The generator is the function around the node, if it has a yield.
    */
   function findUnsupported(node, filename, generator) {
     if (Array.isArray(node)) return node.forEach(child => findUnsupported(child, filename, generator));
@@ -502,8 +518,13 @@
     if (kind === "Dict" && node.keys && node.keys.includes(null)) {
       fail("PyTrail can't run '**' inside a dictionary's braces. Use '|' to combine dictionaries, or update().");
     }
-    if (kind === "Expr" && node.value._astname === "Ellipsis") return;   // used like pass
-    if (kind === "Ellipsis") fail("PyTrail can't use '...' as a value. Use None instead.");
+    if (kind === "Assign" && node.targets.some(target => target._astname === "Ellipsis")) fail(assign("ellipsis"));
+    if (kind === "Ellipsis") {
+      Object.setPrototypeOf(node, Sk.astnodes.Name.prototype);
+      node.id = new Sk.builtin.str("Ellipsis");
+      node.ctx = Sk.astnodes.Load;
+      return;
+    }
     if (kind === "YieldFrom") fail("PyTrail can't run 'yield from'. Use a loop with 'yield' instead.");
     if (kind === "Return" && generator && node.value) fail("PyTrail can't run 'return' with a value in a function that has 'yield'.");
     if (kind === "FunctionDef") {
@@ -517,6 +538,15 @@
     for (const key of Object.keys(node)) {
       if (!["annotation", "returns"].includes(key) && typeof node[key] === "object") findUnsupported(node[key], filename, generator);
     }
+  }
+
+  /** Add the value of ..., which Skulpt lacks. */
+  function fixEllipsis() {
+    const type = Sk.abstr.buildNativeClass("ellipsis", {
+      constructor: function ellipsis() {},
+      slots: { $r: () => new Sk.builtin.str("Ellipsis") },
+    });
+    Sk.builtins.Ellipsis = new type();
   }
 
   /** Whether statements have a yield, other than in a function inside them. */
@@ -598,6 +628,7 @@
     fixTypes();
     rewordErrors();
     describeValues();
+    fixEllipsis();
     explainSyntaxErrors();
     removeMissingModules();
   }

@@ -519,7 +519,7 @@ class DictWriter:
 
   // Skulpt's random module gives other numbers than Python's for the same seed. These are Python's algorithms
   const RANDOM_PY = `
-import math
+import _math
 from _random import below as _below, getrandbits, random, seed as _seed
 
 _next = None   # gauss() makes two numbers at a time
@@ -577,7 +577,7 @@ def choices(population, weights=None, *, cum_weights=None, k=1):
     n = len(population)
     if cum_weights is None:
         if weights is None:
-            return [population[math.floor(random() * n)] for i in range(k)]
+            return [population[_math.floor(random() * n)] for i in range(k)]
         cum_weights = []
         total = 0
         for weight in weights:
@@ -590,7 +590,7 @@ def choices(population, weights=None, *, cum_weights=None, k=1):
     total = cum_weights[-1] + 0.0
     if total <= 0.0:
         raise ValueError("Total of weights must be greater than zero")
-    if not math.isfinite(total):
+    if not _math.isfinite(total):
         raise ValueError("Total of weights must be finite")
     result = []
     for i in range(k):
@@ -628,7 +628,7 @@ def sample(population, k):
     # Python picks one of these by which needs less memory, and they give different samples
     size = 21
     if k > 5:
-        size += 4 ** math.ceil(math.log(k * 3, 4))
+        size += 4 ** _math.ceil(_math.log(k * 3, 4))
     if n <= size:
         pool = list(population)
         for i in range(k):
@@ -661,7 +661,7 @@ def triangular(low=0.0, high=1.0, mode=None):
         u = 1.0 - u
         c = 1.0 - c
         low, high = high, low
-    return low + (high - low) * math.sqrt(u * c)
+    return low + (high - low) * _math.sqrt(u * c)
 
 
 def normalvariate(mu=0.0, sigma=1.0):
@@ -669,8 +669,8 @@ def normalvariate(mu=0.0, sigma=1.0):
     while True:
         u1 = random()
         u2 = 1.0 - random()
-        z = 4 * math.exp(-0.5) / math.sqrt(2.0) * (u1 - 0.5) / u2
-        if z * z / 4.0 <= -math.log(u2):
+        z = 4 * _math.exp(-0.5) / _math.sqrt(2.0) * (u1 - 0.5) / u2
+        if z * z / 4.0 <= -_math.log(u2):
             return mu + z * sigma
 
 
@@ -680,21 +680,21 @@ def gauss(mu=0.0, sigma=1.0):
     z = _next
     _next = None
     if z is None:
-        angle = random() * 2.0 * math.pi
-        size = math.sqrt(-2.0 * math.log(1.0 - random()))
-        z = math.cos(angle) * size
-        _next = math.sin(angle) * size
+        angle = random() * 2.0 * _math.pi
+        size = _math.sqrt(-2.0 * _math.log(1.0 - random()))
+        z = _math.cos(angle) * size
+        _next = _math.sin(angle) * size
     return mu + z * sigma
 
 
 def lognormvariate(mu=0.0, sigma=1.0):
     """Log normal distribution."""
-    return math.exp(normalvariate(mu, sigma))
+    return _math.exp(normalvariate(mu, sigma))
 
 
 def expovariate(lambd=1.0):
     """Exponential distribution, where lambd is 1.0 divided by the desired mean."""
-    return -math.log(1.0 - random()) / lambd
+    return -_math.log(1.0 - random()) / lambd
 `;
 
   // Skulpt has no pytest; this has the parts that a first course uses (the levels use only approx)
@@ -1052,8 +1052,8 @@ var $builtinmodule = function (name) {
       exact = exact && whole * whole === square;
       shift /= 2;
     }
-    // One more bit says that the rest isn't zero, so that Number() rounds the right way
-    var result = Number(whole * 2n + (exact ? 0n : 1n)) / 2;
+    // The last bit, which is too small to matter, says that the rest isn't zero, so that Number() rounds the right way
+    var result = Number(exact ? whole : whole | 1n);
     for (; shift > 1000; shift -= 1000) result /= 2 ** 1000;
     return result / 2 ** shift;
   }`;
@@ -1194,7 +1194,11 @@ ${EXACT_JS}
       });
     define(math, "prod", "($module, iterable, /, *, start=1)", "Calculate the product of all the elements in the input iterable.",
       { NamedArgs: [null, "start"], Defaults: [new Sk.builtin.int_(1)] },
-      (values, start) => Sk.misceval.arrayFromIterable(values).reduce((a, b) => Sk.abstr.numberBinOp(a, b, "Mult"), start));
+      function (values, total) {
+        // iterFor() can pause, for a generator that calls input()
+        const each = value => { total = Sk.abstr.numberBinOp(total, value, "Mult"); };
+        return Sk.misceval.chain(Sk.misceval.iterFor(Sk.abstr.iter(values), each), () => total);
+      });
   }
   var math = $math(name);
   fixMath(math);
@@ -1245,7 +1249,7 @@ ${EXACT_JS}
 };`;
 
   const STATISTICS_PY = `
-import math
+import _math
 import _statistics
 
 
@@ -1268,7 +1272,7 @@ def mean(data):
 def fmean(data):
     """Return the average of the data, as a float."""
     data = _list(data, 1, "fmean requires at least one data point")
-    return math.fsum(data) / len(data)
+    return _math.fsum(data) / len(data)
 
 
 def median(data):
@@ -1424,6 +1428,7 @@ var $builtinmodule = function (name) {
     lib["src/lib/random.py"] = RANDOM_PY;
     delete lib["src/lib/random.js"];
     lib["src/lib/math.js"] = mathFixed(lib["src/lib/math.js"]);
+    lib["src/lib/_math.js"] = lib["src/lib/math.js"];   // for random and statistics, in case a student has a math.py
     lib["src/lib/time.js"] = timeWithCounters(lib["src/lib/time.js"]);
     lib["src/lib/_statistics.js"] = STATISTICS_JS;
     lib["src/lib/statistics.py"] = STATISTICS_PY;

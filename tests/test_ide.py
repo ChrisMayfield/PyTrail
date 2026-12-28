@@ -97,6 +97,80 @@ for attempt in [lambda: "%.1f" % "a", lambda: "%.1f %.1f" % (1.0,), lambda: roun
     except ZeroDivisionError:
         print("divided by zero")
 """}, []),
+    "infinity and very large floats": ({"main.py": """
+import math
+import statistics
+
+inf, nan = float("inf"), float("nan")
+for a, b in [(inf, 2), (nan, 2), (-inf, 2), (2, nan), (0.0, 3), (-1e308, 3.0)]:
+    print(a // b, divmod(a, b))
+print(2 // nan, 5.0 // inf, -5.0 // inf, inf // inf)
+print(statistics.mean([1e308, 1e308]), statistics.mean([1.7976931348623157e308] * 3), statistics.pstdev([1e308, -1e308]))
+print(math.hypot(1e308, 0), math.hypot(3e307, 4e307), math.hypot(1.7e308, 1.7e308), math.dist([1e308], [0]))
+print(statistics.mean([5e-324, 5e-324]), statistics.mean([0.1, 0.2, 0.4]), math.hypot(0.1, 0.2), math.hypot(1, 1))
+"""}, []),
+    "names from random and statistics": ({"main.py": """
+math = "my value"
+from random import *
+from statistics import *
+print(math, mean([1, 2]), 1 <= randint(1, 6) <= 6)
+"""}, []),
+    "product of inputs": ({"main.py": """
+import math
+print(math.prod(int(input()) for i in range(2)), math.prod([]), math.prod([2, 0.5], start=3))
+"""}, ["6", "7"]),
+    "ellipsis": ({"main.py": """
+from typing import Callable
+Pair = tuple[int, ...]
+Work = Callable[..., int]
+x = ...
+f = lambda: ...
+def g(a=...):
+    return ...
+def later(): ...
+class Empty: ...
+...
+print(x, [f()], g() is x, x == ..., bool(...), type(x).__name__, later(), f"{x}")
+"""}, []),
+    "messages of the program's own errors": ({"main.py": """
+import sys
+
+
+def average(numbers):
+    if not numbers:
+        raise ValueError("min() arg is an empty sequence")
+    return sum(numbers) / len(numbers)
+
+
+class Odd:
+    def __round__(self):
+        raise TypeError("a float is required")
+
+    def __format__(self, spec):
+        raise ValueError("Invalid format specifier")
+
+
+def check(message):
+    assert False, message
+
+
+for attempt in [
+    lambda: check("bad input"),
+    lambda: check("Bob is not in list"),
+    lambda: check("sort is not yet implemented"),
+    lambda: sys.exit("bad input"),
+    lambda: exit("Bob is not in list"),
+    lambda: max([[1, 2], []], key=average),
+    lambda: min([[1, 2], []], key=average),
+    lambda: max([]),
+    lambda: round(Odd()),
+    lambda: f"{Odd():.2f}",
+]:
+    try:
+        attempt()
+    except (Exception, SystemExit) as error:
+        print(type(error).__name__, error, error.args)
+"""}, []),
     "sums and division of floats": ({"main.py": """
 class Money:
     def __init__(self, amount):
@@ -998,7 +1072,6 @@ UNSUPPORTED = [
     ("def f():\n    n = 1\n    def g():\n        nonlocal n\n        n = 2\n    g()\n", "'nonlocal'", 4),
     ("x = 1\ncafé = x\n", "'caf\u00e9' as a name", 2),
     ("def f(señal):\n    pass\n", "'se\u00f1al' as a name", 1),
-    ("x = 1\ny = ...\n", "'...'", 2),
     ("point: tuple[int, int] = 1, 2\n", "parentheses", 1),
     ("def f(a, /, b):\n    pass\n", "'/'", 1),
     ("def first[T](items: list[T]) -> T:\n    return items[0]\n", "type parameters", 1),
@@ -1176,7 +1249,19 @@ MISTAKES = [
     "[1, 2, 3\n",
     "{\n",
     ")\n",
+    "x =\u00a05\n",
+    "x = 1\ny = 2\u3000+ 3\n",
+    "x = 1\u200b\n",
+    "x = 1\n\ufeffy = 2\n",
+    "x = \v5 5\n",
+    "... = 5\n",
 ]
+
+# Two mistakes. Python looks ahead for some kinds of the second one, and reports it instead of the first
+FIRST = ["x = 5 5\n", "f(1, 2 3)\n", "if x\n    y = 1\n", "  x = 1\n", "if x:\ny = 1\n", "print 'a'\n", "x = = 1\n"]
+SECOND = ["y = 'abc\n", "y = \"\"\"abc\n", "y = f'abc\n", "if x:\n        a\n    b\n", "if x:\n        a\n\tb\n", "y = 1)\n",
+          "y = (1]\n", "y = 012\n", "y = 1abc\n", "y =\u00a05\n", "y = \\ 5\n", "y = \u201ca\u201d\n", "y = (1\n"]
+MISTAKES += [first + "z = 0\n" + second for first in FIRST for second in SECOND]
 
 SETUP = "x = 5\n\ndef double(n):\n    return n * 2\n\ndef get_x():\n    return x\n"
 SCENARIOS = {
@@ -1249,6 +1334,15 @@ SCENARIOS = {
                                   "steps": [["run", "main.py"]]},
     "missing built-in": {"files": {"main.py": "exec('x = 1')\n"}, "steps": [["run", "main.py"]]},
     "missing function": {"files": {"main.py": "import re\nre.sub('a', 'b', 'a')\n"}, "steps": [["run", "main.py"]]},
+    "other missing functions": {
+        "steps": [["shell", "import math, itertools"], ["shell", "math.gamma(5)"], ["shell", "itertools.tee([1])"]],
+    },
+    "own math.py": {
+        "files": {"math.py": "def add(a, b):\n    return a + b\n",
+                  "main.py": "import math, random, statistics\nrandom.sample(range(100), 6)\nrandom.gauss(0, 1)\n"
+                             "print(math.add(1, 2), statistics.fmean([1, 2]))\n"},
+        "steps": [["run", "main.py"]],
+    },
     "missing format": {"files": {"main.py": "print(f'{5000:_}')\n"}, "steps": [["run", "main.py"]]},
     "globals": {
         "files": {
@@ -1793,6 +1887,15 @@ class Cat(zoo.Animal)
     assert module.endswith("\n\nFUNCTIONS\n    feed(animal)\n\nDATA\n    SIZE = 3\n\n")
     assert "help(len)" in nothing
     assert name.startswith("No Python documentation found for 'nothing'.")
+
+
+def test_other_missing_functions(results):
+    errors = [step["error"] for step in results["other missing functions"]["results"][1:]]
+    assert [error["message"] for error in errors] == ["PyTrail can't run math.gamma()", "PyTrail can't run tee()"]
+
+
+def test_library_ignores_own_math(results):
+    assert outputs(results, "own math.py") == ["3 1.5\n"]
 
 
 def test_exit_message(results):

@@ -78,7 +78,8 @@ match the student's code), and `addModules()` in `modules.js` adds these to Skul
   `abc`, so that has the same names.
 - `random`: replaces Skulpt's, whose numbers were different from Python's for the same seed. It's written in Python,
   with the same algorithms as Python's own, and `_random` has the generator, which was already the same one. Python
-  hashes a seed that is a string with SHA-512, so those sequences still differ.
+  hashes a seed that is a string with SHA-512, so those sequences still differ. `random` and `statistics` import `math`
+  as `_math`, so that a student's `math.py` doesn't break them, and `from random import *` doesn't import `math`.
 - `json`: `loads`, `load`, `dumps`, `dump`, and `JSONDecodeError`, since Skulpt has no `json` module. `_jsonjs` has the
   parser and the writer. The browser's `JSON.parse` won't do, because it can't tell `1.0` from `1`, changes large
   integers, and moves keys such as `"2"` to the front. `loads` has no options (Ex: `object_hook`).
@@ -137,18 +138,21 @@ the ones in a `def` line.) And `allowSubscripts()` makes `dict[str, int]` mean t
 - `fixTypes()` adds the exceptions that Skulpt lacks (Ex: `ModuleNotFoundError`), and corrects what the others are a
   kind of, so that `except LookupError` catches an `IndexError`.
 - `rewordErrors()` changes the message of an error as Skulpt creates it, so that `print(error)` shows Python's wording
-  too. To change more messages, add them to `MESSAGES`. An error that a program creates is left alone.
+  too. To change more messages, add them to `MESSAGES`. An error that a program creates is left alone, and
+  so are the messages of `assert` and `sys.exit()`.
 - `describeValues()` does the same for messages that need to say more than Skulpt's do, such as the type of a value.
 - `explainSyntax()` finds why Skulpt couldn't read a program. It splits the program into tokens, and looks at the place
   where Skulpt stopped, for the usual mistakes: a bracket or quote that's never closed, a missing colon or comma,
-  indentation, and `=` for `==`. It runs only after an error, so it can't break a program that works.
+  indentation, and `=` for `==`. It runs only after an error, so it can't break a program that works. If there are two
+  mistakes, it chooses the one that Python does: after any mistake but an unexpected indent, Python looks ahead for some
+  others, such as a quote that's never closed.
 
 Skulpt also can't run some syntax that is right in Python. The error then says "PyTrail can't run ..." and what to use
 instead, both in the IDE and in the levels. `unsupported()` has the syntax that Skulpt can't parse, and
-`findUnsupported()` has what it parses but can't compile. For anything else that Skulpt fails to compile, the error says
-only that PyTrail can't run part of the file, and the browser's console has the JavaScript error.
-`removeMissingModules()` removes the 200 modules that are in Skulpt's library only to say that they're missing, so that
-importing one is a `ModuleNotFoundError`.
+`findUnsupported()` has what it parses but can't compile (it also makes `...` work, by changing it to `Ellipsis`). For
+anything else that Skulpt fails to compile, the error says only that PyTrail can't run part of the file, and the
+browser's console has the JavaScript error. `removeMissingModules()` removes the 200 modules that are in Skulpt's
+library only to say that they're missing, so that importing one is a `ModuleNotFoundError`.
 
 Code runs with a 3-second time limit and stops after 500 lines of output, so infinite loops are caught.
 

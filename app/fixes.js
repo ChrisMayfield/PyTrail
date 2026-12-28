@@ -273,6 +273,7 @@
     const floorDivide = (a, b) => {
       const left = a % b;
       const result = (a - left) / b - (left && (b < 0) !== (left < 0) ? 1 : 0);
+      if (Number.isNaN(result)) return NaN;   // for infinity or nan
       if (!result) return a / b < 0 || Object.is(a / b, -0) ? -0 : 0;
       return Math.floor(result) + (result - Math.floor(result) > 0.5 ? 1 : 0);
     };
