@@ -39,9 +39,10 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 
 ## The autograder
 
-`grader/test_pytrail.py` scores a progress file. With 150 levels, it's out of 188 points:
+`grader/test_pytrail.py` scores a progress file. By default, it's out of 188 points with 150 levels, and you can
+[choose other points](#settings):
 
-- **Achievement:** 1 point for each level solved (with or without a hint), and 0.5 for a level finished
+- **Achievement:** 1 point for each level solved (with or without a hint), and half as much for a level finished
   with Show me. With 150 levels, that is 150 points.
 - **Effort:** a fourth of the points for achievement, rounded up (38 points with 150 levels), times the share of
   levels with at least one attempt and 10 seconds of active time.
@@ -70,20 +71,49 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 The thresholds are constants at the top of the file. Neither typing check is hard to get
 around (type the answer in slowly, or wait before checking), so like the checksum they are for
 participation credit, not proof. `levels.json` gives each level's `type`, and a Write level's `starter`,
-for the typing check. Adding levels raises the total.
+for the typing check. Unless you set the points, adding levels raises the total.
+
+### Settings
+
+The autograder's zip has a small file named `settings.json`, which you can edit to change the points:
+
+```json
+{
+  "achievement": "auto",
+  "effort": "auto"
+}
+```
+
+- `achievement` is the points for solving every level, which the levels share equally. `"auto"` is 1 point per level.
+- `effort` is the points for working on every level. `"auto"` is a fourth of the points for achievement, rounded up. Use
+  0 if you don't want to count effort.
+
+The points must be whole numbers, without quotes. For example, `"achievement": 80` and `"effort": 20` make the
+assignment worth 100 points, and a student who has finished half of the levels has 50. If you leave out a setting, or
+delete the file, the autograder uses `"auto"`.
+
+To change the settings:
+
+1. Unzip `autograder_pytrail.zip`, and edit `settings.json` in any text editor.
+2. Select all of the files, and zip them again. Zip the files themselves, not the folder that they are in.
+3. Upload the new zip to Gradescope, and test it with a progress file of your own. If there is a mistake in the settings,
+   the results say what it is, and nothing is graded.
+
+When you download a newer version of the autograder, copy your `settings.json` into it.
 
 ### Checking progress during the course
 
 You can ask students to submit their progress file more than once (for example, before each exam). Gradescope keeps
 the earlier submissions, so you can follow a student's progress. The score is always out of the points for every level,
-so it starts low and grows. A level that is solved and worked on is worth about 1.25 points in all, so a student who has
-finished the first 40 levels has about 50 points. The toolbox shows how many levels each chapter has.
+so it starts low and grows. With the default points, a level that is solved and worked on is worth about 1.25 in all, so a
+student who has finished the first 40 levels has about 50 points. The toolbox shows how many levels each chapter has.
 
 ### Gradescope
 
 Download [autograder_pytrail.zip](https://pytrail.org/autograder_pytrail.zip), create a programming
-assignment on Gradescope, and upload the zip as its autograder. The submission must be named exactly
-`pytrail.json`; Gradescope rejects anything else, such as `pytrail (1).json`.
+assignment on Gradescope, and upload the zip as its autograder. Set the assignment's autograder points to the total
+for achievement and effort, which is 188 unless you change the [settings](#settings) or the levels. The submission
+must be named exactly `pytrail.json`; Gradescope rejects anything else, such as `pytrail (1).json`.
 
 The zip is rebuilt each time the website is deployed, so it always matches the levels there. Download and
 upload it again after the levels change in a way the autograder sees (adding, removing, renaming, or

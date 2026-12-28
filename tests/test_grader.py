@@ -7,7 +7,9 @@ checksum as the app's JavaScript.
 
 import copy
 import importlib.util
+import json
 import os
+import re
 
 import pytest
 
@@ -30,6 +32,19 @@ def signed(data):
     return data
 
 
+def achievement(data, levels):
+    # The score and feedback, with the default points
+    return grader.achievement(data, levels, grader.points(grader.DEFAULTS, levels)[0])
+
+
+def effort_points(levels):
+    return grader.points(grader.DEFAULTS, levels)[1]
+
+
+def effort(data, levels):
+    return grader.effort(data, levels, effort_points(levels))
+
+
 @pytest.fixture
 def data():
     return copy.deepcopy(SAMPLE)
@@ -41,8 +56,8 @@ def test_checksum_matches_the_app():
 
 def test_full_credit(data):
     assert grader.problem(data) == ""
-    assert grader.achievement(data, LEVELS)[0] == len(LEVELS)
-    assert grader.effort(data, LEVELS)[0] == grader.effort_points(LEVELS)
+    assert achievement(data, LEVELS)[0] == len(LEVELS)
+    assert effort(data, LEVELS)[0] == effort_points(LEVELS)
     assert grader.concerns(data, LEVELS, ADA) == []
     assert grader.concerns(data, LEVELS, "") == []
 
@@ -51,8 +66,8 @@ def test_half_finished(data):
     for level in LEVELS[::2]:
         del data["levels"][level["id"]]
     kept = len(LEVELS[1::2])
-    assert grader.achievement(signed(data), LEVELS)[0] == kept
-    assert grader.effort(data, LEVELS)[0] == round(grader.effort_points(LEVELS) * kept / len(LEVELS), 2)
+    assert achievement(signed(data), LEVELS)[0] == kept
+    assert effort(data, LEVELS)[0] == round(effort_points(LEVELS) * kept / len(LEVELS), 2)
     assert grader.concerns(data, LEVELS, ADA) == []
 
 
@@ -60,14 +75,14 @@ def test_show_me_is_partial_credit(data):
     for record in data["levels"].values():
         record["result"] = "shown"
     signed(data)
-    assert grader.achievement(data, LEVELS)[0] == len(LEVELS) * grader.SHOWN_CREDIT
+    assert achievement(data, LEVELS)[0] == len(LEVELS) * grader.SHOWN_CREDIT
     assert any("Show me" in c for c in grader.concerns(data, LEVELS, ADA))
 
 
 def test_show_me_by_chapter(data):
     first = next(level for level in LEVELS if level["chapter"] == LEVELS[0]["chapter"])
     data["levels"][first["id"]]["result"] = "shown"
-    feedback = grader.achievement(signed(data), LEVELS)[1].split("\n")
+    feedback = achievement(signed(data), LEVELS)[1].split("\n")
     total = sum(level["chapter"] == first["chapter"] for level in LEVELS)
     assert f"1. {first['chapter']}: {total} of {total} (1 with Show me)" in feedback
     assert not any("Show me)" in line for line in feedback if line.startswith("2. "))
@@ -77,14 +92,14 @@ def test_unfinished_levels_still_earn_effort(data):
     for record in data["levels"].values():
         record["result"] = "unfinished"
     signed(data)
-    assert grader.achievement(data, LEVELS)[0] == 0
-    assert grader.effort(data, LEVELS)[0] == grader.effort_points(LEVELS)
+    assert achievement(data, LEVELS)[0] == 0
+    assert effort(data, LEVELS)[0] == effort_points(LEVELS)
 
 
 def test_unknown_levels_are_ignored(data):
     data["levels"]["retired-level"] = {"result": "solved", "tries": 1, "active_seconds": 60}
     signed(data)
-    assert grader.achievement(data, LEVELS)[0] == len(LEVELS)
+    assert achievement(data, LEVELS)[0] == len(LEVELS)
 
 
 def test_edited_file(data):
@@ -105,7 +120,7 @@ def test_too_fast(data):
         for attempt in record["attempts"]:
             attempt["t"] = 1
     signed(data)
-    assert grader.effort(data, LEVELS)[0] == 0
+    assert effort(data, LEVELS)[0] == 0
     assert any("less than" in c for c in grader.concerns(data, LEVELS, ADA))
 
 
@@ -201,11 +216,72 @@ def test_not_a_progress_file(bad):
 def test_points_depend_on_the_number_of_levels(data, count, points):
     # 1 point per level, and a fourth of that for effort, rounded up
     fewer = LEVELS[:count]
-    assert grader.achievement(data, fewer)[0] == count
-    assert grader.effort(data, fewer)[0] == grader.effort_points(fewer) == points
+    assert achievement(data, fewer)[0] == count
+    assert effort(data, fewer)[0] == effort_points(fewer) == points
+
+
+def test_settings_file_has_the_defaults():
+    # So the file in the zip shows every setting, and does the same as having no file
+    with open(os.path.join(ROOT, "grader", "settings.json"), encoding="utf-8") as file:
+        assert json.load(file) == grader.DEFAULTS
+    assert grader.load_settings("missing.json") == (grader.DEFAULTS, "")
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("{}", (150, 38)),
+    ('{"achievement": 80, "effort": 20}', (80, 20)),
+    ('{"achievement": 90}', (90, 23)),   # effort is a fourth of the points that were set
+    ('{"effort": 50}', (150, 50)),
+    ('{"achievement": "auto", "effort": 0}', (150, 0)),
+])
+def test_points_can_be_set(text, expected):
+    assert grader.points(grader.read_settings(text), [{}] * 150) == expected
+
+
+def test_levels_share_the_points(data):
+    # Half of the levels solved is half of the points, however many levels there are
+    for level in LEVELS[:100:2]:
+        del data["levels"][level["id"]]
+    for count in (10, 100):
+        assert grader.achievement(data, LEVELS[:count], 80)[0] == 40
+        assert grader.effort(data, LEVELS[:count], 20)[0] == 10
+        assert grader.effort(data, LEVELS[:count], 0)[0] == 0
+
+
+@pytest.mark.parametrize("text, message", [
+    ('{"efort": 20}', 'no setting named "efort"'),
+    ('{"achievement": 0}', '"achievement" is 0'),
+    ('{"effort": -5}', '"effort" is -5'),
+    ('{"effort": 12.5}', '"effort" is 12.5'),
+    ('{"effort": "20"}', '"effort" is "20"'),
+    ('{"effort": true}', '"effort" is true'),
+    ('{"effort": null}', '"effort" is null'),
+    ('{"achievement": 80 "effort": 20}', "isn't valid JSON"),
+    ("", "isn't valid JSON"),
+    ("[80, 20]", "inside one pair of { }"),
+])
+def test_mistakes_in_settings(tmp_path, text, message):
+    with pytest.raises(ValueError, match=re.escape(message)):
+        grader.read_settings(text)
+    path = tmp_path / "settings.json"
+    path.write_text(text, encoding="utf-8")
+    settings, mistake = grader.load_settings(str(path))
+    assert settings == grader.DEFAULTS and message in mistake
+
+
+def test_settings_saved_by_notepad(tmp_path):
+    path = tmp_path / "settings.json"
+    path.write_text('{"effort": 20}', encoding="utf-8-sig")
+    assert grader.load_settings(str(path)) == ({"achievement": "auto", "effort": 20}, "")
+
+
+def test_a_mistake_in_settings_stops_the_grading(monkeypatch):
+    monkeypatch.setattr(grader, "MISTAKE", "something is wrong.")
+    with pytest.raises(pytest.fail.Exception, match="settings.json has a mistake: something is wrong"):
+        grader.test_file()
 
 
 def test_renamed_levels_keep_their_credit(data):
     # A file from before a level was renamed still counts, under the level's old id
     level = dict(LEVELS[0], id="new-name", formerly=[LEVELS[0]["id"]])
-    assert grader.achievement(data, [level] + LEVELS[1:])[0] == len(LEVELS)
+    assert achievement(data, [level] + LEVELS[1:])[0] == len(LEVELS)

@@ -1,9 +1,10 @@
 """Grade a PyTrail progress file.
 
-Achievement is 1 point per level solved (SHOWN_CREDIT for Show me), and effort
-is worth a fourth of that, as the share of levels worked on. A third check lists
-anything unusual about the file, for the instructor; it is worth no points. See
-../docs/grading.md for how the course uses this.
+Achievement is the share of levels solved (with SHOWN_CREDIT for Show me), and
+effort is the share of levels worked on. By default, achievement is worth 1 point
+per level, and effort a fourth of that; settings.json can change both. A third
+check lists anything unusual about the file, for the instructor; it is worth no
+points. See ../docs/grading.md for how to use this in a course.
 
 levels.json, written by ../build.py, lists the levels and their version. A level
 renamed since the file was made is found by its old id (formerly); other levels in
@@ -17,15 +18,16 @@ import math
 import os
 from datetime import datetime
 
+import pytest
 from jmu_pytest_utils.decorators import required, weight
 
 SUBMISSION_FILES = ["pytrail.json"]
-ADDITIONAL_FILES = ["levels.json"]
+ADDITIONAL_FILES = ["levels.json", "settings.json"]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SALT = "cs149:pytrail:v1"  # must match app.js
 
-SHOWN_CREDIT = 0.5  # points for a level finished with Show me (instead of 1)
+SHOWN_CREDIT = 0.5  # credit for a level finished with Show me (instead of 1)
 MIN_SECONDS = 10    # active time for a level to count as worked on
 FAST_SECONDS = 5    # finishing a level faster than this is unusual...
 FAST_SHARE = 0.25   # ...for more than this share of the finished levels
@@ -34,6 +36,7 @@ TYPED_PER_SEC = 10  # typing a correct answer faster than this (in characters pe
 TYPED_MIN = 40      # of active time, for an answer at least this long) is unusual
 PASTED_MIN = 20     # pasting at least this many characters into a level is unusual...
 PASTED_SHARE = 0.5  # ...when they make up at least this share of the correct answer
+DEFAULTS = {"achievement": "auto", "effort": "auto"}  # what settings.json can change
 TYPED_TYPES = ("write", "fill", "predict")  # levels answered by typing (the others by clicking)
 
 
@@ -74,6 +77,76 @@ def load(name):
     """
     with open(os.path.join(HERE, name), encoding="utf-8") as file:
         return json.load(file)
+
+
+def read_settings(text):
+    """Read the teacher's settings, and check them.
+
+    Args:
+        text (str): The contents of settings.json.
+
+    Returns:
+        dict: Every setting, with the default for any that was left out.
+
+    Raises:
+        ValueError: If there is a mistake, with a message for the teacher.
+    """
+    try:
+        given = json.loads(text)
+    except ValueError as error:
+        raise ValueError(f"it isn't valid JSON ({error}).") from None
+    if not isinstance(given, dict):
+        raise ValueError("the settings must be inside one pair of { }.")
+    for name in given:
+        if name not in DEFAULTS:
+            raise ValueError(f'there is no setting named "{name}". The settings are {", ".join(DEFAULTS)}.')
+    settings = {**DEFAULTS, **given}
+    for name, least in (("achievement", 1), ("effort", 0)):
+        value = settings[name]
+        # type() and not isinstance(), since True is an int
+        if value != "auto" and (type(value) is not int or value < least):
+            raise ValueError(f'"{name}" is {json.dumps(value)}, but it must be "auto" or a whole number, '
+                             f"at least {least}.")
+    return settings
+
+
+def load_settings(name="settings.json"):
+    """Read the settings file, if there is one.
+
+    A mistake is returned, not raised, because an error while this file is loading
+    would show up on Gradescope as a traceback.
+
+    Args:
+        name (str): File name.
+
+    Returns:
+        tuple: The settings (the defaults, if there is a mistake), and the mistake or "".
+    """
+    try:
+        with open(os.path.join(HERE, name), encoding="utf-8-sig") as file:   # Notepad may add a BOM
+            return read_settings(file.read()), ""
+    except FileNotFoundError:
+        return dict(DEFAULTS), ""
+    except ValueError as error:
+        return dict(DEFAULTS), str(error)
+
+
+def points(settings, levels):
+    """Decide how many points achievement and effort are worth.
+
+    Args:
+        settings (dict): The settings, from read_settings().
+        levels (list): The levels to score.
+
+    Returns:
+        tuple: The points for achievement and for effort, which are whole numbers.
+    """
+    achieved, worked = settings["achievement"], settings["effort"]
+    if achieved == "auto":
+        achieved = len(levels)
+    if worked == "auto":
+        worked = math.ceil(achieved / 4)
+    return achieved, worked
 
 
 def checksum(data):
@@ -127,15 +200,16 @@ def records(data, levels):
     return pairs
 
 
-def achievement(data, levels):
-    """Score the levels finished: 1 point each, or SHOWN_CREDIT for a level finished with Show me.
+def achievement(data, levels, worth):
+    """Score the levels finished, with SHOWN_CREDIT for a level finished with Show me.
 
     Args:
         data (dict): The progress file.
         levels (list): The levels to score.
+        worth (int): The points for solving every level.
 
     Returns:
-        tuple: The score out of len(levels), and feedback to show.
+        tuple: The score, and feedback to show.
     """
     solved = shown = 0
     chapters = {}
@@ -150,24 +224,25 @@ def achievement(data, levels):
             shown += 1
             done[0] += 1
             done[2] += 1
-    score = round(solved + shown * SHOWN_CREDIT, 2)
+    score = round(worth * (solved + shown * SHOWN_CREDIT) / len(levels), 2)
     lines = [f"This assignment counts {len(levels)} levels.",
              f"Solved {solved} of {len(levels)} levels, and finished {shown} more with Show me "
-             f"(worth {SHOWN_CREDIT:g} point each).", ""]
+             f"(worth {SHOWN_CREDIT:.0%} as much).", ""]
     lines += [f"{n}. {title}: {done} of {total}" + (f" ({by_show_me} with Show me)" if by_show_me else "")
               for n, (title, (done, total, by_show_me)) in enumerate(chapters.items(), 1)]
     return score, "\n".join(lines)
 
 
-def effort(data, levels):
+def effort(data, levels, worth):
     """Score the levels worked on: at least one attempt and MIN_SECONDS of active time.
 
     Args:
         data (dict): The progress file.
         levels (list): The levels to score.
+        worth (int): The points for working on every level.
 
     Returns:
-        tuple: The score out of effort_points(levels), and feedback to show.
+        tuple: The score, and feedback to show.
     """
     worked = 0
     seconds = attempts = 0
@@ -179,25 +254,13 @@ def effort(data, levels):
         if tries >= 1 and active >= MIN_SECONDS:
             worked += 1
     days = len(data.get("days", []))
-    score = round(effort_points(levels) * worked / len(levels), 2)
+    score = round(worth * worked / len(levels), 2)
     lines = [
         f"Worked on {worked} of {len(levels)} levels (at least one attempt and {MIN_SECONDS} seconds of active time).",
         f"In all: {attempts} attempts, {round(seconds / 60)} minutes of active time, on {days} "
         f"{'day' if days == 1 else 'days'}.",
     ]
     return score, "\n".join(lines)
-
-
-def effort_points(levels):
-    """Compute the points for effort: a fourth of the points for achievement.
-
-    Args:
-        levels (list): The levels to score.
-
-    Returns:
-        int: The points, rounded up to a whole number.
-    """
-    return math.ceil(len(levels) / 4)
 
 
 def concerns(data, levels, submitter):
@@ -441,13 +504,18 @@ def out_of_order(data, levels):
 
 
 OUTLINE = load("levels.json")
-LEVELS = OUTLINE["levels"]  # the weights below depend on how many levels there are
+LEVELS = OUTLINE["levels"]
+SETTINGS, MISTAKE = load_settings()
+ACHIEVEMENT, EFFORT = points(SETTINGS, LEVELS)
 
 
 @required()
 @weight(0)
 def test_file():
     """Progress file"""
+    if MISTAKE:
+        pytest.fail(f"The autograder's settings.json has a mistake: {MISTAKE}\n"
+                    "If you are a student, please tell your instructor.", pytrace=False)
     data = load("pytrail.json")
     message = problem(data)
     assert not message, message
@@ -459,18 +527,18 @@ def test_file():
                              "any new levels, and download your progress file again before you next submit.")
 
 
-@weight(len(LEVELS))
+@weight(ACHIEVEMENT)
 def test_achievement():
     """Achievement: levels finished"""
-    score, text = achievement(load("pytrail.json"), LEVELS)
+    score, text = achievement(load("pytrail.json"), LEVELS, ACHIEVEMENT)
     test_achievement.score = score
     test_achievement.output = text
 
 
-@weight(effort_points(LEVELS))
+@weight(EFFORT)
 def test_effort():
     """Effort: levels worked on"""
-    score, text = effort(load("pytrail.json"), LEVELS)
+    score, text = effort(load("pytrail.json"), LEVELS, EFFORT)
     test_effort.score = score
     test_effort.output = text
 
