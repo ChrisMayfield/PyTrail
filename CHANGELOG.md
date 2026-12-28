@@ -5,6 +5,8 @@ and the README says how to add to it.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-27
+
 ### Added
 
 - In the IDE, **Download zip file** and **Upload zip file** (under **?**) move all of your workspaces to another

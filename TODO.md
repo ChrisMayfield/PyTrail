@@ -11,6 +11,8 @@ The [IDE](docs/ide.md) is new in 1.6 (see [plan5.md](plans/plan5.md)).
 
 The interpreter works more like Python in 1.7 (see [plan6.md](plans/plan6.md)).
 
+In 1.8, the IDE can hide its panes, move every workspace to another browser, and fit better on a phone.
+
 Nothing else is planned. The sections below are ideas for a future revision.
 
 ## Ideas for the IDE
