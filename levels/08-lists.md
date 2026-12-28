@@ -1,7 +1,6 @@
 ---
 id: changing
 title: Changing lists
-week: 6
 ---
 
 Change a list in place, or build a new one, with assignment, methods, and functions.

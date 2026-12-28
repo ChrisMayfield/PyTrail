@@ -621,7 +621,7 @@ def parse_chapter(path):
         path (str): Path of the Markdown file.
 
     Returns:
-        dict: The chapter's id, title, week, introduction, and levels.
+        dict: The chapter's id, title, introduction, and levels.
     """
     name = os.path.basename(path)
     with open(path, encoding="utf-8") as file:
@@ -634,7 +634,6 @@ def parse_chapter(path):
     return {
         "id": meta["id"],
         "title": meta["title"],
-        "week": meta["week"],
         "intro": to_html(intro),
         "levels": [parse_level(level, name) for level in levels],
     }
@@ -786,7 +785,7 @@ def grader_outline(chapters):
     for chapter in chapters:
         for level in chapter["levels"]:
             entry = {"id": level["id"], "title": level["title"], "chapter": chapter["title"],
-                     "week": int(chapter["week"]), "type": level["type"]}
+                     "type": level["type"]}
             if level["type"] == "write" and level["starter"]:
                 # not typed by the student, for the typing-speed check
                 entry["starter"] = level["starter"]

@@ -1,7 +1,6 @@
 ---
 id: while
 title: While loops and random
-week: 9
 ---
 
 A while loop repeats as long as a condition is `True`.

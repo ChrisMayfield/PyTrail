@@ -1,7 +1,6 @@
 ---
 id: values
 title: Values and variables
-week: 2
 ---
 
 Every program starts with values and the names that refer to them.

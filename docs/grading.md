@@ -81,13 +81,13 @@ submissions, so faculty can follow a student's progress. A level that is solved 
 worth 200 ÷ (number of levels) in all, so these are the scores for finishing every level taught before
 each quiz:
 
-| Before | Weeks | Levels | Total | Score |
+| Before | Chapters | Levels | Total | Score |
 | --- | --- | --- | --- | --- |
-| Quiz 1 | 2–3 | 23 | 23 | 31 |
-| Quiz 2 | 4–5 | 21 | 44 | 59 |
-| Quiz 3 | 6–8 | 41 | 85 | 113 |
-| Quiz 4 | 9–10 | 33 | 118 | 157 |
-| Quiz 5 | 11–12 | 32 | 150 | 200 |
+| Quiz 1 | 1–3 | 23 | 23 | 31 |
+| Quiz 2 | 4–6 | 21 | 44 | 59 |
+| Quiz 3 | 7–12 | 41 | 85 | 113 |
+| Quiz 4 | 13–16 | 33 | 118 | 157 |
+| Quiz 5 | 17–20 | 32 | 150 | 200 |
 
 Use the table as guidance for students, not as required minimums. `test_grader.py` fails if it no longer
 matches the levels.

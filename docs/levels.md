@@ -8,7 +8,6 @@ sections hold everything else.
 ---
 id: lists
 title: Lists and for loops
-week: 6
 ---
 
 ## Keep only the odds
@@ -49,8 +48,8 @@ One-line caption for the reference page.
 - **filter**: make a new list of only the elements that pass a test.
 ````
 
-A chapter's `week` is the week of the course it reviews (an integer), and the text after the front matter
-is a one-sentence introduction shown in the toolbox and above the chapter's first level.
+The text after the front matter is a one-sentence introduction to the chapter, shown in the toolbox and above the
+chapter's first level. Chapters are in the order of their file names.
 
 A level's id describes the level itself (lowercase words and hyphens, such as `filter-odds`), not where it
 is, so levels and chapters can be moved and reordered freely. Ids must be unique across all chapters.
@@ -200,25 +199,25 @@ Check every new or changed level against these rules before you build it:
   since the current step is already shown in bold.
 - **Keep the typing short,** especially for students on phones. Keep a Write level to about 150 characters
   and 8 lines of solution, a Predict level to about 50 characters of answers, and a Choose level to 3–5
-  questions. Give a Write level's `def` line as `### Starter` (with type hints from Week 7 on), so the
+  questions. Give a Write level's `def` line as `### Starter` (with type hints from Chapter 9 on), so the
   student can focus on the body, and the type hints show what the task asks for, unless writing the `def`
   line is the skill (`def-double`, `hints-is-teen`, `count-negatives`, and `test-function`).
 - **Mind the order.** A level may use only what the levels before it teach, as well as the idioms of its
-  week (see the next section).
+  chapter (see the next section).
 
 ## Matching the course
 
-Levels should use the idioms students saw in class, up to the week of their chapter. These are the idioms
+Levels should use the idioms students saw in class by the time they reach the chapter. These are the idioms
 of CS 149 as of Fall 2026:
 
-- `break`, `continue`, and `while True` first appear in the While chapter (Week 9), and `try`/`except`
-  in File I/O (Week 10); earlier levels don't use them. No `readlines()`, and no comprehensions
-  before Week 11.
-- Dictionaries count with `if key in counts: ... else: ...` in Week 8; `get()` and looping over a
-  dictionary wait for Week 11. Sets use only `set()`, `add`, `in`, and `len`.
+- `break`, `continue`, and `while True` first appear in Chapter 13 (While loops), and `try`/`except`
+  in Chapter 16 (File I/O); earlier levels don't use them. No `readlines()`, and no comprehensions
+  before Chapter 18.
+- Dictionaries count with `if key in counts: ... else: ...` in Chapter 12; `get()` and looping over a
+  dictionary wait for Chapter 17. Sets use only `set()`, `add`, `in`, and `len`.
 - Files are opened in a `with` statement as `file` (never `f`), without `encoding=`.
-- From Week 7, functions have type hints (`int`, `float`, `str`, `bool`, `None`, `list[int]`,
-  `tuple[str, int]`, `str | None`, and from Week 8 `dict[str, int]`); variables don't. Chapters 1–8 use no type hints.
+- From Chapter 9, functions have type hints (`int`, `float`, `str`, `bool`, `None`, `list[int]`,
+  `tuple[str, int]`, `str | None`, and from Chapter 12 `dict[str, int]`); variables don't. Chapters 1–8 use no type hints.
 - Tests use `assert f(x) == expected`, `assert f(x)`, and `assert not f(x)`, never `== True`.
 
 Checks themselves may use anything, since students never see them.

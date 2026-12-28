@@ -12,6 +12,7 @@ and the README says how to add to it.
 ### Changed
 
 - The IDE's help is shorter. Click a topic, such as **Shortcuts**, to open it.
+- Chapters no longer show a week number, since not every course teaches the topics in the same weeks.
 
 ## [1.10.0] - 2026-12-28
 

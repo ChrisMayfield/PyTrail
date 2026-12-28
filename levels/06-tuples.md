@@ -1,7 +1,6 @@
 ---
 id: tuples
 title: Tuples
-week: 5
 ---
 
 A tuple groups a few values together, so a function can return several values at once.

@@ -44,7 +44,7 @@ How the app's code is organized, and how it runs Python.
   and `common.js` reads; it's for people. (The changelog itself goes in `levels.js` as HTML, as `CHANGELOG`, for the
   "What's new" page.) `FORMAT` (above) is the version of the saved progress, and changes only when `migrate()` needs a new step. And `build.py` gives the levels a
   version, as `LEVELS_VERSION` in `levels.js` and `version` in `grader/levels.json`. It's a hash of the
-  autograder's list of levels (each one's id, title, chapter, week, type, starter code, and former ids), so it
+  autograder's list of levels (each one's id, title, chapter, type, starter code, and former ids), so it
   changes when what is scored changes, but not for a change to a lesson, hint, solution, or check.
 - **Cached files:** `build.py` also adds a hash of each script and stylesheet to its link in each page (Ex:
   `app.js?v=...`), so that browsers load the new version after a change. Run it after changing one (`pytest`

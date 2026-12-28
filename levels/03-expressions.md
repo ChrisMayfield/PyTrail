@@ -1,7 +1,6 @@
 ---
 id: expr
 title: Expressions
-week: 3
 ---
 
 Expressions combine values with operators to compute new values.

@@ -206,12 +206,13 @@ def test_total_doesnt_depend_on_the_number_of_levels(data):
 
 
 def test_pace_table_is_current():
-    # grading.md lists the levels in each group of weeks, and the score once they're done; together the
+    # grading.md lists the levels in each group of chapters, and the score once they're done; together the
     # rows cover every level once
     with open(os.path.join(ROOT, "docs", "grading.md"), encoding="utf-8") as file:
         rows = re.findall(r"^\| [^|]+ \| ([\d–, ]+?) +\| (\d+) +\| (\d+) +\| (\d+) +\|$", file.read(), re.M)
     levels = grader.LEVELS
-    weeks = [level["week"] for level in levels]
+    titles = list(dict.fromkeys(level["chapter"] for level in levels))
+    chapters = [titles.index(level["chapter"]) + 1 for level in levels]
     seen: list[int] = []
     done = 0
     for listed, count, total, score in rows:
@@ -220,12 +221,12 @@ def test_pace_table_is_current():
             first, _, last = part.strip().partition("–")
             numbers |= set(range(int(first), int(last or first) + 1))
         seen += numbers
-        new = sum(week in numbers for week in weeks)
+        new = sum(chapter in numbers for chapter in chapters)
         done += new
         assert int(count) == new, "redo the table in docs/grading.md; the level counts changed"
         assert int(total) == done
         assert int(score) == round(done * grader.TOTAL / len(levels))
-    assert sorted(seen) == sorted(set(weeks)) and done == len(levels)
+    assert sorted(seen) == sorted(set(chapters)) and done == len(levels)
 
 
 def test_renamed_levels_keep_their_credit(data):

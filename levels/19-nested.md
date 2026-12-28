@@ -1,7 +1,6 @@
 ---
 id: nested
 title: Nested data
-week: 12
 ---
 
 Real data is containers inside containers: lists of dictionaries, dictionaries of lists, and so on.

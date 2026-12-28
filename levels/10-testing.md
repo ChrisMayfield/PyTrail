@@ -1,7 +1,6 @@
 ---
 id: tests
 title: Testing with assert
-week: 7
 ---
 
 An assert statement checks that a function gives the result you expect.

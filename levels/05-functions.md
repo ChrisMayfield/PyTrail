@@ -1,7 +1,6 @@
 ---
 id: func
 title: Functions
-week: 5
 ---
 
 Functions package up a computation so you can use it again by name.

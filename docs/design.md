@@ -109,15 +109,16 @@ How the app works for students, and the decisions behind it.
 These were settled by the author (Chris Mayfield) during development:
 
 - **Name:** PyTrail (called Python Refresher while it was built). The levels form a trail through the
-  course: students follow it week by week, and come back along it before quizzes and the final. The tagline
+  course: students follow it chapter by chapter, and come back along it before quizzes and the final. The tagline
   is "Build your Python skills, one level at a time." The id `pytrail` is used for storage, the progress
   file, and the autograder. (A small, unrelated `pytrail` package for movie trailers exists on PyPI; this is
   a web app, not a package, so the two don't collide.)
-- **Scope:** the levels review the whole course (Weeks 2–12), so the app is useful all semester and before
-  the final, at about 14 levels per week. Week 1 (tools) has no chapter. PyTrail is kept at 150 levels, so
-  a new level replaces one (see [Topics to cut](../TODO.md#topics-to-cut)).
+- **Scope:** the levels review the whole course, so the app is useful all semester and before the final.
+  Installing tools has no chapter. The app doesn't say when to do each chapter, since courses go at different
+  speeds. PyTrail is kept at 150 levels, so a new level replaces one (see [Topics to
+  cut](../TODO.md#topics-to-cut)).
 - **Course objectives first:** levels follow the [learning objectives](objectives.md) and general CS1
-  practice, not only one instructor's materials. Each chapter uses only the constructs taught by its week (see
+  practice, not only one instructor's materials. Each chapter uses only the constructs taught by then (see
   [Matching the course](levels.md#matching-the-course)).
 - **Vocabulary matters:** task wording follows exam wording ("Write a function named `x` that takes ...
   and returns ..."), and each level defines its new terms.

@@ -1,7 +1,6 @@
 ---
 id: chars
 title: Strings and characters
-week: 8
 ---
 
 A for loop can step through a string one character at a time.

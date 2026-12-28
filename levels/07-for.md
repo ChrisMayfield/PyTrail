@@ -1,7 +1,6 @@
 ---
 id: lists
 title: Lists and for loops
-week: 6
 ---
 
 A list holds many values, and a for loop does something with each of them.

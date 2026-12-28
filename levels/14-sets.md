@@ -1,7 +1,6 @@
 ---
 id: sets
 title: Sets and membership
-week: 9
 ---
 
 A set holds values without duplicates, and answers "have I seen this?" quickly.

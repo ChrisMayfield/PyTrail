@@ -1,7 +1,6 @@
 ---
 id: tally
 title: Counting with dictionaries
-week: 8
 ---
 
 A dictionary maps keys to values, which makes it the natural way to count things.

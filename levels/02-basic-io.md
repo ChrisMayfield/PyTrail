@@ -1,7 +1,6 @@
 ---
 id: io
 title: Input, output, and modules
-week: 2
 ---
 
 Programs read input from the user, print output, and use code from modules.

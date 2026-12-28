@@ -339,7 +339,7 @@ function chapterRows() {
   return CHAPTERS.map((chapter, ci) => {
     const done = chapter.levels.filter(level => resultOf(level.id)).length;
     return `<div class="chapter-row">
-      <h3>${ci + 1}. ${esc(chapter.title)} <span>Week&nbsp;${esc(chapter.week)} · ${done}/${chapter.levels.length}</span></h3>
+      <h3>${ci + 1}. ${esc(chapter.title)} <span>${done}/${chapter.levels.length}</span></h3>
       <div class="chapter-dots">${dots(chapter, current.level)}</div>
     </div>`;
   }).join("");
@@ -382,7 +382,7 @@ function resultRows(query) {
     ${more > 0 ? `<p class="note-small more-terms">${more} more ${more === 1 ? "term contains" : "terms contain"} “${esc(query)}”; add a word to narrow it down.</p>` : ""}
     <ol class="results">${found.map(({ level, snippet }) => `<li><a class="result" href="#/level/${level.id}">
       <span class="result-title">${resultOf(level.id) ? '<span class="check" aria-label="finished">✓</span> ' : ""}${highlightWords(level.title, query)}</span>
-      <span class="where">${level.ci + 1}. ${esc(level.chapter.title)} · Week&nbsp;${esc(level.chapter.week)}</span>
+      <span class="where">${level.ci + 1}. ${esc(level.chapter.title)}</span>
       ${snippet ? `<span class="snippet">${snippet}</span>` : ""}</a></li>`).join("")}</ol>`;
 }
 
@@ -646,9 +646,9 @@ function renderStart() {
         <button class="btn primary" id="start-button">${started ? `Continue: ${esc(next.title)}` : "Get started"}</button></div>
     </section>
     <section class="card prose">
-      <p><strong>PyTrail</strong> is a self-paced tutorial and practice site for the basic building blocks of Python, from your first variable to nested data structures.
-      Follow PyTrail week by week in <a href="https://w3.cs.jmu.edu/cs149" target="_blank" rel="noopener">CS&nbsp;149</a> or on your own, and come back whenever you need a refresher.
-      <strong class="indy-name">Indy</strong> (named for <em>indentation</em>) will be your guide along the trail.</p>
+      <p><strong>PyTrail</strong> is a self-paced tutorial and practice site for the basic building blocks of Python.
+      Follow PyTrail in a course like <a href="https://w3.cs.jmu.edu/cs149" target="_blank" rel="noopener">CS&nbsp;149</a> or on your own, and come back whenever you need a refresher.
+      Our mascot <strong class="indy-name">Indy</strong> (named for <em>indentation</em>) will be your guide along the trail.</p>
     </section>
     <section class="card">
       <h2>How PyTrail works</h2>
@@ -742,7 +742,7 @@ function renderLevel(level, from = null) {
   view.innerHTML = `<div class="play">
     <section class="card lesson">
       ${chapterBanner(level, from)}
-      <div class="eyebrow">Chapter ${level.ci + 1} · ${esc(chapter.title)} · Week&nbsp;${esc(chapter.week)}</div>
+      <div class="eyebrow">Chapter ${level.ci + 1} · ${esc(chapter.title)}</div>
       <div class="chapter-dots">${dots(chapter, level)}</div>
       <div class="title-row"><h1>${esc(level.title)}</h1>
         <span class="difficulty">Difficulty: ${ratingIcon(level.difficulty)}</span></div>
@@ -1545,7 +1545,7 @@ function renderToolbox() {
               <span class="drawer-intro">${plain(chapter.intro)}</span>
             </span>
             <span class="drawer-side">
-              <span class="drawer-meta">Week&nbsp;${esc(chapter.week)} · ${done.length} of ${chapter.levels.length} levels</span>
+              <span class="drawer-meta">${done.length} of ${chapter.levels.length} levels</span>
               <span class="mini-bar" aria-hidden="true"><span style="width:${(100 * done.length / chapter.levels.length).toFixed(1)}%"></span></span>
             </span>
           </span>

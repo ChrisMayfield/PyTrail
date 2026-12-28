@@ -1,7 +1,6 @@
 ---
 id: files
 title: File I/O
-week: 10
 ---
 
 Programs read data from files and write their results to files.

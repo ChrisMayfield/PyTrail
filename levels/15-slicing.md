@@ -1,7 +1,6 @@
 ---
 id: slices
 title: Slicing and string methods
-week: 10
 ---
 
 Slices and string methods take text apart and put it back together.

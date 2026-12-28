@@ -1,7 +1,6 @@
 ---
 id: comps
 title: Comprehensions
-week: 11
 ---
 
 A comprehension builds a list, set, or dictionary in a single line.

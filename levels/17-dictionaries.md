@@ -1,7 +1,6 @@
 ---
 id: dicts
 title: Dictionaries in depth
-week: 11
 ---
 
 Dictionary methods and loops turn a pile of data into a summary.

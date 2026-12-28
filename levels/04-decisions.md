@@ -1,7 +1,6 @@
 ---
 id: logic
 title: Decisions and logic
-week: 4
 ---
 
 Boolean expressions and if statements let a program choose what to do.

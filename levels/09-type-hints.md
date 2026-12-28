@@ -1,7 +1,6 @@
 ---
 id: hints
 title: Type hints
-week: 7
 ---
 
 Type hints document what a function takes and returns, so an editor can catch mistakes.

@@ -1,7 +1,6 @@
 ---
 id: review
 title: Final review
-week: 12
 ---
 
 Mixed problems with no hints about which tool to use, like the coding part of an exam.

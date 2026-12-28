@@ -151,8 +151,7 @@ def achievement(data, levels):
             done[0] += 1
             done[2] += 1
     score = round(solved + shown * SHOWN_CREDIT, 2)
-    weeks = sorted({level["week"] for level in levels})
-    lines = [f"This assignment counts the {len(levels)} levels from Weeks {weeks[0]}–{weeks[-1]}.",
+    lines = [f"This assignment counts {len(levels)} levels.",
              f"Solved {solved} of {len(levels)} levels, and finished {shown} more with Show me "
              f"(worth {SHOWN_CREDIT:g} point each).", ""]
     lines += [f"{n}. {title}: {done} of {total}" + (f" ({by_show_me} with Show me)" if by_show_me else "")
