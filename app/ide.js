@@ -880,9 +880,11 @@ function showError(error, mark = true) {
   showMessage(error);
 }
 
-function showMessage({ name, message, hint }) {
-  addLine(name + (message ? ": " + clip(message) : ""), "error");
-  if (hint) addLine("", "hint").innerHTML = inline(hint);
+/** Show what an error says. In a test, it lines up with the link to the file. */
+function showMessage({ name, message, hint }, inTest = false) {
+  const text = name + (message ? ": " + clip(message) : "");
+  addLine(inTest ? text.replace(/^/gm, "  ") : text, "error");
+  if (hint) addLine("", inTest ? "hint in-test" : "hint").innerHTML = inline(hint);
 }
 
 /** Show the lines of a traceback, and with mark, highlight the last one in the editor. They are red, except in a test. */
@@ -1311,7 +1313,7 @@ function showExample({ name, error, difference }, mark, exampleFile) {
   addLine(`${error || difference ? "✗" : "✓"} ${name}`, error || difference ? "failed" : "passed");
   if (error) {
     showFrames(error.frames, mark, "");
-    showMessage(error);
+    showMessage(error, true);
   }
   if (!difference) return;
   const { line, expected, found, reason } = difference;
@@ -1338,15 +1340,15 @@ function showTest({ name, error, printed, loading }, mark) {
   if (!error) return;
   showFrames(error.frames, mark, "");
   if (error.compared) addLine("    " + clip(error.compared), "error");   // lined up with the assert above it
-  if (error.message || !error.compared) showMessage(error);
-  else if (error.hint) addLine("", "hint").innerHTML = inline(error.hint);
+  if (error.message || !error.compared) showMessage(error, true);
+  else if (error.hint) addLine("", "hint in-test").innerHTML = inline(error.hint);
   if (loading && error.name !== "SyntaxError") {
-    addLine("", "hint").innerHTML = inline("This happened while loading the file, before any tests ran."
+    addLine("", "hint in-test").innerHTML = inline("This happened while loading the file, before any tests ran."
       + (error.name === "AssertionError" ? " Put each `assert` in a test function, and let the Test button call it." : ""));
   }
   if (printed) {
-    addLine("It printed:", "note");
-    printed.replace(/\n$/, "").split("\n").forEach(line => addLine("  " + clip(line), "printed"));
+    addLine("It printed:", "note in-test");
+    printed.replace(/\n$/, "").split("\n").forEach(line => addLine("    " + clip(line), "printed"));
   }
 }
 

@@ -140,6 +140,7 @@ main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-
 #shell-out .hint, #shell-out .note { color: var(--muted); font-family: var(--ui); }
 #shell-out .label { display: inline-block; min-width: 5em; margin: 0; line-height: 1; color: var(--muted); font-family: var(--ui); }
 #shell-out .hint { margin: 2px 0 6px; }
+#shell-out .in-test { padding-left: 1.2em; }   /* two spaces of the code font, to line up with the link to the file */
 #shell-out .link { border: none; background: none; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
 .shell-line { display: flex; align-items: flex-start; }
 .shell-line .prompt { flex: none; margin-right: 1ch; }

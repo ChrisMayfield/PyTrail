@@ -664,7 +664,7 @@ try {
   await idle();
   check("F6 runs the tests, and so does Ctrl+Shift+Enter.", await output(), withF6);
   check("Test shows which tests pass, and why the others fail.", withF6, [">>> %Test main.py", "✓ test_good", "✗ test_bad",
-    '  File "main.py", line 9', "    assert double(3) == 7", "    assert 6 == 7", "It printed:", "  n is 3", "1 failed, 1 passed"]);
+    '  File "main.py", line 9', "    assert double(3) == 7", "    assert 6 == 7", "It printed:", "    n is 3", "1 failed, 1 passed"]);
   check("Only its name, the reason, and the total are red.", await js("[...out.children].filter(e => e.matches('.error, .failed')).map(e => e.textContent)"), ["✗ test_bad", "    assert 6 == 7", "1 failed, 1 passed"]);
   check("The line of the first failure is marked.", await js("editor.lineInfo(8).bgClass"), "error-line");
   await shot("tests");
@@ -714,7 +714,7 @@ try {
   check("The totals count the examples, and nothing waits for input.", [(await output()).at(-1), await js("stdin.hidden")], ["2 failed, 1 passed", true]);
   const red = () => js("[...out.children].filter(e => e.matches('.error, .failed')).map(e => e.textContent)");
   check("Only the names, the reasons, and the total are red.", await red(),
-    ["✗ Long", "✗ More", "ValueError: could not convert string to float: ''", "2 failed, 1 passed"]);
+    ["✗ Long", "✗ More", "  ValueError: could not convert string to float: ''", "2 failed, 1 passed"]);
   check("The labels don't look like the output, which lines up, and the lines are as tall as the others.", await js("(() => { const labels = [...document.querySelectorAll('#shell-out .label')]; return [labels.length, labels[0].offsetWidth === labels[1].offsetWidth && labels[0].parentElement.offsetHeight === labels[0].parentElement.previousSibling.offsetHeight, getComputedStyle(labels[0]).color !== getComputedStyle(labels[0].parentElement).color]; })()"), [2, true, true]);
   await shot("examples");
   await setCode("miles = float(input('Miles:'))\nprint('Hours:', miles / 60)");
