@@ -11,6 +11,7 @@ haven't finished the levels before it, and PyTrail doesn't keep track of which o
 | 6 | [What day is tomorrow?](../labs/tomorrow/lab.md) | functions about dates that call each other |
 | 8 | [Step counter](../labs/step-counter/lab.md) | functions that answer questions about a list |
 | 11 | [Secret messages](../labs/secret-messages/lab.md) | functions that encrypt and decrypt, and tests of their own |
+| 14 | [Dice game](../labs/dice-game/lab.md) | functions that score five dice, and a game that uses them |
 
 ## How it works for students
 

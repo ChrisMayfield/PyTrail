@@ -35,7 +35,7 @@ def versions(lab_id):
 
 
 VERSIONS = {(lab_id, name): changed for lab_id in LABS for name, changed in versions(lab_id).items()}
-each_version = pytest.mark.parametrize("lab_id, version", VERSIONS, ids="-".join)
+each_version = pytest.mark.parametrize("lab_id, version", VERSIONS, ids=[" ".join(version) for version in VERSIONS])
 
 
 def all_files(lab_id, version):
