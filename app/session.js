@@ -379,7 +379,7 @@
           } catch (e) {
             error = failure(e);
             if (!error.frames.length && error.name === "TypeError") {
-              error.hint = "Can this test be called without arguments? PyTrail has parametrize, but capsys is the only one of pytest's fixtures that it has.";
+              error.hint = "Can this test be called without arguments? PyTrail has parametrize, but the only one of pytest's fixtures is capsys.";
             }
           }
           count++;

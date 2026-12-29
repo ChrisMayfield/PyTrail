@@ -131,7 +131,8 @@ addEventListener("storage", e => {
 
 const docs = {};   // a CodeMirror document for each file that has been opened, which keeps its undo history
 const isPython = name => name.endsWith(".py");
-const modeOf = name => (isPython(name) ? "python" : /^test_.+\.txt$|^.+_test\.txt$/.test(name) ? "examples" : "text/plain");
+const EXAMPLES = /^(?:test_(.+)|(.+)_test)\.txt$/;   // the name of a file of examples, which has the name of the program
+const modeOf = name => (isPython(name) ? "python" : EXAMPLES.test(name) ? "examples" : "text/plain");
 
 // Colors for a file of examples, by the same rules as parseExamples() in session.js: titles, and what the user types
 CodeMirror.defineMode("examples", () => ({
@@ -789,7 +790,7 @@ async function openLab(id) {
   save();
 }
 
-/** Open the lab in the page's address (Ex: ide.html#road-trip), and then remove it, so that reloading doesn't do it again. */
+/** Open the lab in the page's address (Ex: ide.html#road-trip), and clear that, so that reloading doesn't do it again. */
 function openLinkedLab() {
   const id = location.hash.slice(1);
   if (!id) return;
@@ -1145,6 +1146,7 @@ $("#reset-button").addEventListener("click", resetShell);
 const runButton = $("#run-button");
 const isRunnable = name => name !== null && isPython(name);
 const isTestable = name => isRunnable(name) || programFor(name) !== null;
+const isAllowed = (command, name) => (command === "%Test" ? isTestable : isRunnable)(name);
 let stops = false;      // whether the Run button says Stop
 let swapped = 0;        // when that last changed
 let busyTimer = null;
@@ -1213,7 +1215,7 @@ const current = () => (debugged in files ? debugged : space.active);
  * they were typed. The rest are for execute().
  */
 function launch(command, name, words, start, finish) {
-  if (!(command === "%Test" ? isTestable : isRunnable)(name)) return;
+  if (!isAllowed(command, name)) return;
   if (name !== space.active) openFile(name, false);
   const typed = [command, name, ...words].join(" ");
   remember(typed);
@@ -1337,9 +1339,9 @@ function findTests(name) {
 
 /** The program that a file of examples is for (Ex: hello.py for test_hello.txt), or null if there is none. */
 function programFor(name) {
-  const [, before, after] = /^(?:test_(.+)|(.+)_test)\.txt$/.exec(name) || [];
-  const program = `${before || after}.py`;
-  return (before || after) && Object.hasOwn(files, program) ? program : null;
+  if (!EXAMPLES.test(name)) return null;
+  const program = name.replace(EXAMPLES, "$1$2.py");
+  return Object.hasOwn(files, program) ? program : null;
 }
 
 /**
@@ -1507,7 +1509,7 @@ function runMagic(text) {
   else if (command === "%Test" && names.length > 1) problem = "%Test takes only one file name (Ex: %Test hello.py).";
   else if (name === null) problem = `No file is open. Add the name of a file (Ex: ${command} hello.py).`;
   else if (!Object.hasOwn(files, name)) problem = `There is no file named ${name} in this workspace.`;
-  else if (!(command === "%Test" ? isTestable : isRunnable)(name)) problem = `${name} isn't a Python file.`;
+  else if (!isAllowed(command, name)) problem = `${name} isn't a Python file.`;
   if (!problem) {
     if (command === "%Stop") addCommand(command);   // but not to the history, where %Debug is more useful
     MAGIC[command](name, names.slice(1));

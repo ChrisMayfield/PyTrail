@@ -836,7 +836,8 @@ def _call(func, kwargs):
 
 
 class _Captured:
-    # What capsys.readouterr() returns. As in pytest, it acts like the tuple (out, err), too. In the IDE, sys.stderr prints with everything else.
+    # What capsys.readouterr() returns. As in pytest, it acts like the tuple (out, err), too. The err is always empty, since
+    # sys.stderr prints with everything else.
     def __init__(self, out):
         self.out = out
         self.err = ""

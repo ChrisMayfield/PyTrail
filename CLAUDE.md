@@ -65,7 +65,7 @@ Students have saved progress in their browsers and in downloaded files:
 
 ## Conventions
 
-- PyTrail has 143 levels, and a limit of 150 until version 2.0 (see `TODO.md`).
+- There is a limit of 150 levels until version 2.0 (see `TODO.md`).
 - Check new and edited levels against "Writing good levels" in `docs/levels.md`. The most common mistakes
   are lessons that show the answer, and wording that assumes one course or school.
 - A change that students would notice adds a line, written for students, under `[Unreleased]` in

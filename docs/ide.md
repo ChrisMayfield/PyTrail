@@ -56,8 +56,8 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
   For `trip.py`, that is `test_trip.py` or `trip_test.py`. If neither has any tests, it looks for a text file of
   [examples](#examples-of-a-program), `test_trip.txt` or `trip_test.txt`, and runs the program once for each one. The
   shell says which file it used, and the current file stays open. If the current file has the examples, Test runs the
-  program that they are for. For each one that fails, there is a link to the line
-  in the test or example, and then the reason. (An example has a reason only if the two lines don't make it clear.)
+  program that they are for. For each one that fails, there is a link to the line in the test or example, and then the
+  reason. (An example has a reason only if the two lines don't make it clear.)
 - **Saving:** everything is saved in the browser as the student types. Reopening the page restores the workspace,
   tabs, cursors, pane sizes, hidden panes, and shell history, but not the variables or the shell's output. If
   something can't be saved, the toolbar says why, and closing the page or switching workspaces asks first.

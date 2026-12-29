@@ -23,7 +23,7 @@ Run these commands from the root of the repository:
 ```sh
 pip install -r requirements.txt
 python build.py                         # after editing levels/, labs/, CHANGELOG.md, or the app
-pytest                                  # levels, IDE, contrast, and autograder tests
+pytest                                  # levels, labs, IDE, contrast, and autograder tests
 pytest tests/test_levels.py -k filter-odds     # the tests of one level
 ruff check .                            # style of the Python files
 node tests/check_browser.mjs            # solve every level through the real app in headless Chrome

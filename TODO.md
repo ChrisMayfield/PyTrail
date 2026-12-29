@@ -80,22 +80,8 @@ in each chapter. When adding levels to the existing chapters, start with the gap
 
 ## Labs
 
-After every few chapters, an optional lab: a longer program that a student could write in one or two class periods,
-alone or in class. Students complete it in the IDE, not as a level.
-
-**Decided:**
-
-- **About 8 of them:** after Chapters 2, 4, 6, 8, 11, 14, 16, and 19. The new chapters in 2.0 will need a few more.
-- **They replace Chapter 20.** They are cumulative, so students choose the right tools from earlier chapters without
-  hints, which was the purpose of the final review. All 7 of its levels are retired (see
-  [archive.md](docs/archive.md#final-review-chapter-20)).
-- **Feedback, not grades:** the IDE's Test button checks the basic requirements, and students are encouraged to write
-  their own tests. Nothing is tracked, not even which ones have passed, since students can edit the tests. A course can
-  grade them with its own autograder and hidden tests.
-- **The instructions are a page in the app,** and the IDE opens in another tab, so that they can be side by side.
-- **Opening one makes a workspace** in the IDE, and opening it again never replaces the student's work.
-
-See [plan10.md](plans/plan10.md) for the rest.
+Version 1.13 added eight [labs](docs/labs.md), which replace Chapter 20: longer programs to write in the IDE. Like the
+final review, they ask students to choose the right tools without hints. The new chapters in 2.0 will need a few more.
 
 ## New topics
 

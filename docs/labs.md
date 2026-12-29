@@ -18,8 +18,9 @@ haven't finished the levels before it, and PyTrail doesn't keep track of which o
 ## How it works for students
 
 - **Finding one:** in the Levels panel and on each level's page, a blue tile comes after the numbers of the chapter's
-  levels. In the panel, it says only "Lab", and its tooltip has the title. The search finds labs, too. In the toolbox,
-  each lab is a card after the last chapter that it needs. Finishing the last level of that chapter also links to it.
+  levels. In the panel, the tile says only "Lab", so that it's not much larger than the numbers, and its tooltip has the
+  title. The search finds labs, too. In the toolbox, each lab is a card after the last chapter that it needs. Finishing
+  the last level of that chapter also links to it.
 - **Its page** has the instructions. **Open in IDE** opens another tab, so that the two can be side by side, and makes
   a workspace with the starter code and some tests. Using the button again returns to that workspace, and puts back
   any files that are missing, but never replaces one. **Lab instructions** in the Files pane goes back to the page.
@@ -70,8 +71,8 @@ The file of tests is named for the file that it tests: `test_steps.py` for `step
 A code block that starts with ` ```shell ` shows what the program looks like when it runs. It has the same `[[...]]`
 marks as a file of examples, and what is inside them is shown in blue, without the brackets.
 
-Run `python build.py`, which writes `app/labs.js`, and then `pytest tests/test_labs.py`. It checks, in real Python and
-in Skulpt, that the solution passes, and that the starter code and every wrong version fail.
+Run `python build.py`, which writes `app/labs.js`, and then `pytest tests/test_labs.py`. The tests check, in real Python
+and in Skulpt, that the solution passes, and that the starter code and every wrong version fail.
 
 **Rules**
 

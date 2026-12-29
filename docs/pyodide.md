@@ -59,7 +59,7 @@ to imitate a slow processor and network, not real devices.
 
 A snapshot is a copy of Pyodide's memory after it starts (30 MB, kept in the browser's cache), which the next visit
 loads instead of starting over. It uses `_makeSnapshot` and `_loadSnapshot`, which are experimental. It doesn't help
-the first visit. Python could load while the student reads, since 74 of the 150 levels never run it.
+the first visit. Python could load while the student reads, since about half of the levels never run it.
 
 Once it's ready, Pyodide is faster. In milliseconds:
 

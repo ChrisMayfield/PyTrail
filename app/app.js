@@ -296,13 +296,13 @@ function firstUnfinished() {
 function route() {
   const hash = location.hash.replace(/^#\/?/, "");
   const [page, id] = hash.split("/");
-  const from = current.level;
+  const from = current.level, lab = page === "lab" && LABS.find(l => l.id === id);
   current.level = null;
   current.space = null;
   closeList();
   document.body.classList.remove("show-credit");   // the footer has the version, except on two pages
   if (page === "level" && BY_ID[id]) renderLevel(BY_ID[id], from);
-  else if (page === "lab" && LABS.some(lab => lab.id === id)) renderLab(LABS.find(lab => lab.id === id));
+  else if (lab) renderLab(lab);
   else if (page === "toolbox") renderToolbox();
   else if (page === "changelog") renderChangelog();
   else if (page === "start" || (!state.current && !Object.keys(state.levels).length)) renderStart();
@@ -1702,9 +1702,10 @@ function arrangeSpace(level, r, el) {
 
   /**
    * Drag a line with the mouse: into the program, within it, or back out to the lines to use. Dropping it anywhere
-   * else, or pressing Escape, leaves it where it was. A new line is indented as if it were clicked, and then
-   * dragging it left or right changes its indentation. Touch isn't included, since a finger that moves is usually scrolling. The browser's own drag and drop isn't used, because
-   * its drop event would count the line as pasted text (see countPasted).
+   * else, or pressing Escape, leaves it where it was. A new line is indented as if it were clicked, and then dragging
+   * it left or right changes its indentation. Touch isn't included, since a finger that moves is usually scrolling.
+   * The browser's own drag and drop isn't used, because its drop event would count the line as pasted text (see
+   * countPasted).
    */
   el.addEventListener("pointerdown", e => {
     const piece = e.target.closest(".piece");

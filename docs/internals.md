@@ -46,13 +46,13 @@ How the app's code is organized, and how it runs Python. [development.md](develo
   level's answer, and any single edit that adds `TYPED_AT_ONCE` (20) or more at once, which is how a phone
   keyboard's clipboard inserts text, with no paste event. The autograder flags levels answered mostly by
   pasting ([grading.md](grading.md#the-autograder)).
-- **Versions:** the app has three, which change for different reasons. `APP_VERSION` (Ex: `1.4.0`) is
-  the newest release in `CHANGELOG.md`, which `build.py` writes in each page as the body's `data-version`,
-  and `common.js` reads; it's for people. (The changelog itself goes in `levels.js` as HTML, as `CHANGELOG`, for the
-  "What's new" page.) `FORMAT` (above) is the version of the saved progress, and changes only when `migrate()` needs a new step. And `build.py` gives the levels a
-  version, as `LEVELS_VERSION` in `levels.js` and `version` in `grader/levels.json`. It's a hash of the
-  autograder's list of levels (each one's id, title, chapter, type, starter code, and former ids), so it
-  changes when what is scored changes, but not for a change to a lesson, hint, solution, or check.
+- **Versions:** the app has three, which change for different reasons. `APP_VERSION` (Ex: `1.4.0`) is the newest release
+  in `CHANGELOG.md`, which `build.py` writes in each page as the body's `data-version`, and `common.js` reads; it's for
+  people. (The changelog itself goes in `levels.js` as HTML, as `CHANGELOG`, for the "What's new" page.) `FORMAT`
+  (above) is the version of the saved progress, and changes only when `migrate()` needs a new step. And `build.py` gives
+  the levels a version, as `LEVELS_VERSION` in `levels.js` and `version` in `grader/levels.json`. It's a hash of the
+  autograder's list of levels (each one's id, title, chapter, type, starter code, and former ids), so it changes when
+  what is scored changes, but not for a change to a lesson, hint, solution, or check.
 - **Cached files:** `build.py` also adds a hash of each script and stylesheet to its link in each page (Ex:
   `app.js?v=...`), so that browsers load the new version after a change. Run it after changing one (`pytest`
   checks).
@@ -185,10 +185,11 @@ so `test_ide.py` can run it in Node and compare it with real Python. It differs 
 - **Built-ins:** `open()` and `FileNotFoundError` are added to Skulpt's built-ins, so files that the program imports
   have them too, and there are no hidden lines in front.
 - **Errors** come with a traceback in Python's order, as data for the page to show, and sometimes a hint.
-- **Tests:** `test()` runs a file's tests as pytest does, with no plugins. The only fixture is `capsys`, which
-  takes what the test has printed so far (`takePrinted()`), so a failure shows only what is printed after that. To show what an assert
-  compared, `rewriteAsserts()` changes the parsed file so that `assert a == b` calls a helper that remembers both
-  values.
+- **Tests:** `test()` runs a file's tests as pytest does, with no plugins. The only fixture is `capsys`, which takes
+  what the test has printed so far (`takePrinted()`), so a failure shows only what is printed after that. After
+  `capture()`, output is kept for `capsys` even if the shell shows it too, because the test called `input()`. To show
+  what an assert compared, `rewriteAsserts()` changes the parsed file so that `assert a == b` calls a helper that
+  remembers both values.
 - **Examples:** `examples()` runs a file from the beginning for each example in the text from `parseExamples()`.
   `input()` gets its lines from there, and both those and the output go in `example.shown`, which `compareOutput()`
   checks. If there are no more lines, `drive()` ends the program with `NoInput`, which an `except` can't catch.
@@ -236,9 +237,10 @@ See [ide.md](ide.md) for how it works for students.
   the same object, since the session reads and writes it. A new workspace has no files, except the one
   made on the first visit (`FIRST_SPACE`).
 - **Labs:** `ide.html#road-trip` opens a lab (`openLab()`), when the page loads or when the hash changes, and then the
-  hash is removed. If no workspace has that `lab`, one that is named for the lab's id and has one of its files is
-  used, since a zip file doesn't say which lab a folder is for (`isCopy()`). Uploading a zip file checks this, too. When the lab's own file of tests passes, with at
-  least as many tests as it came with, the shell suggests writing more. Nothing is saved about that.
+  hash is removed. If no workspace has that `lab`, one that is named for the lab's id and has one of its files is used,
+  since a zip file doesn't say which lab a folder is for (`isCopy()`). Uploading a zip file checks this, too. When the
+  lab's own file of tests passes, with at least as many tests as it came with, the shell suggests writing more. Nothing
+  is saved about that.
 - **Moving files:** Open and drag and drop accept only text (`openFromComputer()`), and change names to ones
   that could be typed in the IDE. `makeZip()` writes a zip without compression, so it needs no library.
 - **Moving every workspace:** `downloadBackup()` makes a zip with a folder for each workspace, whose name is changed

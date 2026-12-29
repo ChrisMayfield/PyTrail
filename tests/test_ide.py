@@ -2598,7 +2598,7 @@ def test_test_details(results):
     assert helper["error"]["compared"] == ""   # only the asserts in the test file are rewritten, as in pytest
     assert [f["file"] for f in helper["error"]["frames"]] == ["test_a.py", "helper.py"]
     assert asks["error"] is None
-    assert "fixtures" in fixture["error"]["hint"]
+    assert "fixtures is capsys" in fixture["error"]["hint"]
     assert leaves["error"]["name"] == "SystemExit"
     assert shell["output"] == "n is 3\n3\n"   # the shell has the test file's names
     assert [v["name"] for v in found["variables"]] == ["SIZE"]

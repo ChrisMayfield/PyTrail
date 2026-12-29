@@ -46,7 +46,7 @@ python -m http.server -d app      # then open http://localhost:8000/
 | [`labs/`](labs) | the labs, with one folder for each |
 | [`app/`](app) | the website, including `levels.js` and `labs.js`, which `build.py` makes from those folders |
 | [`grader/`](grader) | the Gradescope autograder |
-| [`tests/`](tests) | tests of the levels, the app, the IDE, and the autograder |
+| [`tests/`](tests) | tests of the levels, the labs, the app, the IDE, and the autograder |
 | [`docs/`](docs) | how everything works, and why; [start here](docs/README.md) |
 
 [docs/development.md](docs/development.md) explains how to build and test your changes.
