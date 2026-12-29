@@ -47,8 +47,7 @@ def is_straight(dice: list[int]) -> bool:
     Returns:
         True if the dice are a straight.
     """
-    values = set(dice)
-    return len(values) == 5
+    return len(tally(dice)) == 5
 
 
 def score(dice: list[int]) -> int:
@@ -62,7 +61,7 @@ def score(dice: list[int]) -> int:
     """
     counts = tally(dice)
     most = 0
-    for die in counts:
+    for die in dice:
         if counts[die] > most:
             most = counts[die]
     if most == 5:

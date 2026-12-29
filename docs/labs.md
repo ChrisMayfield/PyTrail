@@ -12,8 +12,8 @@ Students can open any of them at any time, even if they haven't finished the lev
 | 6 | [What day is tomorrow?](../labs/tomorrow/lab.md) | functions about dates that call each other |
 | 8 | [Step counter](../labs/step-counter/lab.md) | functions that answer questions about a list |
 | 11 | [Secret messages](../labs/secret-messages/lab.md) | functions that encrypt and decrypt, and tests of their own |
-| 14 | [Dice game](../labs/dice-game/lab.md) | functions that score five dice, and a game that uses them |
-| 16 | [Sign-up sheet](../labs/sign-up-sheet/lab.md) | functions that read a messy file and write a clean one |
+| 13 | [Dice game](../labs/dice-game/lab.md) | functions that score five dice, and a game that uses them |
+| 17 | [Sign-up sheet](../labs/sign-up-sheet/lab.md) | functions that read a messy file and write a clean one |
 | 19 | [Bike share](../labs/bike-share/lab.md) | functions that make a report from a CSV file and a JSON file |
 
 ## How it works for students

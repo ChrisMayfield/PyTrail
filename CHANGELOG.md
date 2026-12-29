@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Two long chapters are now four: "File I/O" and "Errors and exceptions", and "Grids and nested loops" and "Working with data".
+- The "Dice game" lab is after Chapter 13, and "Sign-up sheet" is after Chapter 17.
 - In the IDE, you need to stop a program before you can run another one or edit the code.
 - `id()` gives a number that looks like an address in memory, and objects print with their address, as in Python.
 

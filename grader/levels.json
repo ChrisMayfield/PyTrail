@@ -1,5 +1,5 @@
 {
- "version": "a0b65e67",
+ "version": "809b071c",
  "chapters": [
   {
    "id": "values",
@@ -66,6 +66,10 @@
    "title": "File I/O"
   },
   {
+   "id": "errors",
+   "title": "Errors and exceptions"
+  },
+  {
    "id": "dicts",
    "title": "Dictionaries in depth"
   },
@@ -74,8 +78,12 @@
    "title": "Comprehensions"
   },
   {
+   "id": "grids",
+   "title": "Grids and nested loops"
+  },
+  {
    "id": "nested",
-   "title": "Nested data"
+   "title": "Working with data"
   }
  ],
  "levels": [
@@ -405,7 +413,7 @@
   {
    "id": "parallel-lists",
    "title": "Parallel lists",
-   "chapter": "lists",
+   "chapter": "changing",
    "type": "write"
   },
   {
@@ -777,27 +785,27 @@
    "type": "predict"
   },
   {
+   "id": "count-long-words",
+   "title": "Count the long words",
+   "chapter": "files",
+   "type": "arrange"
+  },
+  {
    "id": "try-except",
    "title": "Catch an error",
-   "chapter": "files",
+   "chapter": "errors",
    "type": "click"
   },
   {
    "id": "file-not-found",
    "title": "A missing file",
-   "chapter": "files",
+   "chapter": "errors",
    "type": "fill"
   },
   {
    "id": "skip-bad-data",
    "title": "Skip the bad data",
-   "chapter": "files",
-   "type": "arrange"
-  },
-  {
-   "id": "count-long-words",
-   "title": "Count the long words",
-   "chapter": "files",
+   "chapter": "errors",
    "type": "arrange"
   },
   {
@@ -895,25 +903,25 @@
   {
    "id": "list-of-lists",
    "title": "Lists of lists",
-   "chapter": "nested",
+   "chapter": "grids",
    "type": "predict"
   },
   {
    "id": "nested-loops",
    "title": "Loops inside loops",
-   "chapter": "nested",
+   "chapter": "grids",
    "type": "predict"
   },
   {
    "id": "every-pair",
    "title": "Every pair once",
-   "chapter": "nested",
+   "chapter": "grids",
    "type": "arrange"
   },
   {
    "id": "row-totals",
    "title": "Row totals",
-   "chapter": "nested",
+   "chapter": "grids",
    "type": "arrange"
   },
   {

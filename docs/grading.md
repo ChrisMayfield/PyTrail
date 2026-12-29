@@ -84,7 +84,7 @@ You can edit it to change the points, or to choose which levels count:
   A chapter's id counts all of its levels.
 - `except` is a list of the ids of chapters and levels to leave out.
 
-For example, these settings count Chapters 1 to 3, except for one level, and one level from Chapter 18:
+For example, these settings count Chapters 1 to 3, except for one level, and one level from Chapter 19:
 
 ```json
 {
@@ -113,9 +113,6 @@ To change the settings:
 When you download a newer version of the autograder, copy your `settings.json` into it.
 Ids don't change when chapters and levels are added, moved, or renamed, but a level that was retired has to be taken out of the settings.
 
-Version 1.13 retired Chapter 20, so take out `review` and any ids that start with `review-`.
-Use the new autograder with it, because progress files no longer include those 7 levels, and an older autograder would count them as unfinished.
-
 ### Several assignments
 
 A course can have an assignment for each week or unit.
@@ -136,8 +133,8 @@ These are the ids to use in `settings.json`:
 | 4. Decisions and logic | `logic` | `boolean-expressions`, `logical-operators`, `if-even-odd`, `elif-letter-grade`, `chained-comparison`, `rule-to-condition`, `nested-if`, `truthy-falsy`, `condition-mistakes` |
 | 5. Functions | `func` | `function-parts`, `return-vs-print`, `def-double`, `trace-calls`, `return-boolean`, `local-global`, `docstring-fill`, `main-block` |
 | 6. Tuples | `tuples` | `tuple-basics`, `tuple-immutable`, `tuple-unpack`, `return-tuple` |
-| 7. Lists and for loops | `lists` | `list-indexes`, `for-each`, `find-largest`, `accumulate-sum`, `range-basics`, `fill-range`, `enumerate-pairs`, `loop-indexes`, `first-time`, `parallel-lists` |
-| 8. Changing lists | `changing` | `double-in-place`, `filter-odds`, `in-place-or-new`, `trace-list-changes`, `list-functions` |
+| 7. Lists and for loops | `lists` | `list-indexes`, `for-each`, `find-largest`, `accumulate-sum`, `range-basics`, `fill-range`, `enumerate-pairs`, `loop-indexes`, `first-time` |
+| 8. Changing lists | `changing` | `parallel-lists`, `double-in-place`, `filter-odds`, `in-place-or-new`, `trace-list-changes`, `list-functions` |
 | 9. Type hints | `hints` | `hints-fill`, `hints-containers`, `hints-is-teen`, `count-negatives`, `is-none` |
 | 10. Testing with assert | `tests` | `assert-basics`, `failing-asserts`, `write-assert`, `reach-this-line`, `edge-cases`, `import-module`, `test-function` |
 | 11. Strings and characters | `chars` | `loop-string`, `char-tests`, `count-vowels`, `helper-function`, `search-digit`, `flag-variable`, `reverse-string`, `compare-neighbors`, `letter-codes` |
@@ -145,10 +142,12 @@ These are the ids to use in `settings.json`:
 | 13. While loops and random | `while` | `while-parts`, `trace-while`, `for-or-while`, `while-goal`, `validate-input`, `random-basics`, `roll-until-six`, `break-continue`, `while-true-break` |
 | 14. Sets and membership | `sets` | `set-basics`, `list-or-set`, `count-distinct`, `first-repeat`, `input-until-repeat`, `compare-containers` |
 | 15. Slicing and string methods | `slices` | `slice-basics`, `slice-fill`, `function-vs-method`, `string-methods`, `split-fields`, `join-strings`, `initials`, `strings-immutable`, `list-aliasing` |
-| 16. File I/O | `files` | `with-fill`, `read-file`, `parse-fields`, `write-file`, `append-file`, `try-except`, `file-not-found`, `skip-bad-data`, `count-long-words` |
-| 17. Dictionaries in depth | `dicts` | `set-or-dict`, `loop-dict`, `loop-pairs`, `dict-methods`, `tally-get`, `totals-by-group`, `most-common`, `group-lists` |
-| 18. Comprehensions | `comps` | `read-comprehension`, `comprehension-fill`, `comprehension-filter`, `comprehension-map`, `set-comprehension`, `dict-comprehension`, `loop-or-comprehension` |
-| 19. Nested data | `nested` | `list-of-lists`, `nested-loops`, `every-pair`, `row-totals`, `list-of-dicts`, `nested-paths`, `filter-records`, `json-load`, `csv-records`, `warm-cities` |
+| 16. File I/O | `files` | `with-fill`, `read-file`, `parse-fields`, `write-file`, `append-file`, `count-long-words` |
+| 17. Errors and exceptions | `errors` | `try-except`, `file-not-found`, `skip-bad-data` |
+| 18. Dictionaries in depth | `dicts` | `set-or-dict`, `loop-dict`, `loop-pairs`, `dict-methods`, `tally-get`, `totals-by-group`, `most-common`, `group-lists` |
+| 19. Comprehensions | `comps` | `read-comprehension`, `comprehension-fill`, `comprehension-filter`, `comprehension-map`, `set-comprehension`, `dict-comprehension`, `loop-or-comprehension` |
+| 20. Grids and nested loops | `grids` | `list-of-lists`, `nested-loops`, `every-pair`, `row-totals` |
+| 21. Working with data | `nested` | `list-of-dicts`, `nested-paths`, `filter-records`, `json-load`, `csv-records`, `warm-cities` |
 
 <!-- end of ids -->
 

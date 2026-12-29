@@ -1,6 +1,6 @@
 ---
 title: Sign-up sheet
-after: files
+after: errors
 card: Read a messy file, skip the lines that make no sense, and write a clean copy.
 ---
 

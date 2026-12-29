@@ -76,7 +76,12 @@ They are grouped by PyTrail's chapters, not by week, since a course may teach th
 - Read a text file one line at a time, using a `with` statement.
 - Write lines to a new file, and append lines to an existing one.
 
-## Dictionaries and comprehensions (Chapters 17–18)
+## Errors and exceptions (Chapter 17)
+
+- Handle an exception with a `try` statement, such as when a file is missing or its data has mistakes.
+- Predict which lines run when an exception is raised, and when none is.
+
+## Dictionaries and comprehensions (Chapters 18–19)
 
 - Compare looking up a key in a dictionary with testing membership in a set.
 - Use dictionary methods such as `get()`, `keys()`, `values()`, and `items()`.
@@ -85,9 +90,13 @@ They are grouped by PyTrail's chapters, not by week, since a course may teach th
 - Read and write basic list, set, and dictionary comprehensions.
 - Rewrite a short accumulator loop as a comprehension, and say when a loop is clearer.
 
-## Nested data (Chapter 19)
+## Grids and nested loops (Chapter 20)
 
 - Store rows and columns in a list of lists, and process them with nested loops.
+- Predict how many times the body of a nested loop runs.
+
+## Working with data (Chapter 21)
+
 - Navigate lists of dictionaries, dictionaries of lists, and similar combinations, and say the type at each step of an expression such as `data[2]["scores"][0]`.
 - Read data from JSON and CSV files, and explain how the two formats differ.
 - Given a description of how data is structured, write code to filter it and compute a result.

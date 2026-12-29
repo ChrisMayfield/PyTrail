@@ -63,7 +63,7 @@ Students have saved progress in their browsers and in downloaded files:
 
 ## Conventions
 
-- There is a limit of 150 levels until version 1.14 (see `plans/plan11.md`).
+- A chapter has 5 to 10 levels, or at most 9 if a lab comes after it, and there is a limit of 200 levels in all.
 - Check new and edited levels against "Writing good levels" in `docs/levels.md`.
   The most common mistakes are lessons that show the answer, and wording that assumes one course or school.
 - A change that students would notice adds a line, written for students, under `[Unreleased]` in `CHANGELOG.md`.

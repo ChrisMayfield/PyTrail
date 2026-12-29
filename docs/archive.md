@@ -1,6 +1,6 @@
 # PyTrail: retired levels
 
-PyTrail has a limit of 150 levels, so a new level may mean removing or merging an old one.
+PyTrail has a limit of 200 levels, so a new level may mean removing or merging an old one.
 This file keeps the levels that were removed outright, in the same Markdown as `levels/*.md`, so that one can be restored by pasting it back into a chapter and removing `retired` after its id in `levels/released.txt`.
 Levels that were merged into another level (such as `break-for` and `continue-skip`, which became `break-continue`) live on in that level and aren't kept here.
 

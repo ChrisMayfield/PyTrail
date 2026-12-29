@@ -101,7 +101,8 @@ These were settled by the author (Chris Mayfield) during development:
 - **Scope:** the levels review the whole course, so the app is useful all semester and before the final.
   Installing tools has no chapter.
   The app doesn't say when to do each chapter, since courses go at different speeds.
-  PyTrail has a limit of 150 levels, so a new level may have to replace one (see [Levels that could be cut](../TODO.md#levels-that-could-be-cut)).
+  PyTrail has a limit of 200 levels, so a new level may have to replace one (see [Levels that could be cut](../TODO.md#levels-that-could-be-cut)).
+- **Size of a chapter:** 5 to 10 levels, or at most 9 if a lab comes after it, so that the numbers fit on one line in the Levels panel.
 - **Course objectives first:** levels follow the [learning objectives](objectives.md) and general CS1 practice, not only one instructor's materials.
   Each chapter uses only the constructs taught by then (see [Matching the course](levels.md#matching-the-course)).
 - **Parsons problems run:** the app checks what an Arrange level's program does, not the order of its lines, so any order that works is right.

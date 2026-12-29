@@ -1,6 +1,6 @@
 ---
 title: Dice game
-after: sets
+after: while
 card: Roll five dice, find the matches and straights, and keep score until you reach a goal.
 ---
 

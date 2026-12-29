@@ -408,6 +408,14 @@ def test_syntax_error_in_an_arrange_level(given, code, line, hint, skulpt):
     assert result["line"] == line and hint in result["message"]
 
 
+def test_sizes_of_chapters():
+    # So that the numbers of a chapter, and its lab, fit on one line in the Levels panel
+    labs = {lab["after"] for lab in build.load_labs(CHAPTERS)}
+    for chapter in CHAPTERS:
+        assert len(chapter["levels"]) <= (9 if chapter["id"] in labs else 10), chapter["id"]
+    assert sum(len(chapter["levels"]) for chapter in CHAPTERS) <= 200
+
+
 def test_released_levels_still_exist():
     # build.py records every level id in levels/released.txt; none may vanish without a trace
     assert build.missing_released(CHAPTERS, build.read_released()) == []

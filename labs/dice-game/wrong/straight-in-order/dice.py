@@ -61,7 +61,7 @@ def score(dice: list[int]) -> int:
     """
     counts = tally(dice)
     most = 0
-    for die in counts:
+    for die in dice:
         if counts[die] > most:
             most = counts[die]
     if most == 5:

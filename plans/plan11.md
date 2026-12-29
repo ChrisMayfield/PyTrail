@@ -234,8 +234,7 @@ New levels on that list are written so that their idea doesn't depend on their e
 - **Labs:** four folders in `labs/`, following `docs/labs.md`.
   Sign-up sheet changes to `after: errors`, and Dice game to `after: while`, with a solution that has no set.
 - **Converted levels** (`whole-program`, `set-comprehension`) keep their credit, as in 1.12.
-- **Autograder:** the code doesn't change, but a `settings.json` that lists `files`, `nested`, or `lists` will count fewer levels than before.
-  `docs/grading.md` says to add `errors` and `grids`, and that `parallel-lists` moved.
+- **Autograder:** the code doesn't change, and no one uses `settings.json` yet, so the docs don't say how to update one.
 - **Docs:** `CLAUDE.md`, `README.md`, `docs/design.md`, and `docs/archive.md` (the counts, and the limits, which change in 1.14); `docs/objectives.md` (new topics and chapter numbers); "Matching the course" in `docs/levels.md`; `docs/grading.md`, `docs/labs.md`, `docs/ide.md`, `docs/README.md`, and `CHANGELOG.md`.
 
 ## Commits
