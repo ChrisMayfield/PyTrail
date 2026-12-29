@@ -110,6 +110,7 @@ You will also want to:
 
 [CHANGELOG.md](../CHANGELOG.md) says what's new, for students, in the format of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Each commit that students would notice adds a line under `[Unreleased]`, written for students ("Show me now finishes the level"), with the details for teachers and developers kept in the commit and the docs.
+Keep each one to a short sentence if possible, without explaining how to use the feature, which is what the IDE's help and the levels are for.
 
 To make a release:
 

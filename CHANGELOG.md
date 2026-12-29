@@ -17,37 +17,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- Eight labs, which are longer programs to write in the IDE: "Road trip" (after Chapter 2), "Campground" (4), "What day is tomorrow?" (6), "Step counter" (8), "Secret messages" (11), "Dice game" (14), "Sign-up sheet" (16), and "Bike share" (19).
-  They are listed with the levels and in your toolbox, and the search finds them, too.
-- In the IDE, **Test** can check a program that uses `input()` and `print()`.
-  For `trip.py`, make a file named `test_trip.txt` that shows what the program should do.
-  The IDE's help has an example.
+- Eight labs, which are longer programs to write in the IDE.
+- In the IDE, **Test** can check what a program prints, using examples in a text file.
+- In the IDE, **Test** finds the tests for the current file in another file, such as `test_trip.py` for `trip.py`.
 - In the IDE, tests can use pytest's `capsys` to check what a function prints.
-- In the IDE, **Test** finds the tests for the current file in another file.
-  For `trip.py`, that file is `test_trip.py`.
 
 ### Changed
 
-- In the IDE's light theme, the editor and the shell are white, and the panes beside them are off-white, so that your code stands out.
+- In the IDE's light theme, the editor and the shell are white, so that your code stands out.
 - The IDE's help stays in place when you open a topic.
-- After you finish every level, the button at the top of your toolbox opens a random level to review, instead of always the first one.
+- After you finish every level, the button at the top of your toolbox opens a random level to review.
 - "Handy list functions" and "Sets of values" each have one more expression.
 
 ### Removed
 
-- Chapter 20 (Final review), because the labs replace it.
-  PyTrail now has 143 levels in 19 chapters.
+- Chapter 20 (Final review), because the labs replace it, which leaves 143 levels in 19 chapters.
 
 ## [1.12.0] - 2026-12-28
 
 ### Added
 
-- A new type of level, where you put lines of code in order and indent them, by clicking or dragging.
+- A new type of level, where you put lines of code in order and indent them (Parsons problems).
 
 ### Changed
 
-- 11 levels now ask you to put lines of code in order: "Letter grades", "Find the largest", "Search a string", "Use up the counts", "Loop until done", "First repeated word", "Skip the bad data", "Count the long words", "Group into lists", "Every pair once", and "Row totals".
-- 4 levels now ask you to click parts of the code, instead of predicting what it does: "Mixed types", "Nested ifs", "Local and global", and "Catch an error".
+- 11 levels now ask you to put lines of code in order, such as "Letter grades" and "Find the largest".
+- 4 levels now ask you to click parts of the code: "Mixed types", "Nested ifs", "Local and global", and "Catch an error".
 
 ## [1.11.0] - 2026-12-28
 
@@ -57,65 +52,53 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- The IDE's help is shorter.
-  Click a topic, such as **Shortcuts**, to open it.
-- Chapters no longer show a week number, since not every course teaches the topics in the same weeks.
+- The IDE's help is shorter, with topics that you click to open.
+- Chapters no longer show a week number, since courses differ.
 
 ## [1.10.0] - 2026-12-28
 
 ### Added
 
-- In the IDE's shell, `%Run` and `%Debug` can give your program command-line arguments.
-  For example, with `%Run hello.py 2`, `sys.argv` is `["hello.py", "2"]`.
-- In the IDE's debugger, **Step** goes into `__str__()` and `__repr__()` when `print()`, `str()`, `repr()`, or an f-string calls them.
-  You can also stop them, and they can use `input()`.
+- In the IDE's shell, `%Run` and `%Debug` can give your program command-line arguments, such as `%Run hello.py 2`.
+- In the IDE's debugger, **Step** goes into `__str__()` and `__repr__()`.
 
 ### Fixed
 
 - `super()` works in a class that has a `__str__()` or `__repr__()`.
-  Before, `super().__init__()` could fail with an `AttributeError`, and `super().__str__()` with a `RecursionError`.
 - An f-string uses the `__str__()` of your own subclass of `str` or `int`.
 
 ## [1.9.0] - 2026-12-28
 
 ### Added
 
-- The IDE has a debugger.
-  **Debug** (`F7`) pauses your program before each line, and **Step** runs that line.
-  While it's paused, you can see each function's local variables, and use or change them in the shell.
-  You can also see what each function returns.
-- The IDE's Globals pane highlights values for a moment when they change.
-  It also shows a program's names each time it waits for `input()` or `sleep()`, instead of only when it ends.
-- In the IDE's shell, `%Run hello.py`, `%Test hello.py`, and `%Debug hello.py` do the same as the buttons.
-  To run a program again, press the up arrow and then Enter.
+- The IDE has a debugger, which runs your program one line at a time and shows its variables.
+- The IDE's Globals pane highlights values when they change, and is updated while a program waits.
+- In the IDE's shell, `%Run`, `%Test`, and `%Debug` do the same as the buttons.
 
 ### Changed
 
 - The IDE's Run button becomes Stop while a program is running, and running a program clears Globals right away.
 - In the IDE, `F6` runs the tests, and a test can use `input()`.
-- The button for the light or dark theme is at the right end of the toolbar, as it is in the IDE.
+- The button for the light or dark theme is at the right end of the toolbar.
 
 ### Fixed
 
 - In the IDE, you can stop a file that has many short tests, and each result appears as soon as it's ready.
 - `in` and `+=` work with a generator, or a class with its own `__contains__()`, that takes over 0.1 seconds.
-  Before, `in` was always `True`.
 - A function that uses `yield` can have a parameter called `name`, and can use its parameters in a list comprehension.
 
 ## [1.8.0] - 2026-12-27
 
 ### Added
 
-- In the IDE, **Download zip file** and **Upload zip file** (under **?**) move all of your workspaces to another browser.
-- The arrows on the IDE's dividers hide a pane and bring it back, so the editor or the shell can fill the window.
-- **Erase all files** (under **?**) deletes everything in the IDE, if you want to start over.
+- In the IDE's help, **Download zip file** and **Upload zip file** move all of your workspaces to another browser.
+- In the IDE's help, **Erase all files** deletes everything in the IDE.
+- The arrows on the IDE's dividers hide a pane and bring it back.
 
 ### Changed
 
-- Run, Test, and Stop are in the center of the IDE's toolbar.
-- The IDE's New and Open buttons are in the Files pane.
-- On a phone, the IDE's toolbar fits on one row, with Files, Globals, Help, and the theme in the ☰ menu.
-  Tapping outside of Files or Globals closes it.
+- Run, Test, and Stop are in the center of the IDE's toolbar, and New and Open are in the Files pane.
+- On a phone, the IDE's toolbar fits on one row, with the rest in the ☰ menu.
 - Indy, in the corner of the IDE, takes you back to PyTrail's start page.
 
 ## [1.7.0] - 2026-12-27
@@ -123,63 +106,56 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - `help()` shows what a function, type, or module does, including your own functions with docstrings.
-- The `json` module can write JSON, with `json.dumps()` and `json.dump()`, and its errors say where the mistake is.
+- The `json` module can write JSON, and its errors say where the mistake is.
 - The `csv` module has `writer`, `DictReader`, and `DictWriter`.
-- The `statistics` module (Ex: `mean()`, `median()`, `stdev()`), and the names in `typing` for type hints.
-- More functions: `math.comb()`, `dist()`, `isqrt()`, `lcm()`, and `prod()`; `random.choices()`; and `time.perf_counter()`.
-- More string methods, such as `removeprefix()`, `removesuffix()`, and `translate()`.
+- The `statistics` module, and the names in `typing` for type hints.
+- More functions in `math`, `random`, and `time`, such as `math.lcm()` and `random.choices()`.
+- More string methods, such as `removeprefix()` and `translate()`.
 
 ### Fixed
 
-- Decimals print and round exactly as in Python: `0.1 + 0.2` shows `0.30000000000000004`, `round(2.675, 2)` is `2.67`, and `f"{4.25:.1f}"` is `4.2`.
-- Large integers work in every calculation (Ex: `2**40 >> 3`, `-10**17 // 7`), and so do `&`, `|`, and `^` with negative numbers.
-  `0**-1` is an error.
-- `random.seed()` with a number gives the same "random" numbers as in Python, so your output can match a sample.
-- Accented letters, and letters of other alphabets, count as letters: `"Zoë".isalpha()` is `True`, and `"élan".title()` is `"Élan"`.
+- Decimals print and round exactly as in Python: `0.1 + 0.2` shows `0.30000000000000004`.
+- Large integers work in every calculation, and so do `&`, `|`, and `^` with negative numbers.
+- `0**-1` is an error.
+- `random.seed()` with a number gives the same "random" numbers as in Python.
+- Accented letters, and letters of other alphabets, count as letters: `"Zoë".isalpha()` is `True`.
 - `json.loads()` keeps `1.0` as a float, every digit of a large integer, and the order of the keys.
 - An exception class of your own can set its message with `super().__init__(message)`.
-- `math` functions raise an error for numbers they can't use: `math.log2(0)` and `math.asin(2)` are a `ValueError`.
-- Error messages in the IDE have the same wording as in Python, such as `can only concatenate str (not "int") to str`.
-- An error for a bracket or quote that is never closed has the line where it starts, both in the levels and in the IDE.
-- For syntax that PyTrail can't run, such as `match` or `{**a, "b": 2}`, the error says so and what to use instead.
-- `f"{'\n'.join(words)}"` works.
-- `except LookupError` and `except ArithmeticError` work.
-- Using a format such as `:.2f` with `None` or a list is a `TypeError`, as in Python, and so is `abs("a")`.
-- All type hints on variables work, including `name: str` with no value and `count: int | None = None`.
+- `math` functions raise an error for numbers they can't use, such as `math.log2(0)`.
+- Error messages in the IDE have the same wording as in Python.
+- An error for a bracket or quote that is never closed has the line where it starts.
+- For syntax that PyTrail can't run, such as `match`, the error says what to use instead.
+- `f"{'\n'.join(words)}"`, `except LookupError`, and `except ArithmeticError` work.
+- Using a format such as `:.2f` with `None` or a list is a `TypeError`, and so is `abs("a")`.
+- All type hints on variables work, including `name: str` with no value.
 - An extra line of spaces at the end of what your program prints no longer fails a level's check.
-- In a list of Predict questions, Enter moves to the next empty box, even when the one after it is filled in.
+- In a list of Predict questions, Enter moves to the next empty box.
 - The IDE no longer blames PyTrail when your own program raises `NotImplementedError`.
 
 ## [1.6.0] - 2026-12-24
 
 ### Added
 
-- The [PyTrail IDE](https://pytrail.org/ide), a place to write longer programs, for a class or just for fun.
-  There's nothing to install, and your programs are saved in your browser.
-  To open it, click **IDE** at the top of the page.
-    - **Run** your program, and then keep using its variables and functions in the shell.
-    - **Test** your functions, and see which tests pass and why the others fail.
-    - The **Globals** pane shows the variables and functions that your program created.
-    - Keep each week or assignment in its own workspace, and download your files to submit them.
-- `sys.exit()`, and variables with type hints that have brackets, such as `counts: dict[str, int] = {}`, now work in the levels.
+- The [PyTrail IDE](https://pytrail.org/ide), a place to write, run, and test longer programs, which are saved in your browser.
+- `sys.exit()`, and type hints with brackets, such as `counts: dict[str, int] = {}`, work in the levels.
 
 ### Fixed
 
 - A function that takes longer than a tenth of a second no longer loses its return value.
-- A comprehension, such as `[i for i in nums]`, no longer changes another variable that has the same name.
+- A comprehension no longer changes another variable that has the same name.
 - Using a file after closing it is an error, as in Python.
 
 ## [1.5.1] - 2026-12-07
 
 ### Changed
 
-- When the output is wrong, the message names the first line that's wrong and shows what it should be, without quotes, since the quotes aren't part of the output.
-- When a check gets a string where it expects a number, the message asks whether the call to `int()` or `float()` is missing or in the wrong place.
+- When the output is wrong, the message shows what the first wrong line should be, without quotes.
+- When a check gets a string instead of a number, the message asks whether `int()` or `float()` is missing or in the wrong place.
 
 ### Fixed
 
-- Backspace in the spaces at the start of a line deletes a whole level of indentation (four spaces), not one space at a time.
-- When a check fails, the values in its message are shown in code font with every space kept, so <code class="value">"Go  JMU Dukes"</code> (two spaces) no longer looks the same as <code class="value">"Go JMU Dukes"</code>.
+- Backspace at the start of a line deletes a whole level of indentation.
+- The messages of checks that fail show every space in a value.
 
 ## [1.5.0] - 2026-11-23
 
@@ -190,13 +166,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- The Toolbox's examples are more specific to their levels, and the comments in every code example are spaced the same way.
-- A few lessons and tasks were revised, such as how the commas make a tuple, and more blanks in *Write a docstring*.
+- The Toolbox's examples are more specific to their levels.
+- A few lessons and tasks were revised, and *Write a docstring* has more blanks.
 - The Toolbox shows at most two columns, and prints its code without wrapping long lines.
 - Some vocabulary moved to the first level that uses it (Ex: *nested loop* is now in *Count the long words*).
-- *Return or print?* now comes before *Define a function from examples*, so reading comes before writing.
-- Strings are shown in double quotes in **Show me**, trace tables, and the messages of checks that fail.
-  Single quotes are still accepted.
+- *Return or print?* now comes before *Define a function from examples*.
+- Strings are shown in double quotes, though single quotes are still accepted.
 
 ### Fixed
 
@@ -208,19 +183,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - Each level shows its difficulty, with the symbols of hiking trails and ski runs: 🟢 Beginner, 🟦 Intermediate, ◆ Advanced, and ◆◆ Expert.
-- A new start page, with a trail up a mountain, how PyTrail works, what the difficulty ratings mean, and where to get help.
-- **Clear my answers** in each chapter of the Toolbox, which empties that chapter's answer boxes but keeps your record of the levels you finished.
+- A new start page, with a trail up a mountain and how PyTrail works.
+- **Clear my answers** in each chapter of the Toolbox, which keeps your record of the levels you finished.
 - **Expand all** and **Collapse all** in the Toolbox.
-- Searching the vocabulary shows the definition, and each word leads to the level that teaches it, from the search and from the Toolbox.
+- Searching the vocabulary shows the definition, and each word leads to the level that teaches it.
 - A "What's new" page (this one).
 - Two levels: *Letters as numbers* (`ord` and `chr`) and *Nothing to return* (`is None`).
 
 ### Changed
 
-- **Show me** now finishes the level, counting as half credit, so you don't have to copy the answer in.
-  Click it again to hide the answer.
-- A Click level counts one attempt for the whole task, plus one for each wrong click, so a correct click never counts against you.
-- In Chapters 10, 11, 13, 15, 16, and 18, the levels that read or fill in code now come before the levels that write code on the same idea.
+- **Show me** now finishes the level, counting as half credit.
+- A Click level counts one attempt, plus one for each wrong click, so a correct click never counts against you.
+- In six chapters, the levels that read or fill in code now come before the levels that write code on the same idea.
 
 ### Removed
 
@@ -242,7 +216,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - Chapters 9–20 were revised after a review on a phone: clearer lessons, new examples, and fewer surprises in the checks.
-- Write levels that ask for a function give you its first line (the `def` line with type hints), except where writing that line is the point of the level.
+- Write levels that ask for a function give you its first line, unless writing that line is the point of the level.
 
 ### Removed
 
@@ -262,7 +236,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- Chapters 1–8 were revised after a review on a phone: clearer wording, each word used in one sense, terms in bold only where they are defined, and links to the official Python documentation.
+- Chapters 1–8 were revised after a review on a phone: clearer wording, and links to the official Python documentation.
 - *Boolean expressions* is now two levels, *Comparison operators* and *Logical operators*, and *Ranges* is now *Ranges* and *Number the elements*.
 - Reset progress asks you to type "erase" instead of clicking twice.
 
