@@ -8,7 +8,8 @@ and `docs/development.md` says how to add to it.
 ### Added
 
 - Labs, which are longer programs to write in the IDE. The first ones are "Road trip" (after Chapter 2), "Campground"
-  (4), and "Step counter" (8). They are listed with the levels and in your toolbox, and the search finds them, too.
+  (4), "What day is tomorrow?" (6), and "Step counter" (8). They are listed with the levels and in your toolbox, and
+  the search finds them, too.
 - In the IDE, **Test** can check a program that uses `input()` and `print()`. For `trip.py`, make a file named
   `test_trip.txt` that shows what the program should do. The IDE's help has an example.
 - In the IDE, **Test** finds the tests for the current file in another file. For `trip.py`, it looks for `test_trip.py`.

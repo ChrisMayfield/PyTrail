@@ -8,6 +8,7 @@ haven't finished the levels before it, and PyTrail doesn't keep track of which o
 | --- | --- | --- |
 | 2 | [Road trip](../labs/road-trip/lab.md) | a program that estimates the gas for a trip |
 | 4 | [Campground](../labs/campground/lab.md) | a program that follows several rules to calculate a bill |
+| 6 | [What day is tomorrow?](../labs/tomorrow/lab.md) | functions about dates that call each other |
 | 8 | [Step counter](../labs/step-counter/lab.md) | functions that answer questions about a list |
 
 ## How it works for students
