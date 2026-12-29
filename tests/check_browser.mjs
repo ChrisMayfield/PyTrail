@@ -541,7 +541,7 @@ try {
   expectLab("the short names in the panel", await js("[...document.querySelectorAll('#level-list .lab-tile')].every((a, i) => a.textContent === 'Lab' && a.title === `${LABS[i].title}: ${LABS[i].card}`)"));
   const searchFor = text => js(`(() => { const box = $("#level-search"); box.value = ${JSON.stringify(text)}; box.dispatchEvent(new Event("input")); return [...document.querySelectorAll("#level-list .result")].map(a => a.hash); })()`);
   expectLab("a search for a title", (await searchFor("road trip"))[0] === "#/lab/road-trip");
-  expectLab("a search of the instructions", (await searchFor("gas station"))[0] === "#/lab/road-trip");
+  expectLab("a search of the instructions", (await searchFor("fitness tracker"))[0] === "#/lab/step-counter");
   expectLab("a search for all of them", await js("LABS.length") <= (await searchFor("labs")).filter(hash => hash.startsWith("#/lab/")).length);
   await js("document.querySelector('#level-list .result[href^=\"#/lab/\"]').click()");
   expectLab("closing the panel", await js("$('#level-list').hidden && location.hash.startsWith('#/lab/')"));

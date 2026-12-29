@@ -1107,9 +1107,22 @@ try {
   await setCode("input('Miles: ')");
   check("Passing fewer tests than the lab came with isn't enough for that.", (await test()).at(-1), "1 passed");
 
+  await js("save(); addSpace(index.spaces, 'Step counter'); location.hash = '#step-counter'");
+  await waitFor("space.active === 'steps.py'");
+  check("If the name is taken by something else, the new workspace has a number.", await js("spaceName()"), "Step counter (2)");
+  await setCode(solution("step-counter", "steps.py"));
+  const passedPython = await test();
+  check("Tests in Python get the same suggestion.", [passedPython.at(-2), passedPython.at(-1).endsWith("Add tests of your own to test_steps.py.")], ["12 passed", true]);
+  await setCode(readFileSync(join(ROOT, "labs", "step-counter", "files", "steps.py"), "utf-8"));
+  await test();
+  check("A hint about a test lines up with the link to the file.", await js(`(() => {
+    const left = e => { const range = document.createRange(); range.selectNodeContents(e); return range.getBoundingClientRect().left; };
+    return Math.abs(left($("#shell-out .hint")) - left($("#shell-out .link"))) < 1;
+  })()`), true);
+  await shot("lab-failed");
   await js("delete index.spaces.find(s => s.name === 'Road trip').lab; changed(); save(); location.hash = '#road-trip'");
-  await waitFor("currentLab()");
-  check("A workspace from a zip file is found by its name and files.", await js("[index.spaces.length, spaceName(), currentLab().id]"), [spacesBefore + 1, "Road trip", "road-trip"]);
+  await waitFor("space.active === 'road_trip.py'");
+  check("A workspace from a zip file is found by its name and files.", await js("[index.spaces.length, spaceName(), currentLab().id]"), [spacesBefore + 3, "Road trip", "road-trip"]);
   await js("location.hash = '#no-such-lab'");
   await sleep(100);
   check("A link to a lab that doesn't exist does nothing.", await js("[spaceName(), location.hash]"), ["Road trip", ""]);
@@ -1117,10 +1130,10 @@ try {
     ["./#/lab/road-trip", "pytrail-app", "pytrail-ide"]);
   await js("save()");
   await chrome.go("index.html");
-  await chrome.go("ide.html#road-trip");
-  await waitFor("typeof session === 'object' && space.active === 'road_trip.py'");
+  await chrome.go("ide.html#step-counter");
+  await waitFor("typeof session === 'object' && space.active === 'steps.py'");
   check("A link that also loads the IDE returns to the lab's workspace.", await js("[spaceName(), location.hash, index.spaces.filter(s => s.lab).map(s => s.lab)]"),
-    ["Road trip", "", ["road-trip"]]);
+    ["Step counter (2)", "", ["road-trip", "step-counter"]]);
 
   // From the levels: the IDE button, and Reset progress, which keeps the IDE's files
   await js("save()");
