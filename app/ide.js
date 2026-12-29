@@ -577,6 +577,8 @@ function mergeBackup(added) {
     const match = [...backupFolders(spaces)].find(([other]) => other.toLowerCase() === safeName(wanted).toLowerCase());
     const id = match ? match[1] : addSpace(spaces, wanted);
     const old = merged.get(id) || savedSpace(id), { name } = spaces.find(s => s.id === id);
+    const lab = !match && LABS.find(l => isCopy(l, name, texts) && !spaces.some(s => s.lab === l.id));
+    if (lab) spaces.find(s => s.id === id).lab = lab.id;
     for (const file in texts) if (file in old.files && old.files[file] !== texts[file]) replaced.push(`${name}/${file}`);
     merged.set(id, { ...old, files: { ...old.files, ...texts } });
   }
@@ -743,13 +745,11 @@ function currentLab() {
   return LABS.find(l => l.id === lab);
 }
 
-/**
- * Find a lab's workspace. One without a lab, such as from a zip that was uploaded, is the lab's if it has the same name
- * (as a folder in the zip) and one of the same files.
- */
+/** Whether a workspace that doesn't say what it's for, such as from a zip file, has the name and a file of a lab. */
+const isCopy = (lab, name, files) => name === lab.id && Object.keys(lab.files).some(file => file in files);
+
 function findLabSpace(lab) {
-  const isCopy = s => !s.lab && safeName(s.name) === safeName(lab.title) && Object.keys(lab.files).some(name => name in savedSpace(s.id).files);
-  return index.spaces.find(s => s.lab === lab.id) || index.spaces.find(isCopy);
+  return index.spaces.find(s => s.lab === lab.id) || index.spaces.find(s => !s.lab && isCopy(lab, s.name, savedSpace(s.id).files));
 }
 
 /** Show a lab's workspace, making it the first time. Files that are missing are put back, but none are replaced. */
@@ -760,8 +760,8 @@ async function openLab(id) {
   let found = findLabSpace(lab);
   const isNew = !found;
   if (isNew) {
-    let name = lab.title;
-    for (let n = 2; checkSpace(name).error; n++) name = `${lab.title} (${n})`;
+    let name = id;
+    for (let n = 2; checkSpace(name).error; n++) name = `${id}-${n}`;
     const made = addSpace(index.spaces, name);
     found = index.spaces.find(s => s.id === made);
   }
@@ -792,7 +792,7 @@ addEventListener("hashchange", openLinkedLab);
 function openSpaceMenu(button) {
   const sorted = [...index.spaces].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   openMenu(button, [
-    ...sorted.map(({ id, name }) => ({ label: name, checked: id === index.current, act: () => { if (id !== index.current) switchTo(id); } })),
+    ...sorted.map(({ id, name, lab }) => ({ label: name, tag: lab && "Lab", checked: id === index.current, act: () => { if (id !== index.current) switchTo(id); } })),
     null,
     { label: "New workspace…", act: newWorkspace },
     { label: "Rename…", act: renameWorkspace },
@@ -824,6 +824,7 @@ function openMenu(button, items) {
     const choice = document.createElement("button");
     choice.type = "button";
     choice.textContent = item.label;
+    if (item.tag) choice.innerHTML = `<span class="tagged">${esc(item.label)}</span> <span class="tag">${esc(item.tag)}</span>`;
     choice.setAttribute("role", item.checked === undefined ? "menuitem" : "menuitemradio");
     if (item.checked !== undefined) choice.setAttribute("aria-checked", String(item.checked));
     choice.addEventListener("click", () => { closeMenu(); item.act(); });

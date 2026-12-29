@@ -235,8 +235,8 @@ See [ide.md](ide.md) for how it works for students.
   the same object, since the session reads and writes it. A new workspace has no files, except the one
   made on the first visit (`FIRST_SPACE`).
 - **Labs:** `ide.html#road-trip` opens a lab (`openLab()`), when the page loads or when the hash changes, and then the
-  hash is removed. If no workspace has that `lab`, one with the same name and one of its files is used, since a zip
-  file doesn't say which lab a folder is for (`findLabSpace()`). When the lab's own file of tests passes, with at
+  hash is removed. If no workspace has that `lab`, one that is named for the lab's id and has one of its files is
+  used, since a zip file doesn't say which lab a folder is for (`isCopy()`). Uploading a zip file checks this, too. When the lab's own file of tests passes, with at
   least as many tests as it came with, the shell suggests writing more. Nothing is saved about that.
 - **Moving files:** Open and drag and drop accept only text (`openFromComputer()`), and change names to ones
   that could be typed in the IDE. `makeZip()` writes a zip without compression, so it needs no library.

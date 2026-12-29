@@ -83,6 +83,10 @@ main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-
 .menu button:hover, .menu button:focus-visible { background: var(--surface-2); }
 .menu button[aria-checked="true"] { font-weight: 700; }
 .menu button[aria-checked="true"]::before { content: "✓"; position: absolute; left: 8px; color: var(--accent); }
+/* A small label at the right, such as for the workspaces of labs */
+.menu button:has(.tag) { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.tagged { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tag { flex: none; padding: 0 6px; border: 1px solid var(--blue-run); border-radius: 5px; color: var(--blue-run); font-size: 0.75rem; font-weight: 700; }
 .menu hr { width: 100%; margin: 4px 0; border: none; border-top: 1px solid var(--line); }
 .drop-here { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; pointer-events: none; font-size: 1.3rem; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 90%, transparent); border: 4px dashed var(--accent); }
 

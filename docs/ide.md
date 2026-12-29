@@ -11,7 +11,8 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
   the Files pane switches, creates, renames, and deletes them. The first visit makes "My files" with an empty
   `main.py`; any other workspace starts empty.
 - **Labs:** the button on a [lab's](labs.md) page makes a workspace for it, with the starter code and tests, and the
-  Files pane links back to the instructions.
+  Files pane links back to the instructions. The workspace has the lab's id as its name (Ex: `road-trip`), which is a
+  better folder name than the title, and a "Lab" label in the menu.
 - **Files:** New makes a file, and Open (or dropping files on the page) copies files from the computer, asking
   before it replaces any. The ⋮ menu renames, deletes, or downloads a file, and the workspace menu downloads
   all of them as a zip. Text files such as `.csv` sit beside the code, and files that a program writes appear

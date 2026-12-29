@@ -1089,7 +1089,7 @@ try {
   check("Another workspace has no link to a lab.", await js("$('#lab-link').hidden"), true);
   await js("location.hash = '#road-trip'");
   await waitFor("space.active === 'road_trip.py'");
-  const TRIP = ["Road trip", ["road_trip.py", "test_road_trip.txt"], "road_trip.py", ["road_trip.py", "test_road_trip.txt"], false, ""];
+  const TRIP = ["road-trip", ["road_trip.py", "test_road_trip.txt"], "road_trip.py", ["road_trip.py", "test_road_trip.txt"], false, ""];
   check("A link to a lab makes its workspace, and the link is used only once.", await labState(), TRIP);
   await js("last"); await sleep(100); await shot("lab-files");
   check("The starter code doesn't pass.", (await test()).at(-1), "3 failed");
@@ -1107,9 +1107,9 @@ try {
   await setCode("input('Miles: ')");
   check("Passing fewer tests than the lab came with isn't enough for that.", (await test()).at(-1), "1 passed");
 
-  await js("save(); addSpace(index.spaces, 'Step counter'); location.hash = '#step-counter'");
+  await js("save(); addSpace(index.spaces, 'step-counter'); location.hash = '#step-counter'");
   await waitFor("space.active === 'steps.py'");
-  check("If the name is taken by something else, the new workspace has a number.", await js("spaceName()"), "Step counter (2)");
+  check("If the name is taken by something else, the new workspace has a number.", await js("spaceName()"), "step-counter-2");
   await setCode(solution("step-counter", "steps.py"));
   const passedPython = await test();
   check("Tests in Python get the same suggestion.", [passedPython.at(-2), passedPython.at(-1).endsWith("Add tests of your own to test_steps.py.")], ["12 passed", true]);
@@ -1120,12 +1120,19 @@ try {
     return Math.abs(left($("#shell-out .hint")) - left($("#shell-out .link"))) < 1;
   })()`), true);
   await shot("lab-failed");
-  await js("delete index.spaces.find(s => s.name === 'Road trip').lab; changed(); save(); location.hash = '#road-trip'");
+  await js("delete index.spaces.find(s => s.name === 'road-trip').lab; changed(); save(); location.hash = '#road-trip'");
   await waitFor("space.active === 'road_trip.py'");
-  check("A workspace from a zip file is found by its name and files.", await js("[index.spaces.length, spaceName(), currentLab().id]"), [spacesBefore + 3, "Road trip", "road-trip"]);
+  check("A workspace from a zip file is found by its name and files.", await js("[index.spaces.length, spaceName(), currentLab().id]"), [spacesBefore + 3, "road-trip", "road-trip"]);
+  await click("#space-button");
+  check("The menu shows which workspaces are for labs.", await js("[...document.querySelectorAll('.menu button')].filter(b => b.querySelector('.tag')).map(b => b.textContent)"),
+    ["road-trip Lab", "step-counter-2 Lab"]);
+  await shot("lab-menu");
+  await js("closeMenu()");
+  check("A folder in a zip file is not for a lab if only its name or its file matches.", await js(`[["road-trip-2", "road_trip.py"], ["tomorrow", "other.py"]]
+    .map(([name, file]) => mergeBackup(new Map([[name, { [file]: "" }]])).spaces.at(-1).lab || null)`), [null, null]);
   await js("location.hash = '#no-such-lab'");
   await sleep(100);
-  check("A link to a lab that doesn't exist does nothing.", await js("[spaceName(), location.hash]"), ["Road trip", ""]);
+  check("A link to a lab that doesn't exist does nothing.", await js("[spaceName(), location.hash]"), ["road-trip", ""]);
   check("The workspace links to the instructions.", await js("[$('#lab-link').getAttribute('href'), $('#lab-link').target, window.name]"),
     ["./#/lab/road-trip", "pytrail-app", "pytrail-ide"]);
   await js("save()");
@@ -1133,7 +1140,7 @@ try {
   await chrome.go("ide.html#step-counter");
   await waitFor("typeof session === 'object' && space.active === 'steps.py'");
   check("A link that also loads the IDE returns to the lab's workspace.", await js("[spaceName(), location.hash, index.spaces.filter(s => s.lab).map(s => s.lab)]"),
-    ["Step counter (2)", "", ["road-trip", "step-counter"]]);
+    ["step-counter-2", "", ["road-trip", "step-counter"]]);
 
   // From the levels: the IDE button, and Reset progress, which keeps the IDE's files
   await js("save()");
