@@ -22,7 +22,7 @@ They are for students who want to learn, whether on their own or in a course. An
 | Instructions | A page in the app, written in Markdown and formatted like a level. The IDE opens in another tab, so that the two can be side by side. |
 | Checking | The IDE's Test button. From Chapter 5 on, a lab has a file of tests. Before that, it has examples of what the program should print, since students haven't seen functions yet. |
 | What the tests cover | The basic requirements, not everything. The instructions encourage students to write their own tests, and say what to look for. |
-| Credit | None from PyTrail. A course that wants to grade a lab can have students submit it to Gradescope, with an autograder of its own that tests more. In the app, a lab whose tests all pass gets a check mark, which is saved only in the browser. The progress file, `FORMAT`, and the autograder's scoring don't change. |
+| Credit | None from PyTrail. A course that wants to grade a lab can have students submit it to Gradescope, with an autograder of its own that tests more. The app doesn't track labs, not even with a check mark for passing the tests, since students can edit the tests. The progress file, `FORMAT`, and the autograder's scoring don't change. |
 | Solutions | Public, in this repository, like the levels'. Hiding them wouldn't stop anyone, since AI can solve any of these problems. |
 | Chapter 20 | All 7 levels are retired. Three of its problems become parts of labs. |
 | Number of levels | 143, until 2.0 adds more. |
@@ -54,12 +54,11 @@ They are for students who want to learn, whether on their own or in a course. An
 
 ## How it works for students
 
-- **Finding them:** in the toolbox, each lab is a card after the last chapter that it needs, with its title, a
-  sentence about it, and "✓ Tests passed" once they have. Finishing the last level of that chapter also links to
+- **Finding them:** in the toolbox, each lab is a card after the last chapter that it needs, with its title and
+  a sentence about it. Finishing the last level of that chapter also links to
   it. Labs are optional, and never locked. They aren't printed with the toolbox.
 - **Its page** has the instructions, which look like a level's, and a button, **Open in the IDE**. It's one column, so
-  that it can be read in a narrow window beside the IDE. When the tests pass, the check mark appears here
-  right away, even though the tests ran in the other tab.
+  that it can be read in a narrow window beside the IDE.
 - **Opening it:** the button opens the IDE in a new tab, or returns to the one that it opened before. The IDE makes a
   workspace named for the lab, with the starter code and the tests or examples. Using the button again returns to
   that workspace. It puts back any of the files that are missing, but never replaces one.
@@ -139,12 +138,10 @@ input taken from the example and its output captured. It reports each result as 
   If the name is taken by something else, the new one ends in "(2)". Saved workspaces without the field still work, so
   the IDE's `FORMAT` doesn't change.
 - `testFile()` chooses between tests and examples. When every test in the lab's own test or examples file passes,
-  and there are at least as many as it came with, the lab gets its check mark.
-- Labs with a check mark are in `localStorage`, under a key of their own, `pytrail-labs`: each id, and when.
-  **Reset progress** erases it, since the check marks are in the toolbox. **Erase all files** doesn't.
+  and there are at least as many as it came with, the shell suggests writing more tests. Nothing is saved.
 
 **`app/app.js`, `app/style.css`:** a page for each lab (`#/lab/road-trip`), the cards in the toolbox, the link
-after a chapter, and a sentence on the start page. A `storage` event updates the check marks.
+after a chapter, and a sentence on the start page.
 
 **Chapter 20**
 - Move its levels to `docs/archive.md`, mark them `retired` in `released.txt`, and delete `levels/20-review.md`. Say
@@ -162,7 +159,7 @@ after a chapter, and a sentence on the start page. A `storage` event updates the
 - `test_ide.py`: `examples()` with too much and too little input, prompts, an error, and an infinite loop that is
   stopped.
 - `check_ide.mjs`: open a lab, solve it, open it again with changed, missing, and renamed files, and with its name
-  already taken. `check_browser.mjs`: the pages, the cards, and the check mark.
+  already taken. `check_browser.mjs`: the pages and the cards.
 
 **Docs:** a new page, `labs.md`, listed in `docs/README.md`. It says how to write one, and for teachers, how to grade
 one: the names of the files and functions to test, what the tests that come with it leave out, and where the solutions

@@ -7,6 +7,8 @@ How the app's code is organized, and how it runs Python. [development.md](develo
 - `common.js` has what the app's pages share: `$`, `esc`, and `inline`, `makeEditor()` (CodeMirror with PyTrail's
   settings), `download()`, `closeFromBackdrop()` for dialogs, Indy's picture, and the light/dark button. It loads
   before `app.js` or `ide.js`.
+- **Labs** are in `LABS` (from `labs.js`), which both pages load. The links between the two pages have a named
+  `target`, and each page sets its `window.name` to match, so that they return to the same tabs.
 - `CHAPTERS` (from `levels.js`) is flattened into `LEVELS`, with `BY_ID` for lookups by id.
 - The light/dark choice, if the student made one, is `"light"` or `"dark"` in `localStorage` under
   `pytrail-theme`; a tiny script in each page applies it before the page is drawn. Reset progress removes
@@ -220,18 +222,22 @@ See [ide.md](ide.md) for how it works for students.
 `ide.html` is a page of its own, which doesn't load the levels or read their progress. `ide.js` has:
 
 - **Saved files**, in `localStorage`. `pytrail-ide` has the `format` (`FORMAT`), the list of workspaces (`spaces`,
-  each with an `id` and a `name`), the `current` one, and the sizes of any `panes` that were changed (`panes.hidden`
-  lists those that are hidden). `pytrail-ide:<id>` has one workspace: its `files` (each name and its text), open
-  `tabs`, the `active` file, `cursors`, and shell `history`. It's saved half a second after a change, before each run,
-  and when the page is hidden or closed. Nothing is saved past `MAX_SAVED` characters, since the levels' progress
-  shares the browser's limit of about 5 MB. `save()` returns whether it worked, so that closing the page or switching
-  workspaces can ask first if work would be lost.
+  each with an `id` and a `name`, and the id of its `lab` if it's for one), the `current` one, and the sizes of any
+  `panes` that were changed (`panes.hidden` lists those that are hidden). `pytrail-ide:<id>` has one workspace: its
+  `files` (each name and its text), open `tabs`, the `active` file, `cursors`, and shell `history`. It's saved half a
+  second after a change, before each run, and when the page is hidden or closed. Nothing is saved past `MAX_SAVED`
+  characters, since the levels' progress shares the browser's limit of about 5 MB. `save()` returns whether it worked,
+  so that closing the page or switching workspaces can ask first if work would be lost.
 - **Two browser tabs:** when one saves, a `storage` event updates the other, so neither overwrites the
   other's work with an old copy. Each keeps its own current workspace and open files, and moves to another
   workspace if its own is deleted.
 - **Workspaces:** `switchTo()` stops the program, saves, and replaces the contents of `files`, which is always
   the same object, since the session reads and writes it. A new workspace has no files, except the one
   made on the first visit (`FIRST_SPACE`).
+- **Labs:** `ide.html#road-trip` opens a lab (`openLab()`), when the page loads or when the hash changes, and then the
+  hash is removed. If no workspace has that `lab`, one with the same name and one of its files is used, since a zip
+  file doesn't say which lab a folder is for (`findLabSpace()`). When the lab's own file of tests passes, with at
+  least as many tests as it came with, the shell suggests writing more. Nothing is saved about that.
 - **Moving files:** Open and drag and drop accept only text (`openFromComputer()`), and change names to ones
   that could be typed in the IDE. `makeZip()` writes a zip without compression, so it needs no library.
 - **Moving every workspace:** `downloadBackup()` makes a zip with a folder for each workspace, whose name is changed

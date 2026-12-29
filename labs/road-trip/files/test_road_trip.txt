@@ -1,0 +1,35 @@
+# A short trip
+Miles: [[120]]
+Miles per gallon: [[30]]
+Price per gallon: [[3.50]]
+Gallons in a full tank: [[12]]
+People: [[1]]
+
+Gallons: 4.0
+Cost: $14.00
+Tanks: 1
+Each person pays: $14.00
+
+# A long trip
+Miles: [[742.5]]
+Miles per gallon: [[27.5]]
+Price per gallon: [[3.40]]
+Gallons in a full tank: [[12.5]]
+People: [[4]]
+
+Gallons: 27.0
+Cost: $91.80
+Tanks: 3
+Each person pays: $22.95
+
+# Exactly two tanks
+Miles: [[600]]
+Miles per gallon: [[25]]
+Price per gallon: [[3]]
+Gallons in a full tank: [[12]]
+People: [[5]]
+
+Gallons: 24.0
+Cost: $72.00
+Tanks: 2
+Each person pays: $14.40

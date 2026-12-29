@@ -10,6 +10,7 @@ Python. It's for students in a first programming course (CS1), and anyone learni
   write it.
 - **A toolbox** collects a code example from each finished level, as a reference page to review before an exam.
 - **An [IDE](https://pytrail.org/ide)** runs whole programs, with files, a shell, a debugger, and a test runner.
+- **Labs** put the ideas together in longer programs, which students write and test in the IDE.
 - **Nothing to install, and no accounts.** Python runs in the browser, even on a Chromebook, and students' work stays in
   their browser.
 
@@ -42,7 +43,8 @@ python -m http.server -d app      # then open http://localhost:8000/
 | Folder | What it has |
 | --- | --- |
 | [`levels/`](levels) | the levels, with one Markdown file for each chapter |
-| [`app/`](app) | the website, including `levels.js`, which `build.py` makes from `levels/` |
+| [`labs/`](labs) | the labs, with one folder for each |
+| [`app/`](app) | the website, including `levels.js` and `labs.js`, which `build.py` makes from those folders |
 | [`grader/`](grader) | the Gradescope autograder |
 | [`tests/`](tests) | tests of the levels, the app, the IDE, and the autograder |
 | [`docs/`](docs) | how everything works, and why; [start here](docs/README.md) |

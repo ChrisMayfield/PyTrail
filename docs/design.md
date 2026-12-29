@@ -100,9 +100,13 @@ How the app works for students, and the decisions behind it.
   vocabulary term shows the term first, with its meaning and a link to the level that defines it: the
   whole term, a whole word of it ("if" finds *if statement*), or once the search has 3 letters, the start
   of any word ("hint" finds *type hint*). It shows at most 3, best first, and says how many more there
-  are.
+  are. It looks through the labs, too: their titles, summaries, and instructions.
 - **IDE:** a button in the header, and a note on the start page, open the IDE, a separate page for writing whole
   programs (see [ide.md](ide.md)). Its name and Indy link back to the start page.
+- **Labs:** longer programs to write in the IDE, after some of the chapters. Each has a page of instructions (see
+  [labs.md](labs.md)). A blue tile links to it after the numbers of the chapter's levels, both in the Levels panel and
+  on each level's page, and it has a card in the toolbox. In the panel, the tile says only "Lab", so that it's not much
+  larger than the numbers, and its tooltip has the title.
 - **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level, as on the course
   website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing). `Enter` checks
   in a one-line editor or a blank, and moves to the next empty box (or checks) in a list of Predict items
@@ -134,6 +138,9 @@ These were settled by the author (Chris Mayfield) during development:
 - **Parsons problems run:** the app checks what an Arrange level's program does, not the order of its lines, so any
   order that works is right. Students set the indentation too, since that is part of the plan. Dragging is only for a
   mouse, and never needed, since on a phone it would conflict with scrolling.
+- **Labs give feedback, not credit:** their tests cover the basic requirements, and students are encouraged to write
+  more. They are for students who want to learn, so nothing is hidden or tracked. A check mark for passing the tests
+  was tried and dropped, since students can edit the tests.
 - **Vocabulary matters:** task wording follows exam wording ("Write a function named `x` that takes ...
   and returns ..."), and each level defines its new terms.
 - **Skulpt, not Pyodide:** Skulpt is a small download (0.25 MB, compared with 6.2 MB) that starts quickly even

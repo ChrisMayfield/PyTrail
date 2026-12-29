@@ -10,3 +10,4 @@ ignore = [
 
 [lint.per-file-ignores]
 "test_*" = ["D1", "D415", "E501"]
+"labs/*/files/*" = ["DOC202"]   # functions that students finish

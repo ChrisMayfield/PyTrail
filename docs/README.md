@@ -8,6 +8,7 @@ These pages describe the current version, and are updated along with the code.
 | --- | --- |
 | [objectives.md](objectives.md) | see what students should be able to do after each group of chapters |
 | [grading.md](grading.md) | set up the Gradescope autograder, choose what counts, and understand the progress file |
+| [labs.md](labs.md) | see the labs, grade them in a course, or write one |
 | [ide.md](ide.md) | learn how the IDE works, what it can't do, and what to know before using it in a course |
 | [levels.md](levels.md) | write or change levels, and match them to what a course teaches |
 

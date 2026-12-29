@@ -1,0 +1,83 @@
+# PyTrail: the labs
+
+Labs are longer programs that students write in the [IDE](ide.md), after every few chapters. The levels practice one
+idea at a time; a lab puts them together. They are optional. Students can open any of them at any time, even if they
+haven't finished the levels before it, and PyTrail doesn't keep track of which ones they finish.
+
+| After chapter | Lab | What students write |
+| --- | --- | --- |
+| 2 | [Road trip](../labs/road-trip/lab.md) | a program that estimates the gas for a trip |
+
+## How it works for students
+
+- **Finding one:** in the Levels panel and on each level's page, a blue tile comes after the numbers of the chapter's
+  levels. In the panel, it says only "Lab", and its tooltip has the title. The search finds labs, too. In the toolbox,
+  each lab is a card after the last chapter that it needs. Finishing the last level of that chapter also links to it.
+- **Its page** has the instructions. **Open in IDE** opens another tab, so that the two can be side by side, and makes
+  a workspace with the starter code and some tests. Using the button again returns to that workspace, and puts back
+  any files that are missing, but never replaces one. **Lab instructions** in the Files pane goes back to the page.
+- **Test** checks the program (see [Finding the tests](ide.md#how-it-works-for-students)). Before Chapter 5, the tests
+  are [examples](ide.md#examples-of-a-program) of what the shell should show, and after that, they are functions that
+  pytest can run. When all of them pass, the shell suggests adding more.
+- **More tests:** the ones that come with a lab cover only the basic requirements. The instructions end with ideas for
+  what else to check, and students can add to the same file.
+- **Starting over:** delete the workspace, and use the button again.
+
+## For teachers
+
+- **To grade a lab,** have students choose **Download all files (.zip)** in the workspace menu of the IDE, and submit
+  that zip file to an autograder of your own (Ex: on Gradescope). The zip has every file in the workspace, so you can
+  grade the tests that they wrote, too. PyTrail doesn't have an autograder for labs.
+- **Write your own tests for the autograder.** The provided tests cover only the basics, and students can read and
+  change them. Yours can check anything in the instructions, which describe every requirement, so that no test is a
+  surprise. For ideas, see the cases under "Test it yourself" at the end of each lab.
+- **The names to test** are in the instructions, and in the starter code in the lab's `files/` folder.
+- **The app never shows the solutions.** They are only in PyTrail's repository on GitHub, in each lab's `solution/`
+  folder, so a student who knows where to look could find them there.
+
+## Writing a lab
+
+Each lab is a folder in `labs/`, named for its id (Ex: `labs/road-trip/`):
+
+| Path | What it has |
+| --- | --- |
+| `lab.md` | the title, chapter, and card, and then the instructions |
+| `files/` | what the student gets, exactly as they get it, including one file of tests |
+| `solution/` | finished versions of the files that students change |
+| `wrong/` | folders of versions that don't meet the basic requirements, each named for its mistake |
+
+`lab.md` starts like a chapter does. `after` is the id of the last chapter that the lab needs, and `card` is the
+sentence in the toolbox:
+
+```text
+---
+title: Road trip
+after: io
+card: Estimate how much gas a trip needs, what it costs, and what each person pays.
+---
+```
+
+The file of tests is named for the file that it tests: `test_steps.py` for `steps.py`, or `test_road_trip.txt` for
+`road_trip.py`.
+
+A code block that starts with ` ```shell ` shows what the program looks like when it runs. It has the same `[[...]]`
+marks as a file of examples, and what is inside them is shown in blue, without the brackets.
+
+Run `python build.py`, which writes `app/labs.js`, and then `pytest tests/test_labs.py`. It checks, in real Python and
+in Skulpt, that the solution passes, and that the starter code and every wrong version fail.
+
+**Rules**
+
+- Use only what is taught by the end of the lab's chapter. That includes the starter code, the tests that students are
+  asked to add to, and at least one good solution.
+- Make it about as much as a student can write in one or two class periods. Later labs can be longer.
+- Divide it into parts, from easy to hard, that can each be tested before going on.
+- Say what the program should do, but not which tools to use. Choosing them is part of the problem.
+- Avoid the word "it," unless what it means is obvious. Name the thing instead.
+- Show an example for each part, such as one of the tests, and explain why the answer is right.
+- Ask only for what an autograder could check.
+- Describe every requirement, including special cases such as ties and empty lists, even if the tests don't check it.
+- End with **Test it yourself**, and questions about what the provided tests leave out.
+- Give each likely mistake a wrong version, so that you know the tests would catch it.
+
+**Ids are permanent,** like those of the levels. Students' workspaces are saved with them.

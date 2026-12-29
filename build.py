@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Build PyTrail's levels.js, and the autograder's levels.json, from levels/ and CHANGELOG.md.
+"""Build PyTrail's levels.js and labs.js, and the autograder's levels.json, from the Markdown files.
 
 Each chapter is one Markdown file. Its front matter names the chapter, and each level is a
 "## Title" section. The build computes the answers to Predict levels and trace tables with real
 Python, so they can't contain typos, rates each level's difficulty, resolves links between levels,
 records new level ids in levels/released.txt, and stamps each file's hash into its links in
-the pages. Run "python build.py" after editing a chapter, the changelog, or the app, and "pytest"
+the pages. Each lab is a folder in labs/ (see docs/labs.md).
+
+Run "python build.py" after editing a chapter, a lab, the changelog, or the app, and "pytest"
 to check that every model solution passes its own checks.
 """
 
@@ -26,13 +28,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LEVELS = os.path.join(HERE, "levels")
 APP = os.path.join(HERE, "app")                          # the folder published as the website
 OUTPUT = os.path.join(APP, "levels.js")
+LABS = os.path.join(HERE, "labs")
+LABS_OUTPUT = os.path.join(APP, "labs.js")
 GRADER = os.path.join(HERE, "grader", "levels.json")     # the levels the autograder scores
 GRADING = os.path.join(HERE, "docs", "grading.md")       # has a list of the ids, for teachers
 RELEASED = os.path.join(LEVELS, "released.txt")          # every level id ever built
 # The pages that link to the app's files
 PAGES = [os.path.join(APP, "index.html"), os.path.join(APP, "ide.html")]
-STAMPED = ("style.css", "ide.css", "levels.js", "fixes.js", "errors.js", "modules.js", "python.js",
-           "session.js", "common.js", "app.js", "ide.js")
+STAMPED = ("style.css", "ide.css", "levels.js", "labs.js", "fixes.js", "errors.js", "modules.js",
+           "python.js", "session.js", "common.js", "app.js", "ide.js")
 CHANGELOG = os.path.join(HERE, "CHANGELOG.md")
 # A release's heading in the changelog, such as ## [1.4.0] - 2026-11-07
 RELEASE = re.compile(r"^## \[(\d+\.\d+\.\d+)\] - (\d{4})-(\d{2})-(\d{2})$", re.M)
@@ -52,6 +56,8 @@ MARK = re.compile(r"\{\{(.+?)\|([\d,]+)\}\}")  # {{text|1,2}} in a Click level's
 BLANK = "___"  # a blank in a Fill level's code
 MAX_TRACE_ROWS = 8  # more than this is too much typing on a phone
 DIFFICULTY = ("beginner", "intermediate", "advanced", "expert")   # shown as 🟢, 🟦, ◆, and ◆◆
+TYPED = re.compile(r"\[\[(.*)\]\]$", re.M)  # input that ends a line of a ```shell block in a lab
+SHELL_BLOCK = re.compile(r'<pre><code class="language-shell">(.*?)</code></pre>', re.S)
 LEVEL_LINK = re.compile(r'<a href="level:([\w-]+)">')  # [text](level:id) in Markdown, after to_html
 
 
@@ -764,6 +770,98 @@ def link_levels(chapters):
         chapter["levels"] = [resolve_links(lv, where, lv["id"]) for lv in chapter["levels"]]
 
 
+def color_shell(page):
+    """Color the input in a lab's examples of the shell, marked as in a file of examples.
+
+    Args:
+        page (str): HTML from to_html.
+
+    Returns:
+        str: The HTML, with each [[input]] in a span, without its brackets.
+    """
+    def block(match):
+        text = TYPED.sub(r'<span class="t-typed">\1</span>', match.group(1))
+        return f'<pre><code class="language-text">{text}</code></pre>'
+    return SHELL_BLOCK.sub(block, page)
+
+
+def read_files(folder):
+    """Read the text files in a folder.
+
+    Args:
+        folder (str): Path of the folder.
+
+    Returns:
+        dict: The text of each file, by name.
+    """
+    texts = {}
+    for name in sorted(os.listdir(folder)):
+        if name != "__pycache__":
+            with open(os.path.join(folder, name), encoding="utf-8") as file:
+                texts[name] = file.read()
+    return texts
+
+
+def count_tests(name, text):
+    """Count the tests in a lab's file of tests or examples.
+
+    Args:
+        name (str): The file's name, which ends in .py or .txt.
+        text (str): What it has.
+
+    Returns:
+        int: The number of test functions, or of examples.
+    """
+    return len(re.findall(r"^def test" if name.endswith(".py") else r"^# ", text, re.M))
+
+
+def load_lab(lab_id, chapters):
+    """Read one lab.
+
+    Args:
+        lab_id (str): Name of its folder.
+        chapters (list): The chapters from parse_chapter.
+
+    Returns:
+        dict: The lab's id, title, chapter, card, instructions, and files; which file students
+            write, which one tests it, and how many tests that has.
+    """
+    where = f"labs/{lab_id}"
+    if not ID.fullmatch(lab_id):
+        sys.exit(f"{where}: an id has only lowercase letters, digits, and hyphens")
+    with open(os.path.join(LABS, lab_id, "lab.md"), encoding="utf-8") as file:
+        match = re.fullmatch(r"---\n(.*?)\n---\n(.*)", file.read(), re.S)
+    if not match:
+        sys.exit(f"{where}: expected front matter between --- lines")
+    meta, _ = parse_meta(match.group(1).split("\n"), where)
+    if set(meta) != {"title", "after", "card"}:
+        sys.exit(f"{where}: expected title:, after:, and card: in the front matter")
+    if meta["after"] not in [chapter["id"] for chapter in chapters]:
+        sys.exit(f"{where}: there is no chapter {meta['after']}")
+    files = read_files(os.path.join(LABS, lab_id, "files"))
+    tests = [name for name in files if re.fullmatch(r"test_\w+\.(py|txt)", name)]
+    main = re.sub(r"^test_|\.\w+$", "", tests[0]) + ".py" if len(tests) == 1 else None
+    if main not in files:
+        sys.exit(f"{where}: expected one file of tests, named for the file that it tests")
+    text = resolve_links(color_shell(to_html(match.group(2))), level_places(chapters), where)
+    return {"id": lab_id, **meta, "text": text, "files": files, "main": main, "test": tests[0],
+            "count": count_tests(tests[0], files[tests[0]])}
+
+
+def load_labs(chapters):
+    """Read every lab, in the order of the chapters that they come after.
+
+    Args:
+        chapters (list): The chapters from parse_chapter.
+
+    Returns:
+        list: One dictionary per lab.
+    """
+    order = [chapter["id"] for chapter in chapters]
+    labs = [load_lab(name, chapters) for name in sorted(os.listdir(LABS))]
+    return sorted(labs, key=lambda lab: order.index(lab["after"]))
+
+
 def read_released():
     """Read levels/released.txt: one id per line, followed by "retired" if it was removed.
 
@@ -892,6 +990,7 @@ def read_changelog(path=CHANGELOG):
 def main():
     """Write everything that is generated from the levels, and record any new level ids."""
     chapters = load_chapters()
+    labs = load_labs(chapters)
     link_levels(chapters)
     released = read_released()
     missing = missing_released(chapters, released)
@@ -915,6 +1014,9 @@ def main():
         file.write(f'const LEVELS_VERSION = "{version}";\n')
         file.write(f"const CHANGELOG = {json.dumps(changes, ensure_ascii=False)};\n")
         file.write(f"const CHAPTERS = {data};\n")
+    with open(LABS_OUTPUT, "w", encoding="utf-8") as file:
+        file.write("// Generated by build.py from labs/. Do not edit.\n")
+        file.write(f"const LABS = {json.dumps(labs, indent=1, ensure_ascii=False)};\n")
     with open(GRADER, "w", encoding="utf-8") as file:
         names = [{"id": c["id"], "title": c["title"]} for c in chapters]
         data = {"version": version, "chapters": names, "levels": outline}
@@ -926,7 +1028,8 @@ def main():
         file.write(with_ids(page, chapters))
     stamp_pages()
     count = sum(len(c["levels"]) for c in chapters)
-    print(f"Wrote {count} levels in {len(chapters)} chapters to app/levels.js")
+    print(f"Wrote {count} levels in {len(chapters)} chapters to app/levels.js, "
+          f"and {len(labs)} labs to app/labs.js")
 
 
 if __name__ == "__main__":

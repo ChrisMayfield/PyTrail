@@ -246,6 +246,9 @@ function drawFiles() {
   const current = $("#tabs .current");
   if (current) current.scrollIntoView({ block: "nearest", inline: "nearest" });
   drawButtons();
+  const lab = currentLab();
+  $("#lab-link").hidden = !lab;
+  if (lab) $("#lab-link").href = `./#/lab/${lab.id}`;
   $("#space-name").textContent = spaceName();
   $("#space-button").title = `Workspace: ${spaceName()}`;   // the whole name, in case it's cut off
   document.title = `${spaceName()} - PyTrail IDE`;
@@ -733,6 +736,58 @@ async function deleteWorkspace() {
   changed();
   save();
 }
+
+/** The lab that the current workspace is for, if any. */
+function currentLab() {
+  const { lab } = index.spaces.find(s => s.id === index.current) || {};
+  return LABS.find(l => l.id === lab);
+}
+
+/**
+ * Find a lab's workspace. One without a lab, such as from a zip that was uploaded, is the lab's if it has the same name
+ * (as a folder in the zip) and one of the same files.
+ */
+function findLabSpace(lab) {
+  const isCopy = s => !s.lab && safeName(s.name) === safeName(lab.title) && Object.keys(lab.files).some(name => name in savedSpace(s.id).files);
+  return index.spaces.find(s => s.lab === lab.id) || index.spaces.find(isCopy);
+}
+
+/** Show a lab's workspace, making it the first time. Files that are missing are put back, but none are replaced. */
+async function openLab(id) {
+  const lab = LABS.find(l => l.id === id);
+  if (!lab) return;
+  if (dialog.open) dialog.close();
+  let found = findLabSpace(lab);
+  const isNew = !found;
+  if (isNew) {
+    let name = lab.title;
+    for (let n = 2; checkSpace(name).error; n++) name = `${lab.title} (${n})`;
+    const made = addSpace(index.spaces, name);
+    found = index.spaces.find(s => s.id === made);
+  }
+  found.lab = id;
+  if (found.id !== index.current && !await switchTo(found.id)) {
+    if (isNew) index.spaces = index.spaces.filter(s => s.id !== found.id);
+    return;
+  }
+  for (const [name, text] of Object.entries(lab.files)) {
+    if (name in files) continue;
+    files[name] = text;
+    syncDoc(name);   // it may still have the text from before it was deleted
+  }
+  if (isNew) space.tabs = [lab.main, lab.test];
+  openFile(space.active in files ? space.active : lab.main);
+  save();
+}
+
+/** Open the lab in the page's address (Ex: ide.html#road-trip), and then remove it, so that reloading doesn't do it again. */
+function openLinkedLab() {
+  const id = location.hash.slice(1);
+  if (!id) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  openLab(id);
+}
+addEventListener("hashchange", openLinkedLab);
 
 function openSpaceMenu(button) {
   const sorted = [...index.spaces].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
@@ -1297,6 +1352,9 @@ function testFile(name = current()) {
     }
     const passed = count - failed;
     addLine([failed && `${failed} failed`, passed && `${passed} passed`].filter(Boolean).join(", "), failed ? "failed" : "passed total");
+    const lab = currentLab();
+    if (failed || !lab || file !== lab.test || count < lab.count) return;
+    addLine("", "hint").innerHTML = inline(`Your program meets the lab's basic requirements. What else could you check? Add ${isExamples ? "examples" : "tests"} of your own to \`${file}\`.`);
   });
 }
 
@@ -1709,4 +1767,5 @@ applyPanes();
 drawGlobals();
 openFile(space.active in files ? space.active : space.tabs[0] || null);
 showStatus("");
+openLinkedLab();
 Py.load().catch(() => { /* reported when the student first runs something */ });

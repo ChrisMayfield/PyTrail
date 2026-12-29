@@ -70,6 +70,7 @@ main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-
 
 /* Files */
 #space-button { display: flex; justify-content: space-between; width: calc(100% - 12px); margin: 0 6px 8px; padding: 4px 10px; }
+.lab-link { display: block; margin: 0 6px 8px; padding: 0 10px; font-size: 0.9rem; }
 #file-list { list-style: none; margin: 0; padding: 0 6px 10px; }
 #file-list li { display: flex; align-items: center; border-radius: 6px; }
 #file-list li:hover { background: var(--surface-2); }

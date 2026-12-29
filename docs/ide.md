@@ -10,6 +10,8 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
 - **Workspaces:** each is a separate set of files, such as one for each week, assignment, or quiz. The menu in
   the Files pane switches, creates, renames, and deletes them. The first visit makes "My files" with an empty
   `main.py`; any other workspace starts empty.
+- **Labs:** the button on a [lab's](labs.md) page makes a workspace for it, with the starter code and tests, and the
+  Files pane links back to the instructions.
 - **Files:** New makes a file, and Open (or dropping files on the page) copies files from the computer, asking
   before it replaces any. The ⋮ menu renames, deletes, or downloads a file, and the workspace menu downloads
   all of them as a zip. Text files such as `.csv` sit beside the code, and files that a program writes appear
@@ -110,8 +112,8 @@ Please enter a speed above 0.
   exam needs its own proctoring, such as screen recording.
 - **It needs the internet** to load, since Skulpt, CodeMirror, and the fonts come from CDNs. Once everything has
   loaded, programs run in the browser without it.
-- **IDE work isn't graded or tracked.** It's separate from the levels' progress, isn't in the progress file, and
-  is kept when a student uses Reset progress.
+- **IDE work isn't graded or tracked.** It's separate from the levels' progress, isn't in the progress file, and is
+  kept when a student uses Reset progress. That includes the [labs](labs.md).
 
 ## What it can't do
 

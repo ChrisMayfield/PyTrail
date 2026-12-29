@@ -29,6 +29,7 @@ TEXT = {
     "tok-num": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft", "work-bg"],
     "tok-com": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft", "work-bg"],
     "term-ink": ["term-bg"],
+    "blue-run": ["surface", "surface-2"],        # the labs
     "typed": ["code-bg", "work-bg"],             # what the student types for input(), in the IDE's shell
 }
 # Indicators that aren't text

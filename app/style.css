@@ -101,6 +101,7 @@ kbd { font-size: 0.78em; border: 1px solid var(--line); border-bottom-width: 2px
 .t-fn, .cm-s-pytrail .cm-builtin { color: var(--tok-fn); }
 .t-str, .cm-s-pytrail .cm-string { color: var(--tok-str); }
 .t-num, .cm-s-pytrail .cm-number { color: var(--tok-num); }
+.t-typed { color: var(--typed); }   /* input, in a lab's examples */
 .t-com, .cm-s-pytrail .cm-comment { color: var(--tok-com); font-style: italic; }
 .cm-s-pytrail .cm-def { color: var(--ink); font-weight: 600; }
 .cm-s-pytrail .cm-variable, .cm-s-pytrail .cm-variable-2, .cm-s-pytrail .cm-property, .cm-s-pytrail .cm-operator { color: var(--ink); }
@@ -183,6 +184,12 @@ main { max-width: 1240px; margin: 0 auto; padding: 20px; }
 .dot.solved { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .dot.shown { background: var(--gold-soft); border-color: var(--gold-strong); color: var(--shown); }
 .dot[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* Labs are blue wherever they are listed. A tile is as tall as the number of a level. */
+.lab-tile { display: inline-flex; align-items: center; min-height: 30px; padding: 2px 10px; border: 1px solid var(--blue-run); border-radius: 7px;
+  background: var(--surface); color: var(--blue-run); font-size: 0.8rem; font-weight: 700; text-decoration: none; }
+.lab-tile:hover, .lab-tile[aria-current="page"] { background: var(--blue-run); color: var(--accent-ink); }
+.lab-word { color: var(--blue-run); }
 
 .terms { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); }
 .terms dl { margin: 6px 0 0; display: grid; gap: 6px; }
@@ -418,6 +425,18 @@ mark { background: var(--gold-soft); color: var(--ink); border-radius: 2px; padd
 .foot { border-top: 1px solid var(--line); padding: 14px 20px; text-align: center; font-size: 0.85rem; color: var(--muted); }
 .notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; font-size: 0.9rem; }
 
+/* Labs */
+.lab { max-width: 760px; margin: 0 auto; }
+.lab-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 0 8px; }
+.lab-head h1 { margin: 0; font-size: 1.6rem; line-height: 1.2; }
+@media (min-width: 701px) { .lab-head .btn { margin-left: auto; } }
+.lab .prose { margin: 16px 0; }
+.lab .prose h2 { margin: 24px 0 8px; font-size: 1.15rem; }
+.lab-card { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 8px 20px; border-color: var(--blue-run); }
+.lab-card h2 { margin: 0; font-size: 1rem; }
+.lab-card h2 a { color: var(--blue-run); }
+.lab-card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
 /* Toolbox */
 .toolbox-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 16px; }
 .toolbox-head h1 { margin: 0; font-size: 1.8rem; }
@@ -525,7 +544,7 @@ dialog::backdrop { background: rgba(20, 10, 30, 0.45); }
 }
 
 @media print {
-  header.top, .foot, .toolbox-head .row, .tool.locked, .drawer-clear { display: none; }
+  header.top, .foot, .toolbox-head .row, .tool.locked, .drawer-clear, .lab-card, .lab-head .btn { display: none; }
   body { background: #fff; color: #000; }
   .card { border: none; padding: 0; }
   .drawer-card { margin-bottom: 18px; }

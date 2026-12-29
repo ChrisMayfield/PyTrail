@@ -171,3 +171,9 @@ $("#theme-button").addEventListener("click", () => {
 });
 systemDark.addEventListener("change", paintThemeButton);
 paintThemeButton();
+
+/* ---------- labs ---------- */
+
+// Each page's tab has a name, so that a lab's links between the two return to the same tab instead of opening more.
+// This is when the page is shown, not only loaded, since the Back button can bring back a page as it was.
+addEventListener("pageshow", () => { window.name = document.body.classList.contains("ide") ? "pytrail-ide" : "pytrail-app"; });

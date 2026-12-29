@@ -1081,6 +1081,47 @@ try {
   }
   await send("Emulation.clearDeviceMetricsOverride");
 
+  // Labs
+  const solution = (id, name) => readFileSync(join(ROOT, "labs", id, "solution", name), "utf-8");
+  const labState = () => js("[spaceName(), space.tabs, space.active, Object.keys(files).sort(), $('#lab-link').hidden, location.hash]");
+  await open();
+  const spacesBefore = await js("index.spaces.length");
+  check("Another workspace has no link to a lab.", await js("$('#lab-link').hidden"), true);
+  await js("location.hash = '#road-trip'");
+  await waitFor("space.active === 'road_trip.py'");
+  const TRIP = ["Road trip", ["road_trip.py", "test_road_trip.txt"], "road_trip.py", ["road_trip.py", "test_road_trip.txt"], false, ""];
+  check("A link to a lab makes its workspace, and the link is used only once.", await labState(), TRIP);
+  await js("last"); await sleep(100); await shot("lab-files");
+  check("The starter code doesn't pass.", (await test()).at(-1), "3 failed");
+  await setCode(solution("road-trip", "road_trip.py"));
+  const passedTests = await test();
+  check("The solution passes, and the shell suggests more tests.", passedTests.slice(-2), ["3 passed",
+    "Your program meets the lab's basic requirements. What else could you check? Add examples of your own to test_road_trip.txt."]);
+  await shot("lab-passed");
+  await js("closeTab('test_road_trip.txt'); delete files['test_road_trip.txt']; files['mine.py'] = ''; location.hash = '#road-trip'");
+  await waitFor("'test_road_trip.txt' in files");
+  check("Opening it again puts back what is missing, and keeps the rest.",
+    await js("[index.spaces.length, Object.keys(files).sort(), files['road_trip.py'].includes('import math'), files['test_road_trip.txt'].length]"),
+    [spacesBefore + 1, ["mine.py", "road_trip.py", "test_road_trip.txt"], true, readFileSync(join(ROOT, "labs", "road-trip", "files", "test_road_trip.txt"), "utf-8").length]);
+  await js("files['test_road_trip.txt'] = '# Short\\nMiles: [[1]]\\n'");
+  await setCode("input('Miles: ')");
+  check("Passing fewer tests than the lab came with isn't enough for that.", (await test()).at(-1), "1 passed");
+
+  await js("delete index.spaces.find(s => s.name === 'Road trip').lab; changed(); save(); location.hash = '#road-trip'");
+  await waitFor("currentLab()");
+  check("A workspace from a zip file is found by its name and files.", await js("[index.spaces.length, spaceName(), currentLab().id]"), [spacesBefore + 1, "Road trip", "road-trip"]);
+  await js("location.hash = '#no-such-lab'");
+  await sleep(100);
+  check("A link to a lab that doesn't exist does nothing.", await js("[spaceName(), location.hash]"), ["Road trip", ""]);
+  check("The workspace links to the instructions.", await js("[$('#lab-link').getAttribute('href'), $('#lab-link').target, window.name]"),
+    ["./#/lab/road-trip", "pytrail-app", "pytrail-ide"]);
+  await js("save()");
+  await chrome.go("index.html");
+  await chrome.go("ide.html#road-trip");
+  await waitFor("typeof session === 'object' && space.active === 'road_trip.py'");
+  check("A link that also loads the IDE returns to the lab's workspace.", await js("[spaceName(), location.hash, index.spaces.filter(s => s.lab).map(s => s.lab)]"),
+    ["Road trip", "", ["road-trip"]]);
+
   // From the levels: the IDE button, and Reset progress, which keeps the IDE's files
   await js("save()");
   const ideStorage = () => js("JSON.stringify(Object.entries(localStorage).filter(([key]) => key.startsWith('pytrail-ide')).sort())");

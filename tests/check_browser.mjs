@@ -529,6 +529,35 @@ try {
     console.log("Saved grader/pytrail.json");
   }
 
+  // Labs: cards in the toolbox, a page for each, tiles after the levels of a chapter, and search results
+  const labFails = [];
+  const expectLab = (what, ok) => { if (!ok) labFails.push(what); };
+  const labLinks = where => js(`[...document.querySelectorAll(${JSON.stringify(where)})].map(a => a.hash).join() === LABS.map(lab => '#/lab/' + lab.id).join()`);
+  await go("#/toolbox");
+  expectLab("the cards", await labLinks(".lab-card a"));
+  expectLab("the card after Chapter 2", await js("document.querySelector('.lab-card').previousElementSibling.textContent.includes('2. Input')"));
+  await js("openList()");
+  expectLab("the tiles in the Levels panel", await labLinks("#level-list .lab-tile"));
+  expectLab("the short names in the panel", await js("[...document.querySelectorAll('#level-list .lab-tile')].every((a, i) => a.textContent === 'Lab' && a.title === `${LABS[i].title}: ${LABS[i].card}`)"));
+  const searchFor = text => js(`(() => { const box = $("#level-search"); box.value = ${JSON.stringify(text)}; box.dispatchEvent(new Event("input")); return [...document.querySelectorAll("#level-list .result")].map(a => a.hash); })()`);
+  expectLab("a search for a title", (await searchFor("road trip"))[0] === "#/lab/road-trip");
+  expectLab("a search of the instructions", (await searchFor("gas station"))[0] === "#/lab/road-trip");
+  expectLab("a search for all of them", await js("LABS.length") <= (await searchFor("labs")).filter(hash => hash.startsWith("#/lab/")).length);
+  await js("document.querySelector('#level-list .result[href^=\"#/lab/\"]').click()");
+  expectLab("closing the panel", await js("$('#level-list').hidden && location.hash.startsWith('#/lab/')"));
+  for (const id of await js("LABS.map(lab => lab.id)")) {
+    await go("#/lab/" + id);
+    expectLab(`the page of ${id}`, await js(`document.querySelector("#lab-button").getAttribute("href") === "ide.html#${id}" && document.querySelectorAll(".lab .prose h2").length > 1`));
+  }
+  for (const [at, count] of [[-1, 1], [-2, 0]]) {
+    await go("#/level/" + await js(`CHAPTERS[1].levels.at(${at}).id`));
+    await js("showFeedback(current.level, { ok: true }, false, true, false)");
+    expectLab(`the tile on the page of level ${at} of Chapter 2`, await js("document.querySelectorAll('.lesson .lab-tile').length") === 1);
+    expectLab(`the link after level ${at} of Chapter 2`, await js("document.querySelectorAll('#feedback a[href=\"#/lab/road-trip\"]').length") === count);
+  }
+  console.log(labFails.length ? `Labs: wrong for ${labFails.join(", ")}` : "The labs have cards, pages, tiles, and search results.");
+  if (labFails.length) fails.push("labs");
+
   // Pasting from a phone keyboard's clipboard: an edit that adds many characters at once counts as pasted,
   // while typing, even a long word composed a letter at a time, doesn't (after the sample, which it changes)
   await js(`delete state.levels["tally-letters"]`);

@@ -90,8 +90,8 @@ alone or in class. Students complete it in the IDE, not as a level.
 - **They replace Chapter 20.** They are cumulative, so students choose the right tools from earlier chapters without
   hints, which was the purpose of the final review. All 7 of its levels are retired.
 - **Feedback, not grades:** the IDE's Test button checks the basic requirements, and students are encouraged to write
-  their own tests. The browser remembers which have passed, but the progress file doesn't. A course can grade them with
-  its own autograder and hidden tests.
+  their own tests. Nothing is tracked, not even which ones have passed, since students can edit the tests. A course can
+  grade them with its own autograder and hidden tests.
 - **The instructions are a page in the app,** and the IDE opens in another tab, so that they can be side by side.
 - **Opening one makes a workspace** in the IDE, and opening it again never replaces the student's work.
 

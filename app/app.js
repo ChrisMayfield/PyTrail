@@ -301,6 +301,7 @@ function route() {
   closeList();
   document.body.classList.remove("show-credit");   // the footer has the version, except on two pages
   if (page === "level" && BY_ID[id]) renderLevel(BY_ID[id], from);
+  else if (page === "lab" && LABS.some(lab => lab.id === id)) renderLab(LABS.find(lab => lab.id === id));
   else if (page === "toolbox") renderToolbox();
   else if (page === "changelog") renderChangelog();
   else if (page === "start" || (!state.current && !Object.keys(state.levels).length)) renderStart();
@@ -326,13 +327,23 @@ function renderMeter() {
   $("#progress-button").classList.toggle("needs-info", studentMissing());   // a dot until the name and email are in
 }
 
-function dots(chapter, active) {
+const labsAfter = chapter => LABS.filter(lab => lab.after === chapter.id);
+
+/** A link to a lab, which looks like the numbers of the levels. If it's short, the title is only in the tooltip. */
+function labTile(lab, short = false) {
+  const here = location.hash === `#/lab/${lab.id}`;
+  return `<a class="lab-tile" href="#/lab/${lab.id}" title="${esc(`${lab.title}: ${plain(inline(lab.card))}`)}"
+    aria-label="Lab: ${esc(lab.title)}" ${here ? 'aria-current="page"' : ""}>${short ? "Lab" : `Lab: ${esc(lab.title)}`}</a>`;
+}
+
+/** Links to the levels of a chapter, by number, and to any labs that come after it. */
+function dots(chapter, active, shortLabs = false) {
   return chapter.levels.map((level, i) => {
     const r = resultOf(level.id);
     const label = `${level.title} (${RATINGS[level.difficulty]}${r ? `, ${r}` : ""})`;
     return `<a class="dot ${r || ""}" href="#/level/${level.id}" title="${esc(label)}" aria-label="${esc(label)}"
       ${level === active ? 'aria-current="page"' : ""}>${i + 1}</a>`;
-  }).join("");
+  }).join("") + labsAfter(chapter).map(lab => labTile(lab, shortLabs)).join("");
 }
 
 /* ---------- level list ---------- */
@@ -345,7 +356,7 @@ function chapterRows() {
     const done = chapter.levels.filter(level => resultOf(level.id)).length;
     return `<div class="chapter-row">
       <h3>${ci + 1}. ${esc(chapter.title)} <span>${done}/${chapter.levels.length}</span></h3>
-      <div class="chapter-dots">${dots(chapter, current.level)}</div>
+      <div class="chapter-dots">${dots(chapter, current.level, true)}</div>
     </div>`;
   }).join("");
 }
@@ -382,20 +393,23 @@ function resultRows(query) {
       <span class="eyebrow">Vocabulary</span>
       <span><strong>${inline(t.term)}</strong>: ${inline(t.meaning)}</span>
       <span class="where">Defined in Chapter ${t.level.ci + 1}: ${esc(t.level.title)}</span></a></li>`).join("");
-  if (!found.length && !defined) return `<p class="note-small">No levels match “${esc(query)}”.</p>`;
+  if (!found.length && !defined) return `<p class="note-small">No levels or labs match “${esc(query)}”.</p>`;
   return `${defined ? `<ol class="results definitions">${defined}</ol>` : ""}
     ${more > 0 ? `<p class="note-small more-terms">${more} more ${more === 1 ? "term contains" : "terms contain"} “${esc(query)}”; add a word to narrow it down.</p>` : ""}
-    <ol class="results">${found.map(({ level, snippet }) => `<li><a class="result" href="#/level/${level.id}">
+    <ol class="results">${found.map(({ level, lab, snippet }) => lab ? `<li><a class="result" href="#/lab/${lab.id}">
+      <span class="result-title"><span class="lab-word">Lab:</span> ${highlightWords(lab.title, query)}</span>
+      <span class="where">After Chapter ${level.ci + 1}: ${esc(level.chapter.title)}</span>
+      ${snippet ? `<span class="snippet">${snippet}</span>` : ""}</a></li>` : `<li><a class="result" href="#/level/${level.id}">
       <span class="result-title">${resultOf(level.id) ? '<span class="check" aria-label="finished">✓</span> ' : ""}${highlightWords(level.title, query)}</span>
       <span class="where">${level.ci + 1}. ${esc(level.chapter.title)}</span>
       ${snippet ? `<span class="snippet">${snippet}</span>` : ""}</a></li>`).join("")}</ol>`;
 }
 
 function openList(focusSearch = false) {
-  list.innerHTML = `<div class="panel-title"><h2>All levels</h2>
+  list.innerHTML = `<div class="panel-title"><h2>Levels and labs</h2>
     <button class="close-x" id="list-close" type="button" aria-label="Close" title="Close">${CLOSE_X}</button></div>
     <input type="search" id="level-search" class="search" placeholder="Search (Ex: enumerate, tally, accumulator)"
-      aria-label="Search the levels" autocomplete="off" spellcheck="false">
+      aria-label="Search the levels and labs" autocomplete="off" spellcheck="false">
     <div id="list-body">${chapterRows()}</div>`;
   list.hidden = false;
   scrim.hidden = false;
@@ -427,7 +441,7 @@ function closeList() {
 
 $("#levels-button").addEventListener("click", () => (list.hidden ? openList() : closeList()));
 scrim.addEventListener("click", closeList);
-list.addEventListener("click", e => { if (e.target.closest(".dot, .result")) closeList(); });
+list.addEventListener("click", e => { if (e.target.closest(".dot, .lab-tile, .result")) closeList(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && !list.hidden) closeList(); });
 
 /* ---------- search ---------- */
@@ -439,6 +453,7 @@ let searchIndex = null;
 
 function getIndex() {
   if (!searchIndex) {
+    const lowered = text => Object.fromEntries(Object.entries(text).map(([k, v]) => [k, v.toLowerCase()]));
     searchIndex = LEVELS.map(level => {
       const text = {
         title: level.title,
@@ -449,9 +464,12 @@ function getIndex() {
         task: plain(level.task),
         lesson: plain(level.lesson),
       };
-      const lower = Object.fromEntries(Object.entries(text).map(([k, v]) => [k, v.toLowerCase()]));
-      return { level, text, lower };
+      return { level, text, lower: lowered(text) };
     });
+    for (const lab of LABS) {   // each goes with the last level before it, and "lab" and "labs" find them all
+      const text = { title: `${lab.title} lab labs`, terms: "", meanings: "", chapter: "", toolbox: "", task: plain(inline(lab.card)), lesson: plain(lab.text) };
+      searchIndex.push({ level: CHAPTERS.find(c => c.id === lab.after).levels.at(-1), lab, text, lower: lowered(text) });
+    }
   }
   return searchIndex;
 }
@@ -467,7 +485,7 @@ function highlightWords(text, query) {
     .map((piece, i) => (i % 2 ? `<mark>${esc(piece)}</mark>` : esc(piece))).join("");
 }
 
-/** The levels that contain every word of the query, best first, each with an excerpt around a match. */
+/** The levels and labs that contain every word of the query, best first, each with an excerpt around a match. */
 function search(query) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const found = [];
@@ -498,7 +516,7 @@ function search(query) {
       snippet = (start ? "…" : "") + highlightWords(entry.text[field].slice(start, end), query) + (end < entry.text[field].length ? "…" : "");
       break;
     }
-    found.push({ level: entry.level, score, snippet });
+    found.push({ level: entry.level, lab: entry.lab, score, snippet });
   }
   return found.sort((a, b) => b.score - a.score || a.level.n - b.level.n).slice(0, 25);
 }
@@ -680,7 +698,7 @@ function renderStart() {
         <div><h3>Your progress</h3><p>Your progress is saved in this browser only. If you're taking CS&nbsp;149, enter your name and email in <strong>Progress</strong>,
           then download and submit your progress file. To keep working on another computer, load the file there.</p></div>
         <div><h3>Writing programs</h3><p>The <a href="ide.html"><strong>PyTrail IDE</strong></a> is a place to write longer programs, for a class or just for fun. Type your code, press <strong>Run</strong> or <strong>Test</strong>,
-          and see what happens. There's nothing to install, and your programs are saved in this browser.</p></div>
+          and see what happens. For something to write, try one of the <strong>labs</strong>, which are listed in <strong>Levels</strong> after some of the chapters. There's nothing to install, and your programs are saved in this browser.</p></div>
         <div><h3>Keyboard shortcuts</h3><ul class="keys-list">
           <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks your answer</li>
           <li><kbd>,</kbd> and <kbd>.</kbd> go to the previous and next level</li>
@@ -943,6 +961,8 @@ function showFeedback(level, result, wasFinished, finishedNow, repeat) {
     ${chapterDone ? `<p><strong>You filled the “${esc(level.chapter.title)}” drawer.</strong> <a href="#/toolbox">See your toolbox</a>.</p>` : ""}
     <p>${next ? `<a class="btn primary" href="#/level/${next.id}">${next.chapter === level.chapter ? "Next level" : "Next chapter"}: ${esc(next.title)} →</a>`
     : `<a class="btn primary" href="#/toolbox">Open your toolbox →</a>`}</p>
+    ${next && next.chapter === level.chapter ? "" : labsAfter(level.chapter).map(lab =>
+      `<p>Ready for a longer program? ${labTile(lab)}</p>`).join("")}
   </div>`;
   colorCode(box);
   if (chapterDone) confetti();
@@ -1808,6 +1828,23 @@ function answered(chapter) {
   });
 }
 
+const labCard = lab => `<section class="card lab-card">
+  <h2><a href="#/lab/${lab.id}">Lab: ${esc(lab.title)}</a></h2> <p>${inline(lab.card)}</p>
+</section>`;
+
+function renderLab(lab) {
+  const chapter = CHAPTERS.find(c => c.id === lab.after), number = CHAPTERS.indexOf(chapter) + 1;
+  view.innerHTML = `<article class="card lab">
+    <div class="eyebrow">Lab · After Chapter ${number}: ${esc(chapter.title)}</div>
+    <div class="lab-head"><h1>${esc(lab.title)}</h1>
+      <a class="btn primary" id="lab-button" href="ide.html#${lab.id}" target="pytrail-ide">Open in IDE</a></div>
+    <p class="note-small">A lab is a longer program that you write in the PyTrail IDE. Everything this lab needs is in Chapters 1–${number}.
+      The IDE opens in another tab, so you can put the two side by side.</p>
+    <div class="prose">${lab.text}</div>
+  </article>`;
+  colorCode(view);
+}
+
 function renderToolbox() {
   const c = counts();
   view.innerHTML = `<div class="toolbox-head">
@@ -1853,7 +1890,7 @@ function renderToolbox() {
             <button class="btn quiet small clear-no" type="button">Cancel</button></div></div>
         </div>` : ""}
         </div>
-      </section>`;
+      </section>${labsAfter(chapter).map(labCard).join("")}`;
     }).join("")}</div>`;
   colorCode(view);
   // A tool with a line too long for half of a printed page spans both columns there (see style.css)

@@ -13,6 +13,7 @@ Read the page in `docs/` that covers your task before changing anything:
 - `docs/levels.md` to write or change levels: the Markdown format, how each type is checked, and the rules
 - `docs/internals.md` to change the JavaScript in `app/`, including the gaps in Skulpt to avoid
 - `docs/design.md` for how the app should behave for students, and the decisions already made
+- `docs/labs.md` to write or change a lab: the folders, and the rules
 - `docs/ide.md` for how the IDE should behave, and the decisions already made
 - `docs/pyodide.md` before replacing or upgrading Skulpt: what was measured, and why it stayed
 - `docs/grading.md` for the progress file and the Gradescope autograder
@@ -27,7 +28,7 @@ Run these from the root:
 
 ```sh
 pip install -r requirements.txt
-python build.py                     # after editing levels/, CHANGELOG.md, or anything in app/
+python build.py                     # after editing levels/, labs/, CHANGELOG.md, or anything in app/
 pytest                              # everything; or one file, e.g. pytest tests/test_grader.py
 pytest tests/test_levels.py -k filter-odds     # the tests of one level
 ruff check .
@@ -38,11 +39,11 @@ python -m http.server -d app        # try the app at http://localhost:8000/
 
 ## How it fits together
 
-`build.py` reads `levels/*.md` and `CHANGELOG.md`, and writes four generated things: `app/levels.js`,
-`grader/levels.json`, the `?v=` hashes and version in `app/index.html` and `app/ide.html`, and the list of ids in
-`docs/grading.md`. Never edit those by hand; run `python build.py` and commit its output with the change that caused
-it. It also adds new ids to `levels/released.txt`. `pytest` fails if any of these are out of date, except `levels.js`
-(GitHub checks that too).
+`build.py` reads `levels/*.md`, `labs/`, and `CHANGELOG.md`, and writes five generated things: `app/levels.js`,
+`app/labs.js`, `grader/levels.json`, the `?v=` hashes and version in `app/index.html` and `app/ide.html`, and the list
+of ids in `docs/grading.md`. Never edit those by hand; run `python build.py` and commit its output with the change that
+caused it. It also adds new ids to `levels/released.txt`. `pytest` fails if any of these are out of date, except
+`levels.js` (GitHub checks that too).
 
 Each push to `main` runs every check and then publishes `app/`, plus the autograder's zip, to pytrail.org
 (`.github/workflows/deploy.yml`), so put nothing in `app/` that isn't part of the website. The app has no
@@ -55,6 +56,7 @@ Students have saved progress in their browsers and in downloaded files:
 - **Level ids are permanent.** Rename one with `formerly: old-id`, and retire one by adding `retired` after
   its id in `levels/released.txt` and moving its Markdown to `docs/archive.md` (unless it was
   merged into another level). Never remove a published level's line from `released.txt`.
+- **Lab ids are permanent** too: they are in the IDE's workspaces.
 - **`SALT`** in `app/app.js` and `grader/test_pytrail.py` must match, and changing it would make every
   existing progress file look edited. It still says `cs149` for that reason.
 - **The IDE's files:** students' programs are in `localStorage`, under `pytrail-ide` and `pytrail-ide:<id>`. Keep
