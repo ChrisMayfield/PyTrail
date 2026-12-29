@@ -179,6 +179,106 @@ Tally with a dictionary.
 ### Terms
 - **tally**: count how many times each value appears.
 
+## The first letter that isn't repeated
+id: first-unique
+type: arrange
+
+Some questions can't be answered while you are still counting.
+When a loop is at the first letter of a word, there is no way to know whether the same letter comes up again later.
+
+One solution is to go through the data twice.
+The first time, tally everything, and don't decide anything.
+The second time, use the finished tally to make each decision.
+
+### Task
+Arrange the lines to finish the function `first_unique`, which takes a word and returns the first letter that appears only once in the word.
+If every letter is repeated, return the empty string `""`.
+The given `count_letters` function goes through the word the first time.
+
+### Given
+```python
+def count_letters(word: str) -> dict[str, int]:
+    counts = {}
+    for ch in word:
+        if ch in counts:
+            counts[ch] += 1
+        else:
+            counts[ch] = 1
+    return counts
+```
+
+### Starter
+```python
+def first_unique(word: str) -> str:
+```
+
+### Solution
+```python
+def first_unique(word: str) -> str:
+    counts = count_letters(word)
+    for ch in word:
+        if counts[ch] == 1:
+            return ch
+    return ""
+```
+
+### Extra
+```python
+if ch in counts:
+return counts[ch]
+```
+
+### Check
+```python
+expect('first_unique("level")', first_unique("level"), "v")
+expect('first_unique("hello")', first_unique("hello"), "h")
+expect('first_unique("noon")', first_unique("noon"), "")
+expect('first_unique("")', first_unique(""), "")
+```
+
+### Wrong
+```python
+def first_unique(word: str) -> str:
+    counts = count_letters(word)
+    for ch in word:
+        if ch in counts:
+            return ch
+    return ""
+```
+
+### Wrong
+```python
+def first_unique(word: str) -> str:
+    counts = count_letters(word)
+    for ch in word:
+        if counts[ch] == 1:
+            return counts[ch]
+    return ""
+```
+
+### Wrong
+```python
+def first_unique(word: str) -> str:
+    counts = count_letters(word)
+    for ch in word:
+        if counts[ch] == 1:
+            return ch
+        return ""
+```
+
+### Hint
+What are the keys and the values of `counts` for the word `"level"`?
+The function should return a letter, not a number.
+
+### Toolbox
+```python
+counts = count_letters(word)  # first, count everything
+for ch in word:               # then, use the counts
+    if counts[ch] == 1:
+        ...
+```
+Go through the data twice: count, and then decide.
+
 ## Missing keys
 id: missing-keys
 type: predict

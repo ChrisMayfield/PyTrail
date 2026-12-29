@@ -541,3 +541,122 @@ A test function for pytest.
 
 ### Terms
 - **test function**: a function whose name starts with `test_`, holding asserts that a tool such as pytest runs.
+
+## Test that a list didn't change
+id: test-unchanged
+type: arrange
+
+A function that takes a list might [change the caller's list](level:copy-list-first) by mistake.
+The value that the function returns can still be correct, so a test that checks only that value won't notice.
+
+To find a mistake like this, a test needs to look at the list itself after the call.
+That is possible only if the test has a variable that refers to the list.
+
+### Task
+`top_two(scores)` returns the two largest scores, from largest to smallest, and must not change the list.
+Arrange the lines to finish the test, which checks both the result and the original list.
+
+### Given
+```python
+def top_two(scores: list[int]) -> list[int]:
+    ordered = sorted(scores, reverse=True)
+    return [ordered[0], ordered[1]]
+```
+
+### Starter
+```python
+def test_top_two() -> None:
+```
+
+### Solution
+```python
+def test_top_two() -> None:
+    scores = [70, 95, 80]
+    result = top_two(scores)
+    assert result == [95, 80]
+    assert scores == [70, 95, 80]
+```
+
+### Extra
+```python
+scores = top_two(scores)
+assert scores == [95, 80, 70]
+```
+
+### Check
+```python
+try:
+    test_top_two()
+except AssertionError:
+    raise AssertionError("Your test fails on a correct top_two. What should the original list be after the call?")
+```
+
+### Check
+```python
+def top_two(scores: list[int]) -> list[int]:
+    scores.sort(reverse=True)
+    return [scores[0], scores[1]]
+
+
+...
+try:
+    test_top_two()
+except AssertionError:
+    pass
+else:
+    raise AssertionError("Your test should catch a top_two that sorts the original list. When does your test check that list?")
+```
+
+### Check
+```python
+def top_two(scores: list[int]) -> list[int]:
+    ordered = sorted(scores)
+    return [ordered[0], ordered[1]]
+
+
+...
+try:
+    test_top_two()
+except AssertionError:
+    pass
+else:
+    raise AssertionError("Your test should catch a top_two that returns the smallest scores.")
+```
+
+### Wrong
+```python
+def test_top_two() -> None:
+    scores = [70, 95, 80]
+    assert scores == [70, 95, 80]
+    result = top_two(scores)
+    assert result == [95, 80]
+```
+
+### Wrong
+```python
+def test_top_two() -> None:
+    scores = [70, 95, 80]
+    scores = top_two(scores)
+    assert scores == [70, 95, 80]
+```
+
+### Wrong
+```python
+def test_top_two() -> None:
+    scores = [70, 95, 80]
+    result = top_two(scores)
+    assert result == [95, 80]
+    assert scores == [95, 80, 70]
+```
+
+### Hint
+Which line could change the list?
+Checking the list before that line doesn't prove anything.
+
+### Toolbox
+```python
+nums = [3, 1, 2]
+result = top_two(nums)
+assert nums == [3, 1, 2]  # still the same
+```
+Test that a function leaves its argument alone.

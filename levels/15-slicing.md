@@ -13,6 +13,7 @@ A **slice** takes part of a string or a list: `word[start:stop:step]`.
 It works just like `range(start, stop, step)`: from `start` up to, but not including, `stop`.
 Leave out `start` to begin at the beginning, and leave out `stop` to go to the end.
 A step of `-1` goes backward.
+If you leave out both `start` and `stop`, as in `nums[:]`, you get every element, which is another way to [copy a list](level:copy-list-first).
 
 Slices never raise an `IndexError`.
 A stop past the end just stops at the end, and a slice that selects nothing gives an empty string.
@@ -48,6 +49,7 @@ word = "python"
 word[1:4]    # "yth": the stop isn't included
 word[2:100]  # "thon": no IndexError
 word[4:2]    # "": nothing
+nums[:]      # a copy of a list
 ```
 Slice a string or a list.
 

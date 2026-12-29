@@ -167,3 +167,9 @@ sort-three
 copy-list-first
 largest-to-front
 zip-lists
+hints-mismatch
+best-or-none
+test-unchanged
+first-unique
+set-operators
+set-changes

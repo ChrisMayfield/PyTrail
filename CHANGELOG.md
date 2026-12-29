@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - Nine levels in Chapters 1 to 8, about swapping variables, default values, packing tuples, copying lists, `zip()`, and more.
+- Six levels in Chapters 9 to 14, about type hints, `None`, testing, counting, and sets.
 - In the IDE, `Shift+F5` stops a program, and `Ctrl+C` works outside of the shell too.
 - `vars()` works with an object, and `zip()` can have `strict=True`.
 

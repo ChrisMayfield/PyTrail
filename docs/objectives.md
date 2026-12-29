@@ -53,8 +53,10 @@ They are grouped by PyTrail's chapters, not by week, since a course may teach th
 
 ## Type hints and testing (Chapters 9–10)
 
-- Add type hints to a function's parameters and return value.
+- Add type hints to a function's parameters and return value, and recognize calls that don't match them.
+- Return `None` when there is no answer, and check for `None` before using a value.
 - Write tests that check a function with ordinary inputs and edge cases.
+- Test that a function doesn't change the list it was given.
 
 ## Strings and counting (Chapters 11–12)
 
@@ -62,6 +64,7 @@ They are grouped by PyTrail's chapters, not by week, since a course may teach th
 - Use string methods that test a character, such as `isalpha()` and `isspace()`.
 - Create a dictionary, and set, get, and update its values by key.
 - Use a dictionary to count or tally values, checking whether a key is present first.
+- Go through data twice when a decision depends on the finished counts.
 - Say what happens when a key is missing.
 
 ## While loops and sets (Chapters 13–14)
@@ -71,6 +74,7 @@ They are grouped by PyTrail's chapters, not by week, since a course may teach th
 - Recognize when a `for` loop is a better choice than a `while` loop.
 - Create a set, and test membership with `in`.
 - Use a set to remove duplicates, or to track what has already been seen.
+- Combine two sets with union, intersection, and difference, and tell apart operations that change a set and ones that make a new set.
 
 ## Strings, lists, and files (Chapters 15–16)
 

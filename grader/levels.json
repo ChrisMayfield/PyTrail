@@ -1,5 +1,5 @@
 {
- "version": "84fa4df9",
+ "version": "b4327813",
  "chapters": [
   {
    "id": "values",
@@ -514,6 +514,12 @@
    "type": "choose"
   },
   {
+   "id": "hints-mismatch",
+   "title": "Calls that don't match",
+   "chapter": "hints",
+   "type": "click"
+  },
+  {
    "id": "hints-is-teen",
    "title": "Write a function with hints",
    "chapter": "hints",
@@ -530,6 +536,12 @@
    "title": "Nothing to return",
    "chapter": "hints",
    "type": "predict"
+  },
+  {
+   "id": "best-or-none",
+   "title": "The largest even number",
+   "chapter": "hints",
+   "type": "arrange"
   },
   {
    "id": "assert-basics",
@@ -572,6 +584,12 @@
    "title": "Write a test function",
    "chapter": "tests",
    "type": "write"
+  },
+  {
+   "id": "test-unchanged",
+   "title": "Test that a list didn't change",
+   "chapter": "tests",
+   "type": "arrange"
   },
   {
    "id": "loop-string",
@@ -648,6 +666,12 @@
    "chapter": "tally",
    "type": "write",
    "starter": "def count_letters(word: str) -> dict[str, int]:"
+  },
+  {
+   "id": "first-unique",
+   "title": "The first letter that isn't repeated",
+   "chapter": "tally",
+   "type": "arrange"
   },
   {
    "id": "missing-keys",
@@ -737,10 +761,22 @@
    "type": "write"
   },
   {
+   "id": "set-operators",
+   "title": "Combine two sets",
+   "chapter": "sets",
+   "type": "predict"
+  },
+  {
    "id": "first-repeat",
    "title": "First repeated word",
    "chapter": "sets",
    "type": "arrange"
+  },
+  {
+   "id": "set-changes",
+   "title": "What changes the set?",
+   "chapter": "sets",
+   "type": "click"
   },
   {
    "id": "input-until-repeat",

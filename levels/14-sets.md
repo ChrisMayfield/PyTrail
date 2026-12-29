@@ -152,6 +152,56 @@ count = len(set(words))
 ```
 Count the different values.
 
+## Combine two sets
+id: set-operators
+type: predict
+
+Three operators compare two sets, and make a new set from their values:
+
+- `a | b` is the **union**: the values that are in `a`, in `b`, or in both.
+- `a & b` is the **intersection**: the values that are in both `a` and `b`.
+- `a - b` is the **difference**: the values in `a` that aren't in `b`.
+
+For example, if `class1` and `class2` are sets of students, then `class1 & class2` has the students who are in both classes.
+The original sets don't change.
+Python has [more operators for sets](https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset), but these are the most common.
+
+### Task
+After this code runs, what is the value of each expression?
+
+### Code
+```python
+a = {1, 2, 3}
+b = {3, 4}
+```
+
+### Items
+```python
+a | b
+a & b
+a - b
+b - a
+len(a | b)
+a & {7, 8}
+```
+
+### Hint
+A set has no duplicates, so a value that is in both sets appears only once in the union.
+If the new set has no values, remember how Python writes an empty set.
+
+### Toolbox
+```python
+a | b  # union: in either one
+a & b  # intersection: in both
+a - b  # difference: in a, but not in b
+```
+Combine two sets.
+
+### Terms
+- **union**: a set of the values that are in either of two sets, or in both.
+- **intersection**: a set of only the values that are in both of two sets.
+- **difference**: a set of the values that are in one set but not in another.
+
 ## First repeated word
 id: first-repeat
 type: arrange
@@ -244,6 +294,62 @@ Keep track of what you've already seen.
 
 ### Terms
 - **already seen**: the pattern of keeping a set of the values a loop has passed, to spot repeats.
+
+## What changes the set?
+id: set-changes
+type: click
+difficulty: intermediate
+
+Like lists, sets are mutable.
+These methods change a set in place:
+
+- `add(x)` adds a value.
+  If the value is already in the set, nothing happens.
+- `remove(x)` removes a value.
+  If the value isn't in the set, the result is a [`KeyError`](level:missing-keys), as with a dictionary.
+- `discard(x)` also removes a value, but does nothing if the value isn't there.
+
+[Operators such as `|`](level:set-operators) are different: they make a new set, and leave the original alone.
+And as with lists, assigning a set to another variable doesn't copy the set.
+
+### Task
+Look at this program.
+One of its lines causes an error.
+
+### Code
+```python
+colors = {"red", "blue"}
+{{colors.add("green")|1}}
+{{colors.add("red")|2}}
+{{colors.discard("blue")|1}}
+{{colors.discard("pink")|2}}
+{{more = colors | {"gold"}|0}}
+{{shades = colors|0}}
+{{shades.add("tan")|1}}
+{{print("red" in colors)|0}}
+{{colors.remove("blue")|3}}
+```
+
+### Step
+Click every line that *changes* the set that `colors` refers to.
+
+### Step
+Click every line that calls a method of a set, but has *no effect*.
+
+### Step
+Click the line that causes a `KeyError`.
+
+### Hint
+Write down the values in the set after each line.
+How many sets does this program make, and which variables refer to each one?
+
+### Toolbox
+```python
+seen.add(x)      # no effect if x is there
+seen.remove(x)   # KeyError if x isn't there
+seen.discard(x)  # no effect if x isn't there
+```
+Change a set in place.
 
 ## Stop at a repeat
 id: input-until-repeat

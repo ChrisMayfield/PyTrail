@@ -33,11 +33,11 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 ## The autograder
 
 `grader/test_pytrail.py` scores a progress file.
-By default, it's out of 190 points with 152 levels, and you can [change the points, and which levels count](#settings):
+By default, it's out of 198 points with 158 levels, and you can [change the points, and which levels count](#settings):
 
 - **Achievement:** 1 point for each level solved (with or without a hint), and half as much for a level finished with Show me.
-  With 152 levels, that is 152 points.
-- **Effort:** a fourth of the points for achievement, rounded up (38 points with 152 levels), times the share of levels with at least one attempt and 10 seconds of active time.
+  With 158 levels, that is 158 points.
+- **Effort:** a fourth of the points for achievement, rounded up (40 points with 158 levels), times the share of levels with at least one attempt and 10 seconds of active time.
 - **File checks (0 points):** anything unusual, for the instructor to look at.
   Students see these too, along with how many levels of each chapter they've finished, and how many of those with Show me.
   The checks are:
@@ -135,12 +135,12 @@ These are the ids to use in `settings.json`:
 | 6. Tuples | `tuples` | `tuple-basics`, `tuple-immutable`, `tuple-unpack`, `return-tuple`, `pack-or-unpack`, `sort-three` |
 | 7. Lists and for loops | `lists` | `list-indexes`, `for-each`, `find-largest`, `accumulate-sum`, `range-basics`, `fill-range`, `enumerate-pairs`, `loop-indexes`, `first-time` |
 | 8. Changing lists | `changing` | `parallel-lists`, `double-in-place`, `filter-odds`, `in-place-or-new`, `copy-list-first`, `trace-list-changes`, `largest-to-front`, `list-functions`, `zip-lists` |
-| 9. Type hints | `hints` | `hints-fill`, `hints-containers`, `hints-is-teen`, `count-negatives`, `is-none` |
-| 10. Testing with assert | `tests` | `assert-basics`, `failing-asserts`, `write-assert`, `reach-this-line`, `edge-cases`, `import-module`, `test-function` |
+| 9. Type hints | `hints` | `hints-fill`, `hints-containers`, `hints-mismatch`, `hints-is-teen`, `count-negatives`, `is-none`, `best-or-none` |
+| 10. Testing with assert | `tests` | `assert-basics`, `failing-asserts`, `write-assert`, `reach-this-line`, `edge-cases`, `import-module`, `test-function`, `test-unchanged` |
 | 11. Strings and characters | `chars` | `loop-string`, `char-tests`, `count-vowels`, `helper-function`, `search-digit`, `flag-variable`, `reverse-string`, `compare-neighbors`, `letter-codes` |
-| 12. Counting with dictionaries | `tally` | `dict-lookup`, `keys-values`, `tally-letters`, `missing-keys`, `use-up-counts` |
+| 12. Counting with dictionaries | `tally` | `dict-lookup`, `keys-values`, `tally-letters`, `first-unique`, `missing-keys`, `use-up-counts` |
 | 13. While loops and random | `while` | `while-parts`, `trace-while`, `for-or-while`, `while-goal`, `validate-input`, `random-basics`, `roll-until-six`, `break-continue`, `while-true-break` |
-| 14. Sets and membership | `sets` | `set-basics`, `list-or-set`, `count-distinct`, `first-repeat`, `input-until-repeat`, `compare-containers` |
+| 14. Sets and membership | `sets` | `set-basics`, `list-or-set`, `count-distinct`, `set-operators`, `first-repeat`, `set-changes`, `input-until-repeat`, `compare-containers` |
 | 15. Slicing and string methods | `slices` | `slice-basics`, `slice-fill`, `function-vs-method`, `string-methods`, `split-fields`, `join-strings`, `initials`, `strings-immutable`, `list-aliasing` |
 | 16. File I/O | `files` | `with-fill`, `read-file`, `parse-fields`, `write-file`, `append-file`, `count-long-words` |
 | 17. Errors and exceptions | `errors` | `try-except`, `file-not-found`, `skip-bad-data` |

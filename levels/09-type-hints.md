@@ -153,6 +153,64 @@ def longest(words: list[str]) -> tuple[str, int]:
 ```
 Type hints for lists and tuples.
 
+## Calls that don't match
+id: hints-mismatch
+type: click
+difficulty: intermediate
+
+An editor compares every call with the function's type hints, and underlines an argument of the wrong type.
+Python doesn't compare them, so what happens when the program runs depends on the code in the function.
+The wrong type may cause a `TypeError`, or the function may give a wrong answer, or everything may seem fine.
+
+An `int` is always allowed where the hint is `float`, because any integer can be used as a number with a decimal point.
+The opposite isn't true: a `float` doesn't match the hint `int`.
+
+### Task
+Look at these functions, and the calls below them.
+
+### Code
+```python
+def repeat(word: str, times: int) -> {{str|0}}:
+    return word * times
+
+def total(nums: list[int]) -> {{int|0}}:
+    return sum(nums)
+
+def half(number: float) -> {{int|1}}:
+    return number / 2
+
+{{repeat("ha", 3)|0}}
+{{repeat("ha", "3")|2}}
+{{repeat(3, "ha")|2,3}}
+{{total([4, 8])|0}}
+{{total(["4", "8"])|2}}
+{{half(7)|0}}
+{{half("7")|2}}
+```
+
+### Step
+Click the *return type* that is wrong.
+
+### Step
+Click every call with an argument that *doesn't match* its type hint.
+
+### Step
+Click the call that doesn't match the type hints, but *runs without an error* anyway.
+
+### Hint
+What type does `/` always give?
+For the last step, the order of a string and an integer doesn't matter to `*`.
+
+### Toolbox
+```python
+def half(number: float) -> float:
+    return number / 2
+
+half(7)    # an int is fine for a float
+half("7")  # an editor underlines "7"
+```
+Match the arguments to the type hints.
+
 ## Write a function with hints
 id: hints-is-teen
 type: write
@@ -326,3 +384,84 @@ Return a value or `None`, and check for `None` with `is`.
 
 ### Terms
 - **`is` operator**: an operator that tells whether two values are the very same object, as in `x is None`.
+
+## The largest even number
+id: best-or-none
+type: arrange
+
+`None` is also useful as a starting value, when a loop looks for something that may not be there.
+Until the loop finds the first one, `None` means "nothing yet."
+If the loop never finds one, `None` is still the value at the end, and the function can return it.
+
+Be careful with comparisons, though.
+`None` isn't a number, so `5 > None` causes a `TypeError`.
+Check for `None` first, and remember that [`or` stops early](level:logical-operators): if the left side is `True`, Python doesn't evaluate the right side.
+
+### Task
+Arrange the lines to finish the function `largest_even`, which takes a list of integers and returns the largest even number in the list, or `None` if there are no even numbers.
+
+### Starter
+```python
+def largest_even(nums: list[int]) -> int | None:
+```
+
+### Solution
+```python
+def largest_even(nums: list[int]) -> int | None:
+    best = None
+    for n in nums:
+        if n % 2 == 0:
+            if best is None or n > best:
+                best = n
+    return best
+```
+
+### Extra
+```python
+best = 0
+if n > best:
+```
+
+### Check
+```python
+expect("largest_even([3, 8, 4, 9])", largest_even([3, 8, 4, 9]), 8)
+expect("largest_even([2, 6])", largest_even([2, 6]), 6)
+expect("largest_even([-4, -2, -7])", largest_even([-4, -2, -7]), -2)
+expect("largest_even([1, 5])", largest_even([1, 5]), None)
+expect("largest_even([])", largest_even([]), None)
+```
+
+### Wrong
+```python
+def largest_even(nums: list[int]) -> int | None:
+    best = 0
+    for n in nums:
+        if n % 2 == 0:
+            if best is None or n > best:
+                best = n
+    return best
+```
+
+### Wrong
+```python
+def largest_even(nums: list[int]) -> int | None:
+    best = None
+    for n in nums:
+        if n % 2 == 0:
+            if n > best:
+                best = n
+    return best
+```
+
+### Hint
+Follow `largest_even([1, 5])` and `largest_even([-4, -2])` through your code.
+What should `best` be before the loop has found an even number?
+
+### Toolbox
+```python
+best = None
+for n in nums:
+    if best is None or n > best:
+        best = n
+```
+Start with `None` when there may be nothing to find.
