@@ -293,11 +293,75 @@ try {
   await setCode("input('? ')");
   await pressRun();
   await waitFor("!stdin.hidden");
-  await setCode("print('again')");
-  await pressRun();
-  await sleep(100);
+
+  // While a program runs, nothing else can start, and the code is read-only. This one is waiting for input().
+  const ideButtons = () => js("[runButton, $('#test-button'), $('#debug-button')].map(b => b.textContent + (b.disabled ? ' (off)' : ''))");
+  const running = ["Stop", "Test (off)", "Debug (off)"], resting = ["Run", "Test", "Debug"];
+  await sleep(150);
+  check("While a program runs, Test and Debug are disabled.", await ideButtons(), running);
+  await js("$('#test-button').click(); $('#debug-button').click()");
+  for (const [key, modifiers] of [["F5"], ["F6"], ["F7"], ["Enter", CTRL], ["Enter", CTRL + SHIFT], ["Enter", CTRL + ALT]]) await press(key, modifiers);
+  await sleep(50);
+  check("The keys for Run, Test, and Debug do nothing then.", [await output(), await js("[tail.textContent, session.isRunning(), session.isPaused()]")],
+    [[">>> %Run main.py"], ["? ", true, false]]);
+  const cannotEdit = async () => {
+    const code = await js("editor.getValue()");
+    await js("editor.focus(); editor.setCursor(0, 0)");
+    await type("zzz");
+    const said = [];
+    for (const [key, modifiers] of [["Enter"], ["/", CTRL], ["z", CTRL]]) {
+      await js("hideEditNote()");
+      await press(key, modifiers);
+      said.push(await js("editNote.textContent"));
+    }
+    return [await js("editor.getValue()") === code, ...new Set(said)];
+  };
+  const readOnly = [true, "Stop the program to edit."];
+  check("The code can't be edited while a program runs, and a note says why.", await cannotEdit(), readOnly);
+  await shot("read-only");
+  if (SHOTS) { await js("document.documentElement.dataset.theme = 'dark'"); await sleep(100); await shot("read-only-dark"); await js("delete document.documentElement.dataset.theme"); }
+  const noteFits = () => js(`(() => {
+    const note = editNote.getBoundingClientRect(), pane = editor.getWrapperElement().getBoundingClientRect(), cursor = editor.cursorCoords(true, "window");
+    return [note.height > 0, note.left >= pane.left && note.right <= pane.right && note.top >= pane.top && note.bottom <= pane.bottom,
+      note.top >= cursor.bottom || note.bottom <= cursor.top];
+  })()`);
+  check("The note is in the pane, and doesn't cover the cursor's line.", await noteFits(), [true, true, true]);
+  await js("shellInput.focus(); stdin.focus()");
+  check("The note goes away when the focus leaves the code.", await js("editNote.offsetHeight"), 0);
+  await js("editor.focus()");
+  await press("Enter");
+  await press("c", CTRL);
   await idle();
-  check("Running again stops a program that is waiting, and clears the shell.", await output(), [">>> %Run main.py", "again"]);
+  check("Ctrl+C in the code stops the program, and then everything goes back.",
+    [(await output()).at(-1), await ideButtons(), await js("[editor.getOption('readOnly'), editNote.textContent]")], ["Stopped.", resting, [false, ""]]);
+  await setCode("def test_wait():\n    input('? ')");
+  await press("F6");
+  await waitFor("!stdin.hidden");
+  await sleep(150);
+  check("A test is the same.", [await ideButtons(), await cannotEdit()], [running, readOnly]);
+  await js("editor.execCommand('selectAll')");
+  await press("c", CTRL);
+  await sleep(50);
+  const goesOn = await js("session.isRunning()");
+  await press("F5", SHIFT);
+  await idle();
+  check("Ctrl+C doesn't stop it when some code is selected, but Shift+F5 does.", [goesOn, (await output()).at(-1), await ideButtons()], [true, "Stopped.", resting]);
+  await js("window.samePage = true");
+  await press("F5", SHIFT);
+  await sleep(200);
+  check("Shift+F5 does nothing when no program is running, such as reloading the page.", await js("[window.samePage === true, session.isRunning()]"), [true, false]);
+  await js("editor.focus()");
+  await type("x");
+  check("After a program stops, the code can be edited again.", await js("editor.getValue().includes('x')"), true);
+  await js("shellInput.focus()");
+  await type("input('? ')");
+  await press("Enter");
+  await waitFor("!stdin.hidden");
+  await sleep(150);
+  check("Code from the shell is the same.", [await ideButtons(), await js("editor.getOption('readOnly')")], [running, true]);
+  await press("F5", SHIFT);
+  await idle();
+  await reset();
 
   // The debugger
   {
@@ -337,8 +401,8 @@ try {
     await js("editor.focus()");
     await type("zzz");
     await press("Enter");
-    check("The code can't be edited while debugging, and the toolbar says why.",
-      [await js("editor.getValue()") === typed, await js("$('#save-status').textContent")], [true, "Stop the program to edit."]);
+    check("The code can't be edited while debugging, and a note says why.",
+      [await js("editor.getValue()") === typed, await js("editNote.textContent")], [true, "Stop the program to edit."]);
 
     // The shell, while paused
     const ask = async command => { await clear(); await js("shellInput.focus()"); await type(command); await press("Enter"); await sleep(60); return output(); };
@@ -371,7 +435,7 @@ try {
     check("After input(), the next line is highlighted.", [await place(), await js("shellInput.hasFocus()")], [["main.py", 9], true]);
     await steps(1);
     await idle();
-    check("At the end, the buttons and the editor go back.", [await labels(), await place(), await locals(), await js("[editor.getOption('readOnly'), $('#save-status').textContent]"), (await output()).at(-1)],
+    check("At the end, the buttons and the editor go back.", [await labels(), await place(), await locals(), await js("[editor.getOption('readOnly'), editNote.textContent]"), (await output()).at(-1)],
       [["Run", "Test", "Debug"], null, null, [false, ""], "ok"]);
     await press("F7");
     await sleep(50);
@@ -414,17 +478,19 @@ try {
     await js("showPane(null)");
     await send("Emulation.clearDeviceMetricsOverride");
 
-    // F5 while paused in another file
+    // The keys while paused in another file
     await startDebugging();
     await steps(1);
-    const from = await place();
+    await sleep(150);
+    const paused = await ideButtons();
     await press("F5");
-    await waitFor("!stdin.hidden");
-    check("Run uses the file that is being debugged, not the one that it's paused in.",
-      [from, (await output())[0], await js("space.active")], [["helper.py", 1], ">>> %Run main.py", "main.py"]);
-    await type("ok");
-    await press("Enter");
+    await press("F6");
+    await sleep(50);
+    check("While debugging, Test is disabled, and F5 and F6 do nothing.", [paused, await place(), (await output()).length], [["Stop", "Test (off)", "Step"], ["helper.py", 1], 1]);
+    await press("F5", SHIFT);
     await idle();
+    check("Shift+F5 stops the debugger, too.", [(await output()).at(-1), await ideButtons()], ["Stopped.", resting]);
+    await js("openFile('main.py')");
 
     // Doing other things while paused
     await startDebugging();

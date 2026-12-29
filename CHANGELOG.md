@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- In the IDE, `Shift+F5` stops a program, and `Ctrl+C` works outside of the shell too.
+
+### Changed
+
+- In the IDE, you need to stop a program before you can run another one or edit the code.
+
 ## [1.13.0] - 2026-12-29
 
 ### Added

@@ -292,7 +292,7 @@ With one sentence on each line, a diff shows which sentences were changed, added
 ## Verification
 
 - After each commit: `python build.py`, `pytest`, `ruff check .`, and `node tests/check_browser.mjs`.
-  Also `node tests/check_ide.mjs` and the scripts in `~/pytrail-hw` after commits 4 and 5 and the labs.
+  Also `node tests/check_ide.mjs` after commits 4 and 5 and the labs.
 - Check each new level against "Writing good levels" in `docs/levels.md`, and its text for "it" without a clear meaning.
 - After commit 1: every link to `TODO.md` works, and each fact in the old file is in exactly one place.
 - By hand, in the IDE: the buttons, the keys, and typing, pasting, and undo in the code, during a long program, one that waits for `input()`, a test, and debugging, and after Stop.

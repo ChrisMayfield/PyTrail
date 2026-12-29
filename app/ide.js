@@ -1103,6 +1103,7 @@ async function execute(command, start, clear = false, finish = () => {}) {
   }
   addCommand(command);
   editor.clearError();
+  setActive(true);
   showRunning(true);
   let typing = false;
   try {
@@ -1120,6 +1121,7 @@ async function execute(command, start, clear = false, finish = () => {}) {
     Object.assign(seen, { file: seen.main, call: null });   // it may have ended in another file
     drawGlobals();
   } finally {   // even if something above fails, or nothing else could run
+    setActive(false);
     showRunning(false);
     if (typing) shellInput.focus();
     atEnd();
@@ -1147,7 +1149,8 @@ const runButton = $("#run-button");
 const isRunnable = name => name !== null && isPython(name);
 const isTestable = name => isRunnable(name) || programFor(name) !== null;
 const isAllowed = (command, name) => (command === "%Test" ? isTestable : isRunnable)(name);
-let stops = false;      // whether the Run button says Stop
+let active = false;     // whether anything is running, even if it's paused: nothing else can start, and the code is read-only
+let stops = false;      // whether the Run button says Stop, which is only after a moment
 let swapped = 0;        // when that last changed
 let busyTimer = null;
 let debugged = null;    // the file being debugged
@@ -1176,11 +1179,11 @@ function drawButtons() {
   const debugButton = $("#debug-button");
   drawButton(debugButton, debugged ? "Step" : "Debug", debugged !== null);
   debugButton.title = `${debugged ? "Run the next line" : "Run the current file one line at a time"} (F7 or Ctrl+Alt+Enter)`;
-  debugButton.disabled = !debugged && !isRunnable(space.active);
+  debugButton.disabled = !debugged && (stops || !isRunnable(space.active));
   drawButton(runButton, stops ? "Stop" : "Run", debugged === null);
-  runButton.title = stops ? "Stop the program" : "Run the current file (F5 or Ctrl+Enter)";
+  runButton.title = stops ? "Stop the program (Shift+F5 or Ctrl+C)" : "Run the current file (F5 or Ctrl+Enter)";
   drawButton($("#test-button"), "Test", false);
-  $("#test-button").disabled = !isTestable(space.active);
+  $("#test-button").disabled = stops || !isTestable(space.active);
   runButton.disabled = !stops && !isRunnable(space.active);
 }
 
@@ -1207,15 +1210,53 @@ function showBusy(busy) {
   atEnd();
 }
 
-/** The file that Run and Test use: the one that is open, or while debugging, the one that Debug started with. */
-const current = () => (debugged in files ? debugged : space.active);
+const editNote = document.createElement("p");   // says why the code can't be edited, next to the cursor
+editNote.className = "edit-note";
+editNote.setAttribute("role", "status");
+document.body.append(editNote);
+let editNoteTimer = null;
+
+function hideEditNote() {
+  clearTimeout(editNoteTimer);
+  editNote.textContent = "";   // which hides it
+}
+
+/** Say why nothing happened, for a few seconds after the last try. */
+function showEditNote() {
+  clearTimeout(editNoteTimer);
+  editNoteTimer = setTimeout(hideEditNote, 3000);
+  editNote.textContent = "Stop the program to edit.";
+  const { left, top, bottom } = editor.cursorCoords(true, "window"), pane = editor.getWrapperElement().getBoundingClientRect();
+  const { offsetWidth: width, offsetHeight: height } = editNote, gap = 6;
+  const y = bottom + gap + height <= pane.bottom ? bottom + gap : top - gap - height;   // below the line, or above the last one
+  // The cursor may be scrolled out of view, but the note stays in the pane
+  editNote.style.left = `${Math.max(pane.left + gap, Math.min(left, pane.right - width - gap))}px`;
+  editNote.style.top = `${Math.max(pane.top + gap, Math.min(y, pane.bottom - height - gap))}px`;
+}
+
+editor.on("scroll", hideEditNote);
+editor.on("blur", hideEditNote);
+
+/** Make the code read-only while something runs, or let the student edit again. */
+function setActive(on) {
+  active = on;
+  editor.setOption("readOnly", on);
+  if (!on) hideEditNote();
+}
+
+editor.on("keydown", (cm, e) => {
+  const edits = e.ctrlKey || e.metaKey ? ["v", "x", "y", "z", "/"].includes(e.key.toLowerCase())
+    : e.key.length === 1 || ["Backspace", "Delete", "Enter", "Tab"].includes(e.key);
+  if (active && edits) showEditNote();
+});
 
 /**
- * Show a file, save, and then run it, with a command from MAGIC. The words are the program's command-line arguments, as
- * they were typed. The rest are for execute().
+ * Show a file, save, and then run it, with a command from MAGIC. If something is running, this does nothing, since the
+ * student has to stop it first. The words are the program's command-line arguments, as they were typed. The rest are for
+ * execute().
  */
 function launch(command, name, words, start, finish) {
-  if (!isAllowed(command, name)) return;
+  if (active || !isAllowed(command, name)) return;
   if (name !== space.active) openFile(name, false);
   const typed = [command, name, ...words].join(" ");
   remember(typed);
@@ -1224,7 +1265,7 @@ function launch(command, name, words, start, finish) {
   execute(typed, start, true, finish);
 }
 
-function runFile(name = current(), words = []) {
+function runFile(name = space.active, words = []) {
   launch("%Run", name, words, () => session.run(name, words.map(unquote)));
 }
 
@@ -1243,7 +1284,7 @@ function debugFile(name = space.active, words = []) {
   });
 }
 
-/** Set up the page for debugging a file, or with null, for editing again. */
+/** Set up the page for debugging a file, or with null, put it back. */
 function setDebugged(name) {
   debugged = name;
   if (name === null) {
@@ -1251,13 +1292,11 @@ function setDebugged(name) {
     clearTimeout(stepTimer);
     editor.markLine(null);
     $("#globals-title").textContent = "Globals";
-    if ($("#save-status").textContent === NO_EDITS) showStatus("");
   } else {
     startSeen(name);
     showStop(true);
     for (const pane of ["editor", "globals"]) setHidden(pane, false);
   }
-  editor.setOption("readOnly", name !== null);
   $("#locals-pane").hidden = name === null;
   drawButtons();
 }
@@ -1315,12 +1354,6 @@ async function reply(command) {
   showPaused();
 }
 
-const NO_EDITS = "Stop the program to edit.";
-editor.on("keydown", (cm, e) => {
-  const edits = e.key.length === 1 || ["Backspace", "Delete", "Enter", "Tab"].includes(e.key);
-  if (debugged && edits && !e.ctrlKey && !e.metaKey) showStatus(NO_EDITS, true);
-});
-
 $("#debug-button").addEventListener("click", debugOrStep);
 
 const HAS_TESTS = /^(def test|class Test)/m;
@@ -1348,7 +1381,7 @@ function programFor(name) {
  * Run the tests for the current file, without leaving it. Each one is shown as it finishes, and then how many passed. If
  * the file has examples, they are the tests, and the program is in another file.
  */
-function testFile(name = current()) {
+function testFile(name = space.active) {
   if (!isTestable(name)) return;
   let failed = 0, broken = false;
   const program = isRunnable(name) ? name : programFor(name);
@@ -1569,19 +1602,27 @@ shell.addEventListener("click", e => {
 
 /* ---------- keys, panes, and help ---------- */
 
+/** Whether any text is selected where the focus is, which Ctrl+C should copy. */
+function isSelected() {
+  const box = [editor, shellInput].find(cm => cm.hasFocus());
+  if (box) return box.somethingSelected();
+  return document.activeElement === stdin ? stdin.selectionStart !== stdin.selectionEnd : !getSelection().isCollapsed;
+}
+
 document.addEventListener("keydown", e => {
   if (dialog.open) return;
   const held = e.ctrlKey || e.metaKey, ctrl = held && !e.altKey;
   const isKey = (name, shift = false, alt = false) => (e.key === name && !e.ctrlKey && !e.shiftKey)
     || (e.key === "Enter" && held && e.shiftKey === shift && e.altKey === alt);
-  if (isKey("F5")) runFile();
+  if (e.key === "F5" && e.shiftKey && !held) session.stop();   // if nothing is running, this still keeps the page from reloading
+  else if (isKey("F5")) runFile();
   else if (isKey("F6", true)) testFile();
   else if (isKey("F7", false, true)) debugOrStep(e);
   else if (ctrl && !e.shiftKey && e.key.toLowerCase() === "s") {
     unsaved = true;   // so that "Saved" shows, even with nothing new
     showStatus("");
     save();
-  } else if (e.ctrlKey && e.key === "c" && session.isRunning() && shell.contains(e.target) && stdin.selectionStart === stdin.selectionEnd && !shellInput.somethingSelected() && getSelection().isCollapsed) session.stop();
+  } else if (e.ctrlKey && e.key === "c" && session.isRunning() && !isSelected()) session.stop();
   else return;
   e.preventDefault();
   e.stopPropagation();
@@ -1692,6 +1733,7 @@ function openHelp() {
           <dt><kbd>F5</kbd> or <kbd>Ctrl+Enter</kbd></dt><dd>Run the current file</dd>
           <dt><kbd>F6</kbd> or <kbd>Ctrl+Shift+Enter</kbd></dt><dd>Run its tests</dd>
           <dt><kbd>F7</kbd> or <kbd>Ctrl+Alt+Enter</kbd></dt><dd>Debug it, and then step</dd>
+          <dt><kbd>Shift+F5</kbd> or <kbd>Ctrl+C</kbd></dt><dd>Stop the program</dd>
           <dt><kbd>Ctrl+/</kbd></dt><dd>Comment or uncomment the selected lines</dd>
           <dt><kbd>Ctrl+S</kbd></dt><dd>Save now (it also saves as you type)</dd>
           <dt>Drag a tab</dt><dd>Move it (or <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> on the tab)</dd>
@@ -1702,7 +1744,6 @@ function openHelp() {
         <dl class="shortcuts">
           <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Earlier and later commands</dd>
           <dt><kbd>Shift+Enter</kbd></dt><dd>Start a new line</dd>
-          <dt><kbd>Ctrl+C</kbd></dt><dd>Stop the program</dd>
           <dt><kbd>%Run hello.py</kbd></dt><dd>Run a file (or <kbd>%Test</kbd> or <kbd>%Debug</kbd>)</dd>
           <dt><kbd>%Run hello.py 2</kbd></dt><dd>Run a file with command-line arguments</dd>
         </dl>

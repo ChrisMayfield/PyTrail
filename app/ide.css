@@ -107,6 +107,8 @@ main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-
 .cm-title { color: var(--accent); font-weight: 600; }
 .cm-typed { color: var(--typed); }
 .cm-mark { color: var(--muted); }
+.edit-note { position: fixed; z-index: 8; margin: 0; padding: 3px 8px; max-width: 94vw; font-size: 0.88rem; pointer-events: none; color: var(--ink); background: var(--changed); border-radius: 3px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); }
+.edit-note:empty { display: none; }
 .code-pane .current-line { background: var(--current-line); box-shadow: inset 4px 0 var(--gold-strong); }
 
 /* Globals and, while debugging, Locals, which share the height */

@@ -17,7 +17,11 @@ For how the code works, see [Whole programs](internals.md#whole-programs) and [I
   If a program doesn't close a file, what it wrote is saved when the program ends, crashes, or is stopped.
 - **Run** (`F5` or `Ctrl+Enter`) clears the shell and Globals, and then runs the current file.
   There is no time limit.
-  While a program is running, the Run button says **Stop**, which ends it (or use `Ctrl+C` in the shell).
+  While a program is running, the Run button says **Stop**, which ends it (or use `Shift+F5`, or `Ctrl+C` if no text is selected).
+  Until then, nothing else can start: Test and Debug are disabled, and so are the keys for all three.
+  The code can't be edited, either, though other files can be opened.
+  If a student tries to, a note next to the cursor says to stop the program, for a few seconds.
+  This is the same for tests, and for code typed in the shell.
 - **Shell:** works before any program has run, and afterward has the program's variables and functions, even if it crashed or was stopped.
   `input()` is typed here too, in blue.
   **Reset** clears the shell and all the variables.
@@ -44,8 +48,7 @@ For how the code works, see [Whole programs](internals.md#whole-programs) and [I
     If the function had no return statement, it shows `None` and says so.
   - The shell can use the same variables, and change them.
     As in Python, assigning a new name inside a function makes a local variable, unless there's a `global` statement for it.
-  - The code can't be edited.
-    **Stop** ends the program, and `F5` or `F6` starts the same file over, without debugging.
+  - The code can't be edited, and Test is disabled, until the program ends or **Stop** ends it.
 - **Test** (`F6` or `Ctrl+Shift+Enter`) runs the tests for the current file, as pytest does.
   For an assert that fails, it shows the values that were compared, such as `assert 3 == 4`.
   Any other error fails the test, too.
@@ -161,7 +164,7 @@ The plans are in [plan05.md](../plans/plan05.md) and, for the debugger, [plan07.
 - **A debugger with one kind of step:** no breakpoints, step over, step out, watch expressions, or call stack, so a beginner can run code one line at a time without learning what they mean.
 - **Simple on purpose:** no folders, packages, turtle graphics, find and replace, or linting.
 - **Workspaces are flat,** so every import is a file in the same list.
-- **Run, Test, and Debug are about the current file,** or while debugging, the one that Debug started with, so it's always clear which code ran.
+- **Run, Test, and Debug are about the current file,** so it's always clear which code ran.
   Test can use the tests in another file, but only one with a matching name, and it says so.
 - **The pane is called Globals,** not Variables, because it lists functions and imports too, and Locals is separate.
 - **No duplicate controls:** each action has one button.
@@ -177,7 +180,12 @@ The plans are in [plan05.md](../plans/plan05.md) and, for the debugger, [plan07.
   Step is blue, to look different from the rest, and so are the values that it changes, since yellow marks the current line.
   The color is never the only clue, since each button has a label.
 - **The editor and shell stand out from the panes beside them:** they're white next to off-white, or in the dark theme, darker.
-- **The code is read-only while debugging,** since the highlighted line would be wrong after an edit.
+- **One program at a time:** students stop a program before they start another one or edit the code.
+  Otherwise, a key pressed by accident would end a program that is waiting for input, and the code on the screen might not be the code that is running.
+  While debugging, the highlighted line would also be wrong after an edit.
+- **`Shift+F5` stops a program,** as in VS Code.
+  When nothing is running, it does nothing, since the browser would reload the page.
+  `Ctrl+C` works too, as in a terminal, because many Chromebooks have no function keys.
 - **Arrows on the dividers,** as in Overleaf, instead of buttons to maximize and restore: one kind of button hides any pane, and it stays where the pane was.
 - **Reset, not Clear:** an empty shell with old variables still in it would be confusing.
   Stop doesn't reset anything, so that students can look at the variables after they stop an infinite loop.
