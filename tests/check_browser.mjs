@@ -116,6 +116,21 @@ try {
   console.log(lost.length ? `Answers not restored by loading the progress file: ${lost.join(", ")}` : "Loading the progress file restored every answer.");
   if (lost.length) fails.push("loading a progress file");
 
+  // Space above the second function of an Arrange level, which isn't a line of the program
+  await go("#/level/compose-functions");
+  const gaps = await js(`(() => {
+    const L = BY_ID["compose-functions"];
+    current.space.restore(arranged(L));
+    const rows = [...document.querySelectorAll(".program .row")];
+    const found = rows.map((row, i) => i && row.getBoundingClientRect().top - rows[i - 1].getBoundingClientRect().bottom > 10 ? i + 1 : 0).filter(Boolean);
+    const numbers = rows.map(row => row.querySelector(".line-no").textContent).join();
+    current.space.restore(current.space.blank);
+    return found.join() + "|" + numbers;
+  })()`);
+  const spaced = gaps === "5|1,2,3,4,5,6,7,8";
+  console.log(spaced ? "An Arrange level has space above its second function." : `Wrong space between functions: ${gaps}`);
+  if (!spaced) fails.push("the space between functions");
+
   // Progress from version 1.12, which had a Chapter 20 (retired since): the sample file, and the same progress saved in
   // the browser with one of those levels open
   const sample = readFileSync(join(ROOT, "grader", "pytrail.json"), "utf8");
@@ -132,13 +147,14 @@ try {
     const old = JSON.parse(JSON.stringify(state));
     for (const id of retired) old.levels[id] = { ...old.levels["value-types"] };
     delete old.levels["read-file"];
+    const next = LEVELS.find(level => !old.levels[level.id]).id;   // the first level that isn't finished
     state = migrate({ ...old, current: "review-parts" });
     expect("the totals", counts().solved === finished - 1 && counts().unfinished === LEVELS.length - finished + 1);
     for (const hash of ["", "#/level/review-parts"]) {
       history.replaceState(null, "", location.pathname + hash);
       route();
       for (let i = 0; i < 40 && !current.level; i++) await new Promise(r => setTimeout(r, 50));
-      expect(\`the level that opens for "\${hash}"\`, location.hash === "#/level/read-file" && (current.level || {}).id === "read-file");
+      expect(\`the level that opens for "\${hash}"\`, location.hash === "#/level/" + next && (current.level || {}).id === next);
       state.current = "review-parts";
     }
     const data = await exportData();
@@ -409,7 +425,7 @@ try {
   await expectArranged("a finger scrolls instead of dragging", 0, `document.querySelectorAll(".ghost").length`);
   // Lines left over, or none used, isn't an attempt; and an error marks its line, counting the starter code
   await js("doCheck()");
-  await expectArranged("a check with lines left over", [0, true], `[rec("row-totals").tries, /There are 4 left/.test(document.querySelector("#feedback").textContent)]`);
+  await expectArranged("a check with lines left over", [0, true], `[rec("row-totals").tries, /There are 6 left, and only 2 of them are extra/.test(document.querySelector("#feedback").textContent)]`);
   await js(`current.space.restore([]); doCheck()`);
   await expectArranged("a check with no lines", 0, `rec("row-totals").tries`);
   await js(`current.space.restore(["    totals = []", "    for row in grid:", "    total = 0", "        for value in row:",

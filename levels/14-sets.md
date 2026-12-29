@@ -181,6 +181,12 @@ def first_repeat(words: list[str]) -> str:
     return ""
 ```
 
+### Extra
+```python
+seen = {}
+if word not in seen:
+```
+
 ### Check
 ```python
 expect('first_repeat(["a", "b", "c", "b", "a"])', first_repeat(["a", "b", "c", "b", "a"]), "b")
@@ -197,6 +203,28 @@ def first_repeat(words: list[str]) -> str:
         seen.add(word)
         if word in seen:
             return word
+    return ""
+```
+
+### Wrong
+```python
+def first_repeat(words: list[str]) -> str:
+    seen = {}
+    for word in words:
+        if word in seen:
+            return word
+        seen.add(word)
+    return ""
+```
+
+### Wrong
+```python
+def first_repeat(words: list[str]) -> str:
+    seen = set()
+    for word in words:
+        if word not in seen:
+            return word
+        seen.add(word)
     return ""
 ```
 

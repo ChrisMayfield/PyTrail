@@ -283,6 +283,91 @@ Change a list in place.
 ### Terms
 - **mutable**: able to be changed after it is made, as lists can.
 
+## Copy a list
+id: copy-list-first
+type: write
+
+Assigning a list to another variable doesn't copy the list.
+Both variables refer to the *same* list, so a change made with one of them shows up in the other:
+
+```python
+today = ["milk", "eggs"]
+tomorrow = today          # the same list
+tomorrow.append("bread")  # today also has "bread" now
+```
+
+A parameter works the same way: it refers to the caller's list, not to a copy.
+So a function that changes its list in place changes the caller's list too.
+
+To leave the original alone, make a **copy** first, and change the copy.
+Calling `list(today)` makes a new list with the same elements.
+
+### Task
+Write a function named `without` that takes a list and a value, and returns a new list that is missing the first element equal to the value.
+The function must not change the original list.
+You may assume that the value is in the list.
+For example, `without([5, 8, 5], 5)` returns `[8, 5]`.
+
+### Starter
+```python
+def without(items, value):
+```
+
+### Solution
+```python
+def without(items, value):
+    result = list(items)
+    result.remove(value)
+    return result
+```
+
+### Check
+```python
+nums = [5, 8, 5]
+expect("without([5, 8, 5], 5)", without(nums, 5), [8, 5])
+expect("the original list after the call", nums, [5, 8, 5])
+expect('without(["a", "b"], "b")', without(["a", "b"], "b"), ["a"])
+```
+
+### Wrong
+```python
+def without(items, value):
+    result = items
+    result.remove(value)
+    return result
+```
+
+### Wrong
+```python
+def without(items, value):
+    result = []
+    for item in items:
+        if item != value:
+            result.append(item)
+    return result
+```
+
+### Wrong
+```python
+def without(items, value):
+    result = list(items)
+    return result.remove(value)
+```
+
+### Hint
+Make the copy before anything changes.
+Which list method removes the first element that is equal to a value, and what does that method return?
+
+### Toolbox
+```python
+result = list(items)  # a new list
+result.remove(value)  # items doesn't change
+```
+Copy a list before changing it.
+
+### Terms
+- **copy**: a new list with the same elements, so that changing one of the lists doesn't change the other.
+
 ## Trace list changes
 id: trace-list-changes
 type: predict
@@ -323,6 +408,98 @@ items.remove(x)     # the first x only
 last = items.pop()  # remove and return the last
 ```
 More ways to change a list in place.
+
+## Move the largest to the front
+id: largest-to-front
+type: arrange
+
+Some problems need to know *where* an element is, not only its value.
+To find the largest element's place, keep the *index* of the [best so far](level:find-largest) instead of the element.
+
+To move an element, take it out of the list, and then put it back somewhere else.
+The other elements shift over to make room.
+
+### Task
+Arrange the lines to finish the function `largest_first`, which moves the largest number in a list to the front, in place.
+The other numbers stay in the same order.
+For example, `[4, 2, 9, 7]` becomes `[9, 4, 2, 7]`.
+You may assume that the list isn't empty.
+
+### Starter
+```python
+def largest_first(nums):
+```
+
+### Solution
+```python
+def largest_first(nums):
+    best = 0
+    for i in range(len(nums)):
+        if nums[i] > nums[best]:
+            best = i
+    largest = nums.pop(best)
+    nums.insert(0, largest)
+```
+
+### Extra
+```python
+largest = nums[best]
+best = nums[i]
+```
+
+### Check
+```python
+nums = [4, 2, 9, 7]
+largest_first(nums)
+expect("nums after largest_first(nums), when nums is [4, 2, 9, 7]", nums, [9, 4, 2, 7])
+```
+
+### Check
+```python
+nums = [-3, -8, -1]
+largest_first(nums)
+expect("nums after largest_first(nums), when nums is [-3, -8, -1]", nums, [-1, -3, -8])
+```
+
+### Check
+```python
+nums = [6, 1]
+largest_first(nums)
+expect("nums after largest_first(nums), when nums is [6, 1]", nums, [6, 1])
+```
+
+### Wrong
+```python
+def largest_first(nums):
+    best = 0
+    for i in range(len(nums)):
+        if nums[i] > nums[best]:
+            best = i
+    largest = nums[best]
+    nums.insert(0, largest)
+```
+
+### Wrong
+```python
+def largest_first(nums):
+    best = 0
+    for i in range(len(nums)):
+        if nums[i] > nums[best]:
+            best = nums[i]
+    largest = nums.pop(best)
+    nums.insert(0, largest)
+```
+
+### Hint
+Find the largest number first, and don't change the list until the loop is done.
+If you only insert a number at the front, how many times is that number in the list?
+
+### Toolbox
+```python
+x = nums.pop(i)    # take out the element at index i
+nums.insert(0, x)  # put it at the front
+```
+Move an element of a list.
 
 ## Handy list functions
 id: list-functions
@@ -381,3 +558,65 @@ Built-in functions and methods for lists.
 
 ### Terms
 - **`in` operator**: an operator that tells whether a value is an element of a list, string, or other collection, as in `x in nums`.
+
+## Loop over two lists
+id: zip-lists
+type: write
+require: zip
+forbid: range
+
+You have used indexes to loop over [parallel lists](level:parallel-lists).
+The built-in function **zip** is another way: it pairs up the elements of two sequences, in order, as tuples.
+As with `enumerate`, a for loop can unpack each pair into two loop variables:
+
+```python
+for city, temp in zip(cities, temps):
+    print(city, temp)
+```
+
+If one sequence is longer, `zip` stops at the end of the shorter one, and ignores the rest.
+Use `zip` when you need only the elements, and indexes when you need to change the lists.
+
+### Task
+A store sold `counts[i]` of the item that costs `prices[i]` dollars.
+Use `zip` to add up how much money the store made, and assign the sum to a variable named `total`.
+
+### Given
+```python
+prices = [3, 10, 5]
+counts = [2, 1, 4]
+```
+
+### Solution
+```python
+total = 0
+for price, count in zip(prices, counts):
+    total += price * count
+```
+
+### Check
+```python
+expect("total", total, 36)
+```
+
+### Check
+```python
+prices = [7]
+counts = [0]
+...
+expect("total when prices is [7] and counts is [0]", total, 0)
+```
+
+### Hint
+Start the total before the loop.
+Each time through the loop, one item's price and count are enough to update the total.
+
+### Toolbox
+```python
+for price, count in zip(prices, counts):
+    total += price * count
+```
+Loop over two lists together.
+
+### Terms
+- **zip**: a built-in function that pairs up the elements of two or more sequences.

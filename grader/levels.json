@@ -1,5 +1,5 @@
 {
- "version": "809b071c",
+ "version": "84fa4df9",
  "chapters": [
   {
    "id": "values",
@@ -106,6 +106,12 @@
    "type": "write"
   },
   {
+   "id": "swap-values",
+   "title": "Swap two variables",
+   "chapter": "values",
+   "type": "arrange"
+  },
+  {
    "id": "name-the-parts",
    "title": "Name the parts",
    "chapter": "values",
@@ -166,6 +172,12 @@
    "type": "write"
   },
   {
+   "id": "read-compute-print",
+   "title": "Read, compute, and print",
+   "chapter": "io",
+   "type": "arrange"
+  },
+  {
    "id": "arithmetic-operators",
    "title": "Arithmetic operators",
    "chapter": "expr",
@@ -223,7 +235,7 @@
    "id": "whole-program",
    "title": "A whole program",
    "chapter": "expr",
-   "type": "write"
+   "type": "arrange"
   },
   {
    "id": "boolean-expressions",
@@ -311,10 +323,22 @@
    "starter": "def is_even(n):"
   },
   {
+   "id": "compose-functions",
+   "title": "Functions that work together",
+   "chapter": "func",
+   "type": "arrange"
+  },
+  {
    "id": "local-global",
    "title": "Local and global",
    "chapter": "func",
    "type": "click"
+  },
+  {
+   "id": "default-values",
+   "title": "Default values",
+   "chapter": "func",
+   "type": "write"
   },
   {
    "id": "docstring-fill",
@@ -352,6 +376,18 @@
    "chapter": "tuples",
    "type": "write",
    "starter": "def split_time(seconds):"
+  },
+  {
+   "id": "pack-or-unpack",
+   "title": "Pack or unpack?",
+   "chapter": "tuples",
+   "type": "click"
+  },
+  {
+   "id": "sort-three",
+   "title": "Put three values in order",
+   "chapter": "tuples",
+   "type": "arrange"
   },
   {
    "id": "list-indexes",
@@ -435,16 +471,35 @@
    "type": "choose"
   },
   {
+   "id": "copy-list-first",
+   "title": "Copy a list",
+   "chapter": "changing",
+   "type": "write",
+   "starter": "def without(items, value):"
+  },
+  {
    "id": "trace-list-changes",
    "title": "Trace list changes",
    "chapter": "changing",
    "type": "predict"
   },
   {
+   "id": "largest-to-front",
+   "title": "Move the largest to the front",
+   "chapter": "changing",
+   "type": "arrange"
+  },
+  {
    "id": "list-functions",
    "title": "Handy list functions",
    "chapter": "changing",
    "type": "predict"
+  },
+  {
+   "id": "zip-lists",
+   "title": "Loop over two lists",
+   "chapter": "changing",
+   "type": "write"
   },
   {
    "id": "hints-fill",

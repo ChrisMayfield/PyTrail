@@ -254,6 +254,7 @@ def has_digit(text: str) -> bool:
 ### Extra
 ```python
 else:
+if text.isdigit():
 ```
 
 ### Check
@@ -281,6 +282,15 @@ def has_digit(text: str) -> bool:
             return True
         else:
             return False
+```
+
+### Wrong
+```python
+def has_digit(text: str) -> bool:
+    for ch in text:
+        if text.isdigit():
+            return True
+    return False
 ```
 
 ### Hint

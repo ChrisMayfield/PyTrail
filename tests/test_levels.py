@@ -549,6 +549,15 @@ def test_end_comments_are_found():
     assert end_comments('x = 1  # one\ny = "a # b"\nz = 22   # two') == {0: (5, 7), 2: (6, 9)}
 
 
+def test_click_levels_have_single_blank_lines():
+    for level in LEVELS:
+        assert level["type"] != "click" or "\n\n\n" not in level["code"], level["id"]
+
+
+def test_patterns_can_have_commas():
+    assert build.PATTERN.findall("for, f\"|f', `a, b`") == [("", "for"), ("", "f\"|f'"), ("a, b", "")]
+
+
 def test_toolboxes_have_single_blank_lines():
     for level in LEVELS:
         assert "\n\n\n" not in level["toolbox"], f"{level['id']}: a double blank line in the toolbox"

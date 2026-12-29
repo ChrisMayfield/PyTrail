@@ -366,6 +366,7 @@ def group_by_letter(words: list[str]) -> dict[str, list[str]]:
 ### Extra
 ```python
 groups[letter] = [word]
+letter = words[0]
 ```
 
 ### Check
@@ -383,6 +384,18 @@ def group_by_letter(words: list[str]) -> dict[str, list[str]]:
         letter = word[0]
         if letter not in groups:
             groups[letter] = [word]
+        groups[letter].append(word)
+    return groups
+```
+
+### Wrong
+```python
+def group_by_letter(words: list[str]) -> dict[str, list[str]]:
+    groups = {}
+    for word in words:
+        letter = words[0]
+        if letter not in groups:
+            groups[letter] = []
         groups[letter].append(word)
     return groups
 ```

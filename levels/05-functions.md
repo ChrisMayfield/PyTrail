@@ -26,7 +26,6 @@ def {{area|1}}({{width|2}}, {{height|2}}):
     {{result|0}} = {{width|0}} * {{height|0}}
     return {{result|4}}
 
-
 {{room|0}} = {{area|0}}({{12|3}}, {{10|3}})
 print({{room|0}})
 ```
@@ -269,6 +268,92 @@ def is_even(n):
 ```
 Return the result of a condition.
 
+## Functions that work together
+id: compose-functions
+type: arrange
+
+A function can call other functions that you wrote.
+Then each function has one job, and the code for that job is in one place, even if several parts of the program need it.
+
+For a function to use the result of another one, the result must be [returned, not printed](level:return-vs-print).
+
+### Task
+A movie ticket costs $8 for anyone under 13, and $12 for everyone else.
+Arrange the lines to define two functions:
+
+- `ticket_price` takes a person's age, and returns the price of one ticket.
+- `price_for_two` takes the ages of two people, and returns the total price of their tickets.
+
+### Solution
+```python
+def ticket_price(age):
+    if age < 13:
+        return 8
+    return 12
+
+
+def price_for_two(age1, age2):
+    first = ticket_price(age1)
+    second = ticket_price(age2)
+    return first + second
+```
+
+### Extra
+```python
+print(first + second)
+first = ticket_price(age)
+```
+
+### Check
+```python
+expect("ticket_price(12)", ticket_price(12), 8)
+expect("ticket_price(13)", ticket_price(13), 12)
+expect("price_for_two(40, 9)", price_for_two(40, 9), 20)
+expect("price_for_two(9, 40)", price_for_two(9, 40), 20)
+expect("price_for_two(5, 7)", price_for_two(5, 7), 16)
+expect("price_for_two(20, 21)", price_for_two(20, 21), 24)
+```
+
+### Wrong
+```python
+def ticket_price(age):
+    if age < 13:
+        return 8
+    return 12
+def price_for_two(age1, age2):
+    first = ticket_price(age1)
+    second = ticket_price(age2)
+    print(first + second)
+```
+
+### Wrong
+```python
+def ticket_price(age):
+    if age < 13:
+        return 8
+    return 12
+def price_for_two(age1, age2):
+    first = ticket_price(age)
+    second = ticket_price(age2)
+    return first + second
+```
+
+### Hint
+Decide which function each line belongs to, by looking at the variables in the line.
+The body of one function ends where the next `def` begins.
+
+### Toolbox
+```python
+def ticket_price(age):
+    if age < 13:
+        return 8
+    return 12
+
+def price_for_two(age1, age2):
+    return ticket_price(age1) + ticket_price(age2)
+```
+Use one function's result in another function.
+
 ## Local and global
 id: local-global
 type: click
@@ -278,7 +363,10 @@ A variable assigned inside a function is **local**: it exists only while the fun
 Variables assigned outside any function are **global**.
 The **scope** of a variable is the part of the program where it can be used.
 
-A function's return value is the only thing that comes back from a call, and it's lost unless the caller stores it or uses it.
+A function's return value is lost unless the caller stores it or uses it.
+
+To assign to a global variable inside a function, the function needs a **global statement** first, such as `global score`.
+Returning a value is usually better, because a function that changes global variables is harder to understand and to test.
 
 ### Task
 Look at this program.
@@ -330,13 +418,109 @@ count = 10     # global
 
 def reset():
     count = 0  # local: a different variable
+
+def add_one():
+    global count
+    count += 1  # changes the global variable
 ```
-Variables assigned in a function are local; the others are global.
+Variables assigned in a function are local, unless a global statement names them.
 
 ### Terms
 - **local variable**: a variable assigned inside a function, which exists only during the call.
 - **global variable**: a variable assigned outside of any function.
 - **scope**: the part of a program where a variable can be used.
+- **global statement**: a statement in a function that makes assignments to a variable change the global one.
+
+## Default values
+id: default-values
+type: write
+require: count=5
+forbid: `"*", count=5`, `count=5, mark`
+
+A parameter can have a **default value**, which is used when a call leaves out that argument:
+
+```python
+def greet(name, greeting="Hello", end="!"):
+    return f"{greeting}, {name}{end}"
+
+
+greet("Ada")           # "Hello, Ada!"
+greet("Ada", "Hi")     # "Hi, Ada!"
+greet("Ada", end="?")  # "Hello, Ada?"
+```
+
+The last call uses a *keyword argument*, as in [`print` with `sep` and `end`](level:print-sep-end), to skip over `greeting`.
+You can give keyword arguments in any order.
+
+Parameters with default values go after the ones without.
+By convention, the `=` has no spaces around it, both in the `def` line and in a call.
+
+### Task
+Write a function named `banner` that has three parameters, in this order: `text`, `mark` (`"*"` by default), and `count` (`3` by default).
+It returns the text with that many marks on each side:
+
+```python
+>>> banner("Hi")
+"***Hi***"
+>>> banner("Hi", "-")
+"---Hi---"
+```
+
+Then call `banner` to put 5 stars on each side of `"Sale"`, without giving an argument for `mark`, and assign the result to a variable named `sign`.
+
+### Solution
+```python
+def banner(text, mark="*", count=3):
+    return mark * count + text + mark * count
+
+
+sign = banner("Sale", count=5)
+```
+
+### Check
+```python
+expect('banner("Hi")', banner("Hi"), "***Hi***")
+expect('banner("Hi", "-")', banner("Hi", "-"), "---Hi---")
+expect('banner("Go", "~", 1)', banner("Go", "~", 1), "~Go~")
+expect('banner("Go", count=2)', banner("Go", count=2), "**Go**")
+expect("sign", sign, "*****Sale*****")
+```
+
+### Wrong
+```python
+def banner(text, mark="*", count=3):
+    return mark * 3 + text + mark * 3
+
+
+sign = "*****Sale*****"
+```
+
+### Wrong
+```python
+def banner(text, count=3, mark="*"):
+    return mark * count + text + mark * count
+
+
+sign = banner("Sale", count=5)
+```
+
+### Hint
+In the `def` line, give a default value to the last two parameters.
+Multiplying a string by an integer repeats the string.
+In the call, name the parameter that isn't getting its default value.
+
+### Toolbox
+```python
+def banner(text, mark="*", count=3):
+    return mark * count + text + mark * count
+
+banner("Hi")           # count and mark get their defaults
+banner("Hi", count=5)  # only mark does
+```
+Give a parameter a default value.
+
+### Terms
+- **default value**: the value that a parameter gets when a call leaves out its argument.
 
 ## Write a docstring
 id: docstring-fill

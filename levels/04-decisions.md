@@ -217,6 +217,7 @@ else:
 ### Extra
 ```python
 if score >= 80:
+elif score > 70:
 ```
 
 ### Check
@@ -272,6 +273,18 @@ elif score >= 70:
     letter = "C"
 elif score >= 80:
     letter = "B"
+else:
+    letter = "F"
+```
+
+### Wrong
+```python
+if score >= 90:
+    letter = "A"
+elif score >= 80:
+    letter = "B"
+elif score > 70:
+    letter = "C"
 else:
     letter = "F"
 ```

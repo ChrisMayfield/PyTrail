@@ -7,6 +7,7 @@ They are grouped by PyTrail's chapters, not by week, since a course may teach th
 ## Values, input, and output (Chapters 1–2)
 
 - Assign values to variables, and update them.
+- Put statements in the right order, since each one uses the values that the variables have at that moment.
 - Read input with `input()`, and convert it to the type you need.
 - Print output with `print()` that matches a required format exactly.
 - Import a standard library module, such as `math`, and use its functions.
@@ -30,21 +31,25 @@ They are grouped by PyTrail's chapters, not by week, since a course may teach th
 
 - Define and call functions with parameters, arguments, and return values.
 - Trace how control passes from a call into a function and back.
+- Give a parameter a default value, and call a function with keyword arguments.
+- Divide a problem into functions that use each other's results.
 - Explain the difference between local and global scope.
 - Write a docstring that describes a function's arguments and return value.
 - Try out a function in an `if __name__ == "__main__":` block.
 - Group a small, fixed set of values in a tuple, such as an `(x, y)` point.
-- Return several values from a function, and unpack them into variables.
+- Pack values into a tuple, and unpack a tuple into variables.
+- Return several values from a function.
 
 ## Lists and for loops (Chapters 7–8)
 
 - Trace and write a `for` loop over the values of a list, or over a `range()` with one, two, or three arguments.
 - Predict how many times a loop runs, and what it produces.
-- Choose between looping over values and looping over indexes.
+- Choose between looping over values and looping over indexes, and loop over two lists together.
 - Put the steps of a solution in order, and decide which ones go inside a loop or an `if` statement.
   (Later chapters practice this too.)
 - Use a loop to accumulate a total, find a maximum or minimum, or filter values into a new list.
 - Change a list in place with `append()`, `insert()`, `pop()`, `remove()`, `sort()`, and index assignment, and say what each one returns.
+- Explain when two variables refer to the same list, and copy a list before changing it.
 
 ## Type hints and testing (Chapters 9–10)
 

@@ -374,3 +374,79 @@ Import a module and call one of its functions.
 - **standard library**: the modules that come with Python, such as `math` and `random`.
 - **import**: a statement that loads a module so your program can use it.
 - **dot notation**: `module.name`, which reaches a function or value inside a module.
+
+## Read, compute, and print
+id: read-compute-print
+type: arrange
+
+Many programs have the same three steps: read the input, compute the results, and print them.
+Each step uses values from the step before, so the order matters.
+A line that uses a variable before any value is assigned to it causes a `NameError`.
+
+The order of the input matters too.
+When a program reads more than one value, the first call to `input()` returns the first line that the user enters, the second call returns the second line, and so on.
+
+### Task
+Arrange the lines to make a program that finds the total cost of some tickets.
+The user enters the price of one ticket, such as `12.50`, and then the number of tickets.
+
+### Input
+```text
+12.50
+3
+```
+
+### Solution
+```python
+price = float(input("Price? "))
+count = int(input("Tickets? "))
+total = price * count
+print(f"Total: ${total:.2f}")
+```
+
+### Extra
+```python
+count = input("Tickets? ")
+price = int(input("Price? "))
+```
+
+### Check
+```python
+expect_output("the output for 3 tickets at 12.50", "Price? Tickets? Total: $37.50\n")
+```
+
+### Check
+```python
+# input: 8
+# input: 10
+...
+expect_output("the output for 10 tickets at 8", "Price? Tickets? Total: $80.00\n")
+```
+
+### Wrong
+```python
+price = float(input("Price? "))
+count = input("Tickets? ")
+total = price * count
+print(f"Total: ${total:.2f}")
+```
+
+### Wrong
+```python
+price = int(input("Price? "))
+count = int(input("Tickets? "))
+total = price * count
+print(f"Total: ${total:.2f}")
+```
+
+### Hint
+Start with the first thing that the user enters.
+What type does `count` need to be for the multiplication to work?
+
+### Toolbox
+```python
+price = float(input("Price? "))  # read
+total = price * 2                # compute
+print(f"Total: ${total:.2f}")    # print
+```
+Read the input, compute the result, and print it.

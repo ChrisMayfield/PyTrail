@@ -158,3 +158,12 @@ range-basics
 enumerate-pairs
 is-none
 letter-codes
+swap-values
+read-compute-print
+compose-functions
+default-values
+pack-or-unpack
+sort-three
+copy-list-first
+largest-to-front
+zip-lists

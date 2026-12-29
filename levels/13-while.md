@@ -550,6 +550,12 @@ while True:
     words.append(word)
 ```
 
+### Extra
+```python
+if word != "done":
+words = [word]
+```
+
 ### Check
 ```python
 expect("words", words, ["apple", "kiwi"])
@@ -570,6 +576,26 @@ while True:
     words.append(word)
     if word == "done":
         break
+```
+
+### Wrong
+```python
+words = []
+while True:
+    word = input()
+    if word != "done":
+        break
+    words.append(word)
+```
+
+### Wrong
+```python
+words = []
+while True:
+    word = input()
+    if word == "done":
+        break
+    words = [word]
 ```
 
 ### Hint

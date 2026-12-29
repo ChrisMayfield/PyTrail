@@ -146,6 +146,7 @@ for n in nums:
 ### Extra
 ```python
 largest = 0
+n = largest
 ```
 
 ### Check
@@ -173,6 +174,14 @@ largest = 0
 for n in nums:
     if n > largest:
         largest = n
+```
+
+### Wrong
+```python
+largest = nums[0]
+for n in nums:
+    if n > largest:
+        n = largest
 ```
 
 ### Hint

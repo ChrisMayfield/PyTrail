@@ -306,6 +306,7 @@ def count_long_words(path: str) -> int:
 ### Extra
 ```python
 for word in line:
+count += len(word)
 ```
 
 ### Check
@@ -323,6 +324,18 @@ def count_long_words(path: str) -> int:
             for word in line:
                 if len(word) > 3:
                     count += 1
+    return count
+```
+
+### Wrong
+```python
+def count_long_words(path: str) -> int:
+    count = 0
+    with open(path) as file:
+        for line in file:
+            for word in line.split():
+                if len(word) > 3:
+                    count += len(word)
     return count
 ```
 

@@ -318,6 +318,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 20px; }
   border: 1px solid var(--line-strong); border-radius: 8px; background: var(--code-bg);
 }
 .program .row { display: flex; align-items: center; padding-right: 10px; min-height: var(--row); width: max-content; min-width: 100%; }
+.program .row.gap { margin-top: calc(var(--row) / 2); }
 .program .row.bad { background: var(--bad-soft); }
 .line-no { flex: none; width: 2.6em; padding-right: 0.7em; text-align: right; color: var(--muted); font-size: 0.85em; }
 .program .fixed { padding: 0 9px; white-space: pre; background: none; font-size: 1em; }

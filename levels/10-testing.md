@@ -87,7 +87,6 @@ def count_evens(nums: list[int]) -> int:
             count += 1
         return count
 
-
 {{assert count_evens([]) == 0|1}}
 {{assert count_evens([2]) == 1|0}}
 {{assert count_evens([1, 2]) == 1|1}}
@@ -258,7 +257,6 @@ def describe(n: int) -> str:
     elif n % 2 == 0:
         return "even"
     return "odd"
-
 
 print({{describe(-4)|3}})
 print({{describe(0)|1,2,3}})

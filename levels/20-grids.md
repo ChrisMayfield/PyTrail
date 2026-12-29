@@ -115,6 +115,7 @@ def has_pair(nums: list[int], target: int) -> bool:
 ### Extra
 ```python
 for j in range(len(nums)):
+if i + j == target:
 ```
 
 ### Check
@@ -143,6 +144,16 @@ def has_pair(nums: list[int], target: int) -> bool:
             if nums[i] + nums[j] == target:
                 return True
         return False
+```
+
+### Wrong
+```python
+def has_pair(nums: list[int], target: int) -> bool:
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if i + j == target:
+                return True
+    return False
 ```
 
 ### Hint
@@ -185,6 +196,12 @@ def row_totals(grid: list[list[int]]) -> list[int]:
     return totals
 ```
 
+### Extra
+```python
+total += row
+totals.append(value)
+```
+
 ### Check
 ```python
 expect("row_totals([[1, 2, 3], [4, 5, 6]])", row_totals([[1, 2, 3], [4, 5, 6]]), [6, 15])
@@ -202,6 +219,30 @@ def row_totals(grid: list[list[int]]) -> list[int]:
         for value in row:
             total += value
         totals.append(total)
+    return totals
+```
+
+### Wrong
+```python
+def row_totals(grid: list[list[int]]) -> list[int]:
+    totals = []
+    for row in grid:
+        total = 0
+        for value in row:
+            total += row
+        totals.append(total)
+    return totals
+```
+
+### Wrong
+```python
+def row_totals(grid: list[list[int]]) -> list[int]:
+    totals = []
+    for row in grid:
+        total = 0
+        for value in row:
+            total += value
+        totals.append(value)
     return totals
 ```
 

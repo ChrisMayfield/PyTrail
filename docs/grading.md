@@ -33,11 +33,11 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 ## The autograder
 
 `grader/test_pytrail.py` scores a progress file.
-By default, it's out of 179 points with 143 levels, and you can [change the points, and which levels count](#settings):
+By default, it's out of 190 points with 152 levels, and you can [change the points, and which levels count](#settings):
 
 - **Achievement:** 1 point for each level solved (with or without a hint), and half as much for a level finished with Show me.
-  With 143 levels, that is 143 points.
-- **Effort:** a fourth of the points for achievement, rounded up (36 points with 143 levels), times the share of levels with at least one attempt and 10 seconds of active time.
+  With 152 levels, that is 152 points.
+- **Effort:** a fourth of the points for achievement, rounded up (38 points with 152 levels), times the share of levels with at least one attempt and 10 seconds of active time.
 - **File checks (0 points):** anything unusual, for the instructor to look at.
   Students see these too, along with how many levels of each chapter they've finished, and how many of those with Show me.
   The checks are:
@@ -127,14 +127,14 @@ These are the ids to use in `settings.json`:
 
 | Chapter | Id | Ids of its levels |
 | --- | --- | --- |
-| 1. Values and variables | `values` | `assign-variable`, `value-types`, `augmented-assignment`, `name-the-parts`, `pep8-style`, `error-kinds` |
-| 2. Input, output, and modules | `io` | `read-int`, `fstring-hello`, `print-sep-end`, `escape-sequences`, `format-price`, `format-specifiers`, `import-math` |
+| 1. Values and variables | `values` | `assign-variable`, `value-types`, `augmented-assignment`, `swap-values`, `name-the-parts`, `pep8-style`, `error-kinds` |
+| 2. Input, output, and modules | `io` | `read-int`, `fstring-hello`, `print-sep-end`, `escape-sequences`, `format-price`, `format-specifiers`, `import-math`, `read-compute-print` |
 | 3. Expressions | `expr` | `arithmetic-operators`, `operator-precedence`, `minutes-seconds`, `string-operators`, `name-the-error`, `type-conversion`, `help-docs`, `float-roundoff`, `mixed-types`, `whole-program` |
 | 4. Decisions and logic | `logic` | `boolean-expressions`, `logical-operators`, `if-even-odd`, `elif-letter-grade`, `chained-comparison`, `rule-to-condition`, `nested-if`, `truthy-falsy`, `condition-mistakes` |
-| 5. Functions | `func` | `function-parts`, `return-vs-print`, `def-double`, `trace-calls`, `return-boolean`, `local-global`, `docstring-fill`, `main-block` |
-| 6. Tuples | `tuples` | `tuple-basics`, `tuple-immutable`, `tuple-unpack`, `return-tuple` |
+| 5. Functions | `func` | `function-parts`, `return-vs-print`, `def-double`, `trace-calls`, `return-boolean`, `compose-functions`, `local-global`, `default-values`, `docstring-fill`, `main-block` |
+| 6. Tuples | `tuples` | `tuple-basics`, `tuple-immutable`, `tuple-unpack`, `return-tuple`, `pack-or-unpack`, `sort-three` |
 | 7. Lists and for loops | `lists` | `list-indexes`, `for-each`, `find-largest`, `accumulate-sum`, `range-basics`, `fill-range`, `enumerate-pairs`, `loop-indexes`, `first-time` |
-| 8. Changing lists | `changing` | `parallel-lists`, `double-in-place`, `filter-odds`, `in-place-or-new`, `trace-list-changes`, `list-functions` |
+| 8. Changing lists | `changing` | `parallel-lists`, `double-in-place`, `filter-odds`, `in-place-or-new`, `copy-list-first`, `trace-list-changes`, `largest-to-front`, `list-functions`, `zip-lists` |
 | 9. Type hints | `hints` | `hints-fill`, `hints-containers`, `hints-is-teen`, `count-negatives`, `is-none` |
 | 10. Testing with assert | `tests` | `assert-basics`, `failing-asserts`, `write-assert`, `reach-this-line`, `edge-cases`, `import-module`, `test-function` |
 | 11. Strings and characters | `chars` | `loop-string`, `char-tests`, `count-vowels`, `helper-function`, `search-digit`, `flag-variable`, `reverse-string`, `compare-neighbors`, `letter-codes` |

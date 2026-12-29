@@ -7,12 +7,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Nine levels in Chapters 1 to 8, about swapping variables, default values, packing tuples, copying lists, `zip()`, and more.
 - In the IDE, `Shift+F5` stops a program, and `Ctrl+C` works outside of the shell too.
 - `vars()` works with an object, and `zip()` can have `strict=True`.
 
 ### Changed
 
 - Two long chapters are now four: "File I/O" and "Errors and exceptions", and "Grids and nested loops" and "Working with data".
+- Most levels where you put lines in order have more extra lines.
+- "A whole program" is now a level where you put the lines in order.
 - The "Dice game" lab is after Chapter 13, and "Sign-up sheet" is after Chapter 17.
 - In the IDE, you need to stop a program before you can run another one or edit the code.
 - `id()` gives a number that looks like an address in memory, and objects print with their address, as in Python.

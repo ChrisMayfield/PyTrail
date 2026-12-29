@@ -269,6 +269,7 @@ def can_spell(word: str, tiles: str) -> bool:
 ### Extra
 ```python
 if ch not in counts:
+if counts[ch] == 0:
 ```
 
 ### Check
@@ -286,6 +287,17 @@ def can_spell(word: str, tiles: str) -> bool:
     counts = count_letters(tiles)
     for ch in word:
         if ch not in counts:
+            return False
+        counts[ch] -= 1
+    return True
+```
+
+### Wrong
+```python
+def can_spell(word: str, tiles: str) -> bool:
+    counts = count_letters(tiles)
+    for ch in word:
+        if counts[ch] == 0:
             return False
         counts[ch] -= 1
     return True

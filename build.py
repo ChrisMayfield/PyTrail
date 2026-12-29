@@ -43,6 +43,8 @@ RELEASE = re.compile(r"^## \[(\d+\.\d+\.\d+)\] - (\d{4})-(\d{2})-(\d{2})$", re.M
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
           "October", "November", "December")
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+# An item of require: or forbid: (backticks can hold a comma)
+PATTERN = re.compile(r"`([^`]+)`|([^\s,`][^,`]*)")
 
 TYPES = ("write", "predict", "click", "choose", "fill", "arrange")
 SECTIONS = (
@@ -654,7 +656,7 @@ def parse_level(text, where):
     level = {"id": meta["id"], "type": kind, "title": title, "lesson": to_html(body)}
     for key in ("require", "forbid"):
         if key in meta:
-            level[key] = [item.strip().strip("`") for item in meta[key].split(",")]
+            level[key] = [quoted or plain.strip() for quoted, plain in PATTERN.findall(meta[key])]
     if "lines" in meta:
         level["lines"] = int(meta["lines"])
     if "formerly" in meta:

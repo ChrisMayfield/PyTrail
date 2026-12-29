@@ -147,6 +147,87 @@ Update a variable based on its old value.
 ### Terms
 - **augmented assignment**: an operator like `+=` that updates a variable using its current value.
 
+## Swap two variables
+id: swap-values
+type: arrange
+
+Python runs the statements of a program in order, from top to bottom, so each one uses the values that the variables have *at that moment*.
+Assigning to a variable replaces its old value.
+If no other variable refers to the old value, that value is lost.
+
+For example, this code is meant to swap `a` and `b`, but the first line loses the old value of `a`, so both variables end up with the same value:
+
+```python
+a = b
+b = a
+```
+
+A variable that keeps a value for only a moment is often named `temp`, which is short for *temporary*.
+
+### Task
+Someone mixed up two drinks.
+Arrange the lines to swap the values of `left` and `right`.
+
+### Given
+```python
+left = "tea"
+right = "milk"
+```
+
+### Solution
+```python
+temp = left
+left = right
+right = temp
+```
+
+### Extra
+```python
+right = left
+temp = right
+```
+
+### Check
+```python
+expect("left", left, "milk")
+expect("right", right, "tea")
+```
+
+### Check
+```python
+left = "water"
+right = "juice"
+...
+expect('left when it starts as "water" and right as "juice"', left, "juice")
+expect('right when it starts as "juice" and left as "water"', right, "water")
+```
+
+### Wrong
+```python
+left = right
+right = left
+temp = left
+```
+
+### Wrong
+```python
+temp = right
+left = right
+right = temp
+```
+
+### Hint
+Which value would be lost first?
+Save that value in the `temp` variable before another line replaces it.
+
+### Toolbox
+```python
+temp = a  # save the old value of a
+a = b
+b = temp
+```
+Swap the values of two variables.
+
 ## Name the parts
 id: name-the-parts
 type: click

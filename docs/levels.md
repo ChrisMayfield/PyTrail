@@ -69,6 +69,7 @@ The rest depends on `type`:
 | `arrange` | `Solution`, and `Check` and/or `Output`; optional `Extra`, `Given`, `Starter`, `Input`, `Files`, `Wrong` | A Parsons problem: the student puts the lines of `Solution` (after any `Starter`) in order, and indents them. `Extra` has lines that don't belong, and the app says how many there are. The program runs like a Write level's, so any order that works is right. `build.py` mixes up the lines, the same way each time. |
 
 Settings: `lines: 1` makes a one-line editor where Enter checks; `require:` and `forbid:` list things the code must or must not use (a word such as `for` matches whole words outside strings and comments; anything else, such as `.2f`, matches as text; `f"|f'` means either one).
+Put a pattern that has a comma in backticks (Ex: `` `count=5, mark` ``).
 `difficulty:` overrides the level's rating (see [Difficulty](#difficulty)).
 
 Every Write, Fill, and Arrange level also rejects an if statement that only returns `True` or `False`, followed by a return of the other (in an `else` or right after the `if`), and `return True if ... else False`; the student is asked to return the condition itself.
@@ -180,6 +181,8 @@ Check every new or changed level against these rules before you build it:
 - **Two spaces before an end-of-line comment.** To line up the comments of several lines, put them two spaces after the longest line.
   A Fill level's `Code` is the exception, since the app draws its blanks wider than `___`, so line its comments up as they will look.
   Toolboxes have single blank lines, even between functions.
+  A Click level's code has them too, since its lines are taller.
+  In an Arrange level, the app puts space above each function after the first, so students don't place blank lines.
   `test_levels.py` checks the spacing and the blank lines.
 - **One word, one meaning.** Don't use a word in two senses in the same level, because readers take the second use to mean the first (Ex: "What does the user type, and what type should it be?").
   Watch for words that are also Python terms or PyTrail's own: say *enter* for what a user does at the keyboard, and keep *type* for data types; keep *level* for PyTrail's levels, not for precedence, indentation, or nesting; keep *range* for `range` and *item* for a dictionary item; and say *argument*, not *input*, for what goes in a call's parentheses.
@@ -189,10 +192,11 @@ Check every new or changed level against these rules before you build it:
   A Click level's steps use only italics, since the current step is already shown in bold.
 - **Keep the typing short,** especially for students on phones.
   Keep a Write level to about 150 characters and 8 lines of solution, a Predict level to about 50 characters of answers, and a Choose level to 3–5 questions.
-  Give a Write level's `def` line as `### Starter` (with type hints from Chapter 9 on), so the student can focus on the body, and the type hints show what the task asks for, unless writing the `def` line is the skill (`def-double`, `hints-is-teen`, `count-negatives`, and `test-function`).
+  Give a Write level's `def` line as `### Starter` (with type hints from Chapter 9 on), so the student can focus on the body, and the type hints show what the task asks for, unless writing the `def` line is the skill (`def-double`, `default-values`, `hints-is-teen`, `count-negatives`, and `test-function`).
 - **Arrange the steps, not the syntax.** In an Arrange level, the hint shouldn't show the whole structure of the solution, and the lesson should leave something to plan.
   But a clear lesson matters more: show a complete example if a fragment would mislead (Ex: a `break` without its loop), or show a common bug and let students fix it.
-  An `### Extra` line should be valid Python and a real mistake (Ex: `largest = 0` when finding the largest), not a typing error, and one or two are enough.
+  An `### Extra` line should be valid Python and a real mistake (Ex: `largest = 0` when finding the largest), not a typing error, and most levels should have two.
+  A level with many lines, or with several that look alike, can have fewer.
   `test_levels.py` checks that each one is used in a `### Wrong`.
   Don't write a `### Wrong` that loops forever, since `pytest` has no time limit.
 - **Mind the order.** A level may use only what the levels before it teach, as well as the idioms of its chapter (see the next section).

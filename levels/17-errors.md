@@ -177,6 +177,12 @@ def total(path: str) -> int:
     return result
 ```
 
+### Extra
+```python
+except FileNotFoundError:
+result = int(line)
+```
+
 ### Check
 ```python
 expect('total("numbers.txt")', total("numbers.txt"), 35)
@@ -192,6 +198,32 @@ def total(path: str) -> int:
                 result += int(line)
         except ValueError:
             pass
+    return result
+```
+
+### Wrong
+```python
+def total(path: str) -> int:
+    result = 0
+    with open(path) as file:
+        for line in file:
+            try:
+                result += int(line)
+            except FileNotFoundError:
+                pass
+    return result
+```
+
+### Wrong
+```python
+def total(path: str) -> int:
+    result = 0
+    with open(path) as file:
+        for line in file:
+            try:
+                result = int(line)
+            except ValueError:
+                pass
     return result
 ```
 

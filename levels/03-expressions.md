@@ -486,21 +486,19 @@ Find each operand's type before you evaluate.
 
 ## A whole program
 id: whole-program
-type: write
-require: //, %
+type: arrange
+difficulty: intermediate
 
-A complete program usually has three steps: read the input, compute the results, and print them.
-Plan each step before you write the code:
+A complete program usually has [three steps](level:read-compute-print): read the input, compute the results, and print them.
+Plan each step before you arrange the lines:
 
 1. What does the user enter, and what type should it be?
 2. Which values do you need, and how do you compute them?
-3. What exactly should each line of output look like?
-
-The output must match exactly: the same words, spaces, and punctuation.
+3. Which value goes in each line of output?
 
 ### Task
 A box holds 15 books.
-Write a program that reads a number of books with `input()` (without a prompt), and prints the number of full boxes, the books left over, and the percent of the books that are in full boxes, with two digits after the decimal point.
+Arrange the lines to make a program that reads a number of books, and prints the number of full boxes, the books left over, and the percent of the books that are in full boxes, with two digits after the decimal point.
 
 ### Input
 ```text
@@ -525,6 +523,12 @@ print(f"Left over: {left}")
 print(f"Boxed: {percent:.2f}%")
 ```
 
+### Extra
+```python
+left = books - boxes
+percent = boxes / books * 100
+```
+
 ### Check
 ```python
 # input: 45
@@ -539,10 +543,31 @@ expect_output("the output for 45 books", "Full boxes: 3\nLeft over: 0\nBoxed: 10
 expect_output("the output for 7 books", "Full boxes: 0\nLeft over: 7\nBoxed: 0.00%\n")
 ```
 
+### Wrong
+```python
+books = int(input())
+boxes = books // 15
+left = books - boxes
+percent = boxes * 15 / books * 100
+print(f"Full boxes: {boxes}")
+print(f"Left over: {left}")
+print(f"Boxed: {percent:.2f}%")
+```
+
+### Wrong
+```python
+books = int(input())
+boxes = books // 15
+left = books % 15
+percent = boxes / books * 100
+print(f"Full boxes: {boxes}")
+print(f"Left over: {left}")
+print(f"Boxed: {percent:.2f}%")
+```
+
 ### Hint
-Convert the input to an `int` first.
-`//` gives the full boxes and `%` the rest.
-The percent is the books in full boxes, divided by all the books, times 100.
+Work out the answers for 100 books by hand, and compare each line with what you did.
+The percent is about the number of *books* in full boxes, not the number of boxes.
 
 ### Toolbox
 ```python

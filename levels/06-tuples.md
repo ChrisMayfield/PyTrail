@@ -112,7 +112,7 @@ type: fill
 There must be one variable on the left for each value on the right.
 
 Python evaluates the whole right side of `=` before it assigns anything.
-That's why unpacking can swap the values of two variables in one statement, with no extra variable: the commas on the right make a tuple of the old values, and then it's unpacked.
+That's why unpacking can swap the values of two variables in one statement, [with no extra variable](level:swap-values): the commas on the right make a tuple of the old values, and then it's unpacked.
 
 ### Task
 Fill in the blanks so that `x` and `y` get the two values in `point`, and then the values of `x` and `y` are swapped.
@@ -215,3 +215,157 @@ def split_time(seconds):
 m, s = split_time(200)
 ```
 Return a tuple and unpack it.
+
+## Pack or unpack?
+id: pack-or-unpack
+type: click
+
+Making a tuple from separate values is called **packing**, and it's the opposite of [unpacking](level:tuple-unpack).
+Both use commas, so look at where the commas are:
+
+- Commas between *values*, such as on the right side of `=` or after `return`, pack the values into a tuple.
+- Commas between *variables* on the left side of `=` unpack a tuple.
+
+One variable by itself on the left of `=` refers to the whole tuple.
+The commas in a call or in a `def` line are different: they only separate the arguments or the parameters.
+
+### Task
+Look at this program.
+The last line causes an error.
+
+### Code
+```python
+def ends({{start, length|0}}):
+    return {{start, start + length|2}}
+
+{{point|1}} = {{8, 3|2}}
+{{x, y|4}} = {{point|0}}
+{{x, y|4}} = {{y, x|2}}
+{{low, high|4}} = ends({{x, y|0}})
+{{pair|1}} = ends({{5, 2|0}})
+{{first|0}} = {{pair[0]|0}}
+{{a, b, c|3}} = {{pair|0}}
+```
+
+### Step
+Click every variable that is assigned a *whole tuple*.
+
+### Step
+Click every place where values are *packed* into a tuple.
+
+### Step
+Click the variables that cause a `ValueError`, because there aren't enough values for them.
+
+### Step
+Click every place where a tuple is *unpacked* into variables without an error.
+
+### Hint
+`ends` returns a tuple.
+Is there one variable on the left of `=`, or are there several, separated by commas?
+How many values does each tuple have?
+
+### Toolbox
+```python
+point = 3, 4  # pack
+x, y = point  # unpack
+```
+Pack values into a tuple, or unpack a tuple into variables.
+
+### Terms
+- **pack**: make a tuple from several values, as in `point = 3, 4`.
+
+## Put three values in order
+id: sort-three
+type: arrange
+
+Suppose that two variables might be in the wrong order.
+To fix them, compare them, and [swap them](level:tuple-unpack) if the first is larger than the second.
+
+One comparison is enough for two values, but not for three.
+After one swap, a value may still be out of order with its new neighbor.
+Many methods for sorting work this way: they compare two neighbors at a time, until every pair is in order.
+
+### Task
+Arrange the lines to finish the function `in_order`, which takes three numbers and returns a tuple of the same numbers, from smallest to largest.
+For example, `in_order(7, 9, 2)` returns `(2, 7, 9)`.
+
+### Starter
+```python
+def in_order(a, b, c):
+```
+
+### Solution
+```python
+def in_order(a, b, c):
+    if a > b:
+        a, b = b, a
+    if b > c:
+        b, c = c, b
+    if a > b:
+        a, b = b, a
+    return a, b, c
+```
+
+### Extra
+```python
+if a > c:
+```
+
+### Check
+```python
+expect("in_order(7, 9, 2)", in_order(7, 9, 2), (2, 7, 9))
+expect("in_order(1, 2, 3)", in_order(1, 2, 3), (1, 2, 3))
+expect("in_order(1, 3, 2)", in_order(1, 3, 2), (1, 2, 3))
+expect("in_order(2, 1, 3)", in_order(2, 1, 3), (1, 2, 3))
+expect("in_order(3, 1, 2)", in_order(3, 1, 2), (1, 2, 3))
+expect("in_order(3, 2, 1)", in_order(3, 2, 1), (1, 2, 3))
+expect("in_order(5, 5, 4)", in_order(5, 5, 4), (4, 5, 5))
+```
+
+### Wrong
+```python
+def in_order(a, b, c):
+    if a > b:
+        a, b = b, a
+    if a > b:
+        a, b = b, a
+    if b > c:
+        b, c = c, b
+    return a, b, c
+```
+
+### Wrong
+```python
+def in_order(a, b, c):
+    if a > b:
+        a, b = b, a
+        if b > c:
+            b, c = c, b
+        if a > b:
+            a, b = b, a
+    return a, b, c
+```
+
+### Wrong
+```python
+def in_order(a, b, c):
+    if a > b:
+        a, b = b, a
+    if b > c:
+        b, c = c, b
+    if a > c:
+        a, b = b, a
+    return a, b, c
+```
+
+### Hint
+Try your order of the lines on `in_order(3, 2, 1)`, and write down `a`, `b`, and `c` after each `if` statement.
+Where is the largest number after the first two?
+Which two numbers might still be in the wrong order?
+
+### Toolbox
+```python
+if a > b:
+    a, b = b, a  # now a <= b
+```
+Put two values in order.

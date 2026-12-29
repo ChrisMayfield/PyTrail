@@ -232,14 +232,14 @@ def test_settings_file_has_the_defaults():
 
 
 @pytest.mark.parametrize("text, expected", [
-    ("{}", (143, 36)),
+    ("{}", (152, 38)),
     ('{"achievement": 80, "effort": 20}', (80, 20)),
     ('{"achievement": 90}', (90, 23)),   # effort is a fourth of the points that were set
-    ('{"effort": 50}', (143, 50)),
-    ('{"achievement": "auto", "effort": 0}', (143, 0)),
+    ('{"effort": 50}', (152, 50)),
+    ('{"achievement": "auto", "effort": 0}', (152, 0)),
 ])
 def test_points_can_be_set(text, expected):
-    assert grader.points(grader.read_settings(text), [{}] * 143) == expected
+    assert grader.points(grader.read_settings(text), [{}] * 152) == expected
 
 
 def test_levels_share_the_points(data):
@@ -292,6 +292,13 @@ def chosen(**settings):
     return grader.choose_levels({**grader.DEFAULTS, **settings}, grader.OUTLINE)
 
 
+def finish_new_levels(data):
+    # Add a record for each level that is newer than the sample, so that every level is finished
+    for level in grader.LEVELS:
+        data["levels"].setdefault(level["id"], dict(data["levels"][LEVELS[0]["id"]]))
+    return signed(data)
+
+
 def in_chapters(*ids):
     return [level for level in grader.OUTLINE["levels"] if level["chapter"] in ids]
 
@@ -317,7 +324,7 @@ def test_feedback_shows_what_counts(data):
     # A skipped chapter leaves a gap in the numbers, and a chapter that counts in part says which levels do
     titles = {level["id"]: level["title"] for level in grader.OUTLINE["levels"]}
     levels = chosen(count=["values", "expr", "if-even-odd"], **{"except": ["float-roundoff"]})
-    score, text = achievement(data, levels)
+    score, text = achievement(finish_new_levels(data), levels)
     lines = text.split("\n")
     assert score == len(levels) and lines[0] == f"This assignment counts {len(levels)} levels."
     n = len(in_chapters("values")), len(in_chapters("expr")) - 1
@@ -332,6 +339,7 @@ def test_feedback_shows_what_counts(data):
 
 def test_separate_assignments_share_a_file(data):
     # A course can have one assignment for each week: the same file earns credit in each, only for its levels
+    finish_new_levels(data)
     for level in in_chapters("io"):
         del data["levels"][level["id"]]
     signed(data)
