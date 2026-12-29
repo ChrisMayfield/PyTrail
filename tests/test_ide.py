@@ -1716,6 +1716,52 @@ print(json.dumps([steps, returns]), file=output)
 '''
 
 SETUP = "x = 5\n\ndef double(n):\n    return n * 2\n\ndef get_x():\n    return x\n"
+CAPSYS_CODE = """import pytest
+
+def show(*words):
+    for word in words:
+        print(word)
+
+def test_out(capsys):
+    show("one", "two")
+    captured = capsys.readouterr()
+    assert captured.out == "one\\ntwo\\n"
+    assert captured.err == ""
+
+def test_unpack(capsys):
+    show("one")
+    out, err = capsys.readouterr()
+    assert (out, err) == ("one\\n", "")
+    assert capsys.readouterr()[0] == ""
+
+def test_starts_empty(capsys):
+    assert capsys.readouterr().out == ""
+
+def test_long(capsys):
+    show(*range(5000))
+    assert len(capsys.readouterr().out.splitlines()) == 5000
+
+@pytest.mark.parametrize("word", ["a", "b"])
+def test_both(word, capsys):
+    show(word)
+    assert capsys.readouterr().out == word + "\\n"
+
+def test_local():
+    capsys = 1
+    assert capsys == 1
+
+class TestShow:
+    def test_method(self, capsys):
+        show("one")
+        assert capsys.readouterr().out == "one\\n"
+
+def test_wrong(capsys):
+    show("one")
+    captured = capsys.readouterr()
+    show("later")
+    assert captured.out == "two\\n"
+"""
+
 SCENARIOS = {
     "shell": {
         "files": {"main.py": SETUP},
@@ -1940,6 +1986,10 @@ if __name__ == "__main__":
         },
         "inputs": ["7"],
         "steps": [["test", "test_a.py"], ["shell", "show(SIZE)"], ["globals"], ["shell", "assert 1 == 2"], ["run", "test_a.py"]],
+    },
+    "capsys": {
+        "files": {"main.py": CAPSYS_CODE},
+        "steps": [["test", "main.py"]],
     },
     "stop input in a test": {
         "files": {"main.py": "def test_a():\n    input('? ')\n\ndef test_b():\n    pass\n"},
@@ -2523,6 +2573,18 @@ def test_test_details(results):
     assert [v["name"] for v in found["variables"]] == ["SIZE"]
     assert plain["error"]["name"] == "AssertionError"
     assert run["output"] == "importing __main__\nnot printed\n"
+
+
+def test_capsys(results, tmp_path):
+    tests = results["capsys"]["results"][0]["tests"]
+    failed = {test["name"]: test["error"]["compared"] for test in tests if test["error"]}
+    assert failed == {"test_wrong": "assert 'one\\n' == 'two\\n'"}
+    assert [test["printed"] for test in tests if test["name"] == "test_wrong"] == ["later\n"]
+    # and pytest agrees about which one fails
+    (tmp_path / "test_main.py").write_text(CAPSYS_CODE, encoding="utf-8")
+    result = subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_main.py"],
+                            capture_output=True, text=True, cwd=tmp_path)
+    assert f"1 failed, {len(tests) - 1} passed" in result.stdout
 
 
 def test_no_tests(results):

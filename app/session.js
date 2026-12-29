@@ -8,7 +8,8 @@
   const YIELD_MS = 100;        // how often a running program lets the page respond (Ex: to Stop)
   const BLOCKED_MS = 5000;     // how long code may run where Skulpt can't pause it (Ex: inside __eq__)
   const MAX_VALUE = 200;       // characters shown of a variable's value
-  const MAX_PRINTED = 10000;   // characters kept of what a test prints
+  const MAX_PRINTED = 10000;   // characters shown of what a test prints
+  const MAX_CAPTURED = 100000;   // characters kept while it runs, which capsys can use
   const MAX_FRAMES = 10;       // lines of a traceback before the middle is left out
 
   // The types of two pauses that addDebugging() adds: at the top of a loop, and when a function is about to return
@@ -59,15 +60,25 @@
       return Sk.builtinFiles.files[path];
     }
 
+    /** What the current test has printed so far, for capsys, and then forget it. */
+    function takePrinted() {
+      const { printed } = testing;
+      testing.printed = "";
+      return printed;
+    }
+
     /** Set up Skulpt for the next code. In Sk.pytrail, addDebugging() uses isStudents, skipped, and functions. */
     function configure() {
-      Sk.pytrail = { files, output: "", onSave: onFileWrite, signature: signatureText, skipped: new Set(), functions: [] };
+      Sk.pytrail = { files, output: "", onSave: onFileWrite, signature: signatureText, skipped: new Set(), functions: [], takePrinted };
       if (debugging) Sk.pytrail.isStudents = filename => Boolean((source(filename) || {}).file);
       Sk.configure({
         output: text => {
           if (example) {
             if (example.shown.length < example.room) example.shown += text;
-          } else if (testing && !testing.isLive) testing.printed = (testing.printed + text).slice(-MAX_PRINTED);
+          } else if (testing && !testing.isLive) {
+            testing.printed += text;
+            if (testing.printed.length > MAX_CAPTURED) testing.printed = testing.printed.slice(-MAX_CAPTURED / 2);
+          }
           else onOutput(text);
         },
         read,
@@ -80,7 +91,7 @@
             return Promise.resolve(line);
           }
           if (testing && !testing.isLive) {   // show the prompt, and from now on, whatever else this test prints
-            onOutput(testing.printed);
+            onOutput(testing.printed.slice(-MAX_PRINTED));
             testing = { printed: "", isLive: true };
           }
           return onInput();
@@ -323,7 +334,7 @@
         } finally {
           rewriting = false;
           main = findModule(moduleName);
-          if (testing.printed) onOutput(testing.printed);
+          if (testing.printed) onOutput(testing.printed.slice(-MAX_PRINTED));
         }
         if (broken) {
           onTest({ name, error: broken, printed: "", loading: true });
@@ -360,11 +371,11 @@
           } catch (e) {
             error = failure(e);
             if (!error.frames.length && error.name === "TypeError") {
-              error.hint = "Can this test be called without arguments? PyTrail has parametrize, but it doesn't have pytest's fixtures.";
+              error.hint = "Can this test be called without arguments? PyTrail has parametrize, but capsys is the only one of pytest's fixtures that it has.";
             }
           }
           count++;
-          onTest({ name: title, error, printed: testing.printed });
+          onTest({ name: title, error, printed: testing.printed.slice(-MAX_PRINTED) });
         }
       });
       testing = null;

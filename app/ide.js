@@ -1703,7 +1703,7 @@ Hours: 2.0</pre>
           <li>An f-string can't use <code>{x=}</code>, or its own kind of quotes in the braces.</li>
           <li>Some modules are missing, such as <code>dataclasses</code> and <code>os</code>.</li>
           <li><code>pytest</code> has only <code>approx</code>, <code>raises</code>, <code>fail</code>, and
-            <code>mark.parametrize</code>, with no fixtures.</li>
+            <code>mark.parametrize</code>. The only fixture is <code>capsys</code>.</li>
           <li>Some error messages have different wording.</li>
           <li>The last digit of some <code>math</code> functions, such as <code>sin()</code>, can be different.</li>
         </ul></details>

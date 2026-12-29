@@ -773,6 +773,8 @@ mark = _Mark()
 
   // Used by the IDE to run tests: see test() in session.js
   const TESTS_PY = `
+import _io
+
 seen = []   # what the assert that failed compared: [left, operator, right], ["not", value], or just [value]
 
 
@@ -829,9 +831,28 @@ def _call(func, kwargs):
     return lambda: func(**kwargs)
 
 
+class _Captured:
+    # What capsys.readouterr() returns, which can also be unpacked. In the IDE, sys.stderr prints with everything else.
+    def __init__(self, out):
+        self.out = out
+        self.err = ""
+
+    def __iter__(self):
+        return iter((self.out, self.err))
+
+    def __getitem__(self, index):
+        return (self.out, self.err)[index]
+
+
+class _Capsys:
+    # The only one of pytest's fixtures: what the test has printed since the last time it asked
+    def readouterr(self):
+        return _Captured(_io.take_printed())
+
+
 def cases(func):
     # Each way to call a test, as (what to add to its name, a function without parameters)
-    rows = [([], {})]
+    rows = [([], {"capsys": _Capsys()} if _io.has_parameter(func, "capsys") else {})]
     for names, values in getattr(func, "pytrail_cases", []):
         more = []
         for labels, kwargs in rows:
@@ -870,6 +891,13 @@ def method_cases(cls, name):
     }),
     printed: new Sk.builtin.func(function () {
       return Sk.ffi.remapToPy(Sk.pytrail.output);
+    }),
+    take_printed: new Sk.builtin.func(function () {
+      return Sk.ffi.remapToPy(Sk.pytrail.takePrinted());
+    }),
+    has_parameter: new Sk.builtin.func(function (f, name) {
+      var code = (f.im_func || f).func_code;
+      return Sk.ffi.remapToPy((code.co_varnames || []).slice(0, code.co_argcount).some(n => String(n.v ?? n) === Sk.ffi.remapToJs(name)));
     }),
     output_message: new Sk.builtin.func(function (label, expected) {
       return Sk.ffi.remapToPy(Sk.pytrail.outputMessage(Sk.pytrail.output, Sk.ffi.remapToJs(expected), Sk.ffi.remapToJs(label)));

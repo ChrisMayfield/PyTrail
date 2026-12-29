@@ -185,7 +185,8 @@ so `test_ide.py` can run it in Node and compare it with real Python. It differs 
 - **Built-ins:** `open()` and `FileNotFoundError` are added to Skulpt's built-ins, so files that the program imports
   have them too, and there are no hidden lines in front.
 - **Errors** come with a traceback in Python's order, as data for the page to show, and sometimes a hint.
-- **Tests:** `test()` runs a file's tests as pytest does, with no fixtures or plugins. To show what an assert
+- **Tests:** `test()` runs a file's tests as pytest does, with no plugins. The only fixture is `capsys`, which
+  takes what the test has printed so far (`takePrinted()`), so a failure shows only what is printed after that. To show what an assert
   compared, `rewriteAsserts()` changes the parsed file so that `assert a == b` calls a helper that remembers both
   values.
 - **Examples:** `examples()` runs a file from the beginning for each example in the text from `parseExamples()`.
