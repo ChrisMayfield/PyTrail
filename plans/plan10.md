@@ -1,6 +1,18 @@
 # PyTrail: plan to add labs, and retire Chapter 20 (1.13)
 
-**Status:** not started. Part of the [roadmap to 2.0](../TODO.md#roadmap-to-20).
+**Status:** finished, and released as 1.13.0 on December 29, 2026. Part of the
+[roadmap to 2.0](../TODO.md#roadmap-to-20). These things changed along the way:
+
+- Labs are also in the Levels panel and on each level's page, as blue tiles after the numbers of the levels, and the
+  search finds them.
+- A lab's workspace has the lab's id as its name (Ex: `road-trip`, or `road-trip-2` if that is taken), and a "Lab" label
+  in the menu.
+- The Dice game rolls until the total reaches a goal, not until the player stops, so that tests can check it. For that
+  lab, the IDE's tests now support `capsys`, the first of pytest's fixtures that they have.
+- Test also works while a file of examples is open.
+- The section about what the tests leave out is called "Write your own tests".
+- Two facts were only in Chapter 20: repeating a list, and the error from using an index with a set. They moved to
+  `list-functions` and `set-basics`.
 
 ## Context
 

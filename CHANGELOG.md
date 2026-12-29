@@ -5,6 +5,8 @@ and `docs/development.md` says how to add to it.
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-29
+
 ### Added
 
 - Eight labs, which are longer programs to write in the IDE: "Road trip" (after Chapter 2), "Campground" (4), "What day
