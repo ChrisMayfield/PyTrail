@@ -10,6 +10,7 @@ haven't finished the levels before it, and PyTrail doesn't keep track of which o
 | 4 | [Campground](../labs/campground/lab.md) | a program that follows several rules to calculate a bill |
 | 6 | [What day is tomorrow?](../labs/tomorrow/lab.md) | functions about dates that call each other |
 | 8 | [Step counter](../labs/step-counter/lab.md) | functions that answer questions about a list |
+| 11 | [Secret messages](../labs/secret-messages/lab.md) | functions that encrypt and decrypt, and tests of their own |
 
 ## How it works for students
 
