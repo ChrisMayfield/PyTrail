@@ -66,11 +66,10 @@ They are for students who want to learn, whether on their own or in a course. An
 - **Going back:** in a lab's workspace, the Files pane has a link to its instructions, for a student who comes
   back to the IDE later.
 - **Starting over:** delete the workspace, and use the button again.
-- **Test with a file of tests** works as it does now. If the current file has no tests, but there is a `test_` file for
-  it (Ex: `test_steps.py` for `steps.py`), the message says to open that one.
-- **Test with examples:** if the current file has no tests, and there is an examples file for it, Test runs the program
-  once for each example. Each one passes or fails like a test. If it fails, the shell shows the first line that is
-  different, and what it should be.
+- **Test finds the tests:** if the current file has none, Test looks for `test_steps.py` or `steps_test.py` for
+  `steps.py`, and then for a file of examples, `test_steps.txt` or `steps_test.txt`. The current file stays open.
+- **Test with examples:** Test runs the program once for each example. Each one passes or fails like a test. If it
+  fails, the shell shows the first line that is different, and what it should be.
 - **When all of them pass,** the shell says that the program meets the basic requirements, and suggests
   writing more tests. It doesn't say that the program is correct.
 - **Writing more tests:** students can add to the file of tests or examples, or make their own.
@@ -78,7 +77,7 @@ They are for students who want to learn, whether on their own or in a course. An
 
 ### Examples of a program
 
-An examples file, such as `road_trip_examples.txt`, looks like the shell when the program runs, with what the user types
+An examples file, such as `test_road_trip.txt`, looks like the shell when the program runs, with what the user types
 in double brackets:
 
 ```text

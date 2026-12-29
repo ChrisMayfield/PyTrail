@@ -131,6 +131,36 @@ addEventListener("storage", e => {
 
 const docs = {};   // a CodeMirror document for each file that has been opened, which keeps its undo history
 const isPython = name => name.endsWith(".py");
+const modeOf = name => (isPython(name) ? "python" : /^test_.+\.txt$|^.+_test\.txt$/.test(name) ? "examples" : "text/plain");
+
+// Colors for a file of examples, by the same rules as parseExamples() in session.js: titles, and what the user types
+CodeMirror.defineMode("examples", () => ({
+  startState: () => ({ isTyped: false }),
+  copyState: state => ({ ...state }),
+  token(stream, state) {
+    const line = stream.string;
+    if (state.isTyped) {
+      const end = line.trimEnd().length - 2;
+      if (stream.pos < end) {
+        stream.pos = end;
+        return "typed";
+      }
+      state.isTyped = false;
+      stream.skipToEnd();
+      return "mark";
+    }
+    if (stream.sol() && stream.match(/^# +\S.*$/)) return "title";
+    const at = line.search(/\[\[.*\]\]\s*$/);
+    if (stream.pos === at) {
+      state.isTyped = true;
+      stream.pos += 2;
+      return "mark";
+    }
+    if (stream.pos < at) stream.pos = at;
+    else stream.skipToEnd();
+    return null;
+  },
+}));
 
 const editor = makeEditor($("#code"), "", {
   onChange: text => {
@@ -170,7 +200,7 @@ function openFile(name, focus = true) {
   if (name !== null) {
     if (!space.tabs.includes(name)) space.tabs.push(name);
     const fresh = !docs[name];
-    if (fresh) docs[name] = CodeMirror.Doc(files[name], isPython(name) ? "python" : "text/plain");
+    if (fresh) docs[name] = CodeMirror.Doc(files[name], modeOf(name));
     if (editor.getDoc() !== docs[name]) editor.swapDoc(docs[name]);
     editor.setOption("viewportMargin", files[name].length > BIG_FILE ? 10 : Infinity);
     const place = space.cursors[name];
@@ -348,7 +378,7 @@ async function renameFile(old) {
   space.cursors[name] = space.cursors[old];
   if (docs[old]) {
     docs[name] = docs[old];
-    if (isPython(name) !== isPython(old)) delete docs[name];   // reopened below, with the right colors
+    if (modeOf(name) !== modeOf(old)) delete docs[name];   // reopened below, with the right colors
   }
   for (const part of [files, space.cursors, docs]) delete part[old];
   space.tabs = space.tabs.map(tab => (tab === old ? name : tab));
@@ -855,18 +885,18 @@ function showMessage({ name, message, hint }) {
   if (hint) addLine("", "hint").innerHTML = inline(hint);
 }
 
-/** Show the lines of a traceback, and with mark, highlight the last one in the editor. */
-function showFrames(frames, mark = true) {
+/** Show the lines of a traceback, and with mark, highlight the last one in the editor. They are red, except in a test. */
+function showFrames(frames, mark = true, className = "error") {
   for (const { file, line, text, omitted } of frames) {
     if (omitted) {
-      addLine(`  … ${omitted} more calls …`, "error");
+      addLine(`  … ${omitted} more calls …`, className);
       continue;
     }
-    const row = addLine("  ", "error");
+    const row = addLine("  ", className);
     const where = `File "${file || "<shell>"}", line ${line}`;
     if (file) row.insertAdjacentHTML("beforeend", `<button class="link" type="button" data-file="${esc(file)}" data-line="${line}">${esc(where)}</button>`);
     else row.append(where);
-    if (text) addLine("    " + clip(text), "error");
+    if (text) addLine("    " + clip(text), className);
   }
   const last = frames[frames.length - 1];
   if (mark && last && last.file === space.active) editor.markError(last.line);
@@ -1223,22 +1253,44 @@ editor.on("keydown", (cm, e) => {
 
 $("#debug-button").addEventListener("click", debugOrStep);
 
-/** Run the tests in the current file, showing each one as it finishes, and then how many passed. */
+const HAS_TESTS = /^(def test|class Test)/m;
+
+/**
+ * Find the tests for a Python file: the file itself if it has any, or else another with a name that pytest would look for,
+ * such as test_hello.py or hello_test.py for hello.py. If there is none, it can be a text file with examples of what the
+ * program does (Ex: test_hello.txt).
+ */
+function findTests(name) {
+  if (HAS_TESTS.test(files[name])) return name;
+  const stem = name.replace(/\.py$/, "");
+  const found = [".py", ".txt"].flatMap(end => [`test_${stem}${end}`, `${stem}_test${end}`]).filter(other => other in files);
+  return found.find(other => !isPython(other) || HAS_TESTS.test(files[other])) || found[0] || name;
+}
+
+/** Run the tests for the current file, without leaving it. Each one is shown as it finishes, and then how many passed. */
 function testFile(name = current()) {
+  if (!isRunnable(name)) return;
   let failed = 0, broken = false;
-  launch("%Test", name, [], () => session.test(name, result => {
+  const file = findTests(name), isExamples = !isPython(file);
+  const show = result => {
     endLine();
-    if (result.error) failed++;
+    const isFirst = failed === 0;
+    if (result.error || result.difference) failed++;
     if (result.loading) broken = true;
-    showTest(result, failed === 1);
+    (isExamples ? showExample : showTest)(result, isFirst, file);
     atEnd();
-  }), ({ count }) => {
+  };
+  const start = () => {
+    if (file !== name) addLine(`Using ${file}`, "note");
+    return isExamples ? session.examples(name, files[file], show) : session.test(file, show);
+  };
+  launch("%Test", name, [], start, ({ count }) => {
     if (broken) {
       addLine("1 error, so no tests ran", "failed");
       return;
     }
     if (!count) {
-      addLine("", "hint").innerHTML = inline("This file has no tests. A test is a function whose name starts with `test_` (Ex: `def test_double():`).");
+      addLine("", "hint").innerHTML = inline(noTests(name, file));
       return;
     }
     const passed = count - failed;
@@ -1246,11 +1298,45 @@ function testFile(name = current()) {
   });
 }
 
-/** Show whether a test passed, and if it didn't, why. Only the first failure's line is marked in the editor. */
+/** What to say if there is nothing to test, given the current file and the one that findTests() found for it. */
+function noTests(name, file) {
+  if (!isPython(file)) return "That file has no examples. Each one starts with a title (Ex: `# A short trip`), and then has what the shell should show.";
+  const what = "A test is a function whose name starts with `test_` (Ex: `def test_double():`).";
+  if (file !== name || name.startsWith("test_")) return `${file === name ? "This" : "That"} file has no tests. ${what}`;
+  return `This file has no tests. ${what} It can be in this file, or in another one named \`test_${name}\`.`;
+}
+
+/** Show whether a program did what an example in a file says, and if it didn't, the first line that is different. */
+function showExample({ name, error, difference }, mark, exampleFile) {
+  addLine(`${error || difference ? "✗" : "✓"} ${name}`, error || difference ? "failed" : "passed");
+  if (error) {
+    showFrames(error.frames, mark, "");
+    showMessage(error);
+  }
+  if (!difference) return;
+  const { line, expected, found, reason } = difference;
+  const show = (label, text) => {
+    const row = addLine("    ");
+    row.insertAdjacentHTML("beforeend", `<span class="label">${label}:</span> `);
+    if (text) row.append(clip(text));
+    else row.insertAdjacentHTML("beforeend", `<span class="label">${text === null ? "(nothing)" : "(a blank line)"}</span>`);
+  };
+  showFrames([{ file: exampleFile, line }], false, "");
+  if (expected !== null || found !== null) {
+    show("Expected", expected);
+    show("Obtained", found);
+  }
+  if (reason) addLine(`    ${reason}`, "error");
+}
+
+/**
+ * Show whether a test passed, and if it didn't, why. Only the first failure's line is marked in the editor. Red is only for
+ * the test's name and the reason, so that they stand out from the code and the output.
+ */
 function showTest({ name, error, printed, loading }, mark) {
   addLine(`${error ? "✗" : "✓"} ${name}`, error ? "failed" : "passed");
   if (!error) return;
-  showFrames(error.frames, mark);
+  showFrames(error.frames, mark, "");
   if (error.compared) addLine("    " + clip(error.compared), "error");   // lined up with the assert above it
   if (error.message || !error.compared) showMessage(error);
   else if (error.hint) addLine("", "hint").innerHTML = inline(error.hint);
@@ -1538,8 +1624,13 @@ function openHelp() {
         </dl>
         <p><b>Reset</b> clears the shell and all variables, but not your files.</p></details>
       <details><summary>Testing and debugging</summary>
-        <p><b>Test</b> calls each function in the current file whose name starts with <code>test_</code>, like pytest, and
-          shows which ones pass.</p>
+        <p><b>Test</b> calls each function whose name starts with <code>test_</code>, like pytest, and shows which ones pass.
+          The tests for <code>trip.py</code> can be in that file, or in <code>test_trip.py</code>.</p>
+        <p>To test a program that uses <code>input()</code>, make a text file instead, named <code>test_trip.txt</code>. It has a
+          title for each example, and then what the shell should show, with what you type in double brackets:</p>
+        <pre><span class="cm-title"># A short trip</span>
+Miles: <span class="cm-mark">[[</span><span class="cm-typed">120</span><span class="cm-mark">]]</span>
+Hours: 2.0</pre>
         <p><b>Debug</b> pauses the program before each line, which is highlighted, and <b>Step</b> runs that line.
           <b>Locals</b> shows the variables of the current function, and what it is about to return. In the shell, you can use
           the program's variables and change them. Click <b>Stop</b> before you edit your code.</p></details>

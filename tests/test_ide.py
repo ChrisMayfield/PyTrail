@@ -6,6 +6,8 @@ report errors in the same places. The other tests cover what real Python has no
 equivalent for: the shell, Stop, and the hints.
 """
 
+import contextlib
+import io
 import json
 import os
 import re
@@ -1944,6 +1946,102 @@ if __name__ == "__main__":
         "steps": [["test", "main.py", 50], ["shell", "1 + 1"]],
     },
     "no tests": {"files": {"main.py": "x = 1\n"}, "steps": [["test", "main.py"], ["shell", "x"]]},
+    "examples": {
+        "files": {
+            "trip.py": """import random
+miles = float(input("Miles: "))
+speed = float(input("Speed: "))
+if speed == 0:
+    exit("Not moving")
+hours = miles / speed
+print("Hours:", hours)
+if __name__ == "__main__":
+    print("Done  ")
+""",
+            "test_trip.txt": """# Examples for trip.py
+
+# A short trip
+Miles: [[120]]
+Speed: [[60]]
+Hours: 2.0
+Done
+
+# Stopped\r
+Miles: [[10]]
+Speed: [[0]]
+Not moving
+
+# Another word
+Miles: [[120]]
+Speed: [[60]]
+Time: 2.0
+Done
+
+# Other letters
+miles: [[120]]
+Speed: [[60]]
+Hours: 2.0
+Done
+
+# Other spaces
+Miles: [[120]]
+Speed: [[60]]
+Hours:2.0
+Done
+
+# Too little output
+Miles: [[120]]
+Speed: [[60]]
+Hours: 2.0
+Done
+Bye
+
+# Too much output
+Miles: [[120]]
+Speed: [[60]]
+Hours: 2.0
+
+# Too little input
+Miles: [[120]]
+
+# Too much input
+Miles: [[120]]
+Speed: [[60]]
+Hours: 2.0
+Done
+Again? [[no]]
+
+# A crash
+Miles: [[far]]
+""",
+            "untitled.txt": "\nMiles: [[1]]\nSpeed: [[1]]\nHours: 1.0\nDone\n",
+            "empty.txt": "# Only a title\n\n",
+        },
+        "steps": [["examples", ["trip.py", "test_trip.txt"]], ["shell", "miles"],
+                  ["examples", ["trip.py", "untitled.txt"]], ["shell", "hours"], ["examples", ["trip.py", "empty.txt"]],
+                  ["test", "trip.py", 50]],
+    },
+    "examples of odd programs": {
+        "files": {
+            "catch.py": "while True:\n    try:\n        input('? ')\n    except:\n        print('caught')\n",
+            "catch.txt": "# Not caught\n? [[1]]\n? [[2]]\n",
+            "blank.py": "input()\nprint()\nprint('[1, 2]')\nprint('#')\nprint('# x')\nprint()\n",
+            "blank.txt": "# Blank lines\n[[]]\n\n[1, 2]\n#\n",
+            "write.py": "file = open('a.txt', 'w')\nfile.write(input())\n",
+            "write.txt": "# One\n[[1]]\n# Two\n[[2]]\n",
+            "bad.py": "x = = 1\n",
+        },
+        "steps": [["examples", ["catch.py", "catch.txt"]], ["examples", ["blank.py", "blank.txt"]],
+                  ["examples", ["write.py", "write.txt"]], ["examples", ["bad.py", "write.txt"]]],
+    },
+    "stop an example": {
+        "files": {
+            "main.py": "n = input()\nwhile n == '2':\n    print(n * 100)\n",
+            "test_main.txt": "# One\n[[1]]\n# Two\n[[2]]\n# Three\n[[3]]\n",
+        },
+        "inputs": ["7"],
+        "steps": [["examples", ["main.py", "test_main.txt"], 500], ["shell", "input('? ')"], ["run", "main.py", 50]],
+    },
     "errors while loading tests": {
         "files": {
             "name.py": "def test_a():\n    pass\n\nprint(y)\n",
@@ -2170,9 +2268,39 @@ print([d], sorted([1, 2], key=key))
 }
 
 
+# A program to run with examples that real Python makes
+ASKS = """print("Divide")
+a = int(input("a? "))
+b = int(input("b? "))
+if b:
+    print(f"{a / b:.3f}", a // b, sep=", ", end="!\\n\\n")
+else:
+    print("no", end="")
+"""
+
+
+def make_example(code, inputs):
+    """Write an example of a program with what real Python shows.
+
+    Args:
+        code (str): The program.
+        inputs (list): What is typed for each call to input().
+
+    Returns:
+        str: The example, titled with the inputs.
+    """
+    typed, output = iter(inputs), io.StringIO()
+    with contextlib.redirect_stdout(output):
+        exec(code, {"input": lambda prompt="": print(f"{prompt}[[{(line := next(typed))}]]") or line})
+    return f"# {' '.join(inputs)}\n{output.getvalue()}\n"
+
+
 @pytest.fixture(scope="module")
 def results(skulpt):
     scenarios = dict(SCENARIOS)
+    examples = "".join(make_example(ASKS, inputs) for inputs in (["3", "4"], ["10", "0"], ["-1", "2"]))
+    scenarios["examples from Python"] = {"files": {"main.py": ASKS, "test_main.txt": examples},
+                                         "steps": [["examples", ["main.py", "test_main.txt"]]]}
     for name, (files, inputs) in PROGRAMS.items():
         scenarios["program:" + name] = {"files": files, "inputs": inputs, "steps": [["run", "main.py"]]}
     for name, files in TESTS.items():
@@ -2401,6 +2529,53 @@ def test_no_tests(results):
     none, x = results["no tests"]["results"]
     assert (none["status"], none["count"], none["tests"]) == ("ok", 0, [])
     assert x["output"] == "1\n"
+
+
+def test_examples(results):
+    found = [step.get("tests") for step in results["examples"]["results"]]
+    texts = [step["output"] for step in results["examples"]["results"]]
+    differences = {t["name"]: t["difference"] and tuple(t["difference"].values()) for t in found[0]}
+    assert differences == {
+        "A short trip": None,
+        "Stopped": None,
+        "Another word": (17, "Time: 2.0", "Hours: 2.0", ""),
+        "Other letters": (21, "miles: 120", "Miles: 120", "Only the uppercase and lowercase letters are different."),
+        "Other spaces": (29, "Hours:2.0", "Hours: 2.0", "Only the spaces are different."),
+        "Too little output": (37, "Bye", None, ""),
+        "Too much output": (42, None, "Done", "The program printed more than the example has."),
+        "Too little input": (45, None, None,
+                             "The program asked for more input than the example has, which is 1 line of input."),
+        "Too much input": (52, "Again? no", None, "The example has 3 lines of input, but the program used only 2."),
+        "A crash": None,
+    }
+    errors = {t["name"]: t["error"] for t in found[0] if t["error"]}
+    assert list(errors) == ["A crash"] and errors["A crash"]["name"] == "ValueError"
+    assert errors["A crash"]["frames"][-1]["line"] == 2
+    assert [t["name"] for t in found[2]] == ["Example"] and found[2][0]["difference"] is None
+    assert found[4] == [] and results["examples"]["results"][4]["count"] == 0
+    # Nothing is printed in the shell, which has the last example's variables, and input() works again afterward
+    assert texts[0] == "" and texts[3] == "1.0\n" and texts[5] == "Miles: "
+
+
+def test_examples_of_odd_programs(results):
+    steps = results["examples of odd programs"]
+    catch, blank, write, bad = [step["tests"] for step in steps["results"]]
+    assert "which is 2 lines of input" in catch[0]["difference"]["reason"]   # an except can't catch that
+    assert list(blank[0]["difference"].values())[:3] == [5, None, "# x"]
+    assert [t["difference"] for t in write] == [None, None] and steps["files"]["a.txt"] == "2"
+    assert [t["error"]["name"] for t in bad] == ["SyntaxError", "SyntaxError"]
+
+
+def test_stop_an_example(results):
+    stopped, shell, run = results["stop an example"]["results"]
+    assert stopped["status"] == "stopped" and [t["name"] for t in stopped["tests"]] == ["One"]
+    assert shell["output"] == "? '7'\n" and run["status"] == "stopped"
+
+
+def test_examples_match_python(results):
+    step = results["examples from Python"]["results"][0]
+    assert [(t["name"], t["error"], t["difference"]) for t in step["tests"]] == [
+        (name, None, None) for name in ("3 4", "10 0", "-1 2")]
 
 
 def test_errors_while_loading_tests(results):

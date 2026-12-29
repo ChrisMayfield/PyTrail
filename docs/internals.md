@@ -167,9 +167,9 @@ In the levels, code runs with a 3-second time limit and stops after 500 lines of
 
 ## Whole programs
 
-`session.js` runs whole programs for the IDE. `createSession()` returns `run()`, `test()`, `debug()`, `step()`,
-`shell()`, `stop()`, `reset()`, `globals()`, `locals()`, `isRunning()`, and `isPaused()`. It has no page code, so
-`test_ide.py` can run it in Node and compare it with real Python. It differs from `Py.run()`, which the levels use:
+`session.js` runs whole programs for the IDE. `createSession()` returns `run()`, `test()`, `examples()`, `debug()`,
+`step()`, `shell()`, `stop()`, `reset()`, `globals()`, `locals()`, `isRunning()`, and `isPaused()`. It has no page code,
+so `test_ide.py` can run it in Node and compare it with real Python. It differs from `Py.run()`, which the levels use:
 
 - **No time limit.** `drive()` waits whenever Skulpt pauses the program (for `input()`, `sleep()`, or every
   100 ms), and Stop abandons the program there. Skulpt can't pause most code that it calls itself, such as
@@ -186,6 +186,9 @@ In the levels, code runs with a 3-second time limit and stops after 500 lines of
 - **Tests:** `test()` runs a file's tests as pytest does, with no fixtures or plugins. To show what an assert
   compared, `rewriteAsserts()` changes the parsed file so that `assert a == b` calls a helper that remembers both
   values.
+- **Examples:** `examples()` runs a file from the beginning for each example in the text from `parseExamples()`.
+  `input()` gets its lines from there, and both those and the output go in `example.shown`, which `compareOutput()`
+  checks. If there are no more lines, `drive()` ends the program with `NoInput`, which an `except` can't catch.
 - **Debugging:** `debug()` pauses before each line of the student's files, until `step()`. With `Sk.debugging`, Skulpt
   compiles a call to `Sk.breakpoints()` before each statement, and suspends the program if that returns true. (It must
   always be set, since by default Skulpt pauses everywhere.) `addDebugging()` turns this on only for the student's

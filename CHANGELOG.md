@@ -5,10 +5,17 @@ and `docs/development.md` says how to add to it.
 
 ## [Unreleased]
 
+### Added
+
+- In the IDE, **Test** can check a program that uses `input()` and `print()`. For `trip.py`, make a file named
+  `test_trip.txt` that shows what the program should do. The IDE's help has an example.
+- In the IDE, **Test** finds the tests for the current file in another file. For `trip.py`, it looks for `test_trip.py`.
+
 ### Changed
 
 - In the IDE's light theme, the editor and the shell are white, and the panes beside them are off-white, so that your
   code stands out.
+- The IDE's help stays in place when you open a topic.
 
 ## [1.12.0] - 2026-12-28
 

@@ -665,6 +665,7 @@ try {
   check("F6 runs the tests, and so does Ctrl+Shift+Enter.", await output(), withF6);
   check("Test shows which tests pass, and why the others fail.", withF6, [">>> %Test main.py", "✓ test_good", "✗ test_bad",
     '  File "main.py", line 9', "    assert double(3) == 7", "    assert 6 == 7", "It printed:", "  n is 3", "1 failed, 1 passed"]);
+  check("Only its name, the reason, and the total are red.", await js("[...out.children].filter(e => e.matches('.error, .failed')).map(e => e.textContent)"), ["✗ test_bad", "    assert 6 == 7", "1 failed, 1 passed"]);
   check("The line of the first failure is marked.", await js("editor.lineInfo(8).bgClass"), "error-line");
   await shot("tests");
   await setCode("def test_a():\n    assert 1 == 1");
@@ -686,6 +687,60 @@ try {
   await sleep(30);
   await idle();
   check("A file without tests says how to name one.", (await output())[1].startsWith("This file has no tests."), true);
+
+  // Tests in another file
+  const test = async () => {
+    await press("F6");
+    await sleep(30);
+    await idle();
+    return output();
+  };
+  await setCode("def double(n):\n    return n * 3");
+  await js("files['main_test.py'] = 'from main import double\\n\\ndef test_two():\\n    assert double(2) == 4\\n'");
+  const other = [">>> %Test main.py", "Using main_test.py", "✗ test_two", '  File "main_test.py", line 4', "    assert double(2) == 4", "    assert 6 == 4", "1 failed"];
+  check("Test finds the tests in another file, and stays in this one.", [await test(), await js("space.active")], [other, "main.py"]);
+  await setCode("def double(n):\n    return n * 2");
+  await js("files['test_main.py'] = files['main_test.py'].replace('two', 'first')");
+  check("A name that starts with test_ comes first.", (await test()).slice(1), ["Using test_main.py", "✓ test_first", "1 passed"]);
+  await js("files['test_main.py'] = files['main_test.py'] = ''; files['test_main.txt'] = '\\n'");
+  check("An empty file of tests is passed over for one with examples, which can be empty too.", (await test())[2].startsWith("That file has no examples."), true);
+  await js("delete files['test_main.py']; delete files['main_test.py']");
+
+  // Examples
+  await setCode("miles = float(input('Miles: '))\nprint('Hours:', miles / 60)");
+  await js("files['test_main.txt'] = '# Short\\nMiles: [[120]]\\nHours: 2.0\\n\\n# Long\\nMiles: [[600]]\\nHours: 10\\n\\n# More\\nMiles: [[]]\\n'");
+  check("Test runs a program with its examples, and shows the first line that is different.", (await test()).slice(0, 9), [">>> %Test main.py", "Using test_main.txt", "✓ Short",
+    "✗ Long", '  File "test_main.txt", line 7', "    Expected: Hours: 10", "    Obtained: Hours: 10.0", "✗ More", '  File "main.py", line 1']);
+  check("The totals count the examples, and nothing waits for input.", [(await output()).at(-1), await js("stdin.hidden")], ["2 failed, 1 passed", true]);
+  const red = () => js("[...out.children].filter(e => e.matches('.error, .failed')).map(e => e.textContent)");
+  check("Only the names, the reasons, and the total are red.", await red(),
+    ["✗ Long", "✗ More", "ValueError: could not convert string to float: ''", "2 failed, 1 passed"]);
+  check("The labels don't look like the output, which lines up, and the lines are as tall as the others.", await js("(() => { const labels = [...document.querySelectorAll('#shell-out .label')]; return [labels.length, labels[0].offsetWidth === labels[1].offsetWidth && labels[0].parentElement.offsetHeight === labels[0].parentElement.previousSibling.offsetHeight, getComputedStyle(labels[0]).color !== getComputedStyle(labels[0].parentElement).color]; })()"), [2, true, true]);
+  await shot("examples");
+  await setCode("miles = float(input('Miles:'))\nprint('Hours:', miles / 60)");
+  check("A reason is shown if the two lines look alike.", (await test()).slice(2, 7), ["✗ Short", '  File "test_main.txt", line 2', "    Expected: Miles: 120", "    Obtained: Miles:120",
+    "    Only the spaces are different."]);
+  await js("$('#shell-out .link').click()");
+  check("The link goes to the line in the file of examples.", await js("[space.active, editor.getCursor().line]"), ["test_main.txt", 1]);
+  check("A file of examples has colors for the titles and for what is typed.", await js("[...document.querySelectorAll('.code-pane .cm-title, .code-pane .cm-typed, .code-pane .cm-mark')].map(e => e.textContent)"),
+    ["# Short", "[[", "120", "]]", "# Long", "[[", "600", "]]", "# More", "[[]]"]);
+  await shot("examples-file");
+  await js("files['data.txt'] = files['test_main.txt']; openFile('data.txt')");
+  check("Other text files have no colors, whatever is in them.", await js("document.querySelectorAll('.code-pane [class^=cm-]').length"), 0);
+  await js("closeTab('data.txt'); closeTab('test_main.txt'); delete files['data.txt']; openFile('main.py')");
+  await setCode("def test_a():\n    pass");
+  check("If the file has tests, those run instead.", await test(), [">>> %Test main.py", "✓ test_a", "1 passed"]);
+  await js("delete files['test_main.txt']; drawFiles()");
+
+  // Opening a topic in Help
+  await click("#help-button");
+  const helpTop = () => js("Math.round(dialog.getBoundingClientRect().top)");
+  const atFirst = [await helpTop(), await js("dialog.offsetHeight")];
+  await js("document.querySelectorAll('.topics details').forEach(d => { d.open = true; })");
+  check("Opening topics makes Help taller, but doesn't move it, and it still fits.",
+    [await helpTop(), await js(`dialog.offsetHeight > ${atFirst[1]}`), await js("dialog.getBoundingClientRect().bottom < innerHeight")], [atFirst[0], true, true]);
+  await shot("help-topics");
+  await js("new Promise(done => { dialog.addEventListener('close', done, { once: true }); dialog.close(); }).then(() => 0)");   // or the next dialog gets the event
 
   // Files
   await click("#new-button");

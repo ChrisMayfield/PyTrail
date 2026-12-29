@@ -17,6 +17,9 @@
   /** Thrown to abandon a program. It never enters the Python code, so an except can't catch it. */
   class Stopped extends Error {}
 
+  /** Thrown like Stopped, when a program asks for more input than its example has. */
+  class NoInput extends Error {}
+
   /**
    * Make a session, which holds one program's variables at a time.
    *
@@ -32,6 +35,7 @@
     let argv = [""];       // sys.argv, which is this in Python's own shell
     let sources = {};      // the code that is running, by the name it has in a traceback
     let testing = null;    // { printed, isLive } while tests are running; see configure()
+    let example = null;    // { shown, inputs, isOut } while a program runs with an example; see examples()
     let entries = 0;       // how many times the shell has been used since the last run
     let debugging = null;  // during debug(); see pause()
     let frame = null;      // the innermost call of a program that is paused, as Skulpt saved it
@@ -61,11 +65,20 @@
       if (debugging) Sk.pytrail.isStudents = filename => Boolean((source(filename) || {}).file);
       Sk.configure({
         output: text => {
-          if (testing && !testing.isLive) testing.printed = (testing.printed + text).slice(-MAX_PRINTED);
+          if (example) {
+            if (example.shown.length < example.room) example.shown += text;
+          } else if (testing && !testing.isLive) testing.printed = (testing.printed + text).slice(-MAX_PRINTED);
           else onOutput(text);
         },
         read,
         inputfun: () => {
+          if (example) {
+            example.isOut = example.inputs.length === 0;
+            if (example.isOut) return new Promise(() => {});   // drive() ends the program
+            const line = example.inputs.shift();
+            example.shown += line + "\n";   // as if it was typed in the shell
+            return Promise.resolve(line);
+          }
           if (testing && !testing.isLive) {   // show the prompt, and from now on, whatever else this test prints
             onOutput(testing.printed);
             testing = { printed: "", isLive: true };
@@ -98,6 +111,7 @@
           const step = debugging && pause(result);
           if (step) await Promise.race([step, stopped]);
         } else if (data.promise) {
+          if (example && example.isOut) throw new NoInput();
           if (!main && !testing) main = mainModule();
           onWait();
           await Promise.race([data.promise.then(value => { data.result = value; }, e => { data.error = e; }), stopped]);
@@ -357,6 +371,36 @@
       return { ...result, count };
     }
 
+    /**
+     * Run one of the files once for each of its examples (see parseExamples()), starting over with no variables each
+     * time. onTest gets { name, error, difference } after each one. If the program crashed, error describes it. If what
+     * the shell would show isn't the same as in the example, difference is from compareOutput(). The result's count is
+     * how many examples there were.
+     */
+    async function examples(name, text, onTest) {
+      startOver(name);
+      const list = parseExamples(text);
+      const result = await guard(async drive => {
+        for (const { title, lines, start, inputs } of list) {
+          await rest();
+          example = { shown: "", inputs: [...inputs], isOut: false, room: lines.join("\n").length + MAX_PRINTED };
+          let error = null;
+          try {
+            await startMain(files[name], drive);
+          } catch (e) {
+            if (e instanceof Stopped) throw e;
+            const left = Py.exitText(e);
+            if (left) example.shown += left;
+            else if (left === null && !(e instanceof NoInput)) error = describe(e);
+          }
+          saveOpenFiles();
+          onTest({ name: title, error, difference: error ? null : compareOutput(lines, start, inputs.length, example) });
+        }
+      });
+      example = null;
+      return { ...result, count: list.length };
+    }
+
     /** What the assert statement that just failed compared (Ex: "assert 6 == 8"), and a hint about it. */
     function comparison() {
       const parts = helpers.seen.v, [left, op, right] = parts;
@@ -542,7 +586,59 @@
       main = null;
     }
 
-    return { run, test, debug, step, shell, stop, reset, globals, locals, isRunning: () => running !== null, isPaused: () => frame !== null };
+    return { run, test, examples, debug, step, shell, stop, reset, globals, locals, isRunning: () => running !== null, isPaused: () => frame !== null };
+  }
+
+  /**
+   * Read a file of examples, which look like the shell when a program runs, except that what the user types is in double
+   * brackets, at the end of a line (Ex: "Miles: [[120]]"). Each one starts with a title (Ex: "# A short trip"). Returns a
+   * list of { title, lines, start, inputs }, where lines are what the shell should show, without the brackets, and start is
+   * where the first of them is in the file, counting from 1.
+   */
+  function parseExamples(text) {
+    const list = [];
+    text.split(/\r?\n/).forEach((line, i) => {
+      const title = line.match(/^# +(\S.*)$/);
+      if (title || (!list.length && line.trim())) list.push({ title: title ? title[1].trim() : "Example", lines: [], start: title ? i + 2 : i + 1, inputs: [] });
+      if (title || !list.length) return;
+      const example = list[list.length - 1], typed = line.match(/^(.*?)\[\[(.*)\]\]\s*$/);
+      if (typed) example.inputs.push(typed[2]);
+      example.lines.push(typed ? typed[1] + typed[2] : line);
+    });
+    for (const example of list) example.lines = trimLines(example.lines);
+    return list.filter(({ lines }) => lines.length);   // a title with nothing under it is only a comment
+  }
+
+  /** Remove the spaces at the end of each line, and the blank lines at the end. */
+  function trimLines(lines) {
+    lines = lines.map(line => line.trimEnd());
+    while (lines.length && !lines[lines.length - 1]) lines.pop();
+    return lines;
+  }
+
+  /**
+   * Compare what a program showed with its example. Returns null if they are the same, or else { line, expected, found,
+   * reason } about the first line that is different. The line is where it is in the file of examples, or the example's last
+   * line if the program did something after that. Either text is null if there is no such line, and both are if the only
+   * problem is that the program asked for too much input. The reason is empty if the two texts say enough.
+   */
+  function compareOutput(expected, start, inputCount, { shown, inputs, isOut }) {
+    const all = shown.split("\n");
+    if (isOut) all.pop();   // the prompt that nothing was typed for
+    const found = trimLines(all), size = isOut ? found.length : Math.max(expected.length, found.length);
+    const lines = n => `${n} ${n === 1 ? "line" : "lines"} of input`, last = start + expected.length - 1;
+    for (let i = 0; i < size; i++) {
+      const [want = null, got = null] = [expected[i], found[i]];
+      if (want === got) continue;
+      let reason = "";
+      if (!isOut && inputs.length) reason = `The example has ${lines(inputCount)}, but the program used only ${inputCount - inputs.length}.`;
+      else if (want === null) reason = "The program printed more than the example has.";
+      else if (got !== null && want.replace(/\s/g, "") === got.replace(/\s/g, "")) reason = "Only the spaces are different.";
+      else if (got !== null && want.toLowerCase() === got.toLowerCase()) reason = "Only the uppercase and lowercase letters are different.";
+      return { line: Math.min(start + i, last), expected: want, found: got, reason };
+    }
+    if (!isOut) return null;
+    return { line: last, expected: null, found: null, reason: `The program asked for more input than the example has, which is ${lines(inputCount)}.` };
   }
 
   /** Whether to pause before a line, for Sk.breakpoints. Skulpt pauses before every line unless this is set. */

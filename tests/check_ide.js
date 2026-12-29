@@ -5,10 +5,11 @@
  * ["run", ["main.py", "2"]], with an optional third item: how many
  * milliseconds to wait before calling stop(). For a "debug" step, the third item is instead an object of what to do
  * at some of the pauses, by number from 1: a string is a shell command, and null is stop(). It steps after the others.
+ * An "examples" step has the names of two files, such as ["examples", ["main.py", "test_main.txt"]].
  * The step's result has the pauses: { file, line, call, locals, globals, reply }. The ones before a function returns
  * have no number, and are in a list of their own, returns, where after is how many of the others came first.
  * Prints a JSON object with each scenario's results: one
- * { status, error, output } per step (with the tests that ran, for a "test" step), the files afterward, and
+ * { status, error, output } per step (with the tests or examples that ran, for those steps), the files afterward, and
  * the names of the files written.
  */
 "use strict";
@@ -59,9 +60,10 @@ const scenarios = JSON.parse(require("fs").readFileSync(0, "utf8"));
         session.step();
       }
       const [name, ...args] = [argument].flat();
-      const rest = { run: [args], debug: [onPause, args], test: [t => tests.push(t)] }[method] || [];
+      const rest = { run: [args], debug: [onPause, args], test: [t => tests.push(t)],
+        examples: [files[args[0]], t => tests.push(t)] }[method] || [];
       const result = await session[method](name, ...rest);
-      results.push({ ...result, output, ...(method === "test" && { tests }), ...(method === "debug" && { pauses, returns }) });
+      results.push({ ...result, output, ...(["test", "examples"].includes(method) && { tests }), ...(method === "debug" && { pauses, returns }) });
     }
     all[name] = { results, files, written };
   }

@@ -45,10 +45,15 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
     a local variable, unless there's a `global` statement for it.
   - The code can't be edited. **Stop** ends the program, and `F5` or `F6` starts the same file over, without
     debugging.
-- **Test** (`F6` or `Ctrl+Shift+Enter`) runs the tests in the current file, as pytest does. For an assert that fails,
+- **Test** (`F6` or `Ctrl+Shift+Enter`) runs the tests for the current file, as pytest does. For an assert that fails,
   it shows the values that were compared, such as `assert 3 == 4`. Any other error fails the test, too. An error while
   the file is loading, such as from calling `test_add()` at the bottom, is reported before any tests run. What a test
   prints is shown only if it fails, or if it calls `input()`, as with `pytest -s`.
+- **Finding the tests:** if the current file has none, Test looks for another file with a name that pytest would find.
+  For `trip.py`, that is `test_trip.py` or `trip_test.py`. If neither has any tests, it looks for a text file of
+  [examples](#examples-of-a-program), `test_trip.txt` or `trip_test.txt`, and runs the program once for each one. The
+  shell says which file it used, and the current file stays open. For each one that fails, there is a link to the line
+  in the test or example, and then the reason. (An example has a reason only if the two lines don't make it clear.)
 - **Saving:** everything is saved in the browser as the student types. Reopening the page restores the workspace,
   tabs, cursors, pane sizes, hidden panes, and shell history, but not the variables or the shell's output. If
   something can't be saved, the toolbar says why, and closing the page or switching workspaces asks first.
@@ -68,6 +73,33 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
     after the student types `erase`.
   - PyTrail's version, and a link to "What's new", which opens in a new tab so that it doesn't end a program.
 - **Indy**, in the corner, goes back to PyTrail's start page.
+
+## Examples of a program
+
+Before students learn about functions, they can't write tests in Python. They can test a program that uses `input()` and
+`print()` with a text file, such as `test_trip.txt` for `trip.py`. It looks like the shell when the program runs, with
+what the user types in double brackets:
+
+```text
+# A short trip
+Miles: [[120]]
+Speed: [[60]]
+Hours: 2.0
+
+# Not moving
+Miles: [[10]]
+Speed: [[0]]
+Please enter a speed above 0.
+```
+
+- Each example starts with a title, a line that starts with `#` and a space. A title with nothing under it is a comment.
+- The program runs from the beginning for each example, with its input from the example. Everything that the shell would
+  show is compared, including the prompts. Spaces at the end of a line, and blank lines at the end, don't matter.
+- An example fails if the program crashes, or asks for more input than the example has.
+- A line of output can't start with `#` and a space, or have a list of lists at the end (Ex: `[[1, 2], [3, 4]]`), since
+  those would look like a title and input.
+- The editor shows the titles and the input in color, but only in files with these names, since other text files are
+  data.
 
 ## For teachers
 
@@ -122,8 +154,9 @@ and, for the debugger, [plan07.md](../plans/plan07.md).
   beginner can run code one line at a time without learning what they mean.
 - **Simple on purpose:** no folders, packages, turtle graphics, find and replace, or linting.
 - **Workspaces are flat,** so every import is a file in the same list.
-- **Run and Test use only the current file,** or while debugging, the one that Debug started with, so it's always
-  clear which code ran.
+- **Run, Test, and Debug are about the current file,** or while debugging, the one that Debug started with, so it's
+  always clear which code ran. Test can use the tests in another file, but only one with a matching name, and it says
+  so.
 - **The pane is called Globals,** not Variables, because it lists functions and imports too, and Locals is separate.
 - **No duplicate controls:** each action has one button. New, Open, and the workspace menu are in the Files pane,
   since they're about files. That also leaves room for the toolbar to fit on one row of a phone.
