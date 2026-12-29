@@ -108,8 +108,7 @@ The learning objective decides the type of a level: what should the student be a
 | tell ideas apart, or decide which one fits | Choose |
 | plan a solution, where the order or the indentation of the steps is the point | Arrange |
 
-After that, give each chapter a variety of types. [TODO.md](../TODO.md#types-of-levels) lists the types that chapters
-are missing.
+After that, give each chapter a variety of types.
 
 ## Difficulty
 
@@ -257,7 +256,7 @@ Saved progress and progress files refer to levels by id, so once students have s
   line for good.
 - **Removing a level:** add `retired` after its id in `levels/released.txt`. It stops counting, and students'
   records of it are ignored. Unless it was merged into another level, move its Markdown to [archive.md](archive.md).
-  [TODO.md](../TODO.md#topics-to-cut) lists the topics to cut when a new level needs room.
+  [TODO.md](../TODO.md#levels-that-could-be-cut) lists the levels to look at first when a new level needs room.
 - **Adding a level** needs nothing special, but it slightly lowers everyone's score until they finish it.
 
 A change that students would notice (a new, retired, or reordered level, or a lesson rewritten) also gets a

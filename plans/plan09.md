@@ -1,7 +1,7 @@
 # PyTrail: plan to add Parsons problems (1.12)
 
 **Status:** finished, and released as 1.12.0 on December 28, 2026. Part of the
-[roadmap to 2.0](../TODO.md#roadmap-to-20). These things changed along the way:
+[roadmap to 2.0](plan11.md#the-roadmap-to-20). These things changed along the way:
 
 - Most lessons still show a complete example, since a clear lesson matters more than hiding the structure of the answer.
 - After a review of a colleague's app for Parsons problems, a syntax error in an Arrange level gets a specific hint, and
@@ -112,7 +112,7 @@ confirmed by running the code in Python.
 
 ### What is left for 2.0
 
-The changes can't reach every chapter. [TODO.md](../TODO.md#types-of-levels) lists the chapters that still have no level
+The changes can't reach every chapter. [plan11.md](plan11.md#chapters) lists the chapters that still have no level
 of some type, to guide the new levels.
 
 ## How it works for students

@@ -53,8 +53,9 @@ python -m http.server -d app      # then open http://localhost:8000/
 
 ## What's next
 
-PyTrail was first used in Fall 2026. Version 2.0, planned for Spring 2027, adds topics that other CS1 courses teach, such
-as recursion and classes. See the [roadmap](TODO.md) for the plans, and the [changelog](CHANGELOG.md) for what's new.
+PyTrail was first used in Fall 2026. Version 2.0, planned for Spring 2027, adds topics that other CS1 courses teach,
+such as recursion and classes. See the [plan](plans/plan11.md) for the details, the [changelog](CHANGELOG.md) for what's
+new, and [TODO.md](TODO.md) for ideas that aren't planned yet.
 
 Questions, ideas, and corrections are welcome as [issues](https://github.com/ChrisMayfield/PyTrail/issues).
 

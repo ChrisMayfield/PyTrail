@@ -19,8 +19,9 @@ Read the page in `docs/` that covers your task before changing anything:
 - `docs/grading.md` for the progress file and the Gradescope autograder
 - `docs/archive.md` to retire a level or restore one; it keeps the Markdown of the retired levels
 
-`plans/plan01.md` to `plan10.md` are historical records. Don't update them to match the current code. Read `plan06.md`
-(version 1.7) before changing how Python runs, for what was left out on purpose and why.
+`plans/plan01.md` to `plan10.md` are historical records, and `plan11.md` is the current plan, for 1.14 and 2.0. Don't
+update them to match the current code. Read `plan06.md` (version 1.7) before changing how Python runs, for what was left
+out on purpose and why.
 
 ## Commands
 
@@ -65,7 +66,7 @@ Students have saved progress in their browsers and in downloaded files:
 
 ## Conventions
 
-- There is a limit of 150 levels until version 2.0 (see `TODO.md`).
+- There is a limit of 150 levels until version 1.14 (see `plans/plan11.md`).
 - Check new and edited levels against "Writing good levels" in `docs/levels.md`. The most common mistakes
   are lessons that show the answer, and wording that assumes one course or school.
 - A change that students would notice adds a line, written for students, under `[Unreleased]` in

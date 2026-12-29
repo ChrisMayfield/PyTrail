@@ -6,7 +6,7 @@ restored by pasting it back into a chapter and removing `retired` after its id i
 Levels that were merged into another level (such as `break-for` and `continue-skip`, which became
 `break-continue`) live on in that level and aren't kept here.
 
-The levels to look at first the next time one has to go are in [TODO.md](../TODO.md#topics-to-cut).
+The levels to look at first the next time one has to go are in [TODO.md](../TODO.md#levels-that-could-be-cut).
 
 ## Retired levels
 

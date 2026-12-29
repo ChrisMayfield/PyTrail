@@ -1,7 +1,7 @@
 # PyTrail: plan to add labs, and retire Chapter 20 (1.13)
 
 **Status:** finished, and released as 1.13.0 on December 29, 2026. Part of the
-[roadmap to 2.0](../TODO.md#roadmap-to-20). These things changed along the way:
+[roadmap to 2.0](plan11.md#the-roadmap-to-20). These things changed along the way:
 
 - Labs are also in the Levels panel and on each level's page, as blue tiles after the numbers of the levels, and the
   search finds them.
@@ -119,7 +119,7 @@ that use `input()`:
   `doctest` needs, so we would write our own version, and a lesson or two about it.
 
 It does fit functions, where the examples go in the docstring, so it's listed in
-[TODO.md](../TODO.md#possible-future-topics) as a possible topic after 2.0.
+[TODO.md](../TODO.md#topics) as a possible topic after 2.0.
 
 Checking the final values of variables, the other thing that `doctest` could do, is left out. The instructions would
 have to say what to name each variable, and what the program prints already depends on them.

@@ -118,6 +118,6 @@ To make a release:
    or levels, and the last is for fixes. (2.0.0 is saved for a big expansion.)
 2. Run `python build.py`. It turns the released versions into the app's "What's new" page, and puts the newest number in
    the pages. It stops if the headings are out of order.
-3. Update [TODO.md](../TODO.md), the status of the release's plan, and anything in [the README](../README.md) that has
-   changed.
+3. Update the status of the release's plan, [TODO.md](../TODO.md) if any of its ideas are done, and anything in [the
+   README](../README.md) that has changed.
 4. Run all of the checks, commit, and push.

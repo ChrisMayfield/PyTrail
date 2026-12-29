@@ -1,7 +1,7 @@
 # PyTrail: plan to remove the weeks and choose what counts
 
 **Status:** finished, and released as 1.11.0 on December 28, 2026. Part of the
-[roadmap to 2.0](../TODO.md#roadmap-to-20).
+[roadmap to 2.0](plan11.md#the-roadmap-to-20).
 
 ## Context
 

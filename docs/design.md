@@ -129,8 +129,8 @@ These were settled by the author (Chris Mayfield) during development:
   a web app, not a package, so the two don't collide.)
 - **Scope:** the levels review the whole course, so the app is useful all semester and before the final.
   Installing tools has no chapter. The app doesn't say when to do each chapter, since courses go at different
-  speeds. PyTrail has a limit of 150 levels, so a new level may have to replace one (see [Topics to
-  cut](../TODO.md#topics-to-cut)).
+  speeds. PyTrail has a limit of 150 levels, so a new level may have to replace one (see [Levels
+  that could be cut](../TODO.md#levels-that-could-be-cut)).
 - **Course objectives first:** levels follow the [learning objectives](objectives.md) and general CS1
   practice, not only one instructor's materials. Each chapter uses only the constructs taught by then (see
   [Matching the course](levels.md#matching-the-course)).
