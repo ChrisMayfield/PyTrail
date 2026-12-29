@@ -15,27 +15,27 @@ with open(os.path.join(ROOT, "app", "style.css"), encoding="utf-8") as file:
 
 # Text color, and the backgrounds it is shown on
 TEXT = {
-    "ink": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft", "ok-soft", "bad-soft", "current-line", "changed"],
-    "muted": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft", "changed", "bad-soft"],
-    "accent": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft"],
+    "ink": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft", "ok-soft", "bad-soft", "current-line", "changed", "work-bg", "side-bg"],
+    "muted": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "gold-soft", "changed", "bad-soft", "work-bg", "side-bg"],
+    "accent": ["bg", "surface", "surface-2", "code-bg", "code-inline", "accent-soft", "work-bg", "side-bg"],
     "accent-ink": ["accent", "ok", "bad", "blue-run"],   # filled buttons
     "shown": ["surface", "gold-soft"],
-    "ok": ["surface", "code-bg", "ok-soft"],
-    "bad": ["surface", "code-bg", "bad-soft"],
+    "ok": ["surface", "code-bg", "ok-soft", "work-bg", "side-bg"],
+    "bad": ["surface", "code-bg", "bad-soft", "work-bg", "side-bg"],
     "danger-ink": ["bad"],
-    "tok-kw": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft"],
-    "tok-fn": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft"],
-    "tok-str": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft"],
-    "tok-num": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft"],
-    "tok-com": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft"],
+    "tok-kw": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft", "work-bg"],
+    "tok-fn": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft", "work-bg"],
+    "tok-str": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft", "work-bg"],
+    "tok-num": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft", "work-bg"],
+    "tok-com": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft", "work-bg"],
     "term-ink": ["term-bg"],
-    "typed": ["code-bg"],             # what the student types for input(), in the IDE's shell
+    "typed": ["code-bg", "work-bg"],             # what the student types for input(), in the IDE's shell
 }
 # Indicators that aren't text
 OTHER = {
     "accent": ["surface-2"],          # progress bar, solved part
-    "gold-strong": ["surface-2", "surface", "gold-soft", "code-bg"],   # progress bar, outlines, the current line
-    "line-strong": ["surface", "code-bg", "surface-2"],     # form fields
+    "gold-strong": ["surface-2", "surface", "gold-soft", "code-bg", "work-bg"],   # progress bar, outlines, the current line
+    "line-strong": ["surface", "code-bg", "surface-2", "work-bg", "side-bg"],     # form fields
     "ok": ["surface"],                # edge of the success message
     "blue-run": ["surface"],          # difficulty: the blue square
 }

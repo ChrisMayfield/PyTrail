@@ -5,6 +5,11 @@ and `docs/development.md` says how to add to it.
 
 ## [Unreleased]
 
+### Changed
+
+- In the IDE's light theme, the editor and the shell are white, and the panes beside them are off-white, so that your
+  code stands out.
+
 ## [1.12.0] - 2026-12-28
 
 ### Added

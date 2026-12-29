@@ -135,6 +135,8 @@ and, for the debugger, [plan07.md](../plans/plan07.md).
   yellow, and red, as in a traffic light. Debug is purple, PyTrail's own color. Step is blue, to look different from
   the rest, and so are the values that it changes, since yellow marks the current line. The color is never the only
   clue, since each button has a label.
+- **The editor and shell stand out from the panes beside them:** they're white next to off-white, or in the dark theme,
+  darker.
 - **The code is read-only while debugging,** since the highlighted line would be wrong after an edit.
 - **Arrows on the dividers,** as in Overleaf, instead of buttons to maximize and restore: one kind of button hides
   any pane, and it stays where the pane was.
