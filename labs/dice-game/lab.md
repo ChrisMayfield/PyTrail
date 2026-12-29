@@ -78,7 +78,7 @@ The test for this part uses `capsys`, which is a tool from pytest that captures 
 
 After the tests pass, click **Run**, and then play a few games in the shell (Ex: `play(100)`).
 
-## Test it yourself
+## Write your own tests
 
 The tests in `test_dice.py` are only the basics. Add some tests of your own to the end of that file. Here are some cases that the tests don't check yet:
 

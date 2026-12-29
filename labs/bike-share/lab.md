@@ -103,7 +103,7 @@ Bus Station: 5 rides, 41 minutes
 
 Each line except for the last one ends with a newline character. Always use the words "rides" and "minutes," even if the number is 1. The function doesn't print anything, so use `print` in the shell to see the report.
 
-## Test it yourself
+## Write your own tests
 
 The tests in `test_bikes.py` are only the basics. Add some tests of your own to the end of that file. Here are some cases that the tests don't check yet:
 

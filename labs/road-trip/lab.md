@@ -44,7 +44,7 @@ The [`math`](https://docs.python.org/3/library/math.html) module has a function 
 
 Print a blank line after the last question, and then the four results, as in the example. Show the gallons with one digit after the decimal point, and the amounts of money in dollars and cents. All of the calculations are already done, so each f-string needs only a variable and its format.
 
-## Test it yourself
+## Write your own tests
 
 The examples are only the basics. Think of other trips, work out the answers by hand, and add those trips to `test_road_trip.txt`:
 

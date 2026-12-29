@@ -37,7 +37,7 @@ haven't finished the levels before it, and PyTrail doesn't keep track of which o
   grade the tests that they wrote, too. PyTrail doesn't have an autograder for labs.
 - **Write your own tests for the autograder.** The provided tests cover only the basics, and students can read and
   change them. Yours can check anything in the instructions, which describe every requirement, so that no test is a
-  surprise. For ideas, see the cases under "Test it yourself" at the end of each lab.
+  surprise. For ideas, see the cases under "Write your own tests" at the end of each lab.
 - **The names to test** are in the instructions, and in the starter code in the lab's `files/` folder.
 - **The app never shows the solutions.** They are only in PyTrail's repository on GitHub, in each lab's `solution/`
   folder, so a student who knows where to look could find them there.
@@ -84,7 +84,7 @@ in Skulpt, that the solution passes, and that the starter code and every wrong v
 - Show an example for each part, such as one of the tests, and explain why the answer is right.
 - Ask only for what an autograder could check.
 - Describe every requirement, including special cases such as ties and empty lists, even if the tests don't check it.
-- End with **Test it yourself**, and questions about what the provided tests leave out.
+- End with **Write your own tests**, and questions about what the provided tests leave out.
 - Give each likely mistake a wrong version, so that you know the tests would catch it.
 
 **Ids are permanent,** like those of the levels. Students' workspaces are saved with them.

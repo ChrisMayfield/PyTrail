@@ -70,7 +70,7 @@ The tests that came with this lab leave out some edge cases. Add these three tes
 
 Good tests find mistakes. To see whether yours do, change `cipher.py` so that one of the functions is wrong, and make sure that a test fails. Then change the function back.
 
-## Test it yourself
+## Write your own tests
 
 Here are some other cases to think about. Write a test for each one that could go wrong in your program:
 

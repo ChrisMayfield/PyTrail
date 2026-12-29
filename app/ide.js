@@ -1364,7 +1364,7 @@ function noTests(name, file) {
   if (!isPython(file)) return "That file has no examples. Each one starts with a title (Ex: `# A short trip`), and then has what the shell should show.";
   const what = "A test is a function whose name starts with `test_` (Ex: `def test_double():`).";
   if (file !== name || name.startsWith("test_")) return `${file === name ? "This" : "That"} file has no tests. ${what}`;
-  return `This file has no tests. ${what} It can be in this file, or in another one named \`test_${name}\`.`;
+  return `This file has no tests. ${what} The tests can be in this file, or in another one named \`test_${name}\`.`;
 }
 
 /** Show whether a program did what an example in a file says, and if it didn't, the first line that is different. */
@@ -1406,7 +1406,7 @@ function showTest({ name, error, printed, loading }, mark) {
       + (error.name === "AssertionError" ? " Put each `assert` in a test function, and let the Test button call it." : ""));
   }
   if (printed) {
-    addLine("It printed:", "note in-test");
+    addLine("Output of the test:", "note in-test");
     printed.replace(/\n$/, "").split("\n").forEach(line => addLine("    " + clip(line), "printed"));
   }
 }

@@ -79,7 +79,7 @@ Five of the lines are good, and those five people are bringing a total of 7 gues
 
 After the tests pass, click **Run**, and then type `clean_file("signups.txt", "clean.txt")` in the shell. Open `clean.txt` to see the result.
 
-## Test it yourself
+## Write your own tests
 
 The tests in `test_signups.py` are only the basics. Add some tests of your own to the end of that file. Here are some cases that the tests don't check yet:
 

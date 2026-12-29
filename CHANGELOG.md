@@ -13,7 +13,7 @@ and `docs/development.md` says how to add to it.
 - In the IDE, **Test** can check a program that uses `input()` and `print()`. For `trip.py`, make a file named
   `test_trip.txt` that shows what the program should do. The IDE's help has an example.
 - In the IDE, tests can use pytest's `capsys` to check what a function prints.
-- In the IDE, **Test** finds the tests for the current file in another file. For `trip.py`, it looks for `test_trip.py`.
+- In the IDE, **Test** finds the tests for the current file in another file. For `trip.py`, that file is `test_trip.py`.
 
 ### Changed
 

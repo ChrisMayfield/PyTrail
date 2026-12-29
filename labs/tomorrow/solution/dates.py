@@ -23,7 +23,7 @@ def days_in_month(year, month):
     """Find the length of a month.
 
     Args:
-        year (int): The year, since February depends on it.
+        year (int): The year, since February has 29 days in a leap year.
         month (int): The month, from 1 to 12.
 
     Returns:

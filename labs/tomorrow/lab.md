@@ -59,7 +59,7 @@ assert tomorrow_message((2027, 4, 30)) == "Tomorrow is May 1, 2027."
 
 The tuple `MONTHS`, near the top of `dates.py`, has the names of the months. Remember that the indexes of a tuple start at 0, but the months start at 1.
 
-## Test it yourself
+## Write your own tests
 
 The tests in `test_dates.py` are only the basics. A function can pass all of them and still have a mistake.
 

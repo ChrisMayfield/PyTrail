@@ -71,7 +71,7 @@ A reservation is possible only if all of these are true:
 
 If any of them is false, print `Sorry, that reservation isn't possible.` and nothing else. The program still asks all four questions first.
 
-## Test it yourself
+## Write your own tests
 
 The examples are only the basics. Many mistakes in a program like this one happen right where a rule starts or stops. Choose reservations at those places, work out the bills by hand, and add them to `test_campground.txt`:
 

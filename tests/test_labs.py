@@ -112,7 +112,7 @@ def test_instructions_color_the_input():
 def test_instructions_name_the_test_file():
     for lab in LABS.values():
         assert f"<code>{lab['test']}</code>" in lab["text"]
-        assert "<h2>Test it yourself</h2>" in lab["text"]
+        assert "<h2>Write your own tests</h2>" in lab["text"]
 
 
 @pytest.mark.parametrize("change, message", [

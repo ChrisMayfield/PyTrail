@@ -54,7 +54,7 @@ assert steps == [3000, 3500, 4001]
 
 The average of 3,000 and 4,001 is 3,500.5, which is 3,500 when rounded down.
 
-## Test it yourself
+## Write your own tests
 
 The tests in `test_steps.py` are only the basics. A function can pass all of them and still have a mistake.
 
