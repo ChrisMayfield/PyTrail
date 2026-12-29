@@ -18,6 +18,8 @@ and `docs/development.md` says how to add to it.
 - In the IDE's light theme, the editor and the shell are white, and the panes beside them are off-white, so that your
   code stands out.
 - The IDE's help stays in place when you open a topic.
+- After you finish every level, the button at the top of your toolbox opens a random level to review, instead of always
+  the first one.
 
 ## [1.12.0] - 2026-12-28
 

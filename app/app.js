@@ -147,6 +147,7 @@ for (const type of ["keydown", "pointerdown", "input", "wheel", "touchstart"]) {
 let ticks = 0;
 setInterval(() => {
   if (document.visibilityState !== "visible" || !document.hasFocus() || Date.now() - lastActivity > IDLE_MS) return;
+  if (location.hash.startsWith("#/lab/")) return;   // labs aren't tracked
   state.active_ms += 1000;
   if (!state.days.includes(today())) state.days.push(today());
   if (current.level) rec(current.level.id).active_ms += 1000;
@@ -1847,6 +1848,7 @@ function renderLab(lab) {
 
 function renderToolbox() {
   const c = counts();
+  const next = c.unfinished ? firstUnfinished() : pick(LEVELS);
   view.innerHTML = `<div class="toolbox-head">
       <div><h1>Your toolbox</h1>
       <p>Every level you finish adds a tool here. Use this page as a reference when you're solving problems,
@@ -1854,7 +1856,7 @@ function renderToolbox() {
       <div class="row"><button class="btn" id="expand-all" type="button">Expand all</button>
       <button class="btn" id="collapse-all" type="button">Collapse all</button>
       <button class="btn" id="print-button" type="button">Print</button>
-      <a class="btn primary" href="#/level/${firstUnfinished().id}">${c.unfinished ? "Keep going" : "Review a level"} →</a></div>
+      <a class="btn primary" href="#/level/${next.id}">${c.unfinished ? "Keep going" : "Review a random level"} →</a></div>
     </div>
     <div class="drawers">${CHAPTERS.map((chapter, ci) => {
       const done = chapter.levels.filter(level => resultOf(level.id));
@@ -2070,7 +2072,8 @@ function openProgress() {
     ${studentFields()}
     <p class="load-note" id="load-note" aria-live="polite" hidden></p>
     <div class="stats">${statsHtml()}</div>
-    <p class="note-small">Active time counts only while you are typing or clicking here. The progress file records each level's result,
+    <p class="note-small">These numbers are only for the levels. They don't include labs, or anything else you do in the IDE.
+    Active time counts only while you are typing, clicking, or scrolling. The progress file records each level's result,
     your attempts, and the time you spent, which your instructor uses for participation credit.</p>
     <div>
       <div class="row">

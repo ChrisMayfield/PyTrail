@@ -555,6 +555,27 @@ try {
     expectLab(`the tile on the page of level ${at} of Chapter 2`, await js("document.querySelectorAll('.lesson .lab-tile').length") === 1);
     expectLab(`the link after level ${at} of Chapter 2`, await js("document.querySelectorAll('#feedback a[href=\"#/lab/road-trip\"]').length") === count);
   }
+  // The clock needs a page with the focus and a student who is active
+  const clock = async hash => {
+    await go(hash);
+    await js("document.hasFocus = () => true; lastActivity = Date.now(); window.before = state.active_ms");
+    await sleep(2200);
+    return js("(() => { delete document.hasFocus; return state.active_ms - before; })()");
+  };
+  expectLab("the clock, which stops", await clock("#/lab/road-trip") === 0);
+  expectLab("the clock, which runs in the toolbox", await clock("#/toolbox") > 0);
+  await js("openProgress()");
+  expectLab("the note in Your progress", await js("dialog.textContent.includes(\"don't include labs\")"));
+  await js("dialog.close()");
+  const review = await js(`(() => {
+    const saved = state.levels, hashes = new Set();
+    state.levels = Object.fromEntries(LEVELS.map(level => [level.id, { ...rec(level.id), result: "solved" }]));
+    for (let i = 0; i < 20; i++) { renderToolbox(); hashes.add($(".toolbox-head .btn.primary").hash); }
+    const label = $(".toolbox-head .btn.primary").textContent;
+    state.levels = saved; renderToolbox();
+    return [label, hashes.size > 1 && [...hashes].every(hash => BY_ID[hash.slice(8)])];
+  })()`);
+  expectLab("the toolbox's button after the last level", review[0].startsWith("Review a random level") && review[1]);
   console.log(labFails.length ? `Labs: wrong for ${labFails.join(", ")}` : "The labs have cards, pages, tiles, and search results.");
   if (labFails.length) fails.push("labs");
 

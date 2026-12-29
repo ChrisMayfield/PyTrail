@@ -24,8 +24,8 @@ How the app's code is organized, and how it runs Python. [development.md](develo
   whether the Progress dialog has asked for a name and email (it does once, after `ASK_AFTER` finished
   levels). See [grading.md](grading.md#the-progress-file).
 - **Active time** grows by a second whenever the tab is visible and focused and the student has typed,
-  clicked, or scrolled in the last 60 seconds.
-- **Routes** are hashes: `#/start`, `#/toolbox`, `#/changelog` (What's new), and `#/level/<id>`.
+  clicked, or scrolled in the last 60 seconds. It doesn't grow on a lab's page, or in the IDE, which has no clock.
+- **Routes** are hashes: `#/start`, `#/toolbox`, `#/changelog` (What's new), `#/level/<id>`, and `#/lab/<id>`.
 - Each type of level has a "workspace" function (`writeSpace`, `fillSpace`, `predictSpace`, `clickSpace`,
   `chooseSpace`, `arrangeSpace`; a Predict level with a trace table uses `traceSpace`) that draws it and returns
   `check()`, `answer()` (the text recorded in an attempt), and `reveal()` (for Show me), plus `state()`, `restore()`,
