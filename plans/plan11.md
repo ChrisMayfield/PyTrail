@@ -182,7 +182,8 @@ These don't:
 | `a != b` is `True` for equal objects if the class defines only `__eq__` | Chapter 22 | `!=` uses the opposite of `__eq__`, unless there is a `__ne__` |
 | An object with `__eq__` but no `__hash__` can go in a set | Chapter 22 | Raise Python's `TypeError` |
 | A `namedtuple` with a missing argument has other wording in its error | Chapter 22 | Use Python's |
-| `continue` in a `try` that has a `finally` doesn't skip the rest of the `try` block | Chapter 17 | Correct the compiled code. If that isn't practical, report it as something PyTrail can't run |
+| `break` and `continue` in a `with`, or a `try` that has a `finally`, don't skip the rest of the block | Chapters 16 and 17 | Correct the compiled code |
+| After `break` or `continue` leaves a `try`, a later error goes back to its `except` | Every chapter with `try` | Correct the compiled code |
 | `Counter` prints in the wrong order | Chapter 18 | Order by count |
 
 **How `id()` will work:** an id looks like an address in memory (a large multiple of 16), and the same object always has the same one.

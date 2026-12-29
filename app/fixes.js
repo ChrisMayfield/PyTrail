@@ -30,6 +30,38 @@
   }
 
   /**
+   * Make break and continue leave a try or with statement. Compiled code is made of numbered blocks, and $exc lists the
+   * ones that handle an error, innermost last. Skulpt has two bugs:
+   *
+   * After break or continue, the handlers inside the loop stayed in $exc, so a later error went back into the loop. A
+   * block is numbered before the ones inside it, so at the start and end of a loop, any higher number doesn't belong.
+   *
+   * If there was a finally (or a with, whose end is like one), the rest of the try ran before it. The compiled code set
+   * $postfinally, which says where to go after the finally, but didn't go to the finally.
+   */
+  function fixJumps() {
+    const LOOP = /(case (\d+): )(\/\* --- (?:for start|for end|while test|after while) --- \*\/)/g;
+    const END = /case (\d+): \/\* --- (finalbody|withtidyup) --- \*\//g;
+    const JUMP = /(\$postfinally=\{isBreak:true,gotoBlock:\d+\};)/g;
+    const leave = last => `while($exc.length&&$exc[$exc.length-1]>${last})$exc.pop();`;
+    const compile = Sk.compile;
+    Sk.compile = function (...args) {
+      const compiled = compile.apply(this, args);
+      // Each function, class, and module has its own numbers, and starts with an empty list
+      compiled.code = compiled.code.split(/(?=,\$exc=\[\],)/).map(part => {
+        if (!part.includes("$exc.push(")) return part;   // so that most loops aren't any slower
+        const ends = {};   // the block of each finally, by the one that handles an error before it
+        for (const [, number, kind] of part.matchAll(END)) ends[kind === "finalbody" ? +number + 1 : number - 1] = +number;
+        return part
+          .replace(LOOP, (_, start, number, name) => start + leave(number) + name)   // addDebugging() looks for what comes after the name
+          .replace(END, (start, number, kind) => start + leave(kind === "finalbody" ? number : number - 2))
+          .replace(JUMP, `$1$blk=${JSON.stringify(ends)}[$exc.findLast(n=>n in ${JSON.stringify(ends)})];continue;`);
+      }).join("");
+      return compiled;
+    };
+  }
+
+  /**
    * Fix the parameters of generator functions. A generator keeps its variables in $loc, but Skulpt put a parameter there
    * by the name in the program, and looked for it by the name that it uses in JavaScript (Ex: name_$rw$), so def g(name)
    * failed. And for a parameter that a comprehension or an inner function uses, which belongs in $cell, it looked for
@@ -207,6 +239,58 @@
       const tree = parse.apply(this, args);
       rewrite(tree);
       return tree;
+    };
+  }
+
+  /**
+   * Make id() look like an address in memory, and show it where Python does (Ex: <__main__.Dog object at 0x7e3b...>).
+   * Two ids are equal exactly when "is" is True, so numbers are looked up by value, as Skulpt's "is" compares them.
+   * Sk.newIds() starts over in a random place, as a new Python process does.
+   */
+  function fixIds() {
+    const { object, func, generator, str, int_, float_ } = Sk.builtin;
+    let next, objects, numbers;
+    Sk.newIds = () => {
+      next = 0x7e0000000000 + 16 * Math.floor(Math.random() * 2 ** 32);
+      objects = new WeakMap();   // which doesn't keep the objects themselves
+      numbers = new Map();
+    };
+    Sk.newIds();
+
+    function idOf(value) {
+      const isNumber = value.ob$type === int_ || (value.ob$type === float_ && !Number.isNaN(value.v));
+      const ids = isNumber ? numbers : objects, key = isNumber ? `${value.ob$type === int_ ? "int" : "float"} ${value.v}` : value;
+      if (!ids.has(key)) {
+        ids.set(key, next);
+        next += 16 * (2 + Math.floor(Math.random() * 9));   // objects have different sizes
+      }
+      return ids.get(key);
+    }
+    Sk.builtins.id.$meth = value => new int_(idOf(value));
+
+    for (const type of [object, func, generator]) {
+      const { $r } = type.prototype;
+      const represent = function () { return new str(`${$r.call(this).v.slice(0, -1)} at 0x${idOf(this).toString(16)}>`); };
+      type.prototype.$r = represent;
+      type.prototype.__repr__ = new Sk.builtin.wrapper_descriptor(type, Sk.slots.__repr__, represent);
+    }
+  }
+
+  /** Make a class that has __eq__ use it for !=, and unhashable unless it has __hash__, too. */
+  function fixEquality() {
+    const { dict, object, str, type, wrapper_descriptor } = Sk.builtin, { NotImplemented$ } = Sk.builtin.NotImplemented;
+    const notEqual = function (other) {
+      const equal = this.ob$eq(other);
+      return equal === NotImplemented$ ? equal : !Sk.misceval.isTrue(equal);
+    };
+    object.prototype.ob$ne = notEqual;
+    object.prototype.__ne__ = new wrapper_descriptor(object, Sk.slots.__ne__, notEqual);
+
+    const { tp$new } = type.prototype, [EQ, HASH] = ["__eq__", "__hash__"].map(name => new str(name));
+    type.prototype.tp$new = function (args, kwargs) {
+      const names = args[2];   // after the class's name and what it's based on
+      if (names instanceof dict && names.mp$lookup(EQ) && !names.mp$lookup(HASH)) names.mp$ass_subscript(HASH, Sk.builtin.none.none$);
+      return tp$new.call(this, args, kwargs);
     };
   }
 
@@ -666,6 +750,51 @@
     };
   }
 
+  /** Add vars() with an object, and strict=True for zip(), and fix exit() and quit(). */
+  function fixBuiltins() {
+    const { NotImplementedError, SystemExit, TypeError, ValueError, str, zip_ } = Sk.builtin, { chain, isTrue, iterArray } = Sk.misceval;
+    const define = (name, $meth, $textsig, $doc) => {
+      Sk.builtins[name] = new Sk.builtin.sk_method({ $name: name, $meth, $flags: { MinArgs: 0, MaxArgs: 1 }, $textsig, $doc }, undefined, "builtins");
+    };
+    // Skulpt turned what these are given into text, so exit(0) printed 0
+    for (const name of ["exit", "quit"]) {
+      define(name, (code = Sk.builtin.none.none$) => { throw new SystemExit(code); }, "(code=None)", "End the program.");
+    }
+
+    const DICT = new str("__dict__");
+    define("vars", object => {
+      if (object === undefined) throw new NotImplementedError("PyTrail can't run vars() without an argument");
+      const found = object.tp$getattr(DICT);
+      if (found === undefined) throw new TypeError("vars() argument must have __dict__ attribute");
+      return found;
+    }, "($module, object, /)", "Return the attributes of an object, as a dictionary.");
+
+    const { tp$call: zip } = zip_;
+    zip_.tp$call = function (args, kwargs = []) {
+      if (this !== zip_ || !kwargs.length) return zip.call(this, args, kwargs);
+      const other = kwargs.find((name, i) => i % 2 === 0 && name !== "strict");
+      if (other) throw new TypeError(`zip() got an unexpected keyword argument '${other}'`);
+      const zipped = zip.call(this, args);
+      if (!args.length || !isTrue(kwargs[1])) return zipped;
+      zipped.tp$iternext = function (canSuspend) {
+        const values = [];
+        let at = 0, ended = false;
+        const fail = word => {
+          throw new ValueError(`zip() argument ${at} is ${word} than argument${at > 2 ? `s 1-${at - 1}` : " 1"}`);
+        };
+        const result = chain(iterArray(this.$iters, items => chain(items.tp$iternext(canSuspend), value => {
+          at++;
+          if (value === undefined && at > 1 && !ended) fail("shorter");
+          if (value !== undefined && ended) fail("longer");
+          if (value === undefined) ended = true;
+          else values.push(value);
+        })), () => (ended ? undefined : new Sk.builtin.tuple(values)));
+        return canSuspend ? result : Sk.misceval.retryOptionalSuspensionOrThrow(result);
+      };
+      return zipped;
+    };
+  }
+
   /** Python's help(), which Skulpt lacks: the signature and docstring of a function, type, or module. */
   function addHelp() {
     const { func, method, method_descriptor, module, none, property, sk_method, staticmethod, str, type } = Sk.builtin;
@@ -837,12 +966,15 @@
   /** Apply every fix. Call this only once, since each one wraps part of Skulpt. */
   function fixSkulpt() {
     fixCompiled();
+    fixJumps();
     fixGenerators();
     scopeComprehensions();
     removeHints();
     allowSubscripts();
     finishOperators();
     pauseInText();
+    fixIds();
+    fixEquality();
     fixFloats();
     fixSum();
     fixInts();
@@ -850,6 +982,7 @@
     addStringMethods();
     fixExceptions();
     fixWrongErrors();
+    fixBuiltins();
     addHelp();
   }
 

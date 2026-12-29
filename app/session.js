@@ -37,6 +37,7 @@
     let sources = {};      // the code that is running, by the name it has in a traceback
     let testing = null;    // { printed, isLive, isCaptured } while tests are running; see configure()
     let example = null;    // { shown, inputs, isOut } while a program runs with an example; see examples()
+    let isFresh = true;    // whether the next code starts with no variables, and so with new ids
     let entries = 0;       // how many times the shell has been used since the last run
     let debugging = null;  // during debug(); see pause()
     let frame = null;      // the innermost call of a program that is paused, as Skulpt saved it
@@ -75,6 +76,8 @@
     /** Set up Skulpt for the next code. In Sk.pytrail, addDebugging() uses isStudents, skipped, and functions. */
     function configure() {
       Sk.pytrail = { files, output: "", onSave: onFileWrite, signature: signatureText, skipped: new Set(), functions: [], takePrinted, capture };
+      if (isFresh) Sk.newIds();
+      isFresh = false;
       if (debugging) Sk.pytrail.isStudents = filename => Boolean((source(filename) || {}).file);
       Sk.configure({
         output: text => {
@@ -209,6 +212,7 @@
       mainName = name;
       argv = [name, ...args];
       entries = 0;
+      isFresh = true;
     }
 
     /** Run one of the files, starting over with no variables. The args are strings, for sys.argv. */
@@ -602,6 +606,7 @@
     /** Forget the program's variables. */
     function reset() {
       argv = [""];
+      isFresh = true;
       main = null;
     }
 
@@ -931,7 +936,7 @@
    */
   function addDebugging() {
     // The start of a while loop: its block, line, and column. The comments have the program's code.
-    const WHILE = /case (\d+): \/\* --- while test --- \*\/(?:\s*\/\/[^\n]*\n)*\s*\$currLineNo = (\d+);\s*\$currColNo = (\d+);/g;
+    const WHILE = /case (\d+): (?:while\(\$exc[^;]*;)?\/\* --- while test --- \*\/(?:\s*\/\/[^\n]*\n)*\s*\$currLineNo = (\d+);\s*\$currColNo = (\d+);/g;
     const { compile, astFromParse: parse } = Sk;
     Sk.compile = function (code, filename, ...rest) {
       const { isStudents } = Sk.pytrail;

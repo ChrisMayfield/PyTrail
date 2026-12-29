@@ -8,10 +8,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - In the IDE, `Shift+F5` stops a program, and `Ctrl+C` works outside of the shell too.
+- `vars()` works with an object, and `zip()` can have `strict=True`.
 
 ### Changed
 
 - In the IDE, you need to stop a program before you can run another one or edit the code.
+- `id()` gives a number that looks like an address in memory, and objects print with their address, as in Python.
+
+### Fixed
+
+- An error after a loop no longer runs the `except` of a `try` that you left with `break` or `continue`.
+- `break` and `continue` skip the rest of a `with` block, or of a `try` that has a `finally`.
+- `!=` uses a class's `__eq__()`, and an object with `__eq__()` but no `__hash__()` can't go in a set.
+- `exit(0)` no longer prints `0`.
+- A `Counter` prints the largest counts first, and the errors of a `namedtuple` have the same wording as in Python.
 
 ## [1.13.0] - 2026-12-29
 

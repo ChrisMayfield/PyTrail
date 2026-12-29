@@ -35,6 +35,7 @@
   function configure(inputs, files) {
     const queue = inputs.slice();
     let lines = 0;
+    Sk.newIds();
     Sk.pytrail = { files: Object.assign({}, files), output: "", tooMuch: false, outputMessage };
     Sk.configure({
       output: text => {
@@ -212,7 +213,7 @@
     return ARRANGE_HINT;
   }
   const nameHint = name => (["breakpoint", "bytearray", "compile", "exec"].includes(name)
-    ? `PyTrail doesn't have \`${name}()\`.`
+    ? `PyTrail doesn't have \`${name}()\`.${name === "breakpoint" ? " Use Debug in the IDE instead." : ""}`
     : `Is \`${name}\` spelled the same everywhere, and assigned before this line?`);
 
   /**

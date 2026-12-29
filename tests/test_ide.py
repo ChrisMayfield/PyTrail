@@ -24,6 +24,381 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROGRAMS = {
     "input": ({"main.py": 'name = input("Name? ")\nn = int(input("Age? "))\nprint("Hi", name, n + 1)\n'},
               ["Ada", "36"]),
+    "ask until it is a number": ({"main.py": '''
+def ask(prompt):
+    while True:
+        try:
+            number = int(input(prompt))
+            break
+        except ValueError:
+            print("Try again")
+    return number
+
+print(ask("? "))
+try:
+    int("later")
+except ValueError as error:
+    print(error)
+for i in range(3):
+    try:
+        if input("skip? ") == "y":
+            continue
+        print("kept", i)
+    finally:
+        print("finally", input("done? "))
+    print("end", i)
+'''}, ["x", "5", "n", "a", "y", "b", "n", "c"]),
+    "break and continue in try and with": ({"main.py": '''
+for i in range(3):
+    try:
+        if i == 1:
+            continue
+        print("a", i)
+    finally:
+        print("f", i)
+    print("after", i)
+
+for i in range(3):
+    try:
+        if i == 1:
+            break
+        print("a", i)
+    finally:
+        print("f", i)
+    print("after", i)
+
+def f():
+    for i in range(3):
+        try:
+            if i == 1:
+                continue
+            print("a", i)
+        except ValueError:
+            print("no")
+        finally:
+            print("f", i)
+        print("after", i)
+f()
+
+def f():
+    for i in range(3):
+        try:
+            if i == 1:
+                return i
+        finally:
+            print("f", i)
+print(f())
+
+for i in range(3):
+    try:
+        int("x")
+    except ValueError:
+        continue
+    finally:
+        print("f", i)
+    print("after", i)
+
+i = 0
+while i < 4:
+    i += 1
+    try:
+        for j in range(3):
+            if j == 1:
+                continue
+            print(i, j)
+        if i == 2:
+            continue
+        print("end", i)
+    finally:
+        print("f", i)
+
+for i in range(2):
+    try:
+        try:
+            continue
+        finally:
+            print("inner")
+    finally:
+        print("outer")
+    print("no")
+
+for i in range(3):
+    with open("a.txt", "w") as f:
+        if i == 1:
+            continue
+        print("w", i)
+    print("after", i)
+
+for x in ["1"]:
+    try:
+        n = int(x)
+        break
+    except ValueError:
+        print("again")
+print("next")
+try:
+    int("bad")
+except (TypeError, ValueError) as error:
+    print("later:", error)
+
+def ask(items):
+    for x in items:
+        try:
+            n = int(x)
+            if n > 1:
+                continue
+            break
+        except ValueError:
+            print("again")
+    return int("bad")
+try:
+    ask(["2", "1"])
+except ValueError as e:
+    print("outer", e)
+
+def f():
+    try:
+        return 1
+    finally:
+        int("x")
+try:
+    f()
+except ValueError:
+    print("ok")
+
+for i in range(3):
+    try:
+        1 / 0
+    except ZeroDivisionError:
+        if i == 1:
+            break
+        print("h", i)
+    else:
+        print("e")
+    finally:
+        print("f", i)
+    print("after", i)
+try:
+    int("bad")
+except (TypeError, ValueError) as error:
+    print("later:", error)
+
+def g():
+    for i in range(4):
+        try:
+            if i % 2:
+                continue
+            yield i
+        finally:
+            print("f", i)
+        print("after", i)
+print(list(g()))
+
+def f():
+    for i in range(3):
+        with open("b.txt", "w") as a:
+            with open("c.txt", "w") as b:
+                if i == 1:
+                    break
+                print(i)
+            print("in", i)
+        print("after", i)
+    return a.closed, b.closed
+print(f())
+try:
+    int("q")
+except (TypeError, ValueError) as error:
+    print("later:", error)
+
+for i in range(3):
+    try:
+        with open("b.txt", "w") as a:
+            if i == 1:
+                continue
+            print("w", i)
+        print("t", i)
+    finally:
+        print("f", i, a.closed)
+    print("after", i)
+
+def f():
+    for i in range(2):
+        for j in range(3):
+            try:
+                try:
+                    if j == 1:
+                        break
+                    print(i, j)
+                except ValueError:
+                    pass
+                print("mid", i, j)
+            finally:
+                print("fin", i, j)
+        print("row", i)
+f()
+
+while True:
+    try:
+        break
+    finally:
+        try:
+            int("x")
+        except ValueError:
+            print("inner")
+print("done")
+
+for i in range(2):
+    try:
+        try:
+            continue
+        except ValueError:
+            pass
+    except TypeError:
+        pass
+try:
+    "a" + 1
+except (TypeError, ValueError) as error:
+    print("later:", error)
+'''}, []),
+    "vars, zip, and exit": ({"main.py": '''
+def f():
+    try:
+        exit("bye")
+    except SystemExit as e:
+        print("caught", e, e.args)
+f()
+try:
+    quit()
+except SystemExit as e:
+    print("none", e.args[:0])
+
+class A:
+    size = 3
+    def __init__(self): self.x = 1; self.name = "b"
+a = A()
+print(vars(a), vars(A)["size"])
+vars(a)["y"] = 2
+print(a.y)
+class B(A):
+    def __repr__(self): return "B(" + ", ".join(f"{k}={v!r}" for k, v in vars(self).items()) + ")"
+print(B())
+import math
+print(vars(math)["pi"])
+try:
+    vars(3)
+except TypeError as error:
+    print(error)
+
+print(list(zip([1, 2], "ab", strict=True)), list(zip([1], [2, 3], strict=False)), list(zip(strict=True)))
+print(dict(zip(["a"], [1], strict=True)))
+for a, b in zip([1, 2], (n for n in [3, 4]), strict=True):
+    print(a, b)
+z = zip([1], [2], strict=True); print(next(z), next(z, "end"))
+for args in ([1], [2, 3]), ([1, 2], [2]), ([1], [1], [1, 2]), ([1, 2], [1, 2], [1]), ([], [1]), ([1], []):
+    try:
+        for t in zip(*args, strict=True): print(t)
+    except ValueError as e:
+        print(e)
+
+try:
+    zip([1], loose=True)
+except TypeError as error:
+    print(error)
+
+def slow():
+    for i in range(3):
+        t = 0
+        for j in range(400000): t += 1
+        yield i
+print(list(zip(slow(), "abc", strict=True)))
+
+print("end")
+exit(0)
+'''}, []),
+    "ids": ({"main.py": '''
+class D: pass
+a = D(); b = a; c = D()
+print(id(a) == id(b), id(a) == id(c), id(a) % 16, id(a) > 2**40)
+print(repr(a) == f"<__main__.D object at {hex(id(a))}>", str(a) == repr(a), f"{a}" == repr(a), object.__repr__(a) == repr(a))
+def f(): pass
+print(repr(f) == f"<function f at {hex(id(f))}>")
+g = (i for i in [1])
+print(repr(g).endswith(f" at {hex(id(g))}>"))
+print(repr(object()).startswith("<object object at 0x"))
+class E(D):
+    def __repr__(self): return "E:" + super().__repr__()[:20]
+    def m(self): pass
+print(E(), [E()])
+print(repr(a.__class__), repr(D()).startswith("<__main__.D object at 0x"))
+print(repr(E().m)[:22])
+x = 5; y = 2 + 3
+print((id(x) == id(y)) == (x is y), id(True) == id(1), id("ab") == id("a" + "b"), id(None) == id(None), id(1.5) == id(1.5))
+nan = float("nan"); print(id(nan) == id(nan), nan is nan)
+print([] is [], id([1]) != id(a))
+l = [1]; m = l[:]; n = l
+print(id(l) == id(m), id(l) == id(n)); l.append(2); print(id(l) == id(n))
+import copy
+q = [[1], [2]]; r = copy.deepcopy(q); r[0].append(3); print(q, r)
+print(repr(lambda: 1).startswith("<function <lambda> at 0x"))
+'''}, []),
+    "equality and hashing": ({"main.py": '''
+class Point:
+    def __init__(self, x):
+        self.x = x
+
+    def __eq__(self, other):
+        if not isinstance(other, Point):
+            return NotImplemented
+        return self.x == other.x
+
+class Child(Point):
+    pass
+
+class Hashed(Point):
+    def __eq__(self, other):
+        return self.x == other.x
+
+    def __hash__(self):
+        return hash(self.x)
+
+class Opposite:
+    def __ne__(self, other):
+        return False
+
+class Plain:
+    pass
+
+print(Point(1) == Point(1), Point(1) != Point(1), Point(1) != Point(2), Point(1) != 3)
+print([Point(1)] != [Point(1)], Child(1) != Child(1), Child(1) != Point(2), Opposite() != 1)
+print(len({Hashed(1), Hashed(1), Hashed(2)}), Point.__hash__, Child.__hash__)
+for value in [Point(1), Child(1)]:
+    try:
+        print({value})
+    except TypeError as error:
+        print("unhashable" in str(error))
+plain = Plain()
+print(len({plain, plain, Plain()}), plain != plain, plain != Plain())
+'''}, []),
+    "Counter and namedtuple": ({"main.py": '''
+from collections import Counter, namedtuple
+
+counts = Counter("aab")
+counts["z"] = -1
+counts.update("bbbb")
+print(counts, str(counts), [Counter("abb")], Counter())
+print(list(counts), dict(counts), counts + Counter("q"), Counter({"a": 1, "b": "x"}))
+
+Point = namedtuple("Point", "x y z")
+Pair = namedtuple("Pair", ["a", "b"], defaults=[5])
+print(Point(1, 2, z=3), Pair(1), Pair(b=1, a=2))
+calls = [lambda: Point(), lambda: Point(1), lambda: Point(1, 2), lambda: Point(1, 2, 3, 4), lambda: Point(1, 2, 3, w=4),
+         lambda: Point(1, 2, x=3), lambda: Pair(), lambda: Pair(1, 2, 3)]
+for call in calls:
+    try:
+        print(call())
+    except TypeError as error:
+        print(error)
+'''}, []),
     "imports": ({
         "main.py": "import helper\nfrom helper import double as d\nprint(helper.SIZE, d(4), __name__)\n",
         "helper.py": 'SIZE = 3\n\ndef double(n):\n    return n * 2\n\nprint("in", __name__)\n'
@@ -1851,7 +2226,8 @@ SCENARIOS = {
     "missing built-in": {"files": {"main.py": "exec('x = 1')\n"}, "steps": [["run", "main.py"]]},
     "missing function": {"files": {"main.py": "import re\nre.sub('a', 'b', 'a')\n"}, "steps": [["run", "main.py"]]},
     "other missing functions": {
-        "steps": [["shell", "import math, itertools"], ["shell", "math.gamma(5)"], ["shell", "itertools.tee([1])"]],
+        "steps": [["shell", "import math, itertools"], ["shell", "math.gamma(5)"], ["shell", "itertools.tee([1])"],
+                  ["shell", "vars()"], ["shell", "breakpoint()"]],
     },
     "own math.py": {
         "files": {"math.py": "def add(a, b):\n    return a + b\n",
@@ -2382,6 +2758,9 @@ def results(skulpt):
     examples = "".join(make_example(ASKS, inputs) for inputs in (["3", "4"], ["10", "0"], ["-1", "2"]))
     scenarios["examples from Python"] = {"files": {"main.py": ASKS, "test_main.txt": examples},
                                          "steps": [["examples", ["main.py", "test_main.txt"]]]}
+    show = "print(id(first))"
+    scenarios["ids"] = {"files": {"main.py": "first = []\n" + show}, "steps": [
+        ["run", "main.py"], ["shell", show], ["run", "main.py"], ["reset", None], ["shell", "first = []\n" + show]]}
     for name, (files, inputs) in PROGRAMS.items():
         scenarios["program:" + name] = {"files": files, "inputs": inputs, "steps": [["run", "main.py"]]}
     for name, files in TESTS.items():
@@ -2422,6 +2801,11 @@ def test_program_matches_python(name, results, tmp_path):
     assert ran["results"] == [{"status": "ok", "error": None, "output": python.stdout}]
     assert ran["files"] == python_files
     assert set(ran["written"]) == {file for file in python_files if python_files[file] != files.get(file)}
+
+
+def test_ids_start_over(results):
+    first, again, second, _, after = outputs(results, "ids")   # there is none from Reset
+    assert first == again and len({first, second, after}) == 3
 
 
 @pytest.mark.parametrize("name", CRASHES)
@@ -2472,6 +2856,7 @@ def test_steps_match_python(name, results, tmp_path):
     real = subprocess.run([sys.executable, "-B", "-c", TRACER], capture_output=True, text=True, cwd=tmp_path)
     assert real.returncode == 0, real.stderr
     debugged, ran = results["steps:" + name]["results"]
+    debugged = json.loads(re.sub(" at 0x[0-9a-f]+", "", json.dumps(debugged)))   # as show() does in Python
     steps = [[pause["file"], pause["line"], variables(pause["locals"])] for pause in debugged["pauses"]]
     real_steps, real_returns = json.loads(real.stdout)
     assert steps == real_steps
@@ -2913,7 +3298,9 @@ class Cat(zoo.Animal)
 
 def test_other_missing_functions(results):
     errors = [step["error"] for step in results["other missing functions"]["results"][1:]]
-    assert [error["message"] for error in errors] == ["PyTrail can't run math.gamma()", "PyTrail can't run tee()"]
+    assert [error["message"] for error in errors[:-1]] == [
+        "PyTrail can't run math.gamma()", "PyTrail can't run tee()", "PyTrail can't run vars() without an argument"]
+    assert errors[-1]["hint"] == "PyTrail doesn't have `breakpoint()`. Use Debug in the IDE instead."
 
 
 def test_library_ignores_own_math(results):

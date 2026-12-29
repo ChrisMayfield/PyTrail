@@ -64,6 +64,7 @@ In the levels, every run starts with three hidden lines that install the app's o
   `hypot()` and `dist()` share that code.
 - `typing`: names for hints, so that importing them works.
   Skulpt looks for `collections.abc` in a module named `abc`, so that has the same names.
+- `collections`: Skulpt's own, with Python's errors for a `namedtuple`, and a `Counter` that prints the largest counts first.
 - `random`: replaces Skulpt's, whose numbers were different from Python's for the same seed.
   It's written in Python, with the same algorithms as Python's own, and `_random` has the generator, which was already the same one.
   Python hashes a seed that is a string with SHA-512, so those sequences still differ.
@@ -101,6 +102,12 @@ And `allowSubscripts()` makes `dict[str, int]` mean the same as `dict`, and so o
 - `fixCompiled()`: Skulpt pauses a running program every 100 ms so the page can respond, and a function that was paused could lose its return value, with no error.
   Also, an error that passed through a `with` or `try` statement was listed twice in the traceback.
   And `super()` called the object's `__repr__()` or `__str__()`, which failed if it used an attribute that `__init__()` hadn't set yet, or if it called `super()` too.
+- `fixJumps()`: after `break` or `continue` left a `try`, its `except` still applied, so an error later in the program went back into the loop.
+  And in a `try` with a `finally`, or in a `with`, the rest of the block ran before the program left it.
+- `fixIds()`: `id()` counted up from 0, and an object printed without its address.
+  Now an id looks like an address, and each run starts in a new place.
+  `is` and `id()` agree with each other, but equal numbers or strings are always the same object, which isn't always so in Python.
+- `fixEquality()`: `!=` ignored a class's `__eq__()`, and a class with `__eq__()` but no `__hash__()` could go in a set.
 - `fixGenerators()`: a generator function failed if it had a parameter with a name that JavaScript uses (Ex: `name` or `length`), or one that a comprehension or an inner function used.
 - `scopeComprehensions()`: a list, set, or dict comprehension changed any variable outside it that had the same name.
   Its variables are now renamed after the program is parsed.
@@ -114,6 +121,7 @@ And `allowSubscripts()` makes `dict[str, int]` mean the same as `dict`, and so o
   `casefold` handles `ß` and Greek, but not a few rare letters.
 - `fixExceptions()`: Skulpt ignored `super().__init__(message)` in a student's own exception, so `print(error)` showed the arguments that the exception was made with.
 - `fixWrongErrors()`: a format for something that has none (Ex: `f"{None:.2f}"`) and `abs("a")` are a `TypeError`, as in Python, instead of a `NotImplementedError` and an error that `except` couldn't catch.
+- `fixBuiltins()`: adds `vars()` with an object, and `strict=True` for `zip()`, and `exit(0)` no longer prints `0`.
 - `addHelp()`: Skulpt has no `help()`, though it has the signatures and docstrings of most built-ins.
   In the IDE, the signature of a student's function comes from the code, through `Sk.pytrail.signature` (see `functionHeaders()` in `session.js`), so it has type hints.
   The levels show only the parameters.

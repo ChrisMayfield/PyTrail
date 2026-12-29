@@ -1462,6 +1462,50 @@ var $builtinmodule = function (name) {
   return time;
 };`;
 
+  /** Fix the errors of a namedtuple with the wrong arguments, and print a Counter with the largest counts first. */
+  function collectionsFixed(code) {
+    const replace = (old, fixed) => {
+      if (code.split(old).length !== 2) throw new Error("Skulpt's collections module has changed");
+      code = code.replace(old, () => fixed);
+    };
+    replace('Sk.abstr.copyKeywordsToNamedArgs("__new__",o,a,b,t)', "fieldValues(n,o,a,b,t)");
+    replace("const a=0<this.size?Sk.builtin.dict.prototype.$r.call(this).v:\"\"",
+      "const a=0<this.size?Sk.builtin.dict.prototype.$r.call(mostCommon(this)).v:\"\"");
+    return code + `
+function fieldValues(type, fields, args, kwargs, defaults) {
+  var values = args.slice(), size = fields.length, least = size - defaults.length;
+  var fail = text => { throw new Sk.builtin.TypeError(type + ".__new__() " + text); };
+  for (var i = 0; kwargs && i < kwargs.length; i += 2) {
+    var at = fields.indexOf(kwargs[i]);
+    if (at < 0) fail("got an unexpected keyword argument '" + kwargs[i] + "'");
+    if (values[at] !== undefined) fail("got multiple values for argument '" + kwargs[i] + "'");
+    values[at] = kwargs[i + 1];
+  }
+  // These count the class itself, as Python does
+  if (args.length > size) {
+    fail("takes " + (least < size ? "from " + (least + 1) + " to " : "") + (size + 1) + " positional argument" + (size ? "s" : "")
+      + " but " + (args.length + 1) + " were given");
+  }
+  for (var i = least; i < size; i++) if (values[i] === undefined) values[i] = defaults[i - least];
+  var missing = fields.filter((field, i) => values[i] === undefined).map(field => "'" + field + "'"), last = missing.pop();
+  if (last) {
+    fail("missing " + (missing.length + 1) + " required positional argument" + (missing.length ? "s" : "") + ": "
+      + (missing.length ? missing.join(", ") + (missing.length > 1 ? "," : "") + " and " : "") + last);
+  }
+  return values;
+}
+function mostCommon(counter) {
+  var isLess = (a, b) => Sk.misceval.richCompareBool(a[1], b[1], "Lt");
+  try {
+    return new Sk.builtin.dict(counter.$items().sort((a, b) => (isLess(a, b) ? 1 : isLess(b, a) ? -1 : 0)).flat());
+  } catch (e) {
+    if (e instanceof Sk.builtin.TypeError) return counter;   // counts that can't be compared stay in order
+    throw e;
+  }
+}
+`;
+  }
+
   /** Add the modules to Skulpt's library. Each one is compiled only when a program imports it. */
   function addModules() {
     const lib = Sk.builtinFiles.files;
@@ -1483,6 +1527,7 @@ var $builtinmodule = function (name) {
     lib["src/lib/statistics.py"] = STATISTICS_PY;
     lib["src/lib/typing.py"] = TYPING_PY;
     lib["src/lib/abc.py"] = "from typing import *\n";   // replaces a stub; Skulpt looks here for collections.abc
+    lib["src/lib/collections.js"] = collectionsFixed(lib["src/lib/collections.js"]);
     lib["src/builtin/sys.js"] = sysWithExit(lib["src/builtin/sys.js"]);
   }
 
