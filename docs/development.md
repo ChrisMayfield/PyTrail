@@ -1,20 +1,20 @@
 # PyTrail: development
 
-How to build, test, and publish PyTrail, and what each file is for. For how the code works, see
-[internals.md](internals.md).
+How to build, test, and publish PyTrail, and what each file is for.
+For how the code works, see [internals.md](internals.md).
 
 ## Setup
 
-The app itself needs nothing installed. Any web server can show it, such as `python -m http.server -d app`, or the
-[Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) extension in VS Code. To change
-the levels or the app, you also need:
+The app itself needs nothing installed.
+Any web server can show it, such as `python -m http.server -d app`, or the [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) extension in VS Code.
+To change the levels or the app, you also need:
 
-- **Python 3**, with the packages in `requirements.txt`. One of them is
-  [jmu_pytest_utils](https://github.com/JMU-CS/jmu_pytest_utils), which builds and runs the autograder.
-- **Node.js 22 or later**, for the Skulpt tests and the browser checks. Without Node, the Skulpt tests are skipped.
+- **Python 3**, with the packages in `requirements.txt`.
+  One of them is [jmu_pytest_utils](https://github.com/JMU-CS/jmu_pytest_utils), which builds and runs the autograder.
+- **Node.js 22 or later**, for the Skulpt tests and the browser checks.
+  Without Node, the Skulpt tests are skipped.
 - **Google Chrome or Chromium**, for the browser checks only.
-- **An internet connection.** The app loads CodeMirror, Skulpt, and fonts from CDNs, and the tests download Skulpt into
-  `.cache/` (ignored by git) the first time.
+- **An internet connection.** The app loads CodeMirror, Skulpt, and fonts from CDNs, and the tests download Skulpt into `.cache/` (ignored by git) the first time.
 
 ## Building and testing
 
@@ -31,16 +31,17 @@ node tests/check_browser.mjs --sample   # the same, and remake grader/pytrail.js
 node tests/check_ide.mjs                # use the IDE in headless Chrome
 ```
 
-Commit what `build.py` writes along with the change that caused it. The checks on GitHub fail if it wasn't run.
+In the Markdown files, put one sentence on each line, however long it is.
+Then a diff shows which sentences changed, without the noise of lines that only wrapped in a new place.
 
-To review the levels quickly, open any level and press `.` and `,` to move forward and back (see
-[design.md](design.md#how-it-works-for-students) for the other shortcuts). The app saves progress in the browser's
-`localStorage`, so use a private window for a fresh start.
+Commit what `build.py` writes along with the change that caused it.
+The checks on GitHub fail if it wasn't run.
 
-Before changing anything that students have already used, such as a level's id or the format of the saved progress, read
-[Changing released levels](levels.md#changing-released-levels) and "Things that must not break" in
-[CLAUDE.md](../CLAUDE.md). That file is a summary for Claude Code, which helped write PyTrail, but its rules apply to
-everyone.
+To review the levels quickly, open any level and press `.` and `,` to move forward and back (see [design.md](design.md#how-it-works-for-students) for the other shortcuts).
+The app saves progress in the browser's `localStorage`, so use a private window for a fresh start.
+
+Before changing anything that students have already used, such as a level's id or the format of the saved progress, read [Changing released levels](levels.md#changing-released-levels) and "Things that must not break" in [CLAUDE.md](../CLAUDE.md).
+That file is a summary for Claude Code, which helped write PyTrail, but its rules apply to everyone.
 
 ## Files
 
@@ -91,15 +92,15 @@ everyone.
 
 ## Publishing
 
-Each push to `main` runs the tests and both browser checks, and if they pass, publishes `app/` to
-[pytrail.org](https://pytrail.org) with GitHub Pages, along with a freshly built
-[autograder](https://pytrail.org/autograder_pytrail.zip). Pull requests run the same checks without publishing. See
-[deploy.yml](../.github/workflows/deploy.yml).
+Each push to `main` runs the tests and both browser checks, and if they pass, publishes `app/` to [pytrail.org](https://pytrail.org) with GitHub Pages, along with a freshly built [autograder](https://pytrail.org/autograder_pytrail.zip).
+Pull requests run the same checks without publishing.
+See [deploy.yml](../.github/workflows/deploy.yml).
 
 ## Making your own version
 
-Fork the repository, and edit the levels ([levels.md](levels.md) explains the format). Then publish the `app/` folder on
-any web server, or turn on GitHub Pages for your fork, with GitHub Actions as its source. You will also want to:
+Fork the repository, and edit the levels ([levels.md](levels.md) explains the format).
+Then publish the `app/` folder on any web server, or turn on GitHub Pages for your fork, with GitHub Actions as its source.
+You will also want to:
 
 - Remove the GoatCounter line from `index.html` and `ide.html`, which counts visits, or change it to your own account.
 - Change the mentions of CS 149 and JMU in `app/app.js`, on the start page and beside the email field.
@@ -107,17 +108,16 @@ any web server, or turn on GitHub Pages for your fork, with GitHub Actions as it
 
 ## Releases
 
-[CHANGELOG.md](../CHANGELOG.md) says what's new, for students, in the format of
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each commit that students would notice adds a line under
-`[Unreleased]`, written for students ("Show me now finishes the level"), with the details for teachers and developers kept
-in the commit and the docs.
+[CHANGELOG.md](../CHANGELOG.md) says what's new, for students, in the format of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Each commit that students would notice adds a line under `[Unreleased]`, written for students ("Show me now finishes the level"), with the details for teachers and developers kept in the commit and the docs.
 
 To make a release:
 
-1. Move those lines under a heading such as `## [1.4.0] - 2026-11-07`, newest first. The middle number is for new features
-   or levels, and the last is for fixes. (2.0.0 is saved for a big expansion.)
-2. Run `python build.py`. It turns the released versions into the app's "What's new" page, and puts the newest number in
-   the pages. It stops if the headings are out of order.
-3. Update the status of the release's plan, [TODO.md](../TODO.md) if any of its ideas are done, and anything in [the
-   README](../README.md) that has changed.
+1. Move those lines under a heading such as `## [1.4.0] - 2026-11-07`, newest first.
+   The middle number is for new features or levels, and the last is for fixes.
+   (2.0.0 is saved for a big expansion.)
+2. Run `python build.py`.
+   It turns the released versions into the app's "What's new" page, and puts the newest number in the pages.
+   It stops if the headings are out of order.
+3. Update the status of the release's plan, [TODO.md](../TODO.md) if any of its ideas are done, and anything in [the README](../README.md) that has changed.
 4. Run all of the checks, commit, and push.

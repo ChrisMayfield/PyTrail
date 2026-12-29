@@ -1,8 +1,8 @@
 # PyTrail: learning objectives
 
-What a student should be able to do after finishing PyTrail. The levels are based on these objectives,
-which come from CS 149, the Python CS1 course at James Madison University, as taught in Fall 2026. They are
-grouped by PyTrail's chapters, not by week, since a course may teach the topics in a different order.
+What a student should be able to do after finishing PyTrail.
+The levels are based on these objectives, which come from CS 149, the Python CS1 course at James Madison University, as taught in Fall 2026.
+They are grouped by PyTrail's chapters, not by week, since a course may teach the topics in a different order.
 
 ## Values, input, and output (Chapters 1–2)
 
@@ -10,8 +10,7 @@ grouped by PyTrail's chapters, not by week, since a course may teach the topics 
 - Read input with `input()`, and convert it to the type you need.
 - Print output with `print()` that matches a required format exactly.
 - Import a standard library module, such as `math`, and use its functions.
-- Tell apart errors caught before the code runs (Ex: `SyntaxError`), errors that happen while it runs
-  (Ex: `ValueError`), and style violations.
+- Tell apart errors caught before the code runs (Ex: `SyntaxError`), errors that happen while it runs (Ex: `ValueError`), and style violations.
 
 ## Expressions (Chapter 3)
 
@@ -23,8 +22,7 @@ grouped by PyTrail's chapters, not by week, since a course may teach the topics 
 
 ## Decisions (Chapter 4)
 
-- Predict the value of a Boolean expression that uses comparison operators, `and`, `or`, and `not`,
-  including precedence and short-circuiting.
+- Predict the value of a Boolean expression that uses comparison operators, `and`, `or`, and `not`, including precedence and short-circuiting.
 - Trace and write `if`, `elif`, and `else` statements, including nested ones, and say which branch runs.
 - Identify which values Python treats as true or false in a condition.
 
@@ -40,15 +38,13 @@ grouped by PyTrail's chapters, not by week, since a course may teach the topics 
 
 ## Lists and for loops (Chapters 7–8)
 
-- Trace and write a `for` loop over the values of a list, or over a `range()` with one, two, or three
-  arguments.
+- Trace and write a `for` loop over the values of a list, or over a `range()` with one, two, or three arguments.
 - Predict how many times a loop runs, and what it produces.
 - Choose between looping over values and looping over indexes.
-- Put the steps of a solution in order, and decide which ones go inside a loop or an `if` statement. (Later chapters
-  practice this too.)
+- Put the steps of a solution in order, and decide which ones go inside a loop or an `if` statement.
+  (Later chapters practice this too.)
 - Use a loop to accumulate a total, find a maximum or minimum, or filter values into a new list.
-- Change a list in place with `append()`, `insert()`, `pop()`, `remove()`, `sort()`, and index assignment, and
-  say what each one returns.
+- Change a list in place with `append()`, `insert()`, `pop()`, `remove()`, `sort()`, and index assignment, and say what each one returns.
 
 ## Type hints and testing (Chapters 9–10)
 
@@ -57,8 +53,7 @@ grouped by PyTrail's chapters, not by week, since a course may teach the topics 
 
 ## Strings and counting (Chapters 11–12)
 
-- Trace and write a `for` loop over the characters of a string, by value or by index, to count, search, or
-  build a new string.
+- Trace and write a `for` loop over the characters of a string, by value or by index, to count, search, or build a new string.
 - Use string methods that test a character, such as `isalpha()` and `isspace()`.
 - Create a dictionary, and set, get, and update its values by key.
 - Use a dictionary to count or tally values, checking whether a key is present first.
@@ -66,8 +61,7 @@ grouped by PyTrail's chapters, not by week, since a course may teach the topics 
 
 ## While loops and sets (Chapters 13–14)
 
-- Trace and write a `while` loop for a job with an unknown number of repetitions, such as validating input
-  or waiting for a random event.
+- Trace and write a `while` loop for a job with an unknown number of repetitions, such as validating input or waiting for a random event.
 - Identify a loop's initialization, condition, and update, and use them to explain whether it ends.
 - Recognize when a `for` loop is a better choice than a `while` loop.
 - Create a set, and test membership with `in`.
@@ -76,8 +70,7 @@ grouped by PyTrail's chapters, not by week, since a course may teach the topics 
 ## Strings, lists, and files (Chapters 15–16)
 
 - Slice a string or list, with or without a start, stop, and step.
-- Use string methods such as `split()`, `strip()`, `join()`, `startswith()`, `upper()`, and `lower()` to take
-  text apart and transform it.
+- Use string methods such as `split()`, `strip()`, `join()`, `startswith()`, `upper()`, and `lower()` to take text apart and transform it.
 - Explain why a string method returns a new string instead of changing the original.
 - Predict what happens to a list when a function changes it in place.
 - Read a text file one line at a time, using a `with` statement.
@@ -95,8 +88,7 @@ grouped by PyTrail's chapters, not by week, since a course may teach the topics 
 ## Nested data (Chapter 19)
 
 - Store rows and columns in a list of lists, and process them with nested loops.
-- Navigate lists of dictionaries, dictionaries of lists, and similar combinations, and say the type at
-  each step of an expression such as `data[2]["scores"][0]`.
+- Navigate lists of dictionaries, dictionaries of lists, and similar combinations, and say the type at each step of an expression such as `data[2]["scores"][0]`.
 - Read data from JSON and CSV files, and explain how the two formats differ.
 - Given a description of how data is structured, write code to filter it and compute a result.
 
@@ -111,6 +103,6 @@ grouped by PyTrail's chapters, not by week, since a course may teach the topics 
 These were objectives of the course too, but the app can't practice them or leaves them to a project:
 
 - Using an editor, a debugger, the command line, `ssh`, `git`, or a test runner such as `pytest`.
-- Planning, documenting, and presenting a larger program of your own. (The [labs](labs.md) are larger programs, but their
-  instructions say which functions to write.)
+- Planning, documenting, and presenting a larger program of your own.
+  (The [labs](labs.md) are larger programs, but their instructions say which functions to write.)
 - Reflecting on how you learn, and on how you use AI.

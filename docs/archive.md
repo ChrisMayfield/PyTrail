@@ -1,10 +1,8 @@
 # PyTrail: retired levels
 
-PyTrail has a limit of 150 levels, so a new level may mean removing or merging an old one. This file
-keeps the levels that were removed outright, in the same Markdown as `levels/*.md`, so that one can be
-restored by pasting it back into a chapter and removing `retired` after its id in `levels/released.txt`.
-Levels that were merged into another level (such as `break-for` and `continue-skip`, which became
-`break-continue`) live on in that level and aren't kept here.
+PyTrail has a limit of 150 levels, so a new level may mean removing or merging an old one.
+This file keeps the levels that were removed outright, in the same Markdown as `levels/*.md`, so that one can be restored by pasting it back into a chapter and removing `retired` after its id in `levels/released.txt`.
+Levels that were merged into another level (such as `break-for` and `continue-skip`, which became `break-continue`) live on in that level and aren't kept here.
 
 The levels to look at first the next time one has to go are in [TODO.md](../TODO.md#levels-that-could-be-cut).
 
@@ -12,9 +10,8 @@ The levels to look at first the next time one has to go are in [TODO.md](../TODO
 
 ### `remove-vowels` (Strings and characters)
 
-Retired to make room for `letter-codes` (`ord` and `chr`) in the same chapter. Its lesson said it "puts
-together two earlier ideas", and it was `count-vowels` with `count += 1` changed to `result += ch`, first
-on the list of topics to cut.
+Retired to make room for `letter-codes` (`ord` and `chr`) in the same chapter.
+Its lesson said it "puts together two earlier ideas", and it was `count-vowels` with `count += 1` changed to `result += ch`, first on the list of topics to cut.
 
 ````markdown
 ## Remove the vowels
@@ -75,10 +72,8 @@ Filter the characters of a string.
 
 ### `while-indexes` (While loops)
 
-Retired because a while loop that steps through a list by index does the job of a for loop, the
-anti-pattern that `for-or-while` teaches students to avoid ("Recognize when a `for` loop is a better
-choice than a `while` loop," in the [objectives](objectives.md)). It was added for the gaps found in the
-homework and quizzes ([plan02.md](../plans/plan02.md)), after a Fall 2024 practice quiz used that pattern.
+Retired because a while loop that steps through a list by index does the job of a for loop, the anti-pattern that `for-or-while` teaches students to avoid ("Recognize when a `for` loop is a better choice than a `while` loop," in the [objectives](objectives.md)).
+It was added for the gaps found in the homework and quizzes ([plan02.md](../plans/plan02.md)), after a Fall 2024 practice quiz used that pattern.
 
 ````markdown
 ## A while loop over indexes
@@ -152,9 +147,8 @@ Loop over indexes with while.
 
 ### `copy-list` (Changing lists)
 
-Retired to make room for splitting `range-enumerate` into `range-basics` and `enumerate-pairs`. Its main
-idea, that a function's parameter refers to the caller's list, is also in `list-aliasing` (Slicing), and its
-task, which copies a list with a loop and then changes one element, didn't match its lesson well.
+Retired to make room for splitting `range-enumerate` into `range-basics` and `enumerate-pairs`.
+Its main idea, that a function's parameter refers to the caller's list, is also in `list-aliasing` (Slicing), and its task, which copies a list with a loop and then changes one element, didn't match its lesson well.
 
 ````markdown
 ## Copy before you change
@@ -207,9 +201,8 @@ Copy a list before changing it.
 
 ### `review-keep-odds` (Review)
 
-Retired to make room for splitting `boolean-expressions` into comparison and logical operators. It was
-the third level that filters the odd numbers from a list, after `filter-odds` (with a loop) and
-`comprehension-filter` (with a comprehension), and it only wrapped the loop in a function.
+Retired to make room for splitting `boolean-expressions` into comparison and logical operators.
+It was the third level that filters the odd numbers from a list, after `filter-odds` (with a loop) and `comprehension-filter` (with a comprehension), and it only wrapped the loop in a function.
 
 ````markdown
 ## Keep the odd numbers
@@ -252,15 +245,15 @@ Filter a list.
 
 ## Final review (Chapter 20)
 
-Version 1.13 retired the whole chapter, because the [labs](labs.md) replace it. They also ask students to choose the
-right tools without hints, but for longer programs. The chapter's id was `review`, and this was its introduction: "Mixed
-problems with no hints about which tool to use, like the coding part of an exam." Its other level, `review-keep-odds`,
-was retired earlier (see above).
+Version 1.13 retired the whole chapter, because the [labs](labs.md) replace it.
+They also ask students to choose the right tools without hints, but for longer programs.
+The chapter's id was `review`, and this was its introduction: "Mixed problems with no hints about which tool to use, like the coding part of an exam."
+Its other level, `review-keep-odds`, was retired earlier (see above).
 
 ### `review-parts` (Final review)
 
-Students already click parameters and arguments in `function-parts`, and method calls in `function-vs-method`. No level
-asks them to click a docstring or a keyword, but `docstring-fill` and `elif-letter-grade` teach those terms.
+Students already click parameters and arguments in `function-parts`, and method calls in `function-vs-method`.
+No level asks them to click a docstring or a keyword, but `docstring-fill` and `elif-letter-grade` teach those terms.
 
 ````markdown
 ## Parts of a module
@@ -318,8 +311,8 @@ Name the parts of a module.
 
 ### `review-values` (Final review)
 
-Its items are like the ones in `list-indexes`, `missing-keys`, `list-functions`, and `set-basics`. The last two each got
-a new item when this level was retired: repeating a list, and the error from using an index with a set.
+Its items are like the ones in `list-indexes`, `missing-keys`, `list-functions`, and `set-basics`.
+The last two each got a new item when this level was retired: repeating a list, and the error from using an index with a set.
 
 ````markdown
 ## Values and errors
@@ -419,8 +412,8 @@ Split, change, and join.
 
 ### `review-unique` (Final review)
 
-Part 3 of the Sign-up sheet lab uses the same idea, to keep only the first line for each email address. `first-repeat` and
-`input-until-repeat` also keep a set of the values seen so far, so this level was already on the list of topics to cut.
+Part 3 of the Sign-up sheet lab uses the same idea, to keep only the first line for each email address.
+`first-repeat` and `input-until-repeat` also keep a set of the values seen so far, so this level was already on the list of topics to cut.
 
 ````markdown
 ## Unique, in order
@@ -545,8 +538,7 @@ Accumulate, and stop at the goal.
 
 ### `review-word-counts` (Final review)
 
-It combined two levels: `tally-get`, which counts the words in a list, and `count-long-words`, which loops over the words
-in a file.
+It combined two levels: `tally-get`, which counts the words in a list, and `count-long-words`, which loops over the words in a file.
 
 ````markdown
 ## Count the words in a file

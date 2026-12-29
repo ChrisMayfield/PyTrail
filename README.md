@@ -2,32 +2,28 @@
 
 *Build your Python skills, one level at a time.*
 
-**[pytrail.org](https://pytrail.org)** is a free, self-paced tutorial and practice site for the basic building blocks of
-Python. It's for students in a first programming course (CS1), and anyone learning on their own.
+**[pytrail.org](https://pytrail.org)** is a free, self-paced tutorial and practice site for the basic building blocks of Python.
+It's for students in a first programming course (CS1), and anyone learning on their own.
 
-- **143 short levels** in 19 chapters go from `x = 123` to nested data. Each one has a short lesson, a task that is
-  checked right away, and the vocabulary that quiz and exam questions use. Students read and trace code as well as
-  write it.
+- **143 short levels** in 19 chapters go from `x = 123` to nested data.
+  Each one has a short lesson, a task that is checked right away, and the vocabulary that quiz and exam questions use.
+  Students read and trace code as well as write it.
 - **A toolbox** collects a code example from each finished level, as a reference page to review before an exam.
 - **An [IDE](https://pytrail.org/ide)** runs whole programs, with files, a shell, a debugger, and a test runner.
 - **Labs** put the ideas together in longer programs, which students write and test in the IDE.
-- **Nothing to install, and no accounts.** Python runs in the browser, even on a Chromebook, and students' work stays in
-  their browser.
+- **Nothing to install, and no accounts.** Python runs in the browser, even on a Chromebook, and students' work stays in their browser.
 
 ## Using PyTrail in your course
 
-**Send students to [pytrail.org](https://pytrail.org).** There is nothing to set up. The chapters follow the order of
-[CS 149](https://w3.cs.jmu.edu/cs149) at James Madison University, where PyTrail was developed, but the lessons don't
-assume any one course. See the [learning objectives](docs/objectives.md) for what each chapter covers.
+**Send students to [pytrail.org](https://pytrail.org).** There is nothing to set up.
+The chapters follow the order of [CS 149](https://w3.cs.jmu.edu/cs149) at James Madison University, where PyTrail was developed, but the lessons don't assume any one course.
+See the [learning objectives](docs/objectives.md) for what each chapter covers.
 
-**Give credit, if you like.** Students download a progress file and submit it to Gradescope, where an
-[autograder](docs/grading.md) scores achievement and effort. You choose which chapters and levels count, and for how many
-points, so you can have one assignment for the semester or one for each week. The autograder is built with
-[jmu_pytest_utils](https://github.com/JMU-CS/jmu_pytest_utils), a pytest plugin that you can also use to write
-autograders for your own assignments.
+**Give credit, if you like.** Students download a progress file and submit it to Gradescope, where an [autograder](docs/grading.md) scores achievement and effort.
+You choose which chapters and levels count, and for how many points, so you can have one assignment for the semester or one for each week.
+The autograder is built with [jmu_pytest_utils](https://github.com/JMU-CS/jmu_pytest_utils), a pytest plugin that you can also use to write autograders for your own assignments.
 
-**Make it your own.** The levels are Markdown files, so you can [write or change them](docs/levels.md) without touching
-the code, and [publish your own version](docs/development.md#making-your-own-version) on any web server.
+**Make it your own.** The levels are Markdown files, so you can [write or change them](docs/levels.md) without touching the code, and [publish your own version](docs/development.md#making-your-own-version) on any web server.
 
 ## Working with the source code
 
@@ -53,9 +49,9 @@ python -m http.server -d app      # then open http://localhost:8000/
 
 ## What's next
 
-PyTrail was first used in Fall 2026. Version 2.0, planned for Spring 2027, adds topics that other CS1 courses teach,
-such as recursion and classes. See the [plan](plans/plan11.md) for the details, the [changelog](CHANGELOG.md) for what's
-new, and [TODO.md](TODO.md) for ideas that aren't planned yet.
+PyTrail was first used in Fall 2026.
+Version 2.0, planned for Spring 2027, adds topics that other CS1 courses teach, such as recursion and classes.
+See the [plan](plans/plan11.md) for the details, the [changelog](CHANGELOG.md) for what's new, and [TODO.md](TODO.md) for ideas that aren't planned yet.
 
 Questions, ideas, and corrections are welcome as [issues](https://github.com/ChrisMayfield/PyTrail/issues).
 

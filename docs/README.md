@@ -26,12 +26,12 @@ Ideas for the future, which aren't planned yet, are in [TODO.md](../TODO.md).
 
 ## Plans
 
-Large changes were planned before they were written. The plans are kept as a record of how decisions were made, and
-aren't updated afterward. The first four were written while PyTrail was part of the CS 149 course repository, which is
-private, so some of the files they mention aren't here.
+Large changes were planned before they were written.
+The plans are kept as a record of how decisions were made, and aren't updated afterward.
+The first four were written while PyTrail was part of the CS 149 course repository, which is private, so some of the files they mention aren't here.
 
-PyTrail was built during Week 10 of Fall 2026, and CS 149 used it for the rest of that semester. It was piloted from
-start to finish, and the issues found were fixed, before it moved to this repository.
+PyTrail was built during Week 10 of Fall 2026, and CS 149 used it for the rest of that semester.
+It was piloted from start to finish, and the issues found were fixed, before it moved to this repository.
 
 | Plan | What it planned |
 | --- | --- |

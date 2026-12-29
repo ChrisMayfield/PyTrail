@@ -1,21 +1,21 @@
 # PyTrail: plan for new topics and chapters (1.14 and 2.0)
 
-**Status:** in progress. Nothing has been released yet.
+**Status:** in progress.
+Nothing has been released yet.
 
 ## Context
 
-Version 2.0 makes PyTrail useful to more CS1 courses than CS 149, before the Spring 2027 semester. It's the last part of
-the [roadmap](#the-roadmap-to-20). PyTrail goes from 143 levels in 19 chapters and 8 labs to **200 levels, 25 chapters,
-and 12 labs**, in two releases:
+Version 2.0 makes PyTrail useful to more CS1 courses than CS 149, before the Spring 2027 semester.
+It's the last part of the [roadmap](#the-roadmap-to-20).
+PyTrail goes from 143 levels in 19 chapters and 8 labs to **200 levels, 25 chapters, and 12 labs**, in two releases:
 
-- **1.14** adds topics and Parsons problems to the existing chapters, splits two that are full, and fixes some of the
-  IDE: 170 levels in 21 chapters.
+- **1.14** adds topics and Parsons problems to the existing chapters, splits two that are full, and fixes some of the IDE: 170 levels in 21 chapters.
 - **2.0** adds four new chapters and four labs.
 
 ## The roadmap to 2.0
 
-This was in `TODO.md` until now. Each release was planned just before it started, since what we learned from one changed
-the next.
+This was in `TODO.md` until now.
+Each release was planned just before it started, since what we learned from one changed the next.
 
 | Release | What it does | Plan |
 | --- | --- | --- |
@@ -26,14 +26,15 @@ the next.
 | 1.14 | Add topics and Parsons problems to the existing chapters | this one |
 | 2.0 | Add the new chapters and labs | this one |
 
-- **Why this order:** the new chapters have no week in CS 149, so the week numbers went first. Parsons problems came
-  before the new chapters, so that those could be written with them from the start. Chapter 20 stayed until the labs
-  could replace it.
-- **When:** all of these come before the semester starts, so levels can be retired and the autograder can change along
-  the way. During a semester, don't retire levels, since a course's autograder may still count them.
-- **The limit was 150 levels** until now, and 10 in a chapter (from [plan02.md](plan02.md)). It becomes 200 in 1.14.
-- **How the topics were chosen:** they are common in CS1 courses, even if CS 149 doesn't teach them. The new chapters
-  are regular chapters, not extras, since each course can choose which ones count.
+- **Why this order:** the new chapters have no week in CS 149, so the week numbers went first.
+  Parsons problems came before the new chapters, so that those could be written with them from the start.
+  Chapter 20 stayed until the labs could replace it.
+- **When:** all of these come before the semester starts, so levels can be retired and the autograder can change along the way.
+  During a semester, don't retire levels, since a course's autograder may still count them.
+- **The limit was 150 levels** until now, and 10 in a chapter (from [plan02.md](plan02.md)).
+  It becomes 200 in 1.14.
+- **How the topics were chosen:** they are common in CS1 courses, even if CS 149 doesn't teach them.
+  The new chapters are regular chapters, not extras, since each course can choose which ones count.
 
 ## Decisions
 
@@ -55,7 +56,8 @@ the next.
 
 ## Chapters
 
-**Bold** chapters are new or split. "Was" counts the same chapter's levels now.
+**Bold** chapters are new or split.
+"Was" counts the same chapter's levels now.
 
 | # | Chapter | Was | New | Changes | Lab after |
 | --- | --- | --- | --- | --- | --- |
@@ -92,13 +94,12 @@ the next.
 | 1.13 | 48 | 16 | 39 | 12 | 17 | 11 |
 | 2.0 | 60 | 19 | 49 | 21 | 23 | 28 |
 
-- **Gaps after 1.12,** which guided the types of the new levels: Chapters 1, 2, 3, 5, 6, 8, 9, 10, 15, and 18 had no
-  Arrange level; 2, 6, 7, 8, 9, 11, 14, 17, 18, and 19 had no Click level; and 5, 7, 11, 12, 15, and 16 had no Choose
-  level. (These are the old numbers of the chapters.)
-- **Conditional expressions are in Chapter 19,** not 4, which is full because of its lab. The new level uses them in a
-  comprehension, where they are the most useful.
-- **Copying a list:** slices aren't taught until Chapter 15, so Chapter 8 uses `list(nums)`. The retired `copy-list` has
-  a good lesson to start from, but its task didn't match, so this is a new level with a new id.
+- **Gaps after 1.12,** which guided the types of the new levels: Chapters 1, 2, 3, 5, 6, 8, 9, 10, 15, and 18 had no Arrange level; 2, 6, 7, 8, 9, 11, 14, 17, 18, and 19 had no Click level; and 5, 7, 11, 12, 15, and 16 had no Choose level.
+  (These are the old numbers of the chapters.)
+- **Conditional expressions are in Chapter 19,** not 4, which is full because of its lab.
+  The new level uses them in a comprehension, where they are the most useful.
+- **Copying a list:** slices aren't taught until Chapter 15, so Chapter 8 uses `list(nums)`.
+  The retired `copy-list` has a good lesson to start from, but its task didn't match, so this is a new level with a new id.
 - **The titles, tasks, and types can change** as the levels are written, as long as the limits hold and 2.0 has 200.
 
 ### The new chapters
@@ -112,36 +113,38 @@ the next.
 
 ### The new labs
 
-All four are in 2.0. *Italics* in the table above mark them.
+All four are in 2.0.
+*Italics* in the table above mark them.
 
-- **Subtitles** (`subtitles`, after 15): fix a movie's subtitles that appear too early or too late. Take apart lines
-  such as `00:01:15 Where are we?` with slices and string methods, shift each time by some seconds, and put the lines
-  back together. The lines are in a list, since files come in the next chapter.
-- **Compare two texts** (`compare-texts`, after 19): the words that two files share, the most common words in each, and
-  how alike they are. Uses dictionaries, sets, and comprehensions.
-- **Transit cards** (`transit-cards`, after 23): a class for a fare card, with subclasses for a student card and a day
-  pass. This covers Chapters 22 and 23.
-- **Folder sizes** (`folder-sizes`, after 25): total, search, and list folders inside folders (a nested dictionary), and
-  sort the largest by a key. This covers Chapters 24 and 25.
+- **Subtitles** (`subtitles`, after 15): fix a movie's subtitles that appear too early or too late.
+  Take apart lines such as `00:01:15 Where are we?` with slices and string methods, shift each time by some seconds, and put the lines back together.
+  The lines are in a list, since files come in the next chapter.
+- **Compare two texts** (`compare-texts`, after 19): the words that two files share, the most common words in each, and how alike they are.
+  Uses dictionaries, sets, and comprehensions.
+- **Transit cards** (`transit-cards`, after 23): a class for a fare card, with subclasses for a student card and a day pass.
+  This covers Chapters 22 and 23.
+- **Folder sizes** (`folder-sizes`, after 25): total, search, and list folders inside folders (a nested dictionary), and sort the largest by a key.
+  This covers Chapters 24 and 25.
 
 Chris should check the new labs against the CS 149 homework, since plan 10 avoided repeating it.
 
 **The labs that move** (in 1.14):
 
-- **Dice game** goes from Chapter 14 to 13. It needs a `while` loop, `random`, and a tally. A straight can be
-  found with a sorted list (Chapter 8) instead of a set. Only the solution and the versions in `wrong/` use a set, so
-  those change, but the instructions, starter code, and tests don't.
+- **Dice game** goes from Chapter 14 to 13.
+  It needs a `while` loop, `random`, and a tally.
+  A straight can be found with a sorted list (Chapter 8) instead of a set.
+  Only the solution and the versions in `wrong/` use a set, so those change, but the instructions, starter code, and tests don't.
 - **Sign-up sheet** goes from Chapter 16 to 17, along with `try`.
 
-Their ids stay the same, so students' workspaces still work. Chapters 13 and 15 now have the limit of 9 levels, so the
-Parsons problems that would have made them 10 are replaced by new levels in Chapters 14 and 16.
+Their ids stay the same, so students' workspaces still work.
+Chapters 13 and 15 now have the limit of 9 levels, so the Parsons problems that would have made them 10 are replaced by new levels in Chapters 14 and 16.
 
 ## Changes to the IDE (1.14)
 
 ### While a program runs
 
-Students stop a program before they start another one or edit the code. This is the same for Run, Test, Debug, and code
-that they run in the shell.
+Students stop a program before they start another one or edit the code.
+This is the same for Run, Test, Debug, and code that they run in the shell.
 
 | | Run / Stop | Test | Debug / Step | The code |
 | --- | --- | --- | --- | --- |
@@ -149,24 +152,28 @@ that they run in the shell.
 | After Run or Test | Stop | **disabled** | **disabled** | **read-only** |
 | Debugging | Stop | **disabled** | Step | read-only |
 
-- Everything goes back when the program ends or is stopped. Test and Debug are enabled only if the current file can be
-  tested or debugged.
-- **Keys:** `F5`, `F6`, and `F7` (and their `Ctrl` versions) don't start anything while a program is running. Today,
-  they stop it and start over. `F7` still steps while debugging.
-- **Read-only:** typing in the code shows "Stop the program to edit.", as it does now while debugging. Other files can
-  still be opened to read.
-- **No flicker:** the buttons change when Run becomes Stop, after 0.1 seconds. The keys and the editor don't wait.
-- **Stop gets a shortcut, `Shift+F5`,** as in VS Code. Now, only `Ctrl+C` stops a program, and only in the shell. Make
-  `Ctrl+C` work anywhere on the page too, if no text is selected (otherwise it copies), since many Chromebooks have no
-  function keys. When nothing is running, `Shift+F5` does nothing, so that pressing it late doesn't reload the page.
+- Everything goes back when the program ends or is stopped.
+  Test and Debug are enabled only if the current file can be tested or debugged.
+- **Keys:** `F5`, `F6`, and `F7` (and their `Ctrl` versions) don't start anything while a program is running.
+  Today, they stop it and start over.
+  `F7` still steps while debugging.
+- **Read-only:** typing in the code shows "Stop the program to edit.", as it does now while debugging.
+  Other files can still be opened to read.
+- **No flicker:** the buttons change when Run becomes Stop, after 0.1 seconds.
+  The keys and the editor don't wait.
+- **Stop gets a shortcut, `Shift+F5`,** as in VS Code.
+  Now, only `Ctrl+C` stops a program, and only in the shell.
+  Make `Ctrl+C` work anywhere on the page too, if no text is selected (otherwise it copies), since many Chromebooks have no function keys.
+  When nothing is running, `Shift+F5` does nothing, so that pressing it late doesn't reload the page.
 - Opening a lab, changing workspaces, and Reset still stop the program, as they do now.
-- **Where:** `launch()`, `execute()`, `drawButtons()`, `setDebugged()`, and the key handler in `app/ide.js`. Update the
-  Stop button's tooltip, the Shortcuts in the IDE's help, `docs/ide.md`, and any check in `check_ide.mjs` that starts
-  one program during another.
+- **Where:** `launch()`, `execute()`, `drawButtons()`, `setDebugged()`, and the key handler in `app/ide.js`.
+  Update the Stop button's tooltip, the Shortcuts in the IDE's help, `docs/ide.md`, and any check in `check_ide.mjs` that starts one program during another.
 
 ### Python
 
-I ran about 60 short programs on these topics in Python 3.14 and in PyTrail's Skulpt. Most match. These don't:
+I ran about 60 short programs on these topics in Python 3.14 and in PyTrail's Skulpt.
+Most match.
+These don't:
 
 | Problem | Affects | Fix |
 | --- | --- | --- |
@@ -178,19 +185,19 @@ I ran about 60 short programs on these topics in Python 3.14 and in PyTrail's Sk
 | `continue` in a `try` that has a `finally` doesn't skip the rest of the `try` block | Chapter 17 | Correct the compiled code. If that isn't practical, report it as something PyTrail can't run |
 | `Counter` prints in the wrong order | Chapter 18 | Order by count |
 
-**How `id()` will work:** an id looks like an address in memory (a large multiple of 16), and the same object always has
-the same one. Each Run or Reset starts from a new place, as a new Python process does, so students don't learn to expect
-certain numbers. Ids are kept in a `WeakMap`, which doesn't keep the objects. Two ids are equal exactly when `is` says
-that the objects are the same, including for small integers and strings.
+**How `id()` will work:** an id looks like an address in memory (a large multiple of 16), and the same object always has the same one.
+Each Run or Reset starts from a new place, as a new Python process does, so students don't learn to expect certain numbers.
+Ids are kept in a `WeakMap`, which doesn't keep the objects.
+Two ids are equal exactly when `is` says that the objects are the same, including for small integers and strings.
 
-These go in `app/fixes.js` (and `app/modules.js` for `collections`), with programs in `PROGRAMS` in `tests/test_ide.py`,
-or separate tests for ids, which can't match Python's exactly. Sets can also print in another order than in Python, so
-no level depends on that.
+These go in `app/fixes.js` (and `app/modules.js` for `collections`), with programs in `PROGRAMS` in `tests/test_ide.py`, or separate tests for ids, which can't match Python's exactly.
+Sets can also print in another order than in Python, so no level depends on that.
 
 ## What happens to TODO.md
 
-In the first commit, `TODO.md` becomes only a list of **ideas for the future**, with no
-status, history, or decisions about a release. Plans hold those. Everything in it has one place to go:
+In the first commit, `TODO.md` becomes only a list of **ideas for the future**, with no status, history, or decisions about a release.
+Plans hold those.
+Everything in it has one place to go:
 
 | Section now | Where it goes |
 | --- | --- |
@@ -202,92 +209,96 @@ status, history, or decisions about a release. Plans hold those. Everything in i
 | Ideas for the IDE | Stays |
 | Topics to cut | Stays, as "Levels that could be cut" if room is needed, with the reasons not to |
 
-- **Added to the future topics:** binary and hexadecimal (after Searching and sorting), decorators (after `*args` and
-  `**kwargs`), dataclasses, `datetime`, and turtle graphics, with the levels
-  that could use them.
-- **Links:** `docs/levels.md`, `docs/design.md`, `docs/archive.md`, `README.md`, and plans 8 to 10 link to sections that
-  move, so point them to the new places. That is the only change to the old plans.
-- **From then on,** an idea leaves `TODO.md` when a plan takes it up, so nothing is in both. `docs/development.md` says
-  so.
+- **Added to the future topics:** binary and hexadecimal (after Searching and sorting), decorators (after `*args` and `**kwargs`), dataclasses, `datetime`, and turtle graphics, with the levels that could use them.
+- **Links:** `docs/levels.md`, `docs/design.md`, `docs/archive.md`, `README.md`, and plans 8 to 10 link to sections that move, so point them to the new places.
+  That is the only change to the old plans.
+- **From then on,** an idea leaves `TODO.md` when a plan takes it up, so nothing is in both.
+  `docs/development.md` says so.
 
 ### Turtle graphics later
 
-The levels that could use turtle graphics are listed in [TODO.md](../TODO.md#turtle-graphics). New levels on that list
-are written so that their idea doesn't depend on their example.
+The levels that could use turtle graphics are listed in [TODO.md](../TODO.md#turtle-graphics).
+New levels on that list are written so that their idea doesn't depend on their example.
 
 ## Implementation
 
-- **Levels:** `levels/*.md`, in the format of `docs/levels.md`. Files after `16` are renumbered with `git mv`. Every
-  level keeps its id, so moving one is safe. Reword the lessons that depend on their place: `count-long-words` and
-  `warm-cities` ("this chapter"), and any new link to a level that now comes later.
-- **`build.py`:** `rate()` counts a class like a function when it rates Predict levels. Use `difficulty:` where the
-  rules miss what makes recursion hard.
-- **`tests/test_levels.py`:** a new test of the limits: 5 to 10 levels in a chapter, 9 with a lab, and at most 200 in
-  all. Update the expected 143 points in `test_grader.py`.
-- **Labs:** four folders in `labs/`, following `docs/labs.md`. Sign-up sheet changes to `after: errors`, and Dice game
-  to `after: while`, with a solution that has no set.
+- **Levels:** `levels/*.md`, in the format of `docs/levels.md`.
+  Files after `16` are renumbered with `git mv`.
+  Every level keeps its id, so moving one is safe.
+  Reword the lessons that depend on their place: `count-long-words` and `warm-cities` ("this chapter"), and any new link to a level that now comes later.
+- **`build.py`:** `rate()` counts a class like a function when it rates Predict levels.
+  Use `difficulty:` where the rules miss what makes recursion hard.
+- **`tests/test_levels.py`:** a new test of the limits: 5 to 10 levels in a chapter, 9 with a lab, and at most 200 in all.
+  Update the expected 143 points in `test_grader.py`.
+- **Labs:** four folders in `labs/`, following `docs/labs.md`.
+  Sign-up sheet changes to `after: errors`, and Dice game to `after: while`, with a solution that has no set.
 - **Converted levels** (`whole-program`, `set-comprehension`) keep their credit, as in 1.12.
-- **Autograder:** the code doesn't change, but a `settings.json` that lists `files`, `nested`, or `lists` will count
-  fewer levels than before. `docs/grading.md` says to add `errors` and `grids`, and that `parallel-lists` moved.
-- **Docs:** `CLAUDE.md`, `README.md`, `docs/design.md`, and `docs/archive.md` (the counts, and the limits, which change
-  in 1.14); `docs/objectives.md` (new topics and chapter numbers); "Matching the course" in `docs/levels.md`;
-  `docs/grading.md`, `docs/labs.md`, `docs/ide.md`, `docs/README.md`, and `CHANGELOG.md`.
+- **Autograder:** the code doesn't change, but a `settings.json` that lists `files`, `nested`, or `lists` will count fewer levels than before.
+  `docs/grading.md` says to add `errors` and `grids`, and that `parallel-lists` moved.
+- **Docs:** `CLAUDE.md`, `README.md`, `docs/design.md`, and `docs/archive.md` (the counts, and the limits, which change in 1.14); `docs/objectives.md` (new topics and chapter numbers); "Matching the course" in `docs/levels.md`; `docs/grading.md`, `docs/labs.md`, `docs/ide.md`, `docs/README.md`, and `CHANGELOG.md`.
 
 ## Commits
 
-On `main`, each one reviewed by Chris before it's committed. Nothing is pushed until he says so, at each release.
+On `main`, each one reviewed by Chris before it's committed.
+Nothing is pushed until Chris says so, at each release.
 
 **Version 1.14**
 
 1. **Plan:** `plans/plan11.md`, and `TODO.md` as a list of ideas.
-2. **One sentence per line** in every Markdown file that isn't already: `README.md`, `CLAUDE.md`, `TODO.md`,
-   `CHANGELOG.md`, `docs/`, and `plans/`. The levels and labs mostly are. See [below](#one-sentence-per-line).
-3. **IDE while a program runs:** the buttons, the keys, read-only code, and a shortcut for Stop.
-4. **Fix Python:** `id()`, classes, `finally`, and `collections`.
-5. **Split the two chapters,** rename Nested data, move `parallel-lists` and the two labs, and add the test of the limits.
-6. **New levels in Chapters 1–8,** and `whole-program`.
-7. **New levels in Chapters 9–15.**
-8. **New levels in Chapters 16–21,** and `set-comprehension`.
-9. **Release 1.14.0.**
+2. **One sentence per line in the docs:** `README.md`, `CLAUDE.md`, `TODO.md`, `CHANGELOG.md`, `docs/`, and `plans/`.
+   See [below](#one-sentence-per-line).
+3. **One sentence per line in the levels and labs.**
+4. **IDE while a program runs:** the buttons, the keys, read-only code, and a shortcut for Stop.
+5. **Fix Python:** `id()`, classes, `finally`, and `collections`.
+6. **Split the two chapters,** rename Nested data, move `parallel-lists` and the two labs, and add the test of the limits.
+7. **New levels in Chapters 1–8,** and `whole-program`.
+8. **New levels in Chapters 9–15.**
+9. **New levels in Chapters 16–21,** and `set-comprehension`.
+10. **Release 1.14.0.**
 
 **Version 2.0**
 
-10. **Classes and objects.**
-11. **Inheritance.**
-12. **Functions as objects.**
-13. **Recursion.**
-14. **Labs:** Subtitles, Compare two texts, Transit cards, and Folder sizes, one commit each.
-15. **Release 2.0.0:** the counts in the docs, the changelog, and this plan's status.
+11. **Classes and objects.**
+12. **Inheritance.**
+13. **Functions as objects.**
+14. **Recursion.**
+15. **Labs:** Subtitles, Compare two texts, Transit cards, and Folder sizes, one commit each.
+16. **Release 2.0.0:** the counts in the docs, the changelog, and this plan's status.
 
-Commits 5 to 8 are pushed together, since Tuples and the split chapters reach 5 levels only when they are all in. The
-test of the smallest size is added in commit 8. Teachers need the new autograder after each release.
+Commits 6 to 9 are pushed together, since Tuples and the split chapters reach 5 levels only when they are all in.
+The test of the smallest size is added in commit 9.
+Teachers need the new autograder after each release.
 
 ### One sentence per line
 
-When a paragraph is wrapped at a certain width, changing a few words moves the rest of its lines, and the diff hides what
-changed. With one sentence on each line, a diff shows which sentences were changed, added, or removed.
+When a paragraph is wrapped at a certain width, changing a few words moves the rest of its lines, and the diff hides what changed.
+With one sentence on each line, a diff shows which sentences were changed, added, or removed.
 
-- Only line breaks change in this commit, not words. To check that, the HTML of each page has to be the same before and
-  after, not counting whitespace, and so does what `build.py` writes from the changelog.
-- Code blocks and tables stay as they are. A list item's later sentences are indented to line up with its first one.
+- Only line breaks change in these commits, not words.
+  To check that, the HTML of each page has to be the same before and after, not counting whitespace, and so does everything that `build.py` writes.
+- Code blocks and tables stay as they are.
+  A list item's later sentences are indented to line up with its first one.
+- In the levels, each term, each choice of a question, and each setting has to stay on one line, because `build.py` reads them that way.
 - `CLAUDE.md` and `docs/development.md` get the rule, so that new text follows it.
 
 ## Left out
 
 - Everything that stays in `TODO.md`.
-- `strptime()` and `fromisoformat()` in `datetime`. `docs/ide.md` will say that they are missing.
-- Settings that choose chapters in the app. Teachers choose what counts in the autograder, as they do now.
+- `strptime()` and `fromisoformat()` in `datetime`.
+  `docs/ide.md` will say that they are missing.
+- Settings that choose chapters in the app.
+  Teachers choose what counts in the autograder, as they do now.
 
 ## Verification
 
-- After each commit: `python build.py`, `pytest`, `ruff check .`, and `node tests/check_browser.mjs`. Also
-  `node tests/check_ide.mjs` and the scripts in `~/pytrail-hw` after commits 3 and 4 and the labs.
+- After each commit: `python build.py`, `pytest`, `ruff check .`, and `node tests/check_browser.mjs`.
+  Also `node tests/check_ide.mjs` and the scripts in `~/pytrail-hw` after commits 4 and 5 and the labs.
 - Check each new level against "Writing good levels" in `docs/levels.md`, and its text for "it" without a clear meaning.
 - After commit 1: every link to `TODO.md` works, and each fact in the old file is in exactly one place.
-- By hand, in the IDE: the buttons, the keys, and typing, pasting, and undo in the code, during a long program, one that
-  waits for `input()`, a test, and debugging, and after Stop. Stop each one with `Shift+F5`, and with `Ctrl+C` in the
-  code. Also `id()` before and after Reset, and `hex(id(x))` beside a printed object.
-- By hand, in the app: the Levels panel on a computer and a phone, where no chapter's numbers should wrap. Do each new
-  chapter and lab from its instructions alone.
-- Load a progress file from 1.13 (including `whole-program` and `set-comprehension`), and check that all of its credit
-  is still there. Score it with the new autograder: out of 213 points in 1.14, and 250 in 2.0.
+- By hand, in the IDE: the buttons, the keys, and typing, pasting, and undo in the code, during a long program, one that waits for `input()`, a test, and debugging, and after Stop.
+  Stop each one with `Shift+F5`, and with `Ctrl+C` in the code.
+  Also `id()` before and after Reset, and `hex(id(x))` beside a printed object.
+- By hand, in the app: the Levels panel on a computer and a phone, where no chapter's numbers should wrap.
+  Do each new chapter and lab from its instructions alone.
+- Load a progress file from 1.13 (including `whole-program` and `set-comprehension`), and check that all of its credit is still there.
+  Score it with the new autograder: out of 213 points in 1.14, and 250 in 2.0.

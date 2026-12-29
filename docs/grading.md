@@ -1,35 +1,27 @@
 # PyTrail: grading
 
-What the progress file holds, how the Gradescope autograder scores it, and how to set it up. If you only want to use the
-autograder, start with [Gradescope](#gradescope), and then [Settings](#settings).
+What the progress file holds, how the Gradescope autograder scores it, and how to set it up.
+If you only want to use the autograder, start with [Gradescope](#gradescope), and then [Settings](#settings).
 
 ## The progress file
 
-**Progress → Download progress file** saves `pytrail.json`. The name is fixed because the
-autograder requires it, and the student's email is inside the file. It has:
+**Progress → Download progress file** saves `pytrail.json`.
+The name is fixed because the autograder requires it, and the student's email is inside the file.
+It has:
 
-- `app`, `version` (of the levels, from `build.py`), `student` (`name`, `email`), `install`, `created`, and
-  `exported`.
-- `total_levels` and a `summary`: `solved`, `hinted`, `shown`, `unfinished`, `attempts`,
-  `active_minutes`, and `days_played`.
+- `app`, `version` (of the levels, from `build.py`), `student` (`name`, `email`), `install`, `created`, and `exported`.
+- `total_levels` and a `summary`: `solved`, `hinted`, `shown`, `unfinished`, `attempts`, `active_minutes`, and `days_played`.
 - `days`: the dates the student was active.
-- `loads`: the sources of any progress files loaded into this browser, each with `email`, `install` (browser
-  id), and `at` (when). Levels taken from a loaded file have `load`, an index into this list, pointing to
-  where the level was really done (if A's file was loaded into B's, and B's into C's, A's levels still point
-  to A).
-- `emails`: each email the student has used, with when (`at`), so a level done in this browser (without
-  a `load`) can be credited to the email that was set when it was finished.
-- `levels`: one entry per level opened, with `result` (`solved`, `shown`, or `unfinished`), `hint`,
-  `shown`, `first_seen`, `finished`, `active_seconds`, `tries`, `pasted`, the last 20 `attempts`, and
-  `draft`, the answer on the level's screen (up to 2,000 characters), if there is one.
-  `pasted` counts the characters (not spaces, tabs, or newlines) pasted or dropped into the level's answer
-  before it was finished, including any single edit that adds 20 or more at once, which is how a phone
-  keyboard's clipboard inserts text (without a paste event). Files saved before November 7, 2026 missed
-  pastes from a phone's keyboard. Each attempt has `t` (the level's active seconds at the time), `answer`
-  (up to 2,000 characters), `ok`, and `error` (the error's name, or `Wrong`) if it was wrong.
-- `checksum`: the first 16 hex digits of the SHA-256 of `cs149:pytrail:v1` followed by the rest
-  of the file as compact JSON. It shows whether the file was edited by hand; a student who reads
-  `app.js` could forge it, which is acceptable for participation credit. In Python:
+- `loads`: the sources of any progress files loaded into this browser, each with `email`, `install` (browser id), and `at` (when).
+  Levels taken from a loaded file have `load`, an index into this list, pointing to where the level was really done (if A's file was loaded into B's, and B's into C's, A's levels still point to A).
+- `emails`: each email the student has used, with when (`at`), so a level done in this browser (without a `load`) can be credited to the email that was set when it was finished.
+- `levels`: one entry per level opened, with `result` (`solved`, `shown`, or `unfinished`), `hint`, `shown`, `first_seen`, `finished`, `active_seconds`, `tries`, `pasted`, the last 20 `attempts`, and `draft`, the answer on the level's screen (up to 2,000 characters), if there is one.
+  `pasted` counts the characters (not spaces, tabs, or newlines) pasted or dropped into the level's answer before it was finished, including any single edit that adds 20 or more at once, which is how a phone keyboard's clipboard inserts text (without a paste event).
+  Files saved before November 7, 2026 missed pastes from a phone's keyboard.
+  Each attempt has `t` (the level's active seconds at the time), `answer` (up to 2,000 characters), `ok`, and `error` (the error's name, or `Wrong`) if it was wrong.
+- `checksum`: the first 16 hex digits of the SHA-256 of `cs149:pytrail:v1` followed by the rest of the file as compact JSON.
+  It shows whether the file was edited by hand; a student who reads `app.js` could forge it, which is acceptable for participation credit.
+  In Python:
 
 ```python
 data = json.load(file)
@@ -40,44 +32,39 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 
 ## The autograder
 
-`grader/test_pytrail.py` scores a progress file. By default, it's out of 179 points with 143 levels, and you can
-[change the points, and which levels count](#settings):
+`grader/test_pytrail.py` scores a progress file.
+By default, it's out of 179 points with 143 levels, and you can [change the points, and which levels count](#settings):
 
-- **Achievement:** 1 point for each level solved (with or without a hint), and half as much for a level finished
-  with Show me. With 143 levels, that is 143 points.
-- **Effort:** a fourth of the points for achievement, rounded up (36 points with 143 levels), times the share of
-  levels with at least one attempt and 10 seconds of active time.
-- **File checks (0 points):** anything unusual, for the instructor to look at. Students see these too,
-  along with how many levels of each chapter they've finished, and how many of those with Show me. The
-  checks are:
+- **Achievement:** 1 point for each level solved (with or without a hint), and half as much for a level finished with Show me.
+  With 143 levels, that is 143 points.
+- **Effort:** a fourth of the points for achievement, rounded up (36 points with 143 levels), times the share of levels with at least one attempt and 10 seconds of active time.
+- **File checks (0 points):** anything unusual, for the instructor to look at.
+  Students see these too, along with how many levels of each chapter they've finished, and how many of those with Show me.
+  The checks are:
   - an edited file (the checksum doesn't match);
   - an email that isn't the submitter's Gradescope email;
-  - more than a quarter of the finished levels done in under 5 seconds, or more than half finished with
-    Show me;
-  - finished levels whose correct answer has at least 40 typed characters, more than 10 for each second of
-    active time on the level (the time includes reading the lesson, so this is the slowest the answer could
-    have been typed). Whitespace, a Write level's starter code, and levels answered by clicking (Click,
-    Choose, and Arrange) don't count. This works on any progress file;
-  - finished levels whose answer was mostly pasted: at least 20 characters pasted, and at least half as many
-    as the correct answer has typed characters. Since whitespace doesn't count, pasting from the **Copy a
-    tab** button doesn't either;
+  - more than a quarter of the finished levels done in under 5 seconds, or more than half finished with Show me;
+  - finished levels whose correct answer has at least 40 typed characters, more than 10 for each second of active time on the level (the time includes reading the lesson, so this is the slowest the answer could have been typed).
+    Whitespace, a Write level's starter code, and levels answered by clicking (Click, Choose, and Arrange) don't count.
+    This works on any progress file;
+  - finished levels whose answer was mostly pasted: at least 20 characters pasted, and at least half as many as the correct answer has typed characters.
+    Since whitespace doesn't count, pasting from the **Copy a tab** button doesn't either;
   - times out of order;
   - levels loaded from a file belonging to someone else (or with no email);
-  - levels finished while the email was someone else's (for example, two students sharing a browser; a
-    fixed typo in an email shows up here too).
+  - levels finished while the email was someone else's (for example, two students sharing a browser; a fixed typo in an email shows up here too).
 
-  Emails are compared ignoring case. @jmu.edu and @dukes.jmu.edu are different, since faculty have one and
-  students the other.
+  Emails are compared ignoring case.
+  @jmu.edu and @dukes.jmu.edu are different, since faculty have one and students the other.
 
-The thresholds are constants at the top of the file. Neither typing check is hard to get
-around (type the answer in slowly, or wait before checking), so like the checksum they are for
-participation credit, not proof. `levels.json` gives each level's `type`, and a Write level's `starter`,
-for the typing check. Unless you set the points, adding levels raises the total.
+The thresholds are constants at the top of the file.
+Neither typing check is hard to get around (type the answer in slowly, or wait before checking), so like the checksum they are for participation credit, not proof.
+`levels.json` gives each level's `type`, and a Write level's `starter`, for the typing check.
+Unless you set the points, adding levels raises the total.
 
 ### Settings
 
-The autograder's zip has a small file named `settings.json`. You can edit it to change the points, or to choose which
-levels count:
+The autograder's zip has a small file named `settings.json`.
+You can edit it to change the points, or to choose which levels count:
 
 ```json
 {
@@ -88,11 +75,13 @@ levels count:
 }
 ```
 
-- `achievement` is the points for solving every level that counts, which those levels share equally. `"auto"` is 1 point
-  per level.
-- `effort` is the points for working on every level. `"auto"` is a fourth of the points for achievement, rounded up. Use
-  0 if you don't want to count effort.
-- `count` is a list of the [ids](#ids) of chapters and levels, or `"all"`. A chapter's id counts all of its levels.
+- `achievement` is the points for solving every level that counts, which those levels share equally.
+  `"auto"` is 1 point per level.
+- `effort` is the points for working on every level.
+  `"auto"` is a fourth of the points for achievement, rounded up.
+  Use 0 if you don't want to count effort.
+- `count` is a list of the [ids](#ids) of chapters and levels, or `"all"`.
+  A chapter's id counts all of its levels.
 - `except` is a list of the ids of chapters and levels to leave out.
 
 For example, these settings count Chapters 1 to 3, except for one level, and one level from Chapter 18:
@@ -106,31 +95,32 @@ For example, these settings count Chapters 1 to 3, except for one level, and one
 }
 ```
 
-The feedback shows students which chapters and levels count, but the app doesn't. Everything else that the autograder
-reports, such as levels finished too fast, is also only about the levels that count.
+The feedback shows students which chapters and levels count, but the app doesn't.
+Everything else that the autograder reports, such as levels finished too fast, is also only about the levels that count.
 
-The points must be whole numbers, without quotes. The example makes the assignment worth 100 points, and a student who
-has finished half of the levels that count has 50. If you leave out a setting, or delete the file, the autograder uses
-the defaults above.
+The points must be whole numbers, without quotes.
+The example makes the assignment worth 100 points, and a student who has finished half of the levels that count has 50.
+If you leave out a setting, or delete the file, the autograder uses the defaults above.
 
 To change the settings:
 
 1. Unzip `autograder_pytrail.zip`, and edit `settings.json` in any text editor.
-2. Select all of the files, and zip them again. Zip the files themselves, not the folder that they are in.
-3. Upload the new zip to Gradescope, and test it with a progress file of your own. If there is a mistake in the settings,
-   the results say what it is, and nothing is graded.
+2. Select all of the files, and zip them again.
+   Zip the files themselves, not the folder that they are in.
+3. Upload the new zip to Gradescope, and test it with a progress file of your own.
+   If there is a mistake in the settings, the results say what it is, and nothing is graded.
 
-When you download a newer version of the autograder, copy your `settings.json` into it. Ids don't change when chapters
-and levels are added, moved, or renamed, but a level that was retired has to be taken out of the settings.
+When you download a newer version of the autograder, copy your `settings.json` into it.
+Ids don't change when chapters and levels are added, moved, or renamed, but a level that was retired has to be taken out of the settings.
 
-Version 1.13 retired Chapter 20, so take out `review` and any ids that start with `review-`. Use the new autograder with
-it, because progress files no longer include those 7 levels, and an older autograder would count them as unfinished.
+Version 1.13 retired Chapter 20, so take out `review` and any ids that start with `review-`.
+Use the new autograder with it, because progress files no longer include those 7 levels, and an older autograder would count them as unfinished.
 
 ### Several assignments
 
-A course can have an assignment for each week or unit. Make a copy of the zip for each one, and list only that week's
-chapters or levels in its `count`. Students keep one progress file, and submit the latest one to each assignment, where
-only the levels for that week are scored.
+A course can have an assignment for each week or unit.
+Make a copy of the zip for each one, and list only that week's chapters or levels in its `count`.
+Students keep one progress file, and submit the latest one to each assignment, where only the levels for that week are scored.
 
 ### Ids
 
@@ -164,28 +154,26 @@ These are the ids to use in `settings.json`:
 
 ### Checking progress during the course
 
-You can ask students to submit their progress file more than once (for example, before each exam). Gradescope keeps
-the earlier submissions, so you can follow a student's progress. The score is out of the points for every level that
-counts, so it starts low and grows. With the default points, a level that is solved and worked on is worth about 1.25
-in all, so a student who has finished the first 40 levels has about 50 points. The toolbox shows how many levels each chapter has.
+You can ask students to submit their progress file more than once (for example, before each exam).
+Gradescope keeps the earlier submissions, so you can follow a student's progress.
+The score is out of the points for every level that counts, so it starts low and grows.
+With the default points, a level that is solved and worked on is worth about 1.25 in all, so a student who has finished the first 40 levels has about 50 points.
+The toolbox shows how many levels each chapter has.
 
 ### Gradescope
 
-Download [autograder_pytrail.zip](https://pytrail.org/autograder_pytrail.zip), create a programming
-assignment on Gradescope, and upload the zip as its autograder. Set the assignment's autograder points to the total
-for achievement and effort, which is 179 unless you change the [settings](#settings) or the levels. The submission
-must be named exactly `pytrail.json`; Gradescope rejects anything else, such as `pytrail (1).json`.
+Download [autograder_pytrail.zip](https://pytrail.org/autograder_pytrail.zip), create a programming assignment on Gradescope, and upload the zip as its autograder.
+Set the assignment's autograder points to the total for achievement and effort, which is 179 unless you change the [settings](#settings) or the levels.
+The submission must be named exactly `pytrail.json`; Gradescope rejects anything else, such as `pytrail (1).json`.
 
-The zip is rebuilt each time the website is deployed, so it always matches the levels there. Download and
-upload it again after the levels change in a way the autograder sees (adding, removing, renaming, or
-moving a level, or changing a title or a Write level's starter code), or the grader itself changes. A
-change to a lesson, hint, solution, or check doesn't matter, since it doesn't change `grader/levels.json`.
-If a student's file has a different `version` from the autograder's levels, the feedback asks them to
-reload the app and download the file again.
+The zip is rebuilt each time the website is deployed, so it always matches the levels there.
+Download and upload it again after the levels change in a way the autograder sees (adding, removing, renaming, or moving a level, or changing a title or a Write level's starter code), or the grader itself changes.
+A change to a lesson, hint, solution, or check doesn't matter, since it doesn't change `grader/levels.json`.
+If a student's file has a different `version` from the autograder's levels, the feedback asks them to reload the app and download the file again.
 
-The autograder is built with [jmu_pytest_utils](https://github.com/JMU-CS/jmu_pytest_utils), a pytest plugin for
-Gradescope autograders, which you can also use for your own assignments. It's installed by `requirements.txt`. To build
-the zip yourself (for example, for your own version of PyTrail), run these commands from the root of the repository.
+The autograder is built with [jmu_pytest_utils](https://github.com/JMU-CS/jmu_pytest_utils), a pytest plugin for Gradescope autograders, which you can also use for your own assignments.
+It's installed by `requirements.txt`.
+To build the zip yourself (for example, for your own version of PyTrail), run these commands from the root of the repository.
 `jmu_pytest_utils build` names the zip after its folder, hence the rename:
 
     python build.py
@@ -195,8 +183,8 @@ the zip yourself (for example, for your own version of PyTrail), run these comma
 
 Copy these instructions into your assignment, and change them to fit your course:
 
-> PyTrail saves your progress only in the browser you are using. Download a progress file regularly, so that
-> you don't lose your work and can use another computer.
+> PyTrail saves your progress only in the browser you are using.
+> Download a progress file regularly, so that you don't lose your work and can use another computer.
 >
 > **To save your progress:**
 >
@@ -210,17 +198,16 @@ Copy these instructions into your assignment, and change them to fit your course
 > 2. In PyTrail, click **Progress**, and enter the same email address as before.
 > 3. Click **Load a progress file**, and choose `pytrail.json`.
 >
-> **To submit your progress:** upload `pytrail.json` to Gradescope. The file must have exactly that name. If
-> your browser named it `pytrail (1).json` or similar, rename it first. You can submit again whenever you
-> have made more progress.
+> **To submit your progress:** upload `pytrail.json` to Gradescope.
+> The file must have exactly that name.
+> If your browser named it `pytrail (1).json` or similar, rename it first.
+> You can submit again whenever you have made more progress.
 
 ### Testing the autograder
 
-`grader/pytrail.json` is a sample made by the app itself (`node tests/check_browser.mjs --sample`), so
-its checksum is real. `test_grader.py` scores only the levels in it, so it needn't be remade for every new
-level. Keep the one from version 1.12, because `check_browser.mjs` uses it to test progress that has retired levels.
+`grader/pytrail.json` is a sample made by the app itself (`node tests/check_browser.mjs --sample`), so its checksum is real.
+`test_grader.py` scores only the levels in it, so it needn't be remade for every new level.
+Keep the one from version 1.12, because `check_browser.mjs` uses it to test progress that has retired levels.
 
-To try the zip offline, unzip it into an empty folder with a `pytrail.json`, and run
-`bash run_autograder`, which writes `results.json`. If the computer has an
-`/autograder/submission_metadata.json` (left over from testing other autograders), the email check uses the
-user in it.
+To try the zip offline, unzip it into an empty folder with a `pytrail.json`, and run `bash run_autograder`, which writes `results.json`.
+If the computer has an `/autograder/submission_metadata.json` (left over from testing other autograders), the email check uses the user in it.
