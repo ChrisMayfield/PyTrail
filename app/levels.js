@@ -2264,10 +2264,10 @@ const CHAPTERS = [
     "id": "list-functions",
     "type": "predict",
     "title": "Handy list functions",
-    "lesson": "<p>Many common list tasks already have a <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/builtins/functions.html\">built-in function</a> or <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/tutorial/datastructures.html#more-on-lists\">method</a>:</p>\n<table>\n<thead>\n<tr>\n<th>Expression</th>\n<th>Result</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>sum(nums)</code>, <code>max(nums)</code>, <code>min(nums)</code></td>\n<td>the total, largest, and smallest</td>\n</tr>\n<tr>\n<td><code>sorted(nums)</code></td>\n<td>a new sorted list</td>\n</tr>\n<tr>\n<td><code>sorted(nums, reverse=True)</code></td>\n<td>a new list, sorted from largest to smallest</td>\n</tr>\n<tr>\n<td><code>x in nums</code></td>\n<td>whether <code>x</code> is an element</td>\n</tr>\n<tr>\n<td><code>nums.index(x)</code></td>\n<td>the index of the first <code>x</code></td>\n</tr>\n<tr>\n<td><code>nums.count(x)</code></td>\n<td>how many times <code>x</code> appears</td>\n</tr>\n</tbody>\n</table>\n<p><code>x in nums</code> uses the <strong><code>in</code> operator</strong>, which also works on strings and other collections.\n<code>nums.index(x)</code> raises a <code>ValueError</code> if <code>x</code> isn't in the list, so check with <code>in</code> first.</p>",
+    "lesson": "<p>Many common list tasks already have a <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/builtins/functions.html\">built-in function</a> or <a target=\"_blank\" rel=\"noopener\" href=\"https://docs.python.org/3/tutorial/datastructures.html#more-on-lists\">method</a>:</p>\n<table>\n<thead>\n<tr>\n<th>Expression</th>\n<th>Result</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>sum(nums)</code>, <code>max(nums)</code>, <code>min(nums)</code></td>\n<td>the total, largest, and smallest</td>\n</tr>\n<tr>\n<td><code>sorted(nums)</code></td>\n<td>a new sorted list</td>\n</tr>\n<tr>\n<td><code>sorted(nums, reverse=True)</code></td>\n<td>a new list, sorted from largest to smallest</td>\n</tr>\n<tr>\n<td><code>x in nums</code></td>\n<td>whether <code>x</code> is an element</td>\n</tr>\n<tr>\n<td><code>nums.index(x)</code></td>\n<td>the index of the first <code>x</code></td>\n</tr>\n<tr>\n<td><code>nums.count(x)</code></td>\n<td>how many times <code>x</code> appears</td>\n</tr>\n<tr>\n<td><code>[0] * 4</code></td>\n<td>a new list that repeats the elements: <code>[0, 0, 0, 0]</code></td>\n</tr>\n</tbody>\n</table>\n<p><code>x in nums</code> uses the <strong><code>in</code> operator</strong>, which also works on strings and other collections.\n<code>nums.index(x)</code> raises a <code>ValueError</code> if <code>x</code> isn't in the list, so check with <code>in</code> first.</p>",
     "task": "<p>After this code runs, what is the value of each expression?</p>",
-    "hint": "<p><code>sorted</code> makes a new list, so <code>nums</code> is unchanged. <code>index</code> finds the first match.</p>",
-    "toolbox": "<pre><code class=\"language-python\">total = sum(nums)\nif x in nums:\n    where = nums.index(x)\n</code></pre>\n<p>Built-in functions and methods for lists.</p>",
+    "hint": "<p><code>sorted</code> makes a new list, so <code>nums</code> is unchanged. <code>index</code> finds the first match. Multiplying a list repeats the elements, and doesn't change their values.</p>",
+    "toolbox": "<pre><code class=\"language-python\">total = sum(nums)\nif x in nums:\n    where = nums.index(x)\nzeros = [0] * 4  # [0, 0, 0, 0]\n</code></pre>\n<p>Built-in functions and methods for lists.</p>",
     "terms": [
      {
       "term": "`in` operator",
@@ -2311,6 +2311,10 @@ const CHAPTERS = [
      {
       "expr": "nums.count(9)",
       "answer": "2"
+     },
+     {
+      "expr": "[1, 2] * 2",
+      "answer": "[1, 2, 1, 2]"
      }
     ],
     "difficulty": 1
@@ -3567,9 +3571,9 @@ const CHAPTERS = [
     "id": "set-basics",
     "type": "predict",
     "title": "Sets of values",
-    "lesson": "<p>A <strong>set</strong> is a collection with no <strong>duplicates</strong> and no order, written in curly braces: <code>{3, 1, 2}</code>.\n<code>set(...)</code> makes a set from a list or a string, dropping the repeats, and <code>len</code> tells how many different values there are.\nTest <strong>membership</strong>, whether a value is in the set, with <code>in</code>, and add a value with <code>add</code>.</p>\n<p>Careful: <code>{}</code> does not make an empty set. An empty set is written <code>set()</code>.</p>",
-    "task": "<p>After this code runs, what is the value of each expression?</p>",
-    "hint": "<p>\"banana\" has only three different letters. A set keeps one copy of each value, and its values may be written in any order.</p>",
+    "lesson": "<p>A <strong>set</strong> is a collection with no <strong>duplicates</strong> and no order, written in curly braces: <code>{3, 1, 2}</code>.\n<code>set(...)</code> makes a set from a list or a string, dropping the repeats, and <code>len</code> tells how many different values there are.\nTest <strong>membership</strong>, whether a value is in the set, with <code>in</code>, and add a value with <code>add</code>.\nSince a set has no order, its values don't have indexes.</p>\n<p>Careful: <code>{}</code> does not make an empty set. An empty set is written <code>set()</code>.</p>",
+    "task": "<p>After this code runs, what is the value of each expression? If an expression causes an error, enter the name of the error.</p>",
+    "hint": "<p>\"banana\" has only three different letters. A set keeps one copy of each value, and its values may be written in any order. Sets don't have indexes, so <code>letters[0]</code> causes the error for an operation that doesn't work on a type.</p>",
     "toolbox": "<pre><code class=\"language-python\">letters = set(&quot;banana&quot;)  # {&quot;b&quot;, &quot;a&quot;, &quot;n&quot;}\nseen = set()             # empty set (not {})\nseen.add(&quot;x&quot;)\n</code></pre>\n<p>Make a set, and add to it.</p>",
     "terms": [
      {
@@ -3614,6 +3618,10 @@ const CHAPTERS = [
      {
       "expr": "type({})",
       "answer": "<class 'dict'>"
+     },
+     {
+      "expr": "letters[0]",
+      "answer": "TypeError"
      }
     ],
     "difficulty": 1

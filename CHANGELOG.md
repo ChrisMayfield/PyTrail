@@ -22,6 +22,7 @@ and `docs/development.md` says how to add to it.
 - The IDE's help stays in place when you open a topic.
 - After you finish every level, the button at the top of your toolbox opens a random level to review, instead of always
   the first one.
+- "Handy list functions" and "Sets of values" each have one more expression.
 
 ### Removed
 

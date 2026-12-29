@@ -318,8 +318,8 @@ Name the parts of a module.
 
 ### `review-values` (Final review)
 
-Most of its items are like the ones in `list-indexes`, `missing-keys`, and `set-basics`. Two of them aren't in any other
-level: repeating a list (`[0] * 3`), and the `TypeError` from using an index with a set (`seen[0]`).
+Its items are like the ones in `list-indexes`, `missing-keys`, `list-functions`, and `set-basics`. The last two each got
+a new item when this level was retired: repeating a list, and the error from using an index with a set.
 
 ````markdown
 ## Values and errors

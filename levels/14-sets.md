@@ -12,11 +12,12 @@ type: predict
 A **set** is a collection with no **duplicates** and no order, written in curly braces: `{3, 1, 2}`.
 `set(...)` makes a set from a list or a string, dropping the repeats, and `len` tells how many different values there are.
 Test **membership**, whether a value is in the set, with `in`, and add a value with `add`.
+Since a set has no order, its values don't have indexes.
 
 Careful: `{}` does not make an empty set. An empty set is written `set()`.
 
 ### Task
-After this code runs, what is the value of each expression?
+After this code runs, what is the value of each expression? If an expression causes an error, enter the name of the error.
 
 ### Code
 ```python
@@ -33,10 +34,11 @@ len(nums)
 len(set(nums))
 {4, 2, 4}
 type({})
+letters[0]
 ```
 
 ### Hint
-"banana" has only three different letters. A set keeps one copy of each value, and its values may be written in any order.
+"banana" has only three different letters. A set keeps one copy of each value, and its values may be written in any order. Sets don't have indexes, so `letters[0]` causes the error for an operation that doesn't work on a type.
 
 ### Toolbox
 ```python

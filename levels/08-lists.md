@@ -267,6 +267,7 @@ Many common list tasks already have a [built-in function](https://docs.python.or
 | `x in nums` | whether `x` is an element |
 | `nums.index(x)` | the index of the first `x` |
 | `nums.count(x)` | how many times `x` appears |
+| `[0] * 4` | a new list that repeats the elements: `[0, 0, 0, 0]` |
 
 `x in nums` uses the **`in` operator**, which also works on strings and other collections.
 `nums.index(x)` raises a `ValueError` if `x` isn't in the list, so check with `in` first.
@@ -290,16 +291,18 @@ nums
 5 in nums
 nums.index(9)
 nums.count(9)
+[1, 2] * 2
 ```
 
 ### Hint
-`sorted` makes a new list, so `nums` is unchanged. `index` finds the first match.
+`sorted` makes a new list, so `nums` is unchanged. `index` finds the first match. Multiplying a list repeats the elements, and doesn't change their values.
 
 ### Toolbox
 ```python
 total = sum(nums)
 if x in nums:
     where = nums.index(x)
+zeros = [0] * 4  # [0, 0, 0, 0]
 ```
 Built-in functions and methods for lists.
 
