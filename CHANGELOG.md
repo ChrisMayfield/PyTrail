@@ -23,6 +23,10 @@ and `docs/development.md` says how to add to it.
 - After you finish every level, the button at the top of your toolbox opens a random level to review, instead of always
   the first one.
 
+### Removed
+
+- Chapter 20 (Final review), because the labs replace it. PyTrail now has 143 levels in 19 chapters.
+
 ## [1.12.0] - 2026-12-28
 
 ### Added

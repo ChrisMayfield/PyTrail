@@ -121,11 +121,11 @@ json-load
 csv-records
 warm-cities
 review-keep-odds retired
-review-capitalize
-review-unique
-review-days-to-goal
-review-word-counts
-review-busiest-day
+review-capitalize retired
+review-unique retired
+review-days-to-goal retired
+review-word-counts retired
+review-busiest-day retired
 break-continue
 name-the-parts
 escape-sequences
@@ -151,8 +151,8 @@ compare-containers
 loop-pairs
 totals-by-group
 every-pair
-review-parts
-review-values
+review-parts retired
+review-values retired
 logical-operators
 range-basics
 enumerate-pairs

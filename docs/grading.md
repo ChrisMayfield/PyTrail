@@ -40,12 +40,12 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 
 ## The autograder
 
-`grader/test_pytrail.py` scores a progress file. By default, it's out of 188 points with 150 levels, and you can
+`grader/test_pytrail.py` scores a progress file. By default, it's out of 179 points with 143 levels, and you can
 [change the points, and which levels count](#settings):
 
 - **Achievement:** 1 point for each level solved (with or without a hint), and half as much for a level finished
-  with Show me. With 150 levels, that is 150 points.
-- **Effort:** a fourth of the points for achievement, rounded up (38 points with 150 levels), times the share of
+  with Show me. With 143 levels, that is 143 points.
+- **Effort:** a fourth of the points for achievement, rounded up (36 points with 143 levels), times the share of
   levels with at least one attempt and 10 seconds of active time.
 - **File checks (0 points):** anything unusual, for the instructor to look at. Students see these too,
   along with how many levels of each chapter they've finished, and how many of those with Show me. The
@@ -123,6 +123,9 @@ To change the settings:
 When you download a newer version of the autograder, copy your `settings.json` into it. Ids don't change when chapters
 and levels are added, moved, or renamed, but a level that was retired has to be taken out of the settings.
 
+Version 1.13 retired Chapter 20, so take out `review` and any ids that start with `review-`. Use the new autograder with
+it, because progress files no longer include those 7 levels, and an older autograder would count them as unfinished.
+
 ### Several assignments
 
 A course can have an assignment for each week or unit. Make a copy of the zip for each one, and list only that week's
@@ -156,7 +159,6 @@ These are the ids to use in `settings.json`:
 | 17. Dictionaries in depth | `dicts` | `set-or-dict`, `loop-dict`, `loop-pairs`, `dict-methods`, `tally-get`, `totals-by-group`, `most-common`, `group-lists` |
 | 18. Comprehensions | `comps` | `read-comprehension`, `comprehension-fill`, `comprehension-filter`, `comprehension-map`, `set-comprehension`, `dict-comprehension`, `loop-or-comprehension` |
 | 19. Nested data | `nested` | `list-of-lists`, `nested-loops`, `every-pair`, `row-totals`, `list-of-dicts`, `nested-paths`, `filter-records`, `json-load`, `csv-records`, `warm-cities` |
-| 20. Final review | `review` | `review-parts`, `review-values`, `review-capitalize`, `review-unique`, `review-days-to-goal`, `review-word-counts`, `review-busiest-day` |
 
 <!-- end of ids -->
 
@@ -216,7 +218,7 @@ Copy these instructions into your assignment, and change them to fit your course
 
 `grader/pytrail.json` is a sample made by the app itself (`node tests/check_browser.mjs --sample`), so
 its checksum is real. `test_grader.py` scores only the levels in it, so it needn't be remade for every new
-level.
+level. Keep the one from version 1.12, because `check_browser.mjs` uses it to test progress that has retired levels.
 
 To try the zip offline, unzip it into an empty folder with a `pytrail.json`, and run
 `bash run_autograder`, which writes `results.json`. If the computer has an

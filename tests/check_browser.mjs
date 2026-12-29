@@ -8,7 +8,7 @@
  * grader/pytrail.json, the sample the autograder tests use. Headless Chrome never has focus, so the
  * app's clock doesn't run; the sample gets made-up active times before it is exported.
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, sleep, startChrome } from "./chrome.mjs";
 
@@ -115,6 +115,40 @@ try {
   })()`);
   console.log(lost.length ? `Answers not restored by loading the progress file: ${lost.join(", ")}` : "Loading the progress file restored every answer.");
   if (lost.length) fails.push("loading a progress file");
+
+  // Progress from version 1.12, which had a Chapter 20 (retired since): the sample file, and the same progress saved in
+  // the browser with one of those levels open
+  const sample = readFileSync(join(ROOT, "grader", "pytrail.json"), "utf8");
+  const older = await js(`(async () => {
+    const saved = state, wrong = [], file = ${sample};
+    const expect = (what, ok) => { if (!ok) wrong.push(what); };
+    const retired = Object.keys(file.levels).filter(id => !BY_ID[id] && !RENAMED[id]);
+    const finished = LEVELS.filter(level => file.levels[level.id]).length;
+    expect("the sample, which should be from 1.12", retired.includes("review-parts"));
+    state = freshState();
+    await checkFile(file);
+    expect("the number of levels loaded", importData(file) === finished && counts().solved === finished);
+    expect("the retired levels, which were loaded", !retired.some(id => state.levels[id]));
+    const old = JSON.parse(JSON.stringify(state));
+    for (const id of retired) old.levels[id] = { ...old.levels["value-types"] };
+    delete old.levels["read-file"];
+    state = migrate({ ...old, current: "review-parts" });
+    expect("the totals", counts().solved === finished - 1 && counts().unfinished === LEVELS.length - finished + 1);
+    for (const hash of ["", "#/level/review-parts"]) {
+      history.replaceState(null, "", location.pathname + hash);
+      route();
+      for (let i = 0; i < 40 && !current.level; i++) await new Promise(r => setTimeout(r, 50));
+      expect(\`the level that opens for "\${hash}"\`, location.hash === "#/level/read-file" && (current.level || {}).id === "read-file");
+      state.current = "review-parts";
+    }
+    const data = await exportData();
+    expect("the downloaded file", data.summary.solved === finished - 1 && !retired.some(id => data.levels[id]));
+    state = saved;
+    save();
+    return wrong;
+  })()`);
+  console.log(older.length ? `Progress from 1.12: wrong for ${older.join(", ")}` : "Progress from 1.12 still works without the retired levels.");
+  if (older.length) fails.push("progress from 1.12");
 
   // The email-change warning, in the cases students run into (the email is saved when the field is left)
   const warnings = await js(`(async () => {

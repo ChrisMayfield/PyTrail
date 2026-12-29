@@ -1,5 +1,5 @@
 {
- "version": "688986b7",
+ "version": "a0b65e67",
  "chapters": [
   {
    "id": "values",
@@ -76,10 +76,6 @@
   {
    "id": "nested",
    "title": "Nested data"
-  },
-  {
-   "id": "review",
-   "title": "Final review"
   }
  ],
  "levels": [
@@ -958,53 +954,6 @@
    "chapter": "nested",
    "type": "write",
    "starter": "def warm_cities(cities: dict[str, list[dict]], state: str) -> list[str]:"
-  },
-  {
-   "id": "review-parts",
-   "title": "Parts of a module",
-   "chapter": "review",
-   "type": "click"
-  },
-  {
-   "id": "review-values",
-   "title": "Values and errors",
-   "chapter": "review",
-   "type": "predict"
-  },
-  {
-   "id": "review-capitalize",
-   "title": "Capitalize each word",
-   "chapter": "review",
-   "type": "write",
-   "starter": "def capitalize_words(text: str) -> str:"
-  },
-  {
-   "id": "review-unique",
-   "title": "Unique, in order",
-   "chapter": "review",
-   "type": "write",
-   "starter": "def unique(items: list[str]) -> list[str]:"
-  },
-  {
-   "id": "review-days-to-goal",
-   "title": "Days to the goal",
-   "chapter": "review",
-   "type": "write",
-   "starter": "def days_to_goal(steps: list[int], goal: int) -> int:"
-  },
-  {
-   "id": "review-word-counts",
-   "title": "Count the words in a file",
-   "chapter": "review",
-   "type": "write",
-   "starter": "def word_counts(path: str) -> dict[str, int]:"
-  },
-  {
-   "id": "review-busiest-day",
-   "title": "The busiest day",
-   "chapter": "review",
-   "type": "write",
-   "starter": "def busiest_day(records: list[dict]) -> str:"
   }
  ]
 }

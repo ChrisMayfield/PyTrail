@@ -100,14 +100,17 @@ grouped by PyTrail's chapters, not by week, since a course may teach the topics 
 - Read data from JSON and CSV files, and explain how the two formats differ.
 - Given a description of how data is structured, write code to filter it and compute a result.
 
-## Final review (Chapter 20)
+## Larger programs (the labs)
 
 - Choose the right tools for a problem that doesn't say which ones to use.
+- Write a program as several functions that use each other, and test each one before going on to the next.
+- Write tests for the cases that the given tests leave out.
 
 ## Not covered
 
 These were objectives of the course too, but the app can't practice them or leaves them to a project:
 
 - Using an editor, a debugger, the command line, `ssh`, `git`, or a test runner such as `pytest`.
-- Planning, organizing, documenting, and presenting a larger program.
+- Planning, documenting, and presenting a larger program of your own. (The [labs](labs.md) are larger programs, but their
+  instructions say which functions to write.)
 - Reflecting on how you learn, and on how you use AI.

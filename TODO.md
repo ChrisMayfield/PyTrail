@@ -3,8 +3,8 @@
 Built during Week 10 of Fall 2026, extended to cover the gaps found in the homework and quizzes (see
 [plan02.md](plans/plan02.md)), revised after testing every level on a phone (see
 [plan03.md](plans/plan03.md)), and revised again after a review of every toolbox (see
-[plan04.md](plans/plan04.md), released as 1.5.0). All 150 levels, in 20 chapters, are written and tested,
-and CS 149 used the app in Fall 2026. It has been piloted from start to finish, and the issues found were
+[plan04.md](plans/plan04.md), released as 1.5.0). All of the levels are written and tested, and
+CS 149 used the app in Fall 2026. It has been piloted from start to finish, and the issues found were
 fixed. PyTrail then moved from the course's repository to its own (see the [README](README.md)).
 
 Version 1.6 added the [IDE](docs/ide.md) (see [plan05.md](plans/plan05.md)), 1.7 made the interpreter work more like
@@ -29,8 +29,8 @@ starts, since what we learn from one release will change the next. Until then, i
 | 2.0 | Add the [new topics and chapters](#new-topics), and more Parsons problems, up to 200 levels | not written |
 
 - **Why this order:** the new chapters have no week in CS 149, so the week numbers go first. Parsons problems come
-  before the new chapters, so that those can be written with them from the start. Chapter 20 stays until the labs
-  can replace it.
+  before the new chapters, so that those can be written with them from the start. Chapter 20 stayed until the labs
+  could replace it.
 - **When:** all of these come before the semester starts, so levels can be retired and the autograder can change along
   the way. During a semester, don't retire levels, since a course's autograder may still count them.
 - **The limit of 150 levels** holds until 2.0. Then it becomes 200 in `CLAUDE.md`, `docs/design.md`, and
@@ -41,16 +41,15 @@ starts, since what we learn from one release will change the next. Until then, i
 
 | | Levels |
 | --- | --- |
-| Now | 150 |
-| Retire Chapter 20 (7), and make the 3 cuts in [Topics to cut](#topics-to-cut) | −10 |
+| Now, without Chapter 20 | 143 |
+| Make the 2 cuts in [Topics to cut](#topics-to-cut), and find 1 more | −3 |
 | Topics added to the existing chapters | +10 |
 | Five new chapters | +30 |
 | New Parsons problems in the existing chapters | +14 |
 | Not yet assigned | +6 |
 | **Total** | **200** |
 
-These are estimates. One of the three cuts is already covered by retiring Chapter 20 (`review-unique`), so one more
-level has to be cut, or one fewer added.
+These are estimates. If there is no third level to cut, add one fewer.
 
 ## Parsons problems
 
@@ -88,7 +87,8 @@ alone or in class. Students complete it in the IDE, not as a level.
 
 - **About 8 of them:** after Chapters 2, 4, 6, 8, 11, 14, 16, and 19. The new chapters in 2.0 will need a few more.
 - **They replace Chapter 20.** They are cumulative, so students choose the right tools from earlier chapters without
-  hints, which was the purpose of the final review. All 7 of its levels are retired.
+  hints, which was the purpose of the final review. All 7 of its levels are retired (see
+  [archive.md](docs/archive.md#final-review-chapter-20)).
 - **Feedback, not grades:** the IDE's Test button checks the basic requirements, and students are encouraged to write
   their own tests. Nothing is tracked, not even which ones have passed, since students can edit the tests. A course can
   grade them with its own autograder and hidden tests.
@@ -153,13 +153,10 @@ Strongest first. Check that a level is still a near-duplicate before cutting it,
 have changed since this list was made. A level that is removed outright goes in
 [docs/archive.md](docs/archive.md).
 
-1. **Drop `first-repeat` (Sets) or `review-unique` (Review).** Both keep a set of the values already seen,
-   as does `input-until-repeat`. `review-unique` contains the pattern of `first-repeat`, plus building a
-   list.
-2. **Merge `random-basics` into `roll-until-six` (While).** The lesson on the `random` module would move
+1. **Merge `random-basics` into `roll-until-six` (While).** The lesson on the `random` module would move
    into `roll-until-six`. But that level uses only `randint`, so `choice` would no longer be
    practiced, and `shuffle` and `seed` would no longer be explained.
-3. **Merge `mixed-types` into `type-conversion` (Expressions).** They overlap, as both have
+2. **Merge `mixed-types` into `type-conversion` (Expressions).** They overlap, as both have
    expressions like `"Age: " + 19` and `int("3")`, though `mixed-types` is now a Click level about the
    type of each result. It was added on purpose to fill a gap found in the homework and quizzes (see
    [plans/plan02.md](plans/plan02.md)), so the merged level would have to keep its "find each operand's type

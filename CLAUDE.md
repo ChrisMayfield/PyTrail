@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-PyTrail (<https://pytrail.org>) is a static web app that teaches the building blocks of Python in 150 short
+PyTrail (<https://pytrail.org>) is a static web app that teaches the building blocks of Python in 143 short
 levels, for students in a first programming course. It also has an IDE, at `/ide`, for writing whole programs.
 Read the page in `docs/` that covers your task before changing anything:
 
@@ -65,7 +65,7 @@ Students have saved progress in their browsers and in downloaded files:
 
 ## Conventions
 
-- PyTrail stays at 150 levels, so a new level replaces one (see `TODO.md`).
+- PyTrail has 143 levels, and a limit of 150 until version 2.0 (see `TODO.md`).
 - Check new and edited levels against "Writing good levels" in `docs/levels.md`. The most common mistakes
   are lessons that show the answer, and wording that assumes one course or school.
 - A change that students would notice adds a line, written for students, under `[Unreleased]` in
