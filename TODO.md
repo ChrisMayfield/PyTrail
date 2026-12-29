@@ -1,16 +1,16 @@
 # PyTrail: status and next steps
 
 Built during Week 10 of Fall 2026, extended to cover the gaps found in the homework and quizzes (see
-[plan2.md](plans/plan2.md)), revised after testing every level on a phone (see
-[plan3.md](plans/plan3.md)), and revised again after a review of every toolbox (see
-[plan4.md](plans/plan4.md), released as 1.5.0). All 150 levels, in 20 chapters, are written and tested,
+[plan02.md](plans/plan02.md)), revised after testing every level on a phone (see
+[plan03.md](plans/plan03.md)), and revised again after a review of every toolbox (see
+[plan04.md](plans/plan04.md), released as 1.5.0). All 150 levels, in 20 chapters, are written and tested,
 and CS 149 used the app in Fall 2026. It has been piloted from start to finish, and the issues found were
 fixed. PyTrail then moved from the course's repository to its own (see the [README](README.md)).
 
-Version 1.6 added the [IDE](docs/ide.md) (see [plan5.md](plans/plan5.md)), 1.7 made the interpreter work more like
-Python (see [plan6.md](plans/plan6.md)), 1.9 added a debugger to the IDE (see [plan7.md](plans/plan7.md)), 1.10
+Version 1.6 added the [IDE](docs/ide.md) (see [plan05.md](plans/plan05.md)), 1.7 made the interpreter work more like
+Python (see [plan06.md](plans/plan06.md)), 1.9 added a debugger to the IDE (see [plan07.md](plans/plan07.md)), 1.10
 added command-line arguments, 1.11 removed the week numbers and let teachers choose what counts (see
-[plan8.md](plans/plan8.md)), and 1.12 added Arrange levels, for Parsons problems (see [plan9.md](plans/plan9.md)).
+[plan08.md](plans/plan08.md)), and 1.12 added Arrange levels, for Parsons problems (see [plan09.md](plans/plan09.md)).
 
 The next goal is version 2.0, which makes PyTrail useful to more CS1 courses than CS 149. It's planned for before the
 Spring 2027 semester starts.
@@ -23,18 +23,18 @@ starts, since what we learn from one release will change the next. Until then, i
 | Release | What it does | Plan |
 | --- | --- | --- |
 | 1.10 (released) | In the IDE, fix `super().__init__()`, add command-line arguments, and let Step go into `__str__` and `__repr__` | none needed |
-| 1.11 (released) | Remove the week numbers, and let teachers choose which chapters and levels count, and for how many points | [plan8.md](plans/plan8.md) |
-| 1.12 (released) | Add Arrange levels, for [Parsons problems](#parsons-problems), and rebalance the [types of levels](#types-of-levels) | [plan9.md](plans/plan9.md) |
-| 1.13 | Add [chapter exercises](#chapter-exercises), and then retire Chapter 20 | not written |
+| 1.11 (released) | Remove the week numbers, and let teachers choose which chapters and levels count, and for how many points | [plan08.md](plans/plan08.md) |
+| 1.12 (released) | Add Arrange levels, for [Parsons problems](#parsons-problems), and rebalance the [types of levels](#types-of-levels) | [plan09.md](plans/plan09.md) |
+| 1.13 | Add [labs](#labs) to complete in the IDE, and then retire Chapter 20 | [plan10.md](plans/plan10.md) |
 | 2.0 | Add the [new topics and chapters](#new-topics), and more Parsons problems, up to 200 levels | not written |
 
 - **Why this order:** the new chapters have no week in CS 149, so the week numbers go first. Parsons problems come
-  before the new chapters, so that those can be written with them from the start. Chapter 20 stays until the exercises
+  before the new chapters, so that those can be written with them from the start. Chapter 20 stays until the labs
   can replace it.
 - **When:** all of these come before the semester starts, so levels can be retired and the autograder can change along
   the way. During a semester, don't retire levels, since a course's autograder may still count them.
 - **The limit of 150 levels** holds until 2.0. Then it becomes 200 in `CLAUDE.md`, `docs/design.md`, and
-  `docs/archive.md`. The limit of 10 levels per chapter (from [plan2.md](plans/plan2.md)) may also have to change,
+  `docs/archive.md`. The limit of 10 levels per chapter (from [plan02.md](plans/plan02.md)) may also have to change,
   since Chapters 3, 7, and 19 are full.
 
 ### Room for new levels
@@ -49,7 +49,8 @@ starts, since what we learn from one release will change the next. Until then, i
 | Not yet assigned | +6 |
 | **Total** | **200** |
 
-These are estimates. One of the three cuts may already be covered by retiring Chapter 20 (`review-unique`).
+These are estimates. One of the three cuts is already covered by retiring Chapter 20 (`review-unique`), so one more
+level has to be cut, or one fewer added.
 
 ## Parsons problems
 
@@ -65,12 +66,12 @@ often lost when they focus on syntax.
 - Don't break what works, or add Parsons problems for their own sake. Each one should be about planning a solution.
   If a chapter has no good one, look for a better problem before forcing it.
 - They are called Arrange levels in the app. Students set the order and the indentation, and some levels have an extra
-  line. The program is run and checked, so any order that works is right. See [plan9.md](plans/plan9.md) for the rest.
+  line. The program is run and checked, so any order that works is right. See [plan09.md](plans/plan09.md) for the rest.
 
 ## Types of levels
 
 The learning objective decides the type of a level. After that, each chapter should have a variety of types. Version
-1.12 changed the type of 15 levels, and [plan9.md](plans/plan9.md#balance-of-the-levels) has the number of each type
+1.12 changed the type of 15 levels, and [plan09.md](plans/plan09.md#balance-of-the-levels) has the number of each type
 in each chapter. When adding levels to the existing chapters, start with the gaps that are left:
 
 - **No Arrange level:** Chapters 1, 2, 3, 5, 6, 8, 9, 10, 15, and 18.
@@ -78,27 +79,23 @@ in each chapter. When adding levels to the existing chapters, start with the gap
   and the lines that change a list in place (8).
 - **No Choose level:** Chapters 5, 7, 11, 12, 15, and 16.
 
-## Chapter exercises
+## Labs
 
-Each chapter ends with an optional exercise, challenge problem, or project, about as long as a CS 149 homework or
-programming assignment. Students complete it in the IDE, not as a level.
+After every few chapters, an optional lab: a longer program that a student could write in one or two class periods,
+alone or in class. Students complete it in the IDE, not as a level.
 
 **Decided:**
 
+- **About 8 of them:** after Chapters 2, 4, 6, 8, 11, 14, 16, and 19. The new chapters in 2.0 will need a few more.
 - **They replace Chapter 20.** They are cumulative, so students choose the right tools from earlier chapters without
-  hints, which was the purpose of the final review.
-- **Feedback, not grades:** they come with tests or another automatic check, mainly for people learning on their own.
+  hints, which was the purpose of the final review. All 7 of its levels are retired.
+- **Feedback, not grades:** the IDE's Test button checks the basic requirements, and students are encouraged to write
+  their own tests. The browser remembers which have passed, but the progress file doesn't. A course can grade them with
+  its own autograder and hidden tests.
+- **The instructions are a page in the app,** and the IDE opens in another tab, so that they can be side by side.
+- **Opening one makes a workspace** in the IDE, and opening it again never replaces the student's work.
 
-**Ideas:**
-
-- **Toolbox by chapter:** a chapter would end with its own toolbox, and then the exercise. The toolbox page already has
-  a drawer for each chapter.
-- **A button that opens the IDE** and makes a workspace for that chapter, with starter code and test code. The IDE's
-  Test button could then give the feedback. Using the button again must not replace the student's work.
-
-**To decide in the plan:** where the exercises are kept in the repository and how they are tested, whether PyTrail
-remembers which are finished, and which Chapter 20 levels are worth moving to another chapter. The others go in
-[docs/archive.md](docs/archive.md).
+See [plan10.md](plans/plan10.md) for the rest.
 
 ## New topics
 
@@ -136,6 +133,8 @@ chapters, not extras, since each course can choose which ones count.
 Not planned for 2.0:
 
 - **Searching and sorting** (binary search, sorting algorithms, counting steps): usually taught in CS2.
+- **`doctest`:** examples in a function's docstring. Skulpt doesn't have it, and it can't test programs that use
+  `input()` (see [plan10.md](plans/plan10.md#why-not-doctest)).
 - **Regular expressions:** Skulpt's `re` has no `sub()` or `fullmatch()`.
 - **Generators:** these work in Skulpt.
 - **`match` and `:=`:** Skulpt can't run either one (see [pyodide.md](docs/pyodide.md)).
@@ -163,7 +162,7 @@ have changed since this list was made. A level that is removed outright goes in
 3. **Merge `mixed-types` into `type-conversion` (Expressions).** They overlap, as both have
    expressions like `"Age: " + 19` and `int("3")`, though `mixed-types` is now a Click level about the
    type of each result. It was added on purpose to fill a gap found in the homework and quizzes (see
-   [plans/plan2.md](plans/plan2.md)), so the merged level would have to keep its "find each operand's type
+   [plans/plan02.md](plans/plan02.md)), so the merged level would have to keep its "find each operand's type
    first" idea.
 
 Not to cut: `split-fields` (Slicing) and `parse-fields` (Files) look alike, but `parse-fields` adds

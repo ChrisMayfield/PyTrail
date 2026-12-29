@@ -209,7 +209,7 @@ beyond its 150 review levels.
 | 0.1.0 | Oct 30, evening | The first build, as Python Refresher: 118 levels in 17 chapters, the autograder, and the docs. |
 | 0.2.0 | Oct 31, morning | Rework before the rename: chapters rebalanced against the lessons, scoring out of 200, search, collapsible toolbox chapters, the light/dark toggle, Reset progress, and tracking loaded files. |
 | 1.0.0 | Oct 31, afternoon | Renamed PyTrail, and released on the course website. |
-| 1.1.0 | Oct 31, evening, to Nov 1, early | New levels for the gaps in the homework and quizzes, bringing it to 150 levels in 20 chapters ([plan2.md](plan2.md)). |
+| 1.1.0 | Oct 31, evening, to Nov 1, early | New levels for the gaps in the homework and quizzes, bringing it to 150 levels in 20 chapters ([plan02.md](plan02.md)). |
 | 1.2.0 | Nov 1 and 2 | Revisions of Chapters 1–8 after the phone review. |
 | 1.2.1 | This plan | Bug fixes (Phase 1). |
 | 1.3.0 | This plan | Revisions of Chapters 9–20 (Phases 2–3). |

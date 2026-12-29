@@ -17,7 +17,7 @@ function that uses the function's variables in its body, and calling a generator
 
 ## Context
 
-Before releasing the IDE (see [plan5.md](plan5.md)), we tried a semester of CS 149 homework in it: 36 small
+Before releasing the IDE (see [plan05.md](plan05.md)), we tried a semester of CS 149 homework in it: 36 small
 programs (HW1 to HW6) and both options of each programming assignment (PA1 to PA4, 7 in all). The IDE handled
 all of them, but the comparison with real Python found gaps in the interpreter. Most of them also affect the levels,
 which run the same Python.
@@ -148,7 +148,7 @@ program imports it.
 
 ## Commits and review
 
-Chris reviews and approves each commit before it is made, as in [plan5.md](plan5.md#commits-and-review). Each one
+Chris reviews and approves each commit before it is made, as in [plan05.md](plan05.md#commits-and-review). Each one
 includes its tests, its changes to the docs and the **?** help, and a line in the changelog if students would notice.
 
 - **Tests:** the snippets that showed each problem go in `tests/test_ide.py`, which compares them with real Python. The

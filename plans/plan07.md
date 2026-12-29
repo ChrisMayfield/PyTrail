@@ -86,7 +86,7 @@ changelog line. Nothing is staged, and nothing is pushed without being asked.
 These bugs are in the released version, and I found them while testing. `def g(name): yield name` is a `NameError`, and so
 is any other parameter whose name Skulpt changes (Ex: `length`). A parameter that a comprehension or an inner function
 uses is an error, too. Fix them in `app/fixes.js` first, since the debugger reads the same variables. This commit also
-adds this plan as `plans/plan7.md`.
+adds this plan as `plans/plan07.md`.
 
 ### 2. Combine Run and Stop, and reorder the buttons
 

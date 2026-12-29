@@ -78,7 +78,7 @@ Filter the characters of a string.
 Retired because a while loop that steps through a list by index does the job of a for loop, the
 anti-pattern that `for-or-while` teaches students to avoid ("Recognize when a `for` loop is a better
 choice than a `while` loop," in the [objectives](objectives.md)). It was added for the gaps found in the
-homework and quizzes ([plan2.md](../plans/plan2.md)), after a Fall 2024 practice quiz used that pattern.
+homework and quizzes ([plan02.md](../plans/plan02.md)), after a Fall 2024 practice quiz used that pattern.
 
 ````markdown
 ## A while loop over indexes

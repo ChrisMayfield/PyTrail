@@ -175,7 +175,7 @@ forever, which would hang `pytest`), `design.md`, `internals.md`, `objectives.md
 
 Each one is reviewed before it's committed, on `main`.
 
-1. **Plan:** `plans/plan9.md`, and the decisions and the gaps that are left in `TODO.md`.
+1. **Plan:** `plans/plan09.md`, and the decisions and the gaps that are left in `TODO.md`.
 2. **Arrange levels, by click and keyboard:** everything above except dragging, with `row-totals` converted to try it.
 3. **Dragging with a mouse.**
 4. **Convert the levels in Chapters 4–14** (6 levels).

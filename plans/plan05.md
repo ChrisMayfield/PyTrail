@@ -155,7 +155,7 @@ This has no page code, so Node can test it. It reuses `Py.load()` and the module
 ### 5. Docs and release
 
 - New `docs/ide.md`; updates to `README.md`, `CLAUDE.md`, `docs/internals.md`, and `docs/design.md`; and this
-  plan saved as `plans/plan5.md`, like the earlier ones.
+  plan saved as `plans/plan05.md`, like the earlier ones.
 - `CHANGELOG.md`: lines under `[Unreleased]`, moved to `[1.6.0]` when you decide to release. The IDE is marked
   "beta" on the page and in the changelog.
 

@@ -84,7 +84,7 @@ Once it's ready, Pyodide is faster. In milliseconds:
 
 ## Stop and input()
 
-The [first plan](../plans/plan1.md) rejected Pyodide because it couldn't stop an infinite loop without reloading.
+The [first plan](../plans/plan01.md) rejected Pyodide because it couldn't stop an infinite loop without reloading.
 That's no longer true. JavaScript Promise Integration (JSPI) lets Python wait for JavaScript, with no web worker and
 none of the special headers that GitHub Pages can't send. It's reported to be in [Chrome 137 and Firefox
 153](https://wasm-bindgen.github.io/wasm-bindgen/reference/jspi.html), and [Safari

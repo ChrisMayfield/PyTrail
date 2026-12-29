@@ -115,8 +115,8 @@ Python runs with Skulpt, so some of the language is missing or different (see
 
 ## Design decisions
 
-These were settled by the author (Chris Mayfield) while it was built. The plans are in [plan5.md](../plans/plan5.md)
-and, for the debugger, [plan7.md](../plans/plan7.md).
+These were settled by the author (Chris Mayfield) while it was built. The plans are in [plan05.md](../plans/plan05.md)
+and, for the debugger, [plan07.md](../plans/plan07.md).
 
 - **A debugger with one kind of step:** no breakpoints, step over, step out, watch expressions, or call stack, so a
   beginner can run code one line at a time without learning what they mean.

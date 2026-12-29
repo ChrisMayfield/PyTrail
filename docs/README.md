@@ -31,12 +31,13 @@ private, so some of the files they mention aren't here.
 
 | Plan | What it planned |
 | --- | --- |
-| [plan1.md](../plans/plan1.md) | the original design |
-| [plan2.md](../plans/plan2.md) | new levels for gaps found in the homework and quizzes |
-| [plan3.md](../plans/plan3.md) | changes from testing Chapters 9–20 on a phone |
-| [plan4.md](../plans/plan4.md) | changes from reviewing every toolbox, for 1.5 |
-| [plan5.md](../plans/plan5.md) | the IDE, for 1.6 |
-| [plan6.md](../plans/plan6.md) | making the interpreter work more like Python, for 1.7 |
-| [plan7.md](../plans/plan7.md) | a debugger for the IDE, for 1.9 |
-| [plan8.md](../plans/plan8.md) | removing the week numbers, and choosing which levels count, for 1.11 |
-| [plan9.md](../plans/plan9.md) | adding Parsons problems, and rebalancing the types of levels, for 1.12 |
+| [plan01.md](../plans/plan01.md) | the original design |
+| [plan02.md](../plans/plan02.md) | new levels for gaps found in the homework and quizzes |
+| [plan03.md](../plans/plan03.md) | changes from testing Chapters 9–20 on a phone |
+| [plan04.md](../plans/plan04.md) | changes from reviewing every toolbox, for 1.5 |
+| [plan05.md](../plans/plan05.md) | the IDE, for 1.6 |
+| [plan06.md](../plans/plan06.md) | making the interpreter work more like Python, for 1.7 |
+| [plan07.md](../plans/plan07.md) | a debugger for the IDE, for 1.9 |
+| [plan08.md](../plans/plan08.md) | removing the week numbers, and choosing which levels count, for 1.11 |
+| [plan09.md](../plans/plan09.md) | adding Parsons problems, and rebalancing the types of levels, for 1.12 |
+| [plan10.md](../plans/plan10.md) | adding labs to complete in the IDE, and retiring Chapter 20, for 1.13 |
