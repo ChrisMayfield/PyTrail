@@ -8,8 +8,8 @@ and `docs/development.md` says how to add to it.
 ### Added
 
 - Labs, which are longer programs to write in the IDE. The first ones are "Road trip" (after Chapter 2), "Campground"
-  (4), "What day is tomorrow?" (6), "Step counter" (8), "Secret messages" (11), and "Dice game" (14). They are listed
-  with the levels and in your toolbox, and the search finds them, too.
+  (4), "What day is tomorrow?" (6), "Step counter" (8), "Secret messages" (11), "Dice game" (14), and "Sign-up sheet"
+  (16). They are listed with the levels and in your toolbox, and the search finds them, too.
 - In the IDE, **Test** can check a program that uses `input()` and `print()`. For `trip.py`, make a file named
   `test_trip.txt` that shows what the program should do. The IDE's help has an example.
 - In the IDE, tests can use pytest's `capsys` to check what a function prints.

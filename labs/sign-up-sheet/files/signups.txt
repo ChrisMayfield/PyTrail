@@ -1,0 +1,11 @@
+ada lovelace, ada@example.com, 2
+  grace   hopper ,grace@example.com,0
+Alan Turing, alan@example.com
+LeBron washington, LEBRON@example.com, 1
+
+katherine johnson, katherine@example.com, two
+annie easley, annie@example.com, 3
+Ada Lovelace, ADA@example.com, 4
+mary jackson, mary at example.com, 1
+edsger dijkstra, edsger@example.com, -1
+radia perlman, radia@example.com, 1
