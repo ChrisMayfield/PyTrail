@@ -9,7 +9,7 @@
   const BLOCKED_MS = 5000;     // how long code may run where Skulpt can't pause it (Ex: inside __eq__)
   const MAX_VALUE = 200;       // characters shown of a variable's value
   const MAX_PRINTED = 10000;   // characters shown of what a test prints
-  const MAX_CAPTURED = 100000;   // characters kept while it runs, which capsys can use
+  const MAX_CAPTURED = 100000; // characters kept while it runs, which capsys can use
   const MAX_FRAMES = 10;       // lines of a traceback before the middle is left out
 
   // The types of two pauses that addDebugging() adds: at the top of a loop, and when a function is about to return
@@ -35,7 +35,7 @@
     let mainName = null;   // the file being run
     let argv = [""];       // sys.argv, which is this in Python's own shell
     let sources = {};      // the code that is running, by the name it has in a traceback
-    let testing = null;    // { printed, isLive } while tests are running; see configure()
+    let testing = null;    // { printed, isLive, isCaptured } while tests are running; see configure()
     let example = null;    // { shown, inputs, isOut } while a program runs with an example; see examples()
     let entries = 0;       // how many times the shell has been used since the last run
     let debugging = null;  // during debug(); see pause()
@@ -67,19 +67,26 @@
       return printed;
     }
 
+    /** Keep everything that the current test prints, even what is also shown in the shell, for capsys. */
+    function capture() {
+      testing.isCaptured = true;
+    }
+
     /** Set up Skulpt for the next code. In Sk.pytrail, addDebugging() uses isStudents, skipped, and functions. */
     function configure() {
-      Sk.pytrail = { files, output: "", onSave: onFileWrite, signature: signatureText, skipped: new Set(), functions: [], takePrinted };
+      Sk.pytrail = { files, output: "", onSave: onFileWrite, signature: signatureText, skipped: new Set(), functions: [], takePrinted, capture };
       if (debugging) Sk.pytrail.isStudents = filename => Boolean((source(filename) || {}).file);
       Sk.configure({
         output: text => {
           if (example) {
             if (example.shown.length < example.room) example.shown += text;
-          } else if (testing && !testing.isLive) {
+            return;
+          }
+          if (testing && (!testing.isLive || testing.isCaptured)) {
             testing.printed += text;
             if (testing.printed.length > MAX_CAPTURED) testing.printed = testing.printed.slice(-MAX_CAPTURED / 2);
           }
-          else onOutput(text);
+          if (!testing || testing.isLive) onOutput(text);
         },
         read,
         inputfun: () => {
@@ -92,7 +99,8 @@
           }
           if (testing && !testing.isLive) {   // show the prompt, and from now on, whatever else this test prints
             onOutput(testing.printed.slice(-MAX_PRINTED));
-            testing = { printed: "", isLive: true };
+            testing.isLive = true;
+            if (!testing.isCaptured) testing.printed = "";
           }
           return onInput();
         },
@@ -375,7 +383,7 @@
             }
           }
           count++;
-          onTest({ name: title, error, printed: testing.printed.slice(-MAX_PRINTED) });
+          onTest({ name: title, error, printed: testing.isLive ? "" : testing.printed.slice(-MAX_PRINTED) });
         }
       });
       testing = null;

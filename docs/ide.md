@@ -55,7 +55,8 @@ Chromebook. For how the code works, see [Whole programs](internals.md#whole-prog
 - **Finding the tests:** if the current file has none, Test looks for another file with a name that pytest would find.
   For `trip.py`, that is `test_trip.py` or `trip_test.py`. If neither has any tests, it looks for a text file of
   [examples](#examples-of-a-program), `test_trip.txt` or `trip_test.txt`, and runs the program once for each one. The
-  shell says which file it used, and the current file stays open. For each one that fails, there is a link to the line
+  shell says which file it used, and the current file stays open. If the current file has the examples, Test runs the
+  program that they are for. For each one that fails, there is a link to the line
   in the test or example, and then the reason. (An example has a reason only if the two lines don't make it clear.)
 - **Saving:** everything is saved in the browser as the student types. Reopening the page restores the workspace,
   tabs, cursors, pane sizes, hidden panes, and shell history, but not the variables or the shell's output. If
@@ -130,7 +131,8 @@ Python runs with Skulpt, so some of the language is missing or different (see
 - `statistics` has only averages (Ex: `mean`, `median`, `mode`) and measures of spread (Ex: `stdev`, `variance`).
 - `sys.stderr` prints in the same place as `print()`, and looks the same.
 - `pytest` has only `approx`, `raises`, `fail`, and `mark.parametrize`. The only fixture is `capsys`, with
-  `readouterr()`, so that tests can check what a function prints.
+  `readouterr()`, so that tests can check what a function prints. If the function calls `input()`, the shell shows the
+  output too.
 - The last digit of some `math` functions, such as `log10()` and `sin()`, can be different, because the browser
   calculates them.
 - A few of the less common error messages have other wording than Python's, and there are no "Did you mean" suggestions.

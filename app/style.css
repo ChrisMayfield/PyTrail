@@ -431,6 +431,7 @@ mark { background: var(--gold-soft); color: var(--ink); border-radius: 2px; padd
 .lab-head h1 { margin: 0; font-size: 1.6rem; line-height: 1.2; }
 @media (min-width: 701px) { .lab-head .btn { margin-left: auto; } }
 .lab .prose { margin: 16px 0; }
+.lab .prose :not(pre) > code { white-space: normal; }   /* the labs have longer code in a sentence than the levels do */
 .lab .prose h2 { margin: 24px 0 8px; font-size: 1.15rem; }
 .lab-card { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 8px 20px; border-color: var(--blue-run); }
 .lab-card h2 { margin: 0; font-size: 1rem; }

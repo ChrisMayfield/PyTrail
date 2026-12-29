@@ -583,6 +583,12 @@ try {
     await go("#/lab/" + id);
     expectLab(`the page of ${id}`, await js(`document.querySelector("#lab-button").getAttribute("href") === "ide.html#${id}" && document.querySelectorAll(".lab .prose h2").length > 1`));
   }
+  await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 740, deviceScaleFactor: 1, mobile: true });
+  for (const id of await js("LABS.map(lab => lab.id)")) {
+    await go("#/lab/" + id);
+    expectLab(`the width of ${id} on a phone`, await js("document.documentElement.scrollWidth") <= 360);
+  }
+  await send("Emulation.clearDeviceMetricsOverride");
   for (const [at, count] of [[-1, 1], [-2, 0]]) {
     await go("#/level/" + await js(`CHAPTERS[1].levels.at(${at}).id`));
     await js("showFeedback(current.level, { ok: true }, false, true, false)");

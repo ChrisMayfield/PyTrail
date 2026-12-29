@@ -173,7 +173,7 @@ in all, so a student who has finished the first 40 levels has about 50 points. T
 
 Download [autograder_pytrail.zip](https://pytrail.org/autograder_pytrail.zip), create a programming
 assignment on Gradescope, and upload the zip as its autograder. Set the assignment's autograder points to the total
-for achievement and effort, which is 188 unless you change the [settings](#settings) or the levels. The submission
+for achievement and effort, which is 179 unless you change the [settings](#settings) or the levels. The submission
 must be named exactly `pytrail.json`; Gradescope rejects anything else, such as `pytrail (1).json`.
 
 The zip is rebuilt each time the website is deployed, so it always matches the levels there. Download and

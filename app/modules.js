@@ -828,11 +828,15 @@ def _label(value, name, index):
 
 
 def _call(func, kwargs):
-    return lambda: func(**kwargs)
+    def call():
+        if isinstance(kwargs.get("capsys"), _Capsys):
+            _io.capture()
+        return func(**kwargs)
+    return call
 
 
 class _Captured:
-    # What capsys.readouterr() returns, which can also be unpacked. In the IDE, sys.stderr prints with everything else.
+    # What capsys.readouterr() returns. As in pytest, it acts like the tuple (out, err), too. In the IDE, sys.stderr prints with everything else.
     def __init__(self, out):
         self.out = out
         self.err = ""
@@ -842,6 +846,18 @@ class _Captured:
 
     def __getitem__(self, index):
         return (self.out, self.err)[index]
+
+    def __len__(self):
+        return 2
+
+    def __eq__(self, other):
+        return isinstance(other, (tuple, _Captured)) and tuple(self) == tuple(other)
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __repr__(self):
+        return "CaptureResult(out=" + repr(self.out) + ", err=" + repr(self.err) + ")"
 
 
 class _Capsys:
@@ -894,6 +910,10 @@ def method_cases(cls, name):
     }),
     take_printed: new Sk.builtin.func(function () {
       return Sk.ffi.remapToPy(Sk.pytrail.takePrinted());
+    }),
+    capture: new Sk.builtin.func(function () {
+      Sk.pytrail.capture();
+      return Sk.builtin.none.none$;
     }),
     has_parameter: new Sk.builtin.func(function (f, name) {
       var code = (f.im_func || f).func_code;

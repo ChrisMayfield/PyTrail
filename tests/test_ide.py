@@ -1755,6 +1755,14 @@ class TestShow:
         show("one")
         assert capsys.readouterr().out == "one\\n"
 
+def test_like_a_tuple(capsys):
+    show("one")
+    captured = capsys.readouterr()
+    assert captured == ("one\\n", "")
+    assert ("one\\n", "") == captured
+    assert captured != ("two\\n", "") and len(captured) == 2
+    assert repr(captured) == "CaptureResult(out='one\\\\n', err='')"
+
 def test_wrong(capsys):
     show("one")
     captured = capsys.readouterr()
@@ -1989,6 +1997,29 @@ if __name__ == "__main__":
     },
     "capsys": {
         "files": {"main.py": CAPSYS_CODE},
+        "steps": [["test", "main.py"]],
+    },
+    "capsys and input": {
+        "files": {"main.py": """def greet():
+    name = input("Name: ")
+    print("Hi", name)
+
+def test_greet(capsys):
+    print("first")
+    greet()
+    assert capsys.readouterr().out == "first\\nName: Hi Ann\\n"
+    print("later")
+    assert capsys.readouterr().out == "later\\n"
+
+def test_wrong(capsys):
+    greet()
+    assert capsys.readouterr().out == ""
+
+def test_after(capsys):
+    print("quiet")
+    assert capsys.readouterr().out == "quiet\\n"
+"""},
+        "inputs": ["Ann", "Bo"],
         "steps": [["test", "main.py"]],
     },
     "stop input in a test": {
@@ -2585,6 +2616,15 @@ def test_capsys(results, tmp_path):
     result = subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_main.py"],
                             capture_output=True, text=True, cwd=tmp_path)
     assert f"1 failed, {len(tests) - 1} passed" in result.stdout
+
+
+def test_capsys_and_input(results):
+    result = results["capsys and input"]["results"][0]
+    assert [test["error"] and test["error"]["compared"] for test in result["tests"]] == [
+        None, "assert 'Name: Hi Bo\\n' == ''", None]
+    # What a test prints is shown in the shell if it asks for input, and isn't shown again if it fails
+    assert result["output"] == "first\nName: Hi Ann\nlater\nName: Hi Bo\n"
+    assert [test["printed"] for test in result["tests"][:2]] == ["", ""]
 
 
 def test_no_tests(results):

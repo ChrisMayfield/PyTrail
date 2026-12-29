@@ -348,6 +348,15 @@ function ask({ title, text = "", label = "", value = "", stem = false, button, d
   }, { once: true }));
 }
 
+/** Close the dialog if it is open, and wait until that is over, since ask() would take its close event as an answer. */
+async function closeDialog() {
+  if (!dialog.open) return;
+  await new Promise(resolve => {
+    dialog.addEventListener("close", resolve, { once: true });
+    dialog.close();
+  });
+}
+
 /** A file name as typed, with .py added if it has no extension. */
 const fullName = typed => (typed.trim() && !typed.includes(".") ? typed.trim() + ".py" : typed.trim());
 
@@ -626,7 +635,7 @@ async function uploadBackup(file) {
 
   const { replaced } = mergeBackup(added);   // before asking, in case there isn't enough room
   if (replaced.length) {
-    if (dialog.open) await new Promise(resolve => { dialog.addEventListener("close", resolve, { once: true }); dialog.close(); });
+    await closeDialog();
     const more = replaced.length - MAX_LISTED;
     if (!await ask({
       title: replaced.length > 1 ? "Replace files" : "Replace file",
@@ -756,7 +765,7 @@ function findLabSpace(lab) {
 async function openLab(id) {
   const lab = LABS.find(l => l.id === id);
   if (!lab) return;
-  if (dialog.open) dialog.close();
+  await closeDialog();
   let found = findLabSpace(lab);
   const isNew = !found;
   if (isNew) {
@@ -1135,6 +1144,7 @@ $("#reset-button").addEventListener("click", resetShell);
 
 const runButton = $("#run-button");
 const isRunnable = name => name !== null && isPython(name);
+const isTestable = name => isRunnable(name) || programFor(name) !== null;
 let stops = false;      // whether the Run button says Stop
 let swapped = 0;        // when that last changed
 let busyTimer = null;
@@ -1168,7 +1178,7 @@ function drawButtons() {
   drawButton(runButton, stops ? "Stop" : "Run", debugged === null);
   runButton.title = stops ? "Stop the program" : "Run the current file (F5 or Ctrl+Enter)";
   drawButton($("#test-button"), "Test", false);
-  $("#test-button").disabled = !isRunnable(space.active);
+  $("#test-button").disabled = !isTestable(space.active);
   runButton.disabled = !stops && !isRunnable(space.active);
 }
 
@@ -1203,7 +1213,7 @@ const current = () => (debugged in files ? debugged : space.active);
  * they were typed. The rest are for execute().
  */
 function launch(command, name, words, start, finish) {
-  if (!isRunnable(name)) return;
+  if (!(command === "%Test" ? isTestable : isRunnable)(name)) return;
   if (name !== space.active) openFile(name, false);
   const typed = [command, name, ...words].join(" ");
   remember(typed);
@@ -1325,11 +1335,22 @@ function findTests(name) {
   return found.find(other => !isPython(other) || HAS_TESTS.test(files[other])) || found[0] || name;
 }
 
-/** Run the tests for the current file, without leaving it. Each one is shown as it finishes, and then how many passed. */
+/** The program that a file of examples is for (Ex: hello.py for test_hello.txt), or null if there is none. */
+function programFor(name) {
+  const [, before, after] = /^(?:test_(.+)|(.+)_test)\.txt$/.exec(name) || [];
+  const program = `${before || after}.py`;
+  return (before || after) && Object.hasOwn(files, program) ? program : null;
+}
+
+/**
+ * Run the tests for the current file, without leaving it. Each one is shown as it finishes, and then how many passed. If
+ * the file has examples, they are the tests, and the program is in another file.
+ */
 function testFile(name = current()) {
-  if (!isRunnable(name)) return;
+  if (!isTestable(name)) return;
   let failed = 0, broken = false;
-  const file = findTests(name), isExamples = !isPython(file);
+  const program = isRunnable(name) ? name : programFor(name);
+  const file = program === name ? findTests(name) : name, isExamples = !isPython(file);
   const show = result => {
     endLine();
     const isFirst = failed === 0;
@@ -1339,8 +1360,8 @@ function testFile(name = current()) {
     atEnd();
   };
   const start = () => {
-    if (file !== name) addLine(`Using ${file}`, "note");
-    return isExamples ? session.examples(name, files[file], show) : session.test(file, show);
+    if (file !== program) addLine(`Using ${program === name ? file : program}`, "note");
+    return isExamples ? session.examples(program, files[file], show) : session.test(file, show);
   };
   launch("%Test", name, [], start, ({ count }) => {
     if (broken) {
@@ -1361,7 +1382,7 @@ function testFile(name = current()) {
 
 /** What to say if there is nothing to test, given the current file and the one that findTests() found for it. */
 function noTests(name, file) {
-  if (!isPython(file)) return "That file has no examples. Each one starts with a title (Ex: `# A short trip`), and then has what the shell should show.";
+  if (!isPython(file)) return `${file === name ? "This" : "That"} file has no examples. Each one starts with a title (Ex: \`# A short trip\`), and then has what the shell should show.`;
   const what = "A test is a function whose name starts with `test_` (Ex: `def test_double():`).";
   if (file !== name || name.startsWith("test_")) return `${file === name ? "This" : "That"} file has no tests. ${what}`;
   return `This file has no tests. ${what} The tests can be in this file, or in another one named \`test_${name}\`.`;
@@ -1486,7 +1507,7 @@ function runMagic(text) {
   else if (command === "%Test" && names.length > 1) problem = "%Test takes only one file name (Ex: %Test hello.py).";
   else if (name === null) problem = `No file is open. Add the name of a file (Ex: ${command} hello.py).`;
   else if (!Object.hasOwn(files, name)) problem = `There is no file named ${name} in this workspace.`;
-  else if (!isRunnable(name)) problem = `${name} isn't a Python file.`;
+  else if (!(command === "%Test" ? isTestable : isRunnable)(name)) problem = `${name} isn't a Python file.`;
   if (!problem) {
     if (command === "%Stop") addCommand(command);   // but not to the history, where %Debug is more useful
     MAGIC[command](name, names.slice(1));

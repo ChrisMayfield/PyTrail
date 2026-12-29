@@ -725,6 +725,11 @@ try {
   check("A file of examples has colors for the titles and for what is typed.", await js("[...document.querySelectorAll('.code-pane .cm-title, .code-pane .cm-typed, .code-pane .cm-mark')].map(e => e.textContent)"),
     ["# Short", "[[", "120", "]]", "# Long", "[[", "600", "]]", "# More", "[[]]"]);
   await shot("examples-file");
+  const fromExamples = await test();
+  check("Test also works from the file of examples, which stays open.", [fromExamples.slice(0, 3), fromExamples.at(-1), await js("[space.active, $('#test-button').disabled, runButton.disabled]")],
+    [[">>> %Test test_main.txt", "Using main.py", "✗ Short"], "3 failed", ["test_main.txt", false, true]]);
+  const others = "['main_test.txt', 'test_other.txt', 'main.txt', 'test_.txt', 'constructor']";
+  check("Only a file named for a program can be tested that way.", await js(`${others}.map(programFor)`), ["main.py", null, null, null, null]);
   await js("files['data.txt'] = files['test_main.txt']; openFile('data.txt')");
   check("Other text files have no colors, whatever is in them.", await js("document.querySelectorAll('.code-pane [class^=cm-]').length"), 0);
   await js("closeTab('data.txt'); closeTab('test_main.txt'); delete files['data.txt']; openFile('main.py')");
@@ -1130,6 +1135,14 @@ try {
   await js("closeMenu()");
   check("A lab in a zip file gets its label if no other workspace is for that lab.", await js(`[["campground", "campground.py"], ["road-trip-2", "road_trip.py"], ["tomorrow", "other.py"]]
     .map(([name, file]) => mergeBackup(new Map([[name, { [file]: "" }]])).spaces.at(-1).lab || null)`), ["campground", null, null]);
+  await js(`window.realSet = Storage.prototype.setItem; $("#help-button").click(); changed();
+    Storage.prototype.setItem = () => { throw new Error("full"); }; location.hash = "#step-counter"`);
+  await waitFor("dialog.open && dialog.textContent.includes('Switch anyway')");
+  await js("[...dialog.querySelectorAll('button')].find(b => b.textContent === 'Switch anyway').click()");
+  await waitFor("spaceName() === 'step-counter-2'");
+  check("A lab opens from Help even if the last changes can't be saved.", await js("spaceName()"), "step-counter-2");
+  await js("Storage.prototype.setItem = realSet; save(); location.hash = '#road-trip'");
+  await waitFor("spaceName() === 'road-trip'");
   await js("location.hash = '#no-such-lab'");
   await sleep(100);
   check("A link to a lab that doesn't exist does nothing.", await js("[spaceName(), location.hash]"), ["road-trip", ""]);
