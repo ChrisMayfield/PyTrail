@@ -1,0 +1,31 @@
+{
+  "city": "Pine Hill",
+  "updated": "2027-04-12",
+  "stations": [
+    {
+      "id": "LIB",
+      "name": "Library",
+      "docks": 12
+    },
+    {
+      "id": "GYM",
+      "name": "Recreation Center",
+      "docks": 16
+    },
+    {
+      "id": "MKT",
+      "name": "Farmers Market",
+      "docks": 10
+    },
+    {
+      "id": "PRK",
+      "name": "Hillside Park",
+      "docks": 8
+    },
+    {
+      "id": "BUS",
+      "name": "Bus Station",
+      "docks": 14
+    }
+  ]
+}

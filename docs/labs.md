@@ -13,6 +13,7 @@ haven't finished the levels before it, and PyTrail doesn't keep track of which o
 | 11 | [Secret messages](../labs/secret-messages/lab.md) | functions that encrypt and decrypt, and tests of their own |
 | 14 | [Dice game](../labs/dice-game/lab.md) | functions that score five dice, and a game that uses them |
 | 16 | [Sign-up sheet](../labs/sign-up-sheet/lab.md) | functions that read a messy file and write a clean one |
+| 19 | [Bike share](../labs/bike-share/lab.md) | functions that make a report from a CSV file and a JSON file |
 
 ## How it works for students
 
