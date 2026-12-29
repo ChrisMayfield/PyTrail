@@ -1128,8 +1128,8 @@ try {
     ["road-trip Lab", "step-counter-2 Lab"]);
   await shot("lab-menu");
   await js("closeMenu()");
-  check("A folder in a zip file is not for a lab if only its name or its file matches.", await js(`[["road-trip-2", "road_trip.py"], ["tomorrow", "other.py"]]
-    .map(([name, file]) => mergeBackup(new Map([[name, { [file]: "" }]])).spaces.at(-1).lab || null)`), [null, null]);
+  check("A lab in a zip file gets its label if no other workspace is for that lab.", await js(`[["campground", "campground.py"], ["road-trip-2", "road_trip.py"], ["tomorrow", "other.py"]]
+    .map(([name, file]) => mergeBackup(new Map([[name, { [file]: "" }]])).spaces.at(-1).lab || null)`), ["campground", null, null]);
   await js("location.hash = '#no-such-lab'");
   await sleep(100);
   check("A link to a lab that doesn't exist does nothing.", await js("[spaceName(), location.hash]"), ["road-trip", ""]);

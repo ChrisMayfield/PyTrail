@@ -1,0 +1,63 @@
+# Two people in a tent
+Site (tent, camper, or cabin): [[tent]]
+Nights: [[3]]
+Weekend nights: [[0]]
+People: [[2]]
+
+Site: $60
+Weekend: $0
+Extra people: $0
+Weekly discount: $0
+Total: $60
+
+# A weekend in a cabin
+Site (tent, camper, or cabin): [[cabin]]
+Nights: [[3]]
+Weekend nights: [[2]]
+People: [[3]]
+
+Site: $180
+Weekend: $20
+Extra people: $0
+Weekly discount: $0
+Total: $200
+
+# Extra people
+Site (tent, camper, or cabin): [[camper]]
+Nights: [[4]]
+Weekend nights: [[1]]
+People: [[6]]
+
+Site: $140
+Weekend: $10
+Extra people: $40
+Weekly discount: $0
+Total: $190
+
+# More than two weeks
+Site (tent, camper, or cabin): [[tent]]
+Nights: [[15]]
+Weekend nights: [[4]]
+People: [[5]]
+
+Site: $300
+Weekend: $40
+Extra people: $75
+Weekly discount: $40
+Total: $375
+
+# Too many people
+Site (tent, camper, or cabin): [[cabin]]
+Nights: [[2]]
+Weekend nights: [[2]]
+People: [[9]]
+
+Sorry, that reservation isn't possible.
+
+# No such site
+Site (tent, camper, or cabin): [[treehouse]]
+Nights: [[2]]
+Weekend nights: [[0]]
+People: [[2]]
+
+Sorry, that reservation isn't possible.

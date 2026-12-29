@@ -7,6 +7,7 @@ haven't finished the levels before it, and PyTrail doesn't keep track of which o
 | After chapter | Lab | What students write |
 | --- | --- | --- |
 | 2 | [Road trip](../labs/road-trip/lab.md) | a program that estimates the gas for a trip |
+| 4 | [Campground](../labs/campground/lab.md) | a program that follows several rules to calculate a bill |
 | 8 | [Step counter](../labs/step-counter/lab.md) | functions that answer questions about a list |
 
 ## How it works for students
