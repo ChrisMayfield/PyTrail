@@ -16,7 +16,8 @@ Indexing works the same way as for strings: the first element is at index `0`, a
 An empty list, `[]`, has no elements, and like an empty string, it is falsy: `if nums:` runs its body only when `nums` has elements.
 
 ### Task
-What does each expression evaluate to? If an expression causes an error, enter the name of the error.
+What does each expression evaluate to?
+If an expression causes an error, enter the name of the error.
 
 ### Code
 ```python
@@ -37,7 +38,8 @@ not empty
 ```
 
 ### Hint
-The list has 4 elements, so the indexes go from `0` to `3`. `not` flips whether a value is truthy or falsy.
+The list has 4 elements, so the indexes go from `0` to `3`.
+`not` flips whether a value is truthy or falsy.
 
 ### Toolbox
 ```python
@@ -98,7 +100,8 @@ expect_output("the output", "pear\n")
 ```
 
 ### Hint
-A for loop assigns each element of the list to the loop variable in turn. What should the body do with it?
+A for loop assigns each element of the list to the loop variable in turn.
+What should the body do with it?
 
 ### Toolbox
 ```python
@@ -124,7 +127,8 @@ Choose the starting value carefully, so that the code works even when every numb
 In real code you would just write `max(nums)`, but this pattern is the basis of many other searches, such as finding the longest word.
 
 ### Task
-Arrange the lines to assign the largest value in `nums` to a variable named `largest`. You may assume `nums` is not empty.
+Arrange the lines to assign the largest value in `nums` to a variable named `largest`.
+You may assume `nums` is not empty.
 
 ### Given
 ```python
@@ -172,7 +176,8 @@ for n in nums:
 ```
 
 ### Hint
-If `nums` is `[-5, -2, -9]`, what is `largest` before the loop starts? Is any element bigger than that?
+If `nums` is `[-5, -2, -9]`, what is `largest` before the loop starts?
+Is any element bigger than that?
 
 ### Toolbox
 ```python
@@ -236,7 +241,8 @@ expect("total when nums is empty", total, 0)
 ```
 
 ### Hint
-Start the total at 0 before the loop. Inside the loop, add each element to it.
+Start the total at 0 before the loop.
+Inside the loop, add each element to it.
 
 ### Toolbox
 ```python
@@ -282,7 +288,8 @@ len(range(20, 0, -5))
 ```
 
 ### Hint
-The stop value is never included. With a step of 3, add 3 each time until you reach the stop.
+The stop value is never included.
+With a step of 3, add 3 each time until you reach the stop.
 
 ### Toolbox
 ```python
@@ -346,7 +353,8 @@ for n in range(20, 0, -5):
 ```
 
 ### Hint
-The first loop counts up by 3. In the second loop, the values of `n` are half of what is printed, and they count down.
+The first loop counts up by 3.
+In the second loop, the values of `n` are half of what is printed, and they count down.
 
 ### Toolbox
 ```python
@@ -385,7 +393,8 @@ list(enumerate("hi", 1))
 ```
 
 ### Hint
-`enumerate` makes tuples of a number and an element. Its second argument is the number to start at.
+`enumerate` makes tuples of a number and an element.
+Its second argument is the number to start at.
 
 ### Toolbox
 ```python
@@ -468,7 +477,9 @@ Start a variable at a value that can't be a real answer, such as `-1`, and chang
 After the loop, `-1` means it never happened.
 
 ### Task
-In a game, each turn adds `points[turn]` to the total. Fill in the blanks so that `first` is the first turn (an index) when the total reaches `goal`, or `-1` if it never does. The loop still adds up every turn.
+In a game, each turn adds `points[turn]` to the total.
+Fill in the blanks so that `first` is the first turn (an index) when the total reaches `goal`, or `-1` if it never does.
+The loop still adds up every turn.
 
 ### Given
 ```python
@@ -519,7 +530,8 @@ expect("first when the goal is reached on turn 0", first, 0)
 ```
 
 ### Hint
-Change `first` only if it hasn't changed yet. What is its value until then?
+Change `first` only if it hasn't changed yet.
+What is its value until then?
 
 ### Toolbox
 ```python
@@ -542,7 +554,8 @@ for i in range(len(cities)):
 ```
 
 ### Task
-`scores[i]` is the score of the student `names[i]`. Print the name of each student whose score is at least 70, one per line, in order.
+`scores[i]` is the score of the student `names[i]`.
+Print the name of each student whose score is at least 70, one per line, in order.
 
 ### Given
 ```python
@@ -580,7 +593,8 @@ for i in range(len(names)):
 ```
 
 ### Hint
-Loop over the indexes, so that `i` can index both lists. Test the score at index `i`, and print the name at the same index.
+Loop over the indexes, so that `i` can index both lists.
+Test the score at index `i`, and print the name at the same index.
 
 ### Toolbox
 ```python

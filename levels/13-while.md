@@ -47,7 +47,8 @@ Click the *condition*.
 Click the *update*.
 
 ### Hint
-The initialization comes before the loop. The update is the line in the body that changes `count`.
+The initialization comes before the loop.
+The update is the line in the body that changes `count`.
 
 ### Toolbox
 ```python
@@ -112,7 +113,8 @@ n, steps
 ```
 
 ### Hint
-5 is odd, so after step 1, `n` is 3 × 5 + 1. Keep going until `n` is 1, adding 1 to `steps` each time.
+5 is odd, so after step 1, `n` is 3 × 5 + 1.
+Keep going until `n` is 1, adding 1 to `steps` each time.
 
 ### Toolbox
 ```python
@@ -197,7 +199,8 @@ The body must move toward the goal.
 If nothing in it changes what the condition tests, the condition stays `True`, and the loop never stops.
 
 ### Task
-A savings account starts with `balance` dollars and earns 5% each year (multiply by `1.05`). Use a while loop to count the number of years until the balance reaches at least `goal`, and store the count in a variable named `years`.
+A savings account starts with `balance` dollars and earns 5% each year (multiply by `1.05`).
+Use a while loop to count the number of years until the balance reaches at least `goal`, and store the count in a variable named `years`.
 
 ### Given
 ```python
@@ -243,7 +246,8 @@ while balance <= goal:
 ```
 
 ### Hint
-Start counting at 0 years. The loop continues while the balance is still below the goal, and each pass is one year.
+Start counting at 0 years.
+The loop continues while the balance is still below the goal, and each pass is one year.
 
 ### Toolbox
 ```python
@@ -269,7 +273,8 @@ while answer != "yes" and answer != "no":
 ```
 
 ### Task
-Read integers from the user with `input()` until one is positive (greater than 0), and leave that number in a variable named `n`. Read the input in just one place, inside the loop.
+Read integers from the user with `input()` until one is positive (greater than 0), and leave that number in a variable named `n`.
+Read the input in just one place, inside the loop.
 
 ### Input
 ```text
@@ -315,7 +320,8 @@ while n < 0:
 ```
 
 ### Hint
-What starting value of `n` makes the loop run the first time? Read the number inside the loop.
+What starting value of `n` makes the loop run the first time?
+Read the number inside the loop.
 
 ### Toolbox
 ```python
@@ -383,7 +389,8 @@ expect("color", color, "just one")
 ```
 
 ### Hint
-First, which module? Then one of its functions picks a whole number between two values, and another picks an element of a list.
+First, which module?
+Then one of its functions picks a whole number between two values, and another picks an element of a list.
 
 ### Toolbox
 ```python
@@ -410,7 +417,8 @@ while card != "ace":
 ```
 
 ### Task
-Import `random` and roll a die with `random.randint(1, 6)`, storing the result in `die`. Keep rolling until the die shows a 6, and count every roll (including the first and the last) in a variable named `rolls`.
+Import `random` and roll a die with `random.randint(1, 6)`, storing the result in `die`.
+Keep rolling until the die shows a 6, and count every roll (including the first and the last) in a variable named `rolls`.
 
 ### Solution
 ```python
@@ -449,7 +457,8 @@ expect("rolls", rolls, count)
 ```
 
 ### Hint
-Start `die` at a number that isn't 6, so the loop rolls at least once. Each pass of the loop is one roll.
+Start `die` at a number that isn't 6, so the loop rolls at least once.
+Each pass of the loop is one roll.
 
 ### Toolbox
 ```python
@@ -487,7 +496,8 @@ print("last:", n)
 ```
 
 ### Hint
-Trace `n`: 43, 36, 29, and so on. `continue` skips the even ones, and `break` ends the loop at the first odd number below 10.
+Trace `n`: 43, 36, 29, and so on.
+`continue` skips the even ones, and `break` ends the loop at the first odd number below 10.
 
 ### Toolbox
 ```python

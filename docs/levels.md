@@ -53,6 +53,9 @@ Chapters are in the order of their file names.
 A level's id describes the level itself (lowercase words and hyphens, such as `filter-odds`), not where it is, so levels and chapters can be moved and reordered freely.
 Ids must be unique across all chapters.
 
+As in PyTrail's other Markdown files, put one sentence on each line.
+A setting, a term, and a choice in a question each have to be on one line, even if they are long, because `build.py` reads them that way.
+
 Every level needs `### Task`, `### Hint`, and `### Toolbox`; `### Terms` is optional.
 The rest depends on `type`:
 

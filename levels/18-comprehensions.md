@@ -100,7 +100,8 @@ expect("evens_squared when nums is [3, 10]", evens_squared, [100])
 ```
 
 ### Hint
-The first blank is what the loop appends. The second blank is the loop's if condition.
+The first blank is what the loop appends.
+The second blank is the loop's if condition.
 
 ### Toolbox
 ```python
@@ -191,7 +192,8 @@ expect("lengths when words is empty", lengths, [])
 ```
 
 ### Hint
-There's no test this time. The expression at the front is what you want for each word.
+There's no test this time.
+The expression at the front is what you want for each word.
 
 ### Toolbox
 ```python
@@ -236,7 +238,8 @@ expect("firsts", firsts, {"a", "b", "c"})
 ```
 
 ### Hint
-It's like a list comprehension, but in curly braces. The expression at the front is each word's first letter.
+It's like a list comprehension, but in curly braces.
+The expression at the front is each word's first letter.
 
 ### Toolbox
 ```python
@@ -254,7 +257,8 @@ A dictionary comprehension is in curly braces, like a set comprehension, but in 
 {n: n * n for n in [1, 2, 3]}  # {1: 1, 2: 4, 3: 9}
 ```
 
-Each element makes one key-value pair. If two elements make the same key, the last one wins.
+Each element makes one key-value pair.
+If two elements make the same key, the last one wins.
 
 ### Task
 Fill in the blanks so that the dictionary comprehension makes `sizes` map each word in `words` to its length.
@@ -280,7 +284,8 @@ expect("sizes", sizes, {"hi": 2, "hello": 5, "hey": 3})
 ```
 
 ### Hint
-The key goes before the colon, and the value after it. What is the key, and what is the value?
+The key goes before the colon, and the value after it.
+What is the key, and what is the value?
 
 ### Toolbox
 ```python

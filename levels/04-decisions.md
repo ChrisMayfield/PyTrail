@@ -35,7 +35,9 @@ What does each expression evaluate to?
 ```
 
 ### Hint
-`3` and `3.0` are different types, but do they have the same value? In `"pear" < "peach"`, find the first characters that differ. In `"10" < "9"`, compare the first characters, not the numbers.
+`3` and `3.0` are different types, but do they have the same value?
+In `"pear" < "peach"`, find the first characters that differ.
+In `"10" < "9"`, compare the first characters, not the numbers.
 
 ### Toolbox
 ```python
@@ -73,7 +75,8 @@ n > 0 and total / n > 50
 ```
 
 ### Task
-What does each expression evaluate to? If an expression causes an error, enter the name of the error.
+What does each expression evaluate to?
+If an expression causes an error, enter the name of the error.
 
 ### Items
 ```python
@@ -87,7 +90,9 @@ False and 1 / 0
 ```
 
 ### Hint
-`not` applies only to the comparison right after it, unless there are parentheses. `and` goes before `or`. Python evaluates the left side first, so in each expression with `1 / 0`, does it ever reach the division?
+`not` applies only to the comparison right after it, unless there are parentheses.
+`and` goes before `or`.
+Python evaluates the left side first, so in each expression with `1 / 0`, does it ever reach the division?
 
 ### Toolbox
 ```python
@@ -155,7 +160,8 @@ expect("kind", kind, "even")
 ```
 
 ### Hint
-A number is even when the remainder after dividing it by 2 is 0. Remember the colons and the indentation.
+A number is even when the remainder after dividing it by 2 is 0.
+Remember the colons and the indentation.
 
 ### Toolbox
 ```python
@@ -271,7 +277,8 @@ else:
 ```
 
 ### Hint
-Follow a score of 95 through your code. Which conditions are checked, and is `letter` assigned more than once?
+Follow a score of 95 through your code.
+Which conditions are checked, and is `letter` assigned more than once?
 
 ### Toolbox
 ```python
@@ -371,11 +378,14 @@ Store the result of a condition.
 id: rule-to-condition
 type: choose
 
-Problems often describe a condition in words. Translate it one phrase at a time:
+Problems often describe a condition in words.
+Translate it one phrase at a time:
 
 - "or less" and "at most" mean `<=`; "under" and "less than" mean `<`.
 - "and" means both parts must be `True`; "or" means at least one must be.
-- `not` flips a whole condition. To flip a condition with `and` or `or`, flip each part and swap `and` with `or`: `not (a and b)` means the same as `not a or not b`. These are called **De Morgan's laws**.
+- `not` flips a whole condition.
+  To flip a condition with `and` or `or`, flip each part and swap `and` with `or`: `not (a and b)` means the same as `not a or not b`.
+  These are called **De Morgan's laws**.
 
 ### Task
 Choose the condition that matches each description.
@@ -399,13 +409,16 @@ A package ships for free if it weighs 50 pounds or less and travels 1000 miles o
 - [ ] `weight < 50 and miles < 1000`
 
 ### Question
-A password is rejected if it is shorter than 8 characters or has no digits. When is it accepted? (`has_digit` is `True` when it has a digit.)
+A password is rejected if it is shorter than 8 characters or has no digits.
+When is it accepted?
+(`has_digit` is `True` when it has a digit.)
 - [ ] `len(password) >= 8 or has_digit`
 - [ ] `len(password) > 8 and has_digit`
 - [x] `len(password) >= 8 and has_digit`
 
 ### Hint
-Translate each phrase on its own. To flip a condition with `or`, flip each part and change `or` to `and`.
+Translate each phrase on its own.
+To flip a condition with `or`, flip each part and change `or` to `and`.
 
 ### Toolbox
 ```python
@@ -455,7 +468,8 @@ When `temp` is `75` and `raining` is `True`, click every *condition* that is che
 When `temp` is `50` and `raining` is `True`, click every *print statement* that runs.
 
 ### Hint
-Find the first condition in the outer if statement that is `True`, then look inside that branch only. The last line isn't inside any branch.
+Find the first condition in the outer if statement that is `True`, then look inside that branch only.
+The last line isn't inside any branch.
 
 ### Toolbox
 ```python
@@ -524,7 +538,8 @@ if {{zero_float|1}}:
 Click every variable that Python treats as `False`, so that its print statement never runs.
 
 ### Hint
-Only zeros and empty values are falsy. A string with a space in it isn't empty, and neither is a string that only looks like a falsy value.
+Only zeros and empty values are falsy.
+A string with a space in it isn't empty, and neither is a string that only looks like a falsy value.
 
 ### Toolbox
 ```python
@@ -543,9 +558,12 @@ type: choose
 
 Almost everyone makes these mistakes with conditions at first:
 
-- `if x == 1 or 2:` reads like English, but Python sees `(x == 1) or 2`, and `2` by itself is truthy. Each side of `or` must be a complete condition: `x == 1 or x == 2`.
-- Two separate `if` statements are checked independently, so both can run. Use `elif` when only one branch should run.
-- `=` assigns and `==` compares. `if x = 5:` is a syntax error.
+- `if x == 1 or 2:` reads like English, but Python sees `(x == 1) or 2`, and `2` by itself is truthy.
+  Each side of `or` must be a complete condition: `x == 1 or x == 2`.
+- Two separate `if` statements are checked independently, so both can run.
+  Use `elif` when only one branch should run.
+- `=` assigns and `==` compares.
+  `if x = 5:` is a syntax error.
 - In an `if`/`elif` chain, only the first branch whose condition is `True` runs, so a broad condition placed first can hide a narrower one after it.
 - A Boolean variable is already `True` or `False`, so don't compare it with `==`: write `if found:` instead of `if found == True:`, and `if not found:` instead of `if found == False:`.
 
@@ -559,7 +577,8 @@ When is the problem in `if x = 5:` reported?
 - [x] Before the program runs, as a `SyntaxError`
 
 ### Question
-Movie tickets cost $8 for seniors (65 and older) and $12 for everyone else 13 and older. What is `price` after this code runs?
+Movie tickets cost $8 for seniors (65 and older) and $12 for everyone else 13 and older.
+What is `price` after this code runs?
 
 ```python
 age = 70
@@ -573,7 +592,8 @@ elif age >= 65:
 - [ ] A `SyntaxError`
 
 ### Question
-`done` is a Boolean variable. Which is the best way to write `if done == False:`?
+`done` is a Boolean variable.
+Which is the best way to write `if done == False:`?
 - [x] `if not done:`
 - [ ] `if done != True:`
 - [ ] `if done = False:`
@@ -605,7 +625,10 @@ if x == 1 or 2:
 - [ ] It raises a `SyntaxError`
 
 ### Hint
-For the grades, each if statement is checked on its own. For the tickets, which condition is checked first? Evaluate `x == 1 or 2` one piece at a time. A Boolean variable can be a condition all by itself.
+For the grades, each if statement is checked on its own.
+For the tickets, which condition is checked first?
+Evaluate `x == 1 or 2` one piece at a time.
+A Boolean variable can be a condition all by itself.
 
 ### Toolbox
 ```python

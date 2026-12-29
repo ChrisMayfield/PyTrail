@@ -33,7 +33,8 @@ grid[1][0] + grid[0][1]
 ```
 
 ### Hint
-`grid` has 2 rows, and each row has 3 elements. The first index picks the row.
+`grid` has 2 rows, and each row has 3 elements.
+The first index picks the row.
 
 ### Toolbox
 ```python
@@ -145,7 +146,9 @@ def has_pair(nums: list[int], target: int) -> bool:
 ```
 
 ### Hint
-Follow `has_pair([2, 7, 5], 10)` through your code. Does it ever add an element to itself? When do you know that no pair works?
+Follow `has_pair([2, 7, 5], 10)` through your code.
+Does it ever add an element to itself?
+When do you know that no pair works?
 
 ### Toolbox
 ```python
@@ -244,7 +247,8 @@ len(people)
 ```
 
 ### Hint
-`people[0]` is Ada's whole dictionary. Then `["langs"]` is her list of languages.
+`people[0]` is Ada's whole dictionary.
+Then `["langs"]` is her list of languages.
 
 ### Toolbox
 ```python
@@ -273,7 +277,8 @@ cities = {
 ```
 
 ### Task
-`cities` is the dictionary above: it maps a state to a list of city records. Choose the expression for each description.
+`cities` is the dictionary above: it maps a state to a list of city records.
+Choose the expression for each description.
 
 ### Question
 The list of Maryland's cities.
@@ -300,7 +305,8 @@ The number of cities in Maryland.
 - [ ] `len(cities["MD"][0])`
 
 ### Hint
-At each step, ask what kind of thing you have. A dictionary needs a key; a list needs an index.
+At each step, ask what kind of thing you have.
+A dictionary needs a key; a list needs an index.
 
 ### Toolbox
 ```python
@@ -316,7 +322,8 @@ require: for
 The most common job with a list of records: go through them, keep the ones that pass a test ([*filter*](level:filter-odds)), and *collect* one field from each of those into a new list, such as just the titles of the books.
 
 ### Task
-Write a function named `old_titles` that takes a list of book records (dictionaries with the keys `"title"`, `"author"`, and `"year"`) and a year, and returns a list of the titles of the books published before that year, in order. For example:
+Write a function named `old_titles` that takes a list of book records (dictionaries with the keys `"title"`, `"author"`, and `"year"`) and a year, and returns a list of the titles of the books published before that year, in order.
+For example:
 
 ```python
 books = [
@@ -355,7 +362,8 @@ expect("old_titles([], 2000)", old_titles([], 2000), [])
 ```
 
 ### Hint
-Loop over the books. Compare each book's year with the parameter, and append its title.
+Loop over the books.
+Compare each book's year with the parameter, and append its title.
 
 ### Toolbox
 ```python
@@ -417,7 +425,8 @@ expect("count", count, 3)
 ```
 
 ### Hint
-`load` reads a file, and `loads` reads a string. Then follow the data from the outside in: a key, an index, and a key.
+`load` reads a file, and `loads` reads a string.
+Then follow the data from the outside in: a key, an index, and a key.
 
 ### Toolbox
 ```python
@@ -455,7 +464,9 @@ with open("cities.csv") as file:
 ```
 
 ### Task
-Write a function named `read_scores` that takes the name of a CSV file with the columns `name` and `score`, and returns a list of records like `{"name": "Ada", "score": 95}`, with the score as an `int`. Skip the header. Use the `csv` module (or split the lines yourself).
+Write a function named `read_scores` that takes the name of a CSV file with the columns `name` and `score`, and returns a list of records like `{"name": "Ada", "score": 95}`, with the score as an `int`.
+Skip the header.
+Use the `csv` module (or split the lines yourself).
 
 ### Files
 `scores.csv`:
@@ -495,7 +506,8 @@ expect('read_scores("scores.csv")', read_scores("scores.csv"), [{"name": "Ada", 
 ```
 
 ### Hint
-Make a `csv.reader` for the file, and skip the header with `next` before the loop. For each row, append a dictionary, converting the score with `int`.
+Make a `csv.reader` for the file, and skip the header with `next` before the loop.
+For each row, append a dictionary, converting the score with `int`.
 
 ### Toolbox
 ```python
@@ -518,7 +530,9 @@ require: for
 This level combines everything in this chapter: data nested two deep, a filter, and collecting one field from each record that passes.
 
 ### Task
-Write a function named `warm_cities` that takes a dictionary that maps each state to a list of city records, and a state. It returns a list of the names of the cities in that state whose average temperature is above 50, or an empty list if the state isn't in the dictionary. For example:
+Write a function named `warm_cities` that takes a dictionary that maps each state to a list of city records, and a state.
+It returns a list of the names of the cities in that state whose average temperature is above 50, or an empty list if the state isn't in the dictionary.
+For example:
 
 ```python
 cities = {
@@ -570,7 +584,8 @@ def warm_cities(cities: dict[str, list[dict]], state: str) -> list[str]:
 ```
 
 ### Hint
-Get the state's list with `cities.get(state, [])`. For each city, average its `"temps"` with `sum` and `len`.
+Get the state's list with `cities.get(state, [])`.
+For each city, average its `"temps"` with `sum` and `len`.
 
 ### Toolbox
 ```python

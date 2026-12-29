@@ -14,10 +14,12 @@ A **set** is a collection with no **duplicates** and no order, written in curly 
 Test **membership**, whether a value is in the set, with `in`, and add a value with `add`.
 Since a set has no order, its values don't have indexes.
 
-Careful: `{}` does not make an empty set. An empty set is written `set()`.
+Careful: `{}` does not make an empty set.
+An empty set is written `set()`.
 
 ### Task
-After this code runs, what is the value of each expression? If an expression causes an error, enter the name of the error.
+After this code runs, what is the value of each expression?
+If an expression causes an error, enter the name of the error.
 
 ### Code
 ```python
@@ -38,7 +40,9 @@ letters[0]
 ```
 
 ### Hint
-"banana" has only three different letters. A set keeps one copy of each value, and its values may be written in any order. Sets don't have indexes, so `letters[0]` causes the error for an operation that doesn't work on a type.
+"banana" has only three different letters.
+A set keeps one copy of each value, and its values may be written in any order.
+Sets don't have indexes, so `letters[0]` causes the error for an operation that doesn't work on a type.
 
 ### Toolbox
 ```python
@@ -88,7 +92,8 @@ The different words in a book, to count how many different words it uses.
 - [x] set
 
 ### Hint
-Ask: do order and repeats matter? If not, and you mostly ask "is it there?", use a set.
+Ask: do order and repeats matter?
+If not, and you mostly ask "is it there?", use a set.
 
 ### Toolbox
 - **list**: order, duplicates, indexes
@@ -157,7 +162,8 @@ Each time through the loop, the set tells you whether the current value came up 
 A `return` inside a loop ends the function right away, so you can stop as soon as you find the answer.
 
 ### Task
-Arrange the lines to finish the function `first_repeat`, which takes a list of words and returns the first word that appears for a second time. If no word repeats, return the empty string `""`.
+Arrange the lines to finish the function `first_repeat`, which takes a list of words and returns the first word that appears for a second time.
+If no word repeats, return the empty string `""`.
 
 ### Starter
 ```python
@@ -195,7 +201,8 @@ def first_repeat(words: list[str]) -> str:
 ```
 
 ### Hint
-Follow `first_repeat(["a", "b"])` through your code. What is in the set when the loop checks the first word?
+Follow `first_repeat(["a", "b"])` through your code.
+What is in the set when the loop checks the first word?
 
 ### Toolbox
 ```python
@@ -219,7 +226,8 @@ A set and a loop work well together when you repeat until something happens twic
 Since the test comes right after reading the value, `while True` with a `break` keeps the reading in one place.
 
 ### Task
-Read words with `input()` until the user types a word they have already typed. Keep the words in a set named `seen`, and when the loop ends, store the repeated word in a variable named `repeat`.
+Read words with `input()` until the user types a word they have already typed.
+Keep the words in a set named `seen`, and when the loop ends, store the repeated word in a variable named `repeat`.
 
 ### Input
 ```text
@@ -267,7 +275,8 @@ repeat = word
 ```
 
 ### Hint
-Read a word at the top of the loop. If it's already in the set, leave the loop; if not, add it.
+Read a word at the top of the loop.
+If it's already in the set, leave the loop; if not, add it.
 
 ### Toolbox
 ```python

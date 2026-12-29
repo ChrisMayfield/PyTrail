@@ -66,7 +66,8 @@ The quotes are what make a value a **string**: `42` is an `int`, but `"42"` is a
 The built-in function `type()` tells you the type of a value.
 
 ### Task
-What does each expression evaluate to? Python shows a type as `<class 'int'>`; entering just `int` is fine.
+What does each expression evaluate to?
+Python shows a type as `<class 'int'>`; entering just `int` is fine.
 
 ### Items
 ```python
@@ -79,7 +80,8 @@ type(-12)
 ```
 
 ### Hint
-Look for quotes first: anything in quotes is a string. Then look for a decimal point.
+Look for quotes first: anything in quotes is a string.
+Then look for a decimal point.
 
 ### Toolbox
 ```python
@@ -151,7 +153,8 @@ type: click
 
 Programmers have names for the parts of a program:
 
-- A **comment** starts with `#` and runs to the end of the line. Python ignores it; it's a note for people who read the code.
+- A **comment** starts with `#` and runs to the end of the line.
+  Python ignores it; it's a note for people who read the code.
 - A **literal** is a value written directly in the code: an integer literal such as `42`, a float literal such as `3.5`, or a string literal such as `"hi"`.
 - An **expression** is any code that has a value: a literal, a variable, or a combination of them with operators.
 - A **statement** is a complete instruction, usually one line, such as an assignment or a call to `print`.
@@ -184,7 +187,9 @@ Click every *variable* that is assigned a value.
 Click the *comment*.
 
 ### Hint
-Python ignores the comment. A string literal is in quotes. An assignment statement has `=`; the other statement does something else.
+Python ignores the comment.
+A string literal is in quotes.
+An assignment statement has `=`; the other statement does something else.
 
 ### Toolbox
 ```python
@@ -212,7 +217,8 @@ Here are some examples:
 - Names of **constants**, values that never change while the program runs, are all uppercase: `MAX_SCORE = 100`.
 - Put a space on each side of `=` and of most operators: `x = y + 1`.
 - Every module and function has a docstring that says what it does.
-- Lines are not too long. PEP 8 says 79 characters, and many projects allow up to 100.
+- Lines are not too long.
+  PEP 8 says 79 characters, and many projects allow up to 100.
 
 A **linter**, such as [`ruff`](https://docs.astral.sh/ruff/), is a tool that checks code for these rules.
 
@@ -226,13 +232,15 @@ Which line follows PEP 8?
 - [x] `count = count + 1`
 
 ### Question
-A function works correctly, but a linter reports a problem with it. What kind of problem is it?
+A function works correctly, but a linter reports a problem with it.
+What kind of problem is it?
 - [ ] An error caught before the program runs
 - [x] A style violation
 - [ ] An error that happens while the program runs
 
 ### Question
-A program starts with `TAX_RATE = 0.053`. What does the uppercase name tell you?
+A program starts with `TAX_RATE = 0.053`.
+What does the uppercase name tell you?
 - [ ] `TAX_RATE` is a function
 - [ ] Python won't let the program change `TAX_RATE`
 - [x] The program isn't meant to change `TAX_RATE`
@@ -250,7 +258,8 @@ What does PEP stand for?
 - [ ] Program Execution Policy
 
 ### Hint
-Variable and function names use lowercase and underscores. Operators get a space on each side.
+Variable and function names use lowercase and underscores.
+Operators get a space on each side.
 
 ### Toolbox
 ```python
@@ -274,9 +283,12 @@ Programs have four kinds of problems, which show up at different times:
 - A **syntax error** is caught *before the program runs*.
   Python reads the whole file first, and if a line isn't valid Python (a missing parenthesis, a missing colon), nothing runs at all.
 - A **runtime error**, also called an **exception**, happens *while the program runs*, when Python reaches a line it can't carry out.
-  The lines before the error have already run. Examples are `NameError`, `TypeError`, and `ValueError`.
-- A **style violation** is reported by a linter. The program runs correctly, but it breaks a rule that keeps code readable, such as a missing docstring.
-- A **logic error** isn't reported at all. The program runs without a message, but its answer is wrong, as in `area = width + height`.
+  The lines before the error have already run.
+  Examples are `NameError`, `TypeError`, and `ValueError`.
+- A **style violation** is reported by a linter.
+  The program runs correctly, but it breaks a rule that keeps code readable, such as a missing docstring.
+- A **logic error** isn't reported at all.
+  The program runs without a message, but its answer is wrong, as in `area = width + height`.
   You find logic errors by testing: checking the output against answers you worked out yourself.
 
 ### Task
@@ -329,7 +341,9 @@ minutes = seconds % 60
 - [x] Only by noticing the output is wrong
 
 ### Hint
-Ask: is every line valid Python? If so, could something go wrong when one of the lines runs? If not, is the answer right?
+Ask: is every line valid Python?
+If so, could something go wrong when one of the lines runs?
+If not, is the answer right?
 
 ### Toolbox
 - **Before it runs:** `SyntaxError`

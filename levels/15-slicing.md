@@ -14,10 +14,12 @@ It works just like `range(start, stop, step)`: from `start` up to, but not inclu
 Leave out `start` to begin at the beginning, and leave out `stop` to go to the end.
 A step of `-1` goes backward.
 
-Slices never raise an `IndexError`. A stop past the end just stops at the end, and a slice that selects nothing gives an empty string.
+Slices never raise an `IndexError`.
+A stop past the end just stops at the end, and a slice that selects nothing gives an empty string.
 
 ### Task
-What does each expression evaluate to? Include the quotes.
+What does each expression evaluate to?
+Include the quotes.
 
 ### Code
 ```python
@@ -37,7 +39,8 @@ word[4:2]
 ```
 
 ### Hint
-Number the letters: `p` is at index `0`, `y` at `1`, `t` at `2`, `h` at `3`, `o` at `4`, and `n` at `5`. The stop index isn't included.
+Number the letters: `p` is at index `0`, `y` at `1`, `t` at `2`, `h` at `3`, `o` at `4`, and `n` at `5`.
+The stop index isn't included.
 
 ### Toolbox
 ```python
@@ -59,7 +62,8 @@ Now write the indexes and slices yourself.
 Remember that the stop index isn't included, negative numbers count from the end, and a missing start or stop means "from the beginning" or "to the end."
 
 ### Task
-Fill in each blank so that the variable gets the part of `word` shown in the comment. Your answers must work for any word, not just `"Dukes"`.
+Fill in each blank so that the variable gets the part of `word` shown in the comment.
+Your answers must work for any word, not just `"Dukes"`.
 
 ### Given
 ```python
@@ -101,7 +105,8 @@ expect('backward when word is "Python"', backward, "nohtyP")
 ```
 
 ### Hint
-The first character is an index, not a slice. For the last two, start at `-2` and leave out the stop.
+The first character is an index, not a slice.
+For the last two, start at `-2` and leave out the stop.
 
 ### Toolbox
 ```python
@@ -119,7 +124,8 @@ type: click
 There are two ways to call something in Python:
 
 - A *function call* puts every argument in the parentheses: `abs(x)`, `round(price, 2)`.
-- A **method call** names a value, then a dot, then the method: `text.strip()`. The method works on the value before the dot, and any other arguments go in the parentheses: `text.replace("a", "b")`.
+- A **method call** names a value, then a dot, then the method: `text.strip()`.
+  The method works on the value before the dot, and any other arguments go in the parentheses: `text.replace("a", "b")`.
 
 Methods belong to a type: `strip` and `lower` are string methods, and `sort` is a list method.
 Exam questions often say "call the method" or "use the function," so it helps to know which is which.
@@ -145,7 +151,8 @@ Click every *method* call.
 Click every *function* call.
 
 ### Hint
-Method calls have a dot right before the method's name. Function calls start with the function's name.
+Method calls have a dot right before the method's name.
+Function calls start with the function's name.
 
 ### Toolbox
 ```python
@@ -161,7 +168,8 @@ Function calls and method calls.
 id: string-methods
 type: predict
 
-Strings have [many more methods](https://docs.python.org/3/builtins/stdtypes.html#string-methods). These come up often:
+Strings have [many more methods](https://docs.python.org/3/builtins/stdtypes.html#string-methods).
+These come up often:
 
 | Expression | Result |
 | --- | --- |
@@ -195,7 +203,8 @@ text.lower() == "hello, world"
 ```
 
 ### Hint
-`in` is case-sensitive. `find` counts from 0, and gives `-1` when it can't find the text.
+`in` is case-sensitive.
+`find` counts from 0, and gives `-1` when it can't find the text.
 
 ### Toolbox
 ```python
@@ -210,13 +219,16 @@ id: split-fields
 type: write
 require: split, strip, for
 
-Text from a file usually needs cleaning up. Two string methods do most of the work:
+Text from a file usually needs cleaning up.
+Two string methods do most of the work:
 
 - `text.strip()` returns a copy without the spaces (and newline) at each end.
 - `text.split(",")` returns a list of the pieces between the commas; the comma is the **delimiter**.
 
 ### Task
-`line` holds fields separated by commas, with extra spaces. Make a list named `fields` of the pieces, each one stripped of spaces. Use `split`, a for loop, and `strip`.
+`line` holds fields separated by commas, with extra spaces.
+Make a list named `fields` of the pieces, each one stripped of spaces.
+Use `split`, a for loop, and `strip`.
 
 ### Given
 ```python
@@ -243,7 +255,8 @@ expect('fields when line is "a,b"', fields, ["a", "b"])
 ```
 
 ### Hint
-Start with an empty list. `split` gives the pieces; strip each one before you append it.
+Start with an empty list.
+`split` gives the pieces; strip each one before you append it.
 
 ### Toolbox
 ```python
@@ -315,7 +328,8 @@ Each word is a string, so you can index it like any other string.
 `upper()` works on a single letter, or on a whole string built up in a loop.
 
 ### Task
-Write a function named `initials` that takes a full name and returns its initials in uppercase. For example, `initials("ada king lovelace")` returns `"AKL"`.
+Write a function named `initials` that takes a full name and returns its initials in uppercase.
+For example, `initials("ada king lovelace")` returns `"AKL"`.
 
 ### Starter
 ```python
@@ -348,7 +362,8 @@ def initials(full_name: str) -> str:
 ```
 
 ### Hint
-`split` gives the words. Build a result string from the first character of each word, and make it uppercase.
+`split` gives the words.
+Build a result string from the first character of each word, and make it uppercase.
 
 ### Toolbox
 ```python
@@ -394,7 +409,9 @@ len(name)
 ```
 
 ### Hint
-`tidy` only changes its own local `text`. `tidied` returns the new string, and `clean` keeps it. No line changes `name` itself.
+`tidy` only changes its own local `text`.
+`tidied` returns the new string, and `clean` keeps it.
+No line changes `name` itself.
 
 ### Toolbox
 ```python
@@ -439,7 +456,9 @@ len(same)
 ```
 
 ### Hint
-`add_cheer` changes the list in place. `reset` only makes its local `items` refer to a new list. `same` is another name for `cheers`.
+`add_cheer` changes the list in place.
+`reset` only makes its local `items` refer to a new list.
+`same` is another name for `cheers`.
 
 ### Toolbox
 ```python

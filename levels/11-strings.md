@@ -24,7 +24,8 @@ for ch in "hi!":
 ```
 
 ### Hint
-The loop runs once for each of the three characters. `print` puts a space between its two arguments.
+The loop runs once for each of the three characters.
+`print` puts a space between its two arguments.
 
 ### Toolbox
 ```python
@@ -63,7 +64,8 @@ What does each expression evaluate to?
 ```
 
 ### Hint
-`"x1"` has a digit in it, so it isn't all letters. `splitlines` keeps the spaces within a line.
+`"x1"` has a digit in it, so it isn't all letters.
+`splitlines` keeps the spaces within a line.
 
 ### Toolbox
 ```python
@@ -82,7 +84,8 @@ The [`in` operator](level:list-functions) works on strings too: `ch in "aeiou"` 
 Combine it with a counter to count characters that pass a test.
 
 ### Task
-Write a function named `count_vowels` that takes a string and returns how many of its characters are vowels (`a`, `e`, `i`, `o`, `u`, in lowercase or uppercase). Use a for loop.
+Write a function named `count_vowels` that takes a string and returns how many of its characters are vowels (`a`, `e`, `i`, `o`, `u`, in lowercase or uppercase).
+Use a for loop.
 
 ### Starter
 ```python
@@ -118,7 +121,8 @@ def count_vowels(text: str) -> int:
 ```
 
 ### Hint
-Count with a variable that starts at 0. Use `in` to test whether each character is a vowel, and remember the uppercase vowels.
+Count with a variable that starts at 0.
+Use `in` to test whether each character is a vowel, and remember the uppercase vowels.
 
 ### Toolbox
 ```python
@@ -152,7 +156,8 @@ def days_in_year(year: int) -> int:
 ```
 
 ### Task
-Fill in the blanks so that `count_vowel_words` returns how many of the words in a list (none of them empty) start with a vowel. Call the given `is_vowel` function to check each first letter.
+Fill in the blanks so that `count_vowel_words` returns how many of the words in a list (none of them empty) start with a vowel.
+Call the given `is_vowel` function to check each first letter.
 
 ### Given
 ```python
@@ -198,7 +203,8 @@ def count_vowel_words(words: list[str]) -> int:
 ```
 
 ### Hint
-Which function checks one character? Which character of `word` should it check?
+Which function checks one character?
+Which character of `word` should it check?
 
 ### Toolbox
 ```python
@@ -278,7 +284,8 @@ def has_digit(text: str) -> bool:
 ```
 
 ### Hint
-Follow `has_digit("abc1")` through your code. How many characters does it check before it returns?
+Follow `has_digit("abc1")` through your code.
+How many characters does it check before it returns?
 
 ### Toolbox
 ```python
@@ -354,7 +361,8 @@ for ch in text:
 ```
 
 ### Hint
-Before the loop, assume every character is a digit. Which test finds a character that isn't one?
+Before the loop, assume every character is a digit.
+Which test finds a character that isn't one?
 
 ### Toolbox
 ```python
@@ -420,7 +428,8 @@ def reverse(word: str) -> str:
 ```
 
 ### Hint
-The result starts as an empty string. To reverse, which goes first: the new character, or what you have so far?
+The result starts as an empty string.
+To reverse, which goes first: the new character, or what you have so far?
 
 ### Toolbox
 ```python
@@ -449,7 +458,8 @@ That's an **off-by-one error**, one of the most common bugs in loops.
 The same idea works for the characters of a string.
 
 ### Task
-Write a function named `count_doubles` that takes a string and returns how many times a character is followed by the same character. For example, `"bookkeeper"` has `oo`, `kk`, and `ee`, so the function returns `3`.
+Write a function named `count_doubles` that takes a string and returns how many times a character is followed by the same character.
+For example, `"bookkeeper"` has `oo`, `kk`, and `ee`, so the function returns `3`.
 
 ### Starter
 ```python
@@ -476,7 +486,8 @@ expect('count_doubles("")', count_doubles(""), 0)
 ```
 
 ### Hint
-Stop the loop one index early, so that the next index is still valid. Count each time a character equals the one after it.
+Stop the loop one index early, so that the next index is still valid.
+Count each time a character equals the one after it.
 
 ### Toolbox
 ```python
@@ -508,7 +519,8 @@ To wrap around past the end of the alphabet, take the position `% 26`.
 The codes also explain why [`"Zoo" < "apple"`](level:boolean-expressions) is `True`: strings compare by their characters' codes, and every uppercase letter has a smaller code than every lowercase one.
 
 ### Task
-Write a function named `shift` that takes a lowercase letter and a number of places, and returns the letter that many places later in the alphabet, wrapping around from `z` to `a`. For example, `shift("c", 2)` returns `"e"`, and `shift("y", 3)` returns `"b"`.
+Write a function named `shift` that takes a lowercase letter and a number of places, and returns the letter that many places later in the alphabet, wrapping around from `z` to `a`.
+For example, `shift("c", 2)` returns `"e"`, and `shift("y", 3)` returns `"b"`.
 
 ### Starter
 ```python

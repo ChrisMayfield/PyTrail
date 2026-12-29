@@ -55,7 +55,8 @@ nums = doubled
 ```
 
 ### Hint
-Assigning to the loop variable doesn't change the list. Loop over the indexes instead, and assign to the element at each index.
+Assigning to the loop variable doesn't change the list.
+Loop over the indexes instead, and assign to the element at each index.
 
 ### Toolbox
 ```python
@@ -74,8 +75,7 @@ require: for, append
 
 Every piece of data in Python is an **object**, which has a type and a value.
 A **method** is a function that belongs to an object.
-To call it, write the object, a dot, and the method's name, with any arguments in parentheses:
-`names.append("Ada")` calls the list method `append`, which adds `"Ada"` to the end of `names`.
+To call it, write the object, a dot, and the method's name, with any arguments in parentheses: `names.append("Ada")` calls the list method `append`, which adds `"Ada"` to the end of `names`.
 
 To **filter** a list, make a new empty list, loop over the old list, and **append** each element that passes the test:
 
@@ -87,7 +87,8 @@ for word in words:
 ```
 
 ### Task
-Make a new list named `odds` that contains only the odd numbers from `nums`, in the same order. Use a for loop and `append`, and don't change `nums`.
+Make a new list named `odds` that contains only the odd numbers from `nums`, in the same order.
+Use a for loop and `append`, and don't change `nums`.
 
 ### Given
 ```python
@@ -123,7 +124,8 @@ expect("odds when nums is [1, -3, 0]", odds, [1, -3])
 ```
 
 ### Hint
-Start with an empty list. Inside the loop, append only the numbers that leave a remainder of 1 when divided by 2.
+Start with an empty list.
+Inside the loop, append only the numbers that leave a remainder of 1 when divided by 2.
 
 ### Toolbox
 ```python
@@ -198,7 +200,9 @@ for n in nums:
 - [ ] An error, because the list changed during the loop
 
 ### Hint
-Methods called on the list itself, like `nums.sort()`, change the list. Functions that take the list as an argument, like `sorted(nums)`, give back something new. For the loop, trace the list and the index after each removal.
+Methods called on the list itself, like `nums.sort()`, change the list.
+Functions that take the list as an argument, like `sorted(nums)`, give back something new.
+For the loop, trace the list and the index after each removal.
 
 ### Toolbox
 ```python
@@ -243,7 +247,8 @@ print(popped, items)
 ```
 
 ### Hint
-Write the list after every statement. `remove(8)` takes out only the first `8`, and `pop(1)` removes the element at index `1`.
+Write the list after every statement.
+`remove(8)` takes out only the first `8`, and `pop(1)` removes the element at index `1`.
 
 ### Toolbox
 ```python
@@ -295,7 +300,9 @@ nums.count(9)
 ```
 
 ### Hint
-`sorted` makes a new list, so `nums` is unchanged. `index` finds the first match. Multiplying a list repeats the elements, and doesn't change their values.
+`sorted` makes a new list, so `nums` is unchanged.
+`index` finds the first match.
+Multiplying a list repeats the elements, and doesn't change their values.
 
 ### Toolbox
 ```python

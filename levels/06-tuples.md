@@ -35,7 +35,9 @@ type(point)
 ```
 
 ### Hint
-Tuples are indexed from `0`, like lists and strings. `+` on two tuples makes a new, longer tuple. Python always shows a tuple in parentheses, even one made without them.
+Tuples are indexed from `0`, like lists and strings.
+`+` on two tuples makes a new, longer tuple.
+Python always shows a tuple in parentheses, even one made without them.
 
 ### Toolbox
 ```python
@@ -61,7 +63,8 @@ Use a tuple for a fixed group of values that belong together.
 For a collection that grows or changes, Python has lists, in the next chapter.
 
 ### Task
-Choose the answer to each question. In each one, `point = (3, 4)`.
+Choose the answer to each question.
+In each one, `point = (3, 4)`.
 
 ### Question
 What happens when `bigger = point + (5,)` runs?
@@ -88,7 +91,8 @@ What happens when `point.append(5)` runs?
 - [x] An error, because tuples have no `append` method
 
 ### Hint
-A tuple never changes. Anything that would change it is an error, and `+` makes a new tuple instead.
+A tuple never changes.
+Anything that would change it is an error, and `+` makes a new tuple instead.
 
 ### Toolbox
 ```python
@@ -145,7 +149,8 @@ expect("y when point is (7, 1)", y, 7)
 ```
 
 ### Hint
-Put one variable for each value on the left of `=`. To swap, which tuple should be on the right?
+Put one variable for each value on the left of `=`.
+To swap, which tuple should be on the right?
 
 ### Toolbox
 ```python
@@ -173,7 +178,8 @@ start, end = first_last("Dukes")  # start is "D", end is "s"
 ```
 
 ### Task
-Write a function named `split_time` that takes a number of seconds and returns a tuple of the whole minutes and the leftover seconds. Then call it with `200`, and unpack the result into variables named `m` and `s`.
+Write a function named `split_time` that takes a number of seconds and returns a tuple of the whole minutes and the leftover seconds.
+Then call it with `200`, and unpack the result into variables named `m` and `s`.
 
 ### Starter
 ```python
@@ -198,7 +204,8 @@ expect("s", s, 20)
 ```
 
 ### Hint
-Compute the minutes and seconds with `//` and `%`, and put a comma between the two values after `return`. To unpack, put two variable names on the left of `=`.
+Compute the minutes and seconds with `//` and `%`, and put a comma between the two values after `return`.
+To unpack, put two variable names on the left of `=`.
 
 ### Toolbox
 ```python

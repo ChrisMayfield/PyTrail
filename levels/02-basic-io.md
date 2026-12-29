@@ -97,7 +97,8 @@ expect_output("the output", "Hello, Grace!\n")
 ```
 
 ### Hint
-Put `f` just before the opening quote. Where the name should appear, put the variable in curly braces.
+Put `f` just before the opening quote.
+Where the name should appear, put the variable in curly braces.
 
 ### Toolbox
 ```python
@@ -113,7 +114,8 @@ Put the values of variables into a string.
 id: print-sep-end
 type: predict
 
-`print()` can take several arguments. It shows them separated by spaces, and then ends the line.
+`print()` can take several arguments.
+It shows them separated by spaces, and then ends the line.
 Two **keyword arguments** change this behavior: `sep` sets what goes between the values, and `end` sets what goes at the end, in place of ending the line.
 
 ```python
@@ -136,7 +138,8 @@ print("a" + "b", "c")
 ```
 
 ### Hint
-`end=""` means the next print continues on the same line. `+` joins strings with no space, but the comma between arguments adds one.
+`end=""` means the next print continues on the same line.
+`+` joins strings with no space, but the comma between arguments adds one.
 
 ### Toolbox
 ```python
@@ -165,7 +168,8 @@ Each escape sequence is one character, even though it takes two to type.
 Another way to put quotes in a string is to use the other kind of quote around it: `'Say "cheese"'`.
 
 ### Task
-What does this program print? To type a tab, use the **Copy a tab** button, and paste it.
+What does this program print?
+To type a tab, use the **Copy a tab** button, and paste it.
 
 ### Code
 ```python
@@ -178,7 +182,8 @@ print(len("\n"))
 ```
 
 ### Hint
-A backslash and the character after it are one character. `\\` is how you write one backslash, so the `n` after it is just an `n`.
+A backslash and the character after it are one character.
+`\\` is how you write one backslash, so the `n` after it is just an `n`.
 
 ### Toolbox
 ```python
@@ -207,7 +212,8 @@ print(f"Pi is about {pi:.2f}")  # Pi is about 3.14
 ```
 
 ### Task
-Print `Total: $` followed by the value of `price` with exactly two digits after the decimal point. Use an f-string.
+Print `Total: $` followed by the value of `price` with exactly two digits after the decimal point.
+Use an f-string.
 
 ### Given
 ```python
@@ -232,7 +238,8 @@ expect_output("the output", "Total: $20.00\n")
 ```
 
 ### Hint
-The `$` is ordinary text, outside the curly braces. The format specifier goes inside the braces, after the variable and a colon.
+The `$` is ordinary text, outside the curly braces.
+The format specifier goes inside the braces, after the variable and a colon.
 
 ### Toolbox
 ```python
@@ -247,36 +254,43 @@ Show a number with two decimal places.
 id: format-specifiers
 type: choose
 
-`.2f` is only one of [many format specifiers](https://docs.python.org/3/library/string.html#format-specification-mini-language). Here are a few more:
+`.2f` is only one of [many format specifiers](https://docs.python.org/3/library/string.html#format-specification-mini-language).
+Here are a few more:
 
 - `.1f` or `.0f`: one or zero digits after the decimal point, rounding if needed.
 - `,`: a comma between each group of thousands, as in `{population:,}`.
-- `d`: an integer. A width before it pads the number to that many characters, with zeros if the width starts with `0`: `{hour:02d}`.
-- `<` and `>`: a width after `<` lines the value up on the left, and after `>` on the right, which keeps a column of numbers tidy: `{name:<10}`, `{total:>7.1f}`. Without them, strings line up on the left and numbers on the right.
+- `d`: an integer.
+  A width before it pads the number to that many characters, with zeros if the width starts with `0`: `{hour:02d}`.
+- `<` and `>`: a width after `<` lines the value up on the left, and after `>` on the right, which keeps a column of numbers tidy: `{name:<10}`, `{total:>7.1f}`.
+  Without them, strings line up on the left and numbers on the right.
 
 ### Task
 Choose the answer to each question.
 
 ### Question
-`day = 7`. Which placeholder shows `007`?
+`day = 7`.
+Which placeholder shows `007`?
 - [ ] `{day:3d}`
 - [x] `{day:03d}`
 - [ ] `{day:.3f}`
 
 ### Question
-`x = 3.7`. What does `f"{x:.0f}"` show?
+`x = 3.7`.
+What does `f"{x:.0f}"` show?
 - [ ] `3`
 - [ ] `3.7`
 - [x] `4`
 
 ### Question
-`n = 1234567`. Which placeholder shows `1,234,567`?
+`n = 1234567`.
+Which placeholder shows `1,234,567`?
 - [x] `{n:,}`
 - [ ] `{n:.2f}`
 - [ ] `{n:07d}`
 
 ### Question
-`x = 3.14159`. What does `f"{x:.1f}"` show?
+`x = 3.14159`.
+What does `f"{x:.1f}"` show?
 - [ ] `3.14`
 - [x] `3.1`
 - [ ] `3.2`
@@ -288,7 +302,8 @@ Which placeholder shows `price` on the right of a column 8 characters wide, with
 - [x] `{price:>8.2f}`
 
 ### Hint
-The number after the dot is how many digits come after the decimal point. A `0` at the start of a width pads with zeros instead of spaces, and `<` or `>` before a width says which side the value goes on.
+The number after the dot is how many digits come after the decimal point.
+A `0` at the start of a width pads with zeros instead of spaces, and `<` or `>` before a width says which side the value goes on.
 
 ### Toolbox
 ```python
@@ -315,7 +330,8 @@ area = math.pi * 3 ** 2
 ```
 
 ### Task
-Import the `math` module. Then use its `sqrt` function to assign the square root of `n` to a variable named `root`.
+Import the `math` module.
+Then use its `sqrt` function to assign the square root of `n` to a variable named `root`.
 
 ### Given
 ```python
@@ -342,7 +358,8 @@ expect("root", root, 1.5)
 ```
 
 ### Hint
-After the import, reach the function with dot notation: the module's name, a dot, and the function's name. `n` is its argument.
+After the import, reach the function with dot notation: the module's name, a dot, and the function's name.
+`n` is its argument.
 
 ### Toolbox
 ```python

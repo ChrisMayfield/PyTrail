@@ -23,7 +23,8 @@ prices["pie"] = 5     # add a new key
 Assigning to a key that isn't in the dictionary yet adds the key.
 
 ### Task
-Assign Alan's age to a variable named `alan`, by looking it up in `ages`. Then change Ada's age to `37`, and add `"Grace"` with the age `85`.
+Assign Alan's age to a variable named `alan`, by looking it up in `ages`.
+Then change Ada's age to `37`, and add `"Grace"` with the age `85`.
 
 ### Given
 ```python
@@ -44,7 +45,8 @@ expect("ages", ages, {"Ada": 37, "Alan": 41, "Grace": 85})
 ```
 
 ### Hint
-A lookup puts the key in square brackets after the dictionary's name. Assigning to a key changes it if it's there, and adds it if it isn't.
+A lookup puts the key in square brackets after the dictionary's name.
+Assigning to a key changes it if it's there, and adds it if it isn't.
 
 ### Toolbox
 ```python
@@ -88,7 +90,8 @@ Click every *value* that is added to the dictionary.
 Click the expression that *looks up* a value.
 
 ### Hint
-Keys go inside the square brackets on the left of `=`. A lookup uses square brackets on the right side of `=`.
+Keys go inside the square brackets on the left of `=`.
+A lookup uses square brackets on the right side of `=`.
 
 ### Toolbox
 ```python
@@ -159,7 +162,8 @@ def count_letters(word: str) -> dict[str, int]:
 ```
 
 ### Hint
-Start with an empty dictionary. In the loop, use the if/else pattern from the lesson, with each character as the key.
+Start with an empty dictionary.
+In the loop, use the if/else pattern from the lesson, with each character as the key.
 
 ### Toolbox
 ```python
@@ -184,7 +188,8 @@ Remember that `in` checks only the keys.
 Like an empty list, an empty dictionary, `{}`, is falsy.
 
 ### Task
-After this code runs, what is the value of each expression? If it causes an error, enter the name of the error.
+After this code runs, what is the value of each expression?
+If it causes an error, enter the name of the error.
 
 ### Code
 ```python
@@ -207,7 +212,9 @@ not votes
 ```
 
 ### Hint
-`36` is a value, not a key. `"Grace"` was never added. `= 1` replaces a value, but `+= 1` adds to it.
+`36` is a value, not a key.
+`"Grace"` was never added.
+`= 1` replaces a value, but `+= 1` adds to it.
 
 ### Toolbox
 ```python
@@ -228,7 +235,8 @@ Before subtracting, make sure there is one left.
 A count of 0 means they're all used up, and a missing key means there never were any.
 
 ### Task
-Arrange the lines to finish the function `can_spell`, which takes a word and a string of letter tiles, and returns `True` if the word can be spelled with the tiles (each tile used at most once), or `False` if it can't. The given `count_letters` function tallies the tiles.
+Arrange the lines to finish the function `can_spell`, which takes a word and a string of letter tiles, and returns `True` if the word can be spelled with the tiles (each tile used at most once), or `False` if it can't.
+The given `count_letters` function tallies the tiles.
 
 ### Given
 ```python
@@ -284,7 +292,8 @@ def can_spell(word: str, tiles: str) -> bool:
 ```
 
 ### Hint
-Follow `can_spell("book", "bok")` through your code. What is the count of `"o"` when the loop gets to the second `"o"`?
+Follow `can_spell("book", "bok")` through your code.
+What is the count of `"o"` when the loop gets to the second `"o"`?
 
 ### Toolbox
 ```python

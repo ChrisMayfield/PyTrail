@@ -44,7 +44,8 @@ Click every *argument*.
 Click the variable whose value is *returned*.
 
 ### Hint
-Parameters appear only on the `def` line. Arguments appear only where the function is called.
+Parameters appear only on the `def` line.
+Arguments appear only where the function is called.
 
 ### Toolbox
 ```python
@@ -67,7 +68,8 @@ type: predict
 `print` and `return` are easy to confuse because both seem to "give back" a value when you try a function in the shell.
 They are very different:
 
-- `print` shows a value on the screen. The program can't use the printed value afterward.
+- `print` shows a value on the screen.
+  The program can't use the printed value afterward.
 - `return` sends a value back to the caller, where it can be assigned, compared, or passed to another function.
 
 A function that ends without a `return` statement returns the special value **`None`**.
@@ -97,7 +99,8 @@ twice("ab") + "!"
 ```
 
 ### Hint
-`shout` has no `return` statement. What does every function return when it doesn't say?
+`shout` has no `return` statement.
+What does every function return when it doesn't say?
 
 ### Toolbox
 ```python
@@ -133,7 +136,8 @@ def half(number):
 ```
 
 ### Task
-Write a function named `double` that takes one parameter, a number, and returns twice its value. For example:
+Write a function named `double` that takes one parameter, a number, and returns twice its value.
+For example:
 
 ```python
 >>> double(4)
@@ -200,7 +204,9 @@ main()
 ```
 
 ### Hint
-Nothing happens until the last line calls `main`. Each call to `greet` prints one line before returning. Note that `print` puts a space between its arguments.
+Nothing happens until the last line calls `main`.
+Each call to `greet` prints one line before returning.
+Note that `print` puts a space between its arguments.
 
 ### Toolbox
 ```python
@@ -275,7 +281,8 @@ The **scope** of a variable is the part of the program where it can be used.
 A function's return value is the only thing that comes back from a call, and it's lost unless the caller stores it or uses it.
 
 ### Task
-Look at this program. One of its statements causes an error.
+Look at this program.
+One of its statements causes an error.
 
 ### Code
 ```python
@@ -313,7 +320,9 @@ Click the call whose *return value* is lost.
 Click the statement that causes a `NameError`.
 
 ### Hint
-The `count` inside `reset` is local. Assigning to it doesn't touch the global `count`. For the last two steps, ask where the value of `days` goes when `to_days(3)` returns.
+The `count` inside `reset` is local.
+Assigning to it doesn't touch the global `count`.
+For the last two steps, ask where the value of `days` goes when `to_days(3)` returns.
 
 ### Toolbox
 ```python
@@ -338,7 +347,8 @@ The docstring is what `help()` shows.
 [Google style](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings), a common style for docstrings, describes each parameter under `Args:` and the result under `Returns:`, along with their types.
 
 ### Task
-Fill in the blanks so the docstring follows Google style. Both parameters are floats.
+Fill in the blanks so the docstring follows Google style.
+Both parameters are floats.
 
 ### Code
 ```python
@@ -371,7 +381,8 @@ def area(width, height):
 ```
 
 ### Hint
-Each line under `Args:` starts with a parameter's name, and then its type in parentheses. The type under `Returns:` is the type of what the function gives back.
+Each line under `Args:` starts with a parameter's name, and then its type in parentheses.
+The type under `Returns:` is the type of what the function gives back.
 
 ### Toolbox
 ```python

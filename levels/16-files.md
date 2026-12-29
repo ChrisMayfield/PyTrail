@@ -46,7 +46,9 @@ expect("colors", colors, ["red", "green", "blue"])
 ```
 
 ### Hint
-Which function opens a file? The loop shows what the file object must be called. Which string method removes the newline at the end of a line?
+Which function opens a file?
+The loop shows what the file object must be called.
+Which string method removes the newline at the end of a line?
 
 ### Toolbox
 ```python
@@ -119,7 +121,8 @@ Each line of a data file usually holds several fields.
 Strip the newline off the line, [split it at the delimiter](level:split-fields), and convert any numbers with `int()` or `float()`.
 
 ### Task
-Each line of `scores.txt` holds a name and a score. Make a list named `names` of the names, in order, and add up the scores in a variable named `total`.
+Each line of `scores.txt` holds a name and a score.
+Make a list named `names` of the names, in order, and add up the scores in a variable named `total`.
 
 ### Files
 `scores.txt`:
@@ -147,7 +150,8 @@ expect("total", total, 283)
 ```
 
 ### Hint
-Strip each line and split it at the comma. The first field is the name, and the second is the score, which still needs converting to a number.
+Strip each line and split it at the comma.
+The first field is the name, and the second is the score, which still needs converting to a number.
 
 ### Toolbox
 ```python
@@ -304,7 +308,8 @@ When the user enters `x`, click every *print statement* that runs.
 When the user enters `12`, click every *print statement* that runs.
 
 ### Hint
-When `int()` fails, Python skips the rest of the `try` block. The last line isn't inside either block.
+When `int()` fails, Python skips the rest of the `try` block.
+The last line isn't inside either block.
 
 ### Toolbox
 ```python
@@ -370,7 +375,8 @@ expect('count_lines("missing.txt")', count_lines("missing.txt"), -1)
 ```
 
 ### Hint
-The lines that might fail go in the first block, and what to do when they fail goes in the second. Which error does `open` raise for a missing file?
+The lines that might fail go in the first block, and what to do when they fail goes in the second.
+Which error does `open` raise for a missing file?
 
 ### Toolbox
 ```python
@@ -399,7 +405,8 @@ def save_report(path: str) -> None:
 ```
 
 ### Task
-Each line of `numbers.txt` should hold a whole number, but some don't. Arrange the lines to finish the function `total`, which takes the name of a file and returns the sum of the numbers in it, skipping any line that `int()` can't convert.
+Each line of `numbers.txt` should hold a whole number, but some don't.
+Arrange the lines to finish the function `total`, which takes the name of a file and returns the sum of the numbers in it, skipping any line that `int()` can't convert.
 
 ### Files
 `numbers.txt`:
@@ -448,7 +455,8 @@ def total(path: str) -> int:
 ```
 
 ### Hint
-An error skips the rest of the `try` block. When `int()` can't convert `twelve`, how much should be skipped, and what should still run?
+An error skips the rest of the `try` block.
+When `int()` can't convert `twelve`, how much should be skipped, and what should still run?
 
 ### Toolbox
 ```python
@@ -471,7 +479,8 @@ This level puts the whole chapter together: open a file, read it line by line, s
 The loop over the words of a line goes inside the loop over the lines, which makes a **nested loop**.
 
 ### Task
-Arrange the lines to finish the function `count_long_words`, which takes the name of a file and returns how many words in the file have more than 3 letters. Words are separated by spaces, and may be on several lines.
+Arrange the lines to finish the function `count_long_words`, which takes the name of a file and returns how many words in the file have more than 3 letters.
+Words are separated by spaces, and may be on several lines.
 
 ### Files
 `fox.txt`:
@@ -525,7 +534,8 @@ def count_long_words(path: str) -> int:
 ```
 
 ### Hint
-Which lines should run once, which should run once for each line of the file, and which should run once for each word? When you loop over a string, what do you get each time?
+Which lines should run once, which should run once for each line of the file, and which should run once for each word?
+When you loop over a string, what do you get each time?
 
 ### Toolbox
 ```python

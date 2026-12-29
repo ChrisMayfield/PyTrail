@@ -71,6 +71,8 @@ The file of tests is named for the file that it tests: `test_steps.py` for `step
 
 A code block that starts with ` ```shell ` shows what the program looks like when it runs. It has the same `[[...]]` marks as a file of examples, and what is inside them is shown in blue, without the brackets.
 
+As in PyTrail's other Markdown files, put one sentence on each line.
+
 Run `python build.py`, which writes `app/labs.js`, and then `pytest tests/test_labs.py`.
 The tests check, in real Python and in Skulpt, that the solution passes, and that the starter code and every wrong version fail.
 

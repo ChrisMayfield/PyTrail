@@ -22,7 +22,8 @@ A function that only prints, and returns nothing, is marked `-> None`.
 With type hints, the docstring doesn't need to repeat the types, so `Args:` and `Returns:` describe only what each value means.
 
 ### Task
-Fill in the blanks with `int`, `float`, `str`, or `None`. `total` is a `float`; work out the other types from the names and the code.
+Fill in the blanks with `int`, `float`, `str`, or `None`.
+`total` is a `float`; work out the other types from the names and the code.
 
 ### Code
 ```python
@@ -73,7 +74,8 @@ def greet(name: str) -> None:
 ```
 
 ### Hint
-A count is a whole number, and `/` always gives a `float`. `greet` has no return statement.
+A count is a whole number, and `/` always gives a `float`.
+`greet` has no return statement.
 
 ### Toolbox
 ```python
@@ -134,13 +136,15 @@ Choose the function header that matches each description.
 - [ ] `def longest(words: tuple[str, int]) -> list[str]:`
 
 ### Question
-`initials(names)` returns a list of strings. Which return type hint says the most about it?
+`initials(names)` returns a list of strings.
+Which return type hint says the most about it?
 - [ ] `-> list`
 - [x] `-> list[str]`
 - [ ] `-> str`
 
 ### Hint
-Look at the type of each argument, and the type of the value the function returns. A `tuple[...]` hint lists the types of the elements in order, and a specific hint says more than a bare one.
+Look at the type of each argument, and the type of the value the function returns.
+A `tuple[...]` hint lists the types of the elements in order, and a specific hint says more than a bare one.
 
 ### Toolbox
 ```python
@@ -166,7 +170,8 @@ def has_vowel(word: str) -> bool:
 The body can [return a condition directly](level:return-boolean), since a condition is already `True` or `False`.
 
 ### Task
-Write a function named `is_teen` with type hints. It takes an `int` parameter named `age`, and returns `True` if `age` is from 13 through 19, and `False` otherwise.
+Write a function named `is_teen` with type hints.
+It takes an `int` parameter named `age`, and returns `True` if `age` is from 13 through 19, and `False` otherwise.
 
 ### Solution
 ```python
@@ -189,7 +194,8 @@ def is_teen(age: int) -> bool:
 ```
 
 ### Hint
-Teens are 13 through 19. A parameter's type goes after its name and a colon, and the return type goes after `->`.
+Teens are 13 through 19.
+A parameter's type goes after its name and a colon, and the return type goes after `->`.
 
 ### Toolbox
 ```python
@@ -214,7 +220,9 @@ for score in scores:
 ```
 
 ### Task
-Write a function named `count_negatives` with type hints. It takes a list of integers named `temps`, and returns how many of them are less than 0. Use a for loop.
+Write a function named `count_negatives` with type hints.
+It takes a list of integers named `temps`, and returns how many of them are less than 0.
+Use a for loop.
 
 ### Solution
 ```python
@@ -245,7 +253,8 @@ def count_negatives(temps: list[int]) -> int:
 ```
 
 ### Hint
-The parameter is a list of integers, and the function returns an integer. Count with a variable that starts at 0.
+The parameter is a list of integers, and the function returns an integer.
+Count with a variable that starts at 0.
 
 ### Toolbox
 ```python
@@ -302,7 +311,8 @@ a is not None
 ```
 
 ### Hint
-`"tree"` has a vowel, and the loop returns the first one it finds. `"sky"` has none, so the loop ends, and the function returns `None`.
+`"tree"` has a vowel, and the loop returns the first one it finds.
+`"sky"` has none, so the loop ends, and the function returns `None`.
 
 ### Toolbox
 ```python

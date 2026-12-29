@@ -51,7 +51,8 @@ Which is the best way to test that `is_even(4)` returns `True`?
 - [x] `assert is_even(4)`
 
 ### Hint
-An assert is silent when it passes. For Booleans, `assert x` and `assert not x` read better than comparing with `True` or `False`.
+An assert is silent when it passes.
+For Booleans, `assert x` and `assert not x` read better than comparing with `True` or `False`.
 
 ### Toolbox
 ```python
@@ -98,7 +99,9 @@ def count_evens(nums: list[int]) -> int:
 Click every assert that *fails*.
 
 ### Hint
-The function returns at the end of the first time through the loop. If the loop never runs, the function reaches its end without a return. What does a function return then?
+The function returns at the end of the first time through the loop.
+If the loop never runs, the function reaches its end without a return.
+What does a function return then?
 
 ### Toolbox
 ```python
@@ -222,7 +225,9 @@ assert average(0.1, 0.2) == approx(0.15)
 ```
 
 ### Hint
-Start with `from pytest import approx`. For the second check of `double`, pick another input and work out the answer by hand. Then put `approx(...)` around the expected average.
+Start with `from pytest import approx`.
+For the second check of `double`, pick another input and work out the answer by hand.
+Then put `approx(...)` around the expected average.
 
 ### Toolbox
 ```python
@@ -272,7 +277,9 @@ Click every call that runs the line `elif n % 2 == 0:`.
 Click every call that could be removed on its own, and every line of `describe` would still run in one of the other calls.
 
 ### Hint
-Trace each call. For `describe(-4)`, the first `return` ends the call, so the `elif` line never runs. For the last step, find the lines that only one call reaches.
+Trace each call.
+For `describe(-4)`, the first `return` ends the call, so the `elif` line never runs.
+For the last step, find the lines that only one call reaches.
 
 ### Toolbox
 ```python
@@ -294,7 +301,8 @@ An **edge case** is an input at the edge of what the function handles, where bug
 Good tests cover the ordinary cases and the edge cases.
 
 ### Task
-`count_evens` returns how many numbers in a list are even. Write two asserts: one that checks the result for an *empty list*, and one for a list that has *no even numbers*.
+`count_evens` returns how many numbers in a list are even.
+Write two asserts: one that checks the result for an *empty list*, and one for a list that has *no even numbers*.
 
 ### Given
 ```python
@@ -350,7 +358,8 @@ assert count_evens([2, 4]) == 2
 ```
 
 ### Hint
-What should `count_evens([])` return? What about `count_evens([1, 3])`?
+What should `count_evens([])` return?
+What about `count_evens([1, 3])`?
 
 ### Toolbox
 ```python
@@ -366,7 +375,8 @@ Test the edge cases.
 id: import-module
 type: choose
 
-Tests usually live in a separate file, a module that imports the functions it tests. There are two ways to import:
+Tests usually live in a separate file, a module that imports the functions it tests.
+There are two ways to import:
 
 - `import shapes` loads the module `shapes.py`, and you reach what's inside it with dot notation.
 - `from shapes import area` loads it too, and lets you use `area` without the module's name.
@@ -384,13 +394,15 @@ After `from shapes import area`, which call works?
 - [ ] `import.area(2, 3)`
 
 ### Question
-`shapes.py` has `print("Loading shapes")` at the top level, and `print(area(2, 3))` in its main block. What does `import shapes` print in another file?
+`shapes.py` has `print("Loading shapes")` at the top level, and `print(area(2, 3))` in its main block.
+What does `import shapes` print in another file?
 - [ ] Nothing, because imported code doesn't run
 - [x] `Loading shapes`, and nothing else
 - [ ] `Loading shapes`, and then `6`
 
 ### Question
-`test_shapes.py` tests the `area` function. Which line lets its tests call `area(2, 3)`?
+`test_shapes.py` tests the `area` function.
+Which line lets its tests call `area(2, 3)`?
 - [x] `from shapes import area`
 - [ ] `import area`
 - [ ] `from area import shapes`
@@ -402,7 +414,9 @@ After `import shapes`, which call works?
 - [x] `shapes.area(2, 3)`
 
 ### Hint
-`import shapes` keeps the module's name in front of everything in it. `from shapes import area` brings in just `area`. A main block runs only when its own file is run.
+`import shapes` keeps the module's name in front of everything in it.
+`from shapes import area` brings in just `area`.
+A main block runs only when its own file is run.
 
 ### Toolbox
 ```python
@@ -426,7 +440,8 @@ def test_double() -> None:
 ```
 
 ### Task
-`count_long(words, size)` returns how many of the words have more than `size` letters. Write a test function named `test_count_long` with at least three asserts: one for an empty list, one for a list with no long words, and one for a list that mixes long words with words of exactly `size` letters.
+`count_long(words, size)` returns how many of the words have more than `size` letters.
+Write a test function named `test_count_long` with at least three asserts: one for an empty list, one for a list with no long words, and one for a list that mixes long words with words of exactly `size` letters.
 
 ### Given
 ```python
@@ -515,7 +530,8 @@ def test_count_long() -> None:
 ```
 
 ### Hint
-The function's name starts with `test_`, it has no parameters, and its body is one assert for each case. Work out each expected value by hand.
+The function's name starts with `test_`, it has no parameters, and its body is one assert for each case.
+Work out each expected value by hand.
 
 ### Toolbox
 ```python

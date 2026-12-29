@@ -24,7 +24,8 @@ Besides `+`, `-`, and `*`, Python has four more arithmetic operators:
 When an `int` and a `float` meet in one operation, the result is a `float`.
 
 ### Task
-What does each expression evaluate to? Be careful to write a `float` with a decimal point, such as `2.0`.
+What does each expression evaluate to?
+Be careful to write a `float` with a decimal point, such as `2.0`.
 
 ### Items
 ```python
@@ -85,7 +86,8 @@ What does each expression evaluate to?
 ```
 
 ### Hint
-In `-2 ** 2`, the exponent comes before the negation. `//` and `%` have the same precedence, so they go from left to right.
+In `-2 ** 2`, the exponent comes before the negation.
+`//` and `%` have the same precedence, so they go from left to right.
 
 ### Toolbox
 ```python
@@ -147,7 +149,8 @@ expect("seconds", seconds, 59)
 ```
 
 ### Hint
-A minute has 60 seconds. Use `//` for the minutes and `%` for the seconds.
+A minute has 60 seconds.
+Use `//` for the minutes and `%` for the seconds.
 
 ### Toolbox
 ```python
@@ -175,7 +178,8 @@ word = "Dukes"
 `len()` returns the number of characters in a string, so the last index is always `len(word) - 1`.
 
 ### Task
-What does each expression evaluate to? Include the quotes when the answer is a string.
+What does each expression evaluate to?
+Include the quotes when the answer is a string.
 
 ### Code
 ```python
@@ -194,7 +198,8 @@ len(word)
 ```
 
 ### Hint
-The first character is at index `0`, not `1`. And `"3"` and `"4"` are strings, not numbers.
+The first character is at index `0`, not `1`.
+And `"3"` and `"4"` are strings, not numbers.
 
 ### Toolbox
 ```python
@@ -270,7 +275,8 @@ average = 10 // 0
 - [ ] `TypeError`
 
 ### Hint
-For `"abc"[3]`, list the indexes of `"abc"`. For the last one, look closely at the capital letters.
+For `"abc"[3]`, list the indexes of `"abc"`.
+For the last one, look closely at the capital letters.
 
 ### Toolbox
 ```python
@@ -295,14 +301,17 @@ type: predict
 
 You often need to convert a value from one type to another, which is called **type conversion**:
 
-- `int(x)` makes an integer. From a `float`, it drops the fractional part (no rounding). From a string, the string must look like a whole number.
+- `int(x)` makes an integer.
+  From a `float`, it drops the fractional part (no rounding).
+  From a string, the string must look like a whole number.
 - `float(x)` makes a floating-point number.
 - `str(x)` makes a string, so the result can be joined to other strings with `+`.
 
 [Built-in functions](https://docs.python.org/3/builtins/functions.html) such as `round`, `abs`, `max`, and `min` are also used all the time.
 
 ### Task
-What does each expression evaluate to? If an expression causes an error, enter the name of the error.
+What does each expression evaluate to?
+If an expression causes an error, enter the name of the error.
 
 ### Items
 ```python
@@ -318,7 +327,9 @@ max(3, 9, 4)
 ```
 
 ### Hint
-`int()` never rounds. `int("3.9")` fails because `"3.9"` doesn't look like a whole number. You can't add a `str` and an `int`.
+`int()` never rounds.
+`int("3.9")` fails because `"3.9"` doesn't look like a whole number.
+You can't add a `str` and an `int`.
 
 ### Toolbox
 ```python
@@ -371,7 +382,8 @@ What type does `round(7.6)` return?
 - [ ] `str`
 
 ### Hint
-In the first line, `ndigits=None` means the second argument may be left out. Is it left out in `round(7.6)`?
+In the first line, `ndigits=None` means the second argument may be left out.
+Is it left out in `round(7.6)`?
 
 ### Toolbox
 ```python
@@ -405,7 +417,8 @@ abs(0.1 + 0.2 - 0.3) < 0.000001
 ```
 
 ### Hint
-Is `0.1 + 0.2` exactly `0.3`? What happens to a tiny difference when you round, or when you only ask whether the difference is small?
+Is `0.1 + 0.2` exactly `0.3`?
+What happens to a tiny difference when you round, or when you only ask whether the difference is small?
 
 ### Toolbox
 ```python
@@ -429,7 +442,8 @@ Each operator works only on certain types, so before you evaluate an expression,
 - To mix a `str` with a number, convert one of them first with `int()`, `float()`, or `str()`.
 
 ### Task
-Each expression below the assignments is evaluated by itself. What is the type of the result, or does the expression cause an error?
+Each expression below the assignments is evaluated by itself.
+What is the type of the result, or does the expression cause an error?
 
 ### Code
 ```python
@@ -459,7 +473,9 @@ Click every expression that causes a `TypeError`.
 Click every expression whose value is a `str`.
 
 ### Hint
-Write down each variable's type first: `m` is an `int`, `n` is a `str`, and `p` is a `float`. Then ask whether the operator works on those two types. Which operator always gives a `float`?
+Write down each variable's type first: `m` is an `int`, `n` is a `str`, and `p` is a `float`.
+Then ask whether the operator works on those two types.
+Which operator always gives a `float`?
 
 ### Toolbox
 ```python
@@ -483,7 +499,8 @@ Plan each step before you write the code:
 The output must match exactly: the same words, spaces, and punctuation.
 
 ### Task
-A box holds 15 books. Write a program that reads a number of books with `input()` (without a prompt), and prints the number of full boxes, the books left over, and the percent of the books that are in full boxes, with two digits after the decimal point.
+A box holds 15 books.
+Write a program that reads a number of books with `input()` (without a prompt), and prints the number of full boxes, the books left over, and the percent of the books that are in full boxes, with two digits after the decimal point.
 
 ### Input
 ```text
@@ -523,7 +540,9 @@ expect_output("the output for 7 books", "Full boxes: 0\nLeft over: 7\nBoxed: 0.0
 ```
 
 ### Hint
-Convert the input to an `int` first. `//` gives the full boxes and `%` the rest. The percent is the books in full boxes, divided by all the books, times 100.
+Convert the input to an `int` first.
+`//` gives the full boxes and `%` the rest.
+The percent is the books in full boxes, divided by all the books, times 100.
 
 ### Toolbox
 ```python
