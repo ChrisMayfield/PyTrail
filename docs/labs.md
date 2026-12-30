@@ -13,6 +13,7 @@ Students can open any of them at any time, even if they haven't finished the lev
 | 8 | [Step counter](../labs/step-counter/lab.md) | functions that answer questions about a list |
 | 11 | [Secret messages](../labs/secret-messages/lab.md) | functions that encrypt and decrypt, and tests of their own |
 | 13 | [Dice game](../labs/dice-game/lab.md) | functions that score five dice, and a game that uses them |
+| 15 | [Subtitles](../labs/subtitles/lab.md) | functions that take apart lines of text and shift their times |
 | 17 | [Sign-up sheet](../labs/sign-up-sheet/lab.md) | functions that read a messy file and write a clean one |
 | 21 | [Bike share](../labs/bike-share/lab.md) | functions that make a report from a CSV file and a JSON file |
 
