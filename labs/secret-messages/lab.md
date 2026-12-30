@@ -1,6 +1,7 @@
 ---
 title: Secret messages
 after: chars
+difficulty: advanced
 card: Encrypt messages, decrypt them, and find the key to a message that isn't yours.
 ---
 

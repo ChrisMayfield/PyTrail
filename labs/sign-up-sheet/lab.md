@@ -1,6 +1,7 @@
 ---
 title: Sign-up sheet
 after: errors
+difficulty: advanced
 card: Read a messy file, skip the lines that make no sense, and write a clean copy.
 ---
 

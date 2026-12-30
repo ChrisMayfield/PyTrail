@@ -594,7 +594,7 @@ try {
   expectLab("the card after Chapter 2", await js("document.querySelector('.lab-card').previousElementSibling.textContent.includes('2. Input')"));
   await js("openList()");
   expectLab("the tiles in the Levels panel", await labLinks("#level-list .lab-tile"));
-  expectLab("the short names in the panel", await js("[...document.querySelectorAll('#level-list .lab-tile')].every((a, i) => a.textContent === 'Lab' && a.title === `${LABS[i].title}: ${LABS[i].card}`)"));
+  expectLab("the short names in the panel", await js("[...document.querySelectorAll('#level-list .lab-tile')].every((a, i) => a.textContent === 'Lab' && a.title === `${LABS[i].title} (${RATINGS[LABS[i].difficulty]}): ${LABS[i].card}`)"));
   const searchFor = text => js(`(() => { const box = $("#level-search"); box.value = ${JSON.stringify(text)}; box.dispatchEvent(new Event("input")); return [...document.querySelectorAll("#level-list .result")].map(a => a.hash); })()`);
   expectLab("a search for a title", (await searchFor("road trip"))[0] === "#/lab/road-trip");
   expectLab("a search of the instructions", (await searchFor("fitness tracker"))[0] === "#/lab/step-counter");
@@ -605,6 +605,22 @@ try {
     await go("#/lab/" + id);
     expectLab(`the page of ${id}`, await js(`document.querySelector("#lab-button").getAttribute("href") === "ide.html#${id}" && document.querySelectorAll(".lab .prose h2").length > 1`));
   }
+  // Previous and Next go between the labs, or between the levels, and each end has only one of them
+  const pagerLinks = () => js("[...document.querySelectorAll('.pager a')].map(a => a.textContent + a.hash).join()");
+  const labIds = await js("LABS.map(lab => lab.id)"), levelIds = await js("LEVELS.map(level => level.id)");
+  for (const [kind, ids] of [["lab", labIds], ["level", levelIds]]) {
+    for (const at of [0, 1, ids.length - 1]) {
+      await go(`#/${kind}/${ids[at]}`);
+      const expected = [at > 0 && `← Previous#/${kind}/${ids[at - 1]}`, at < ids.length - 1 && `Next →#/${kind}/${ids[at + 1]}`].filter(Boolean).join();
+      expectLab(`Previous and Next of ${ids[at]}`, await pagerLinks() === expected);
+    }
+  }
+  const pressKey = code => js(`dispatchEvent(new KeyboardEvent("keydown", { code: "${code}" })); new Promise(done => setTimeout(() => done(location.hash), 100))`);
+  await go("#/lab/" + labIds[0]);
+  expectLab("the . key", await pressKey("Period") === "#/lab/" + labIds[1]);
+  expectLab("the , key", await pressKey("Comma") === "#/lab/" + labIds[0]);
+  expectLab("the , key at the first lab", await pressKey("Comma") === "#/lab/" + labIds[0]);
+  expectLab("the ratings", await js("$('.lab .difficulty .rating').title === RATINGS[LABS[0].difficulty]"));
   await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 740, deviceScaleFactor: 1, mobile: true });
   for (const id of await js("LABS.map(lab => lab.id)")) {
     await go("#/lab/" + id);

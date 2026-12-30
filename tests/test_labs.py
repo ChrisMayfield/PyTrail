@@ -104,6 +104,11 @@ def test_labs_are_built():
         assert json.loads(file.read().split("const LABS = ")[1].rstrip(";\n")) == list(LABS.values())
 
 
+def test_each_rating_has_labs():
+    ratings = [lab["difficulty"] for lab in LABS.values()]
+    assert all(ratings.count(n) >= 2 for n in range(len(build.DIFFICULTY)))
+
+
 def test_instructions_color_the_input():
     text = LABS["road-trip"]["text"]
     assert 'Miles: <span class="t-typed">742.5</span>\n' in text and "[[" not in text
@@ -117,7 +122,8 @@ def test_instructions_name_the_test_file():
 
 @pytest.mark.parametrize("change, message", [
     (("after: io", "after: nope"), "no chapter nope"),
-    (("card: ", "cards: "), "expected title:, after:, and card:"),
+    (("card: ", "cards: "), "expected title:, after:, difficulty:, and card:"),
+    (("difficulty: beginner", "difficulty: easy"), "difficulty must be one of"),
     (("---\n", ""), "front matter"),
 ])
 def test_bad_lab(change, message, tmp_path, monkeypatch):

@@ -1,6 +1,7 @@
 ---
 title: Bike share
 after: nested
+difficulty: advanced
 card: Combine a CSV file of rides with a JSON file of stations, and write a report.
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: Road trip
 after: io
+difficulty: beginner
 card: Estimate how much gas a trip needs, what it costs, and what each person pays.
 ---
 

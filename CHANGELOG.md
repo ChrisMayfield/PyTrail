@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Four chapters, about classes, inheritance, functions as objects, and recursion, with 30 levels.
 - Four labs, "Subtitles," "Compare two texts," "Transit cards," and "Folder sizes."
+- Each lab has a difficulty rating, and buttons for the previous and next lab.
 
 ### Changed
 

@@ -624,8 +624,19 @@ def difficulty(level, setting, where):
     Returns:
         int: The index of the rating in DIFFICULTY.
     """
-    if setting is None:
-        return rate(level)
+    return rate(level) if setting is None else parse_difficulty(setting, where)
+
+
+def parse_difficulty(setting, where):
+    """Look up the rating in a difficulty: setting, of a level or a lab.
+
+    Args:
+        setting (str): The name of the rating.
+        where (str): Description of the level or lab, for error messages.
+
+    Returns:
+        int: The index of the rating in DIFFICULTY.
+    """
     if setting not in DIFFICULTY:
         sys.exit(f"{where}: difficulty must be one of {', '.join(DIFFICULTY)}")
     return DIFFICULTY.index(setting)
@@ -825,8 +836,8 @@ def load_lab(lab_id, chapters):
         chapters (list): The chapters from parse_chapter.
 
     Returns:
-        dict: The lab's id, title, chapter, card, instructions, and files; which file students
-            write, which one tests it, and how many tests that has.
+        dict: The lab's id, title, chapter, rating, card, instructions, and files; which file
+            students write, which one tests it, and how many tests that has.
     """
     where = f"labs/{lab_id}"
     if not ID.fullmatch(lab_id):
@@ -836,8 +847,9 @@ def load_lab(lab_id, chapters):
     if not match:
         sys.exit(f"{where}: expected front matter between --- lines")
     meta, _ = parse_meta(match.group(1).split("\n"), where)
-    if set(meta) != {"title", "after", "card"}:
-        sys.exit(f"{where}: expected title:, after:, and card: in the front matter")
+    if set(meta) != {"title", "after", "difficulty", "card"}:
+        sys.exit(f"{where}: expected title:, after:, difficulty:, and card: in the front matter")
+    meta["difficulty"] = parse_difficulty(meta["difficulty"], where)
     if meta["after"] not in [chapter["id"] for chapter in chapters]:
         sys.exit(f"{where}: there is no chapter {meta['after']}")
     files = read_files(os.path.join(LABS, lab_id, "files"))

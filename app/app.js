@@ -333,8 +333,8 @@ const labsAfter = chapter => LABS.filter(lab => lab.after === chapter.id);
 /** A link to a lab, which looks like the numbers of the levels. The title is only in the tooltip, unless it's named. */
 function labTile(lab, named = false) {
   const here = location.hash === `#/lab/${lab.id}`;
-  return `<a class="lab-tile" href="#/lab/${lab.id}" title="${esc(`${lab.title}: ${plain(inline(lab.card))}`)}"
-    aria-label="Lab: ${esc(lab.title)}" ${here ? 'aria-current="page"' : ""}>${named ? `Lab: ${esc(lab.title)}` : "Lab"}</a>`;
+  return `<a class="lab-tile" href="#/lab/${lab.id}" title="${esc(`${lab.title} (${RATINGS[lab.difficulty]}): ${plain(inline(lab.card))}`)}"
+    aria-label="Lab: ${esc(lab.title)} (${RATINGS[lab.difficulty]})" ${here ? 'aria-current="page"' : ""}>${named ? `Lab: ${esc(lab.title)}` : "Lab"}</a>`;
 }
 
 /** Links to the levels of a chapter, by number, and to any labs that come after it. */
@@ -684,7 +684,7 @@ function renderStart() {
     </section>
     <section class="card">
       <h2>Trail ratings</h2>
-      <p class="section-lead">Like a hiking trail or ski run, each level is marked with a difficulty rating.</p>
+      <p class="section-lead">Like a hiking trail or ski run, each level and lab is marked with a difficulty rating. The labs are rated against each other, since all of them are longer than a level.</p>
       <ul class="ratings">
         ${["Read code, or write a line or two.", "Trace branches, or write a short loop.",
            "Write longer code, with blocks inside blocks.", "Put several ideas together in one program."]
@@ -702,7 +702,7 @@ function renderStart() {
           and see what happens. For something to write, try one of the <strong>labs</strong>, which are listed in <strong>Levels</strong> after some of the chapters. There's nothing to install, and your programs are saved in this browser.</p></div>
         <div><h3>Keyboard shortcuts</h3><ul class="keys-list">
           <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks your answer</li>
-          <li><kbd>,</kbd> and <kbd>.</kbd> go to the previous and next level</li>
+          <li><kbd>,</kbd> and <kbd>.</kbd> go to the previous and next level or lab</li>
           <li><kbd>/</kbd> opens the levels search panel</li>
           <li>While you're typing, add <kbd>Alt</kbd> (Ex: <kbd>Alt</kbd>+<kbd>/</kbd>)</li></ul></div>
       </div>
@@ -788,10 +788,7 @@ function renderLevel(level, from = null) {
       <div class="reveal prose" id="reveal" hidden></div>
       <div class="terminal" id="terminal" hidden><div class="label">Your output</div><pre></pre></div>
       <div class="record" id="record"></div>
-      <nav class="pager">
-        ${prev ? `<a class="btn quiet" href="#/level/${prev.id}" title="Previous level ( , )" aria-keyshortcuts=",">← Previous</a>` : "<span></span>"}
-        ${next ? `<a class="btn" href="#/level/${next.id}" title="Next level ( . )" aria-keyshortcuts=".">Next →</a>` : `<a class="btn" href="#/toolbox">Toolbox →</a>`}
-      </nav>
+      ${pager("level", prev, next)}
     </section>
   </div>`;
   colorCode(view);
@@ -999,15 +996,14 @@ addEventListener("keydown", e => {
   }
 });
 
-// , and . go to the previous and next level (as on the course website), or Alt+, and Alt+. while typing
+// , and . go to the previous and next level or lab (as on the course website), or Alt+, and Alt+. while typing
 addEventListener("keydown", e => {
-  if (!current.level || e.ctrlKey || e.metaKey || dialog.open) return;
+  if (e.ctrlKey || e.metaKey || dialog.open) return;
   if (isTyping(e) && !e.altKey) return;
-  const step = e.code === "Comma" ? -1 : e.code === "Period" ? 1 : 0;
-  const level = step && LEVELS[current.level.n + step];
-  if (level) {
+  const link = { Comma: $('.pager [aria-keyshortcuts=","]'), Period: $('.pager [aria-keyshortcuts="."]') }[e.code];
+  if (link) {
     e.preventDefault();
-    go(level);
+    location.hash = link.hash;
   }
 });
 
@@ -1838,19 +1834,27 @@ function answered(chapter) {
   });
 }
 
+/** The buttons that go to the previous and next level, or the previous and next lab. */
+const pager = (kind, prev, next) => `<nav class="pager">
+  ${prev ? `<a class="btn quiet" href="#/${kind}/${prev.id}" title="Previous ${kind} ( , )" aria-keyshortcuts=",">← Previous</a>` : "<span></span>"}
+  ${next ? `<a class="btn" href="#/${kind}/${next.id}" title="Next ${kind} ( . )" aria-keyshortcuts=".">Next →</a>` : ""}
+</nav>`;
+
 const labCard = lab => `<section class="card lab-card">
   <h2><a href="#/lab/${lab.id}">Lab: ${esc(lab.title)}</a></h2> <p>${inline(lab.card)}</p>
 </section>`;
 
 function renderLab(lab) {
-  const chapter = CHAPTERS.find(c => c.id === lab.after), number = CHAPTERS.indexOf(chapter) + 1;
+  const chapter = CHAPTERS.find(c => c.id === lab.after), number = CHAPTERS.indexOf(chapter) + 1, at = LABS.indexOf(lab);
   view.innerHTML = `<article class="card lab">
     <div class="eyebrow">Lab · After Chapter ${number}: ${esc(chapter.title)}</div>
-    <div class="lab-head"><h1>${esc(lab.title)}</h1>
-      <a class="btn primary" id="lab-button" href="ide.html#${lab.id}" target="pytrail-ide">Open in IDE</a></div>
-    <p class="note-small">A lab is a longer program that you write in the PyTrail IDE. Everything this lab needs is in Chapters 1–${number}.
+    <div class="title-row"><h1>${esc(lab.title)}</h1>
+      <span class="difficulty">Difficulty: ${ratingIcon(lab.difficulty)}</span></div>
+    <div class="lab-open"><p class="note-small">A lab is a longer program that you write in the PyTrail IDE. Everything this lab needs is in <strong>Chapters 1–${number}</strong>.
       The IDE opens in another tab, so you can put the two side by side.</p>
+      <a class="btn primary" id="lab-button" href="ide.html#${lab.id}" target="pytrail-ide">Open in IDE</a></div>
     <div class="prose">${lab.text}</div>
+    ${pager("lab", LABS[at - 1], LABS[at + 1])}
   </article>`;
   colorCode(view);
 }

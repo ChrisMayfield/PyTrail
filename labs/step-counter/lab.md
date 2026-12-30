@@ -1,6 +1,7 @@
 ---
 title: Step counter
 after: changing
+difficulty: intermediate
 card: Find the best day, the longest streak, and more in a list of daily steps.
 ---
 

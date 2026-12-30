@@ -1,6 +1,7 @@
 ---
 title: Transit cards
 after: inheritance
+difficulty: expert
 card: Define classes for a bus and for the different kinds of cards that pay for a ride.
 ---
 

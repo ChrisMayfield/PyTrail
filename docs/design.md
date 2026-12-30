@@ -29,7 +29,7 @@ How the app works for students, and the decisions behind it.
   | Arrange | puts lines of code in order and indents them (a Parsons problem); the program is run and checked |
 
   Each level shows its difficulty on the right of its title ("Difficulty: ◆"), with the symbols of ski trails (🟢 Beginner, 🟦 Intermediate, ◆ Advanced, ◆◆ Expert), which the start page explains; the name is the symbol's tooltip, and the Levels panel shows it in each level's tooltip.
-  See [levels.md](levels.md#difficulty) for how levels are rated.
+  See [levels.md](levels.md#difficulty) for how levels are rated, and [labs.md](labs.md#difficulty) for the labs.
 
 - **Arrange levels** have two lists: "Your program", with line numbers and any starter code at the top, and "Lines to use", which says how many are extra.
   Clicking or tapping a line adds it after the selected line, or at the end, indented as the editor would (one more after a colon), and selects it.
@@ -83,7 +83,7 @@ How the app works for students, and the decisions behind it.
 - **Labs:** longer programs to write in the IDE, after some of the chapters.
   Each has a page of instructions.
   [labs.md](labs.md#how-it-works-for-students) says how students find and use them.
-- **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level, as on the course website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing).
+- **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level or lab, as on the course website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing).
   `Enter` checks in a one-line editor or a blank, and moves to the next empty box (or checks) in a list of Predict items or a trace table.
 - **Footer:** the version and a link to "What's new", except on the start page, which shows those under its title, and on "What's new" itself.
   Their footer has the author's name instead, linked to the author's web page, so visitors know whom to contact, and a link to the GitHub repository.

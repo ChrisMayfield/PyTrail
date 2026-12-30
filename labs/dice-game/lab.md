@@ -1,6 +1,7 @@
 ---
 title: Dice game
 after: while
+difficulty: advanced
 card: Roll five dice, find the matches and straights, and keep score until you reach a goal.
 ---
 

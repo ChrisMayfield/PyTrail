@@ -1,6 +1,7 @@
 ---
 title: Compare two texts
 after: comps
+difficulty: intermediate
 card: Find the words that two stories share, the most common words in each, and how alike they are.
 ---
 

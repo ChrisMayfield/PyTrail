@@ -1,6 +1,7 @@
 ---
 title: Campground
 after: logic
+difficulty: beginner
 card: Follow a campground's rules to check a reservation and calculate the bill.
 ---
 

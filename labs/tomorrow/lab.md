@@ -1,6 +1,7 @@
 ---
 title: What day is tomorrow?
 after: tuples
+difficulty: intermediate
 card: Write functions about dates, including leap years, that work together to find the next day.
 ---
 

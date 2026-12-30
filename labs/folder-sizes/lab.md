@@ -1,6 +1,7 @@
 ---
 title: Folder sizes
 after: recursion
+difficulty: expert
 card: Search folders inside of folders, and find out which files use the most space.
 ---
 

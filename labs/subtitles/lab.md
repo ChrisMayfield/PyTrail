@@ -1,6 +1,7 @@
 ---
 title: Subtitles
 after: slices
+difficulty: intermediate
 card: Fix the subtitles of a movie that appear too early or too late.
 ---
 
