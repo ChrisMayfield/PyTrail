@@ -5,30 +5,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-29
+
 ### Added
 
-- Nine levels in Chapters 1 to 8, about swapping variables, default values, packing tuples, copying lists, `zip()`, and more.
-- Six levels in Chapters 9 to 14, about type hints, `None`, testing, counting, and sets.
-- Twelve levels in Chapters 16 to 21, about files, raising and testing for errors, `Counter`, conditional expressions, `any()` and `all()`, grids, and more.
+- 27 levels, about default values, `zip()`, sets, testing, files, errors, `Counter`, grids, and more.
 - In the IDE, `Shift+F5` stops a program, and `Ctrl+C` works outside of the shell too.
 - `vars()` works with an object, and `zip()` can have `strict=True`.
 
 ### Changed
 
-- Two long chapters are now four: "File I/O" and "Errors and exceptions", and "Grids and nested loops" and "Working with data".
+- Errors and grids have their own chapters, and "Nested data" is now "Working with data".
+- "A whole program" and "A set comprehension" are now levels where you put lines in order.
 - Most levels where you put lines in order have more extra lines.
-- "A whole program" and "A set comprehension" are now levels where you put the lines in order.
-- The "Dice game" lab is after Chapter 13, and "Sign-up sheet" is after Chapter 17.
-- In the IDE, you need to stop a program before you can run another one or edit the code.
-- `id()` gives a number that looks like an address in memory, and objects print with their address, as in Python.
+- The "Dice game" lab is now after Chapter 13, and "Sign-up sheet" is after Chapter 17.
+- In the IDE, you need to stop a program before you run another one or edit the code.
+- `id()` and printed objects show an address in memory, as in Python.
 
 ### Fixed
 
-- An error after a loop no longer runs the `except` of a `try` that you left with `break` or `continue`.
-- `break` and `continue` skip the rest of a `with` block, or of a `try` that has a `finally`.
-- `!=` uses a class's `__eq__()`, and an object with `__eq__()` but no `__hash__()` can't go in a set.
+- `break` and `continue` work correctly inside `try` and `with` blocks.
+- Objects with an `__eq__()` method work correctly with `!=` and sets.
 - `exit(0)` no longer prints `0`.
-- A `Counter` prints the largest counts first, and the errors of a `namedtuple` have the same wording as in Python.
+- A `Counter` prints the largest counts first.
 
 ## [1.13.0] - 2026-12-29
 

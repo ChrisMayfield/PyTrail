@@ -1,7 +1,7 @@
 # PyTrail: plan for new topics and chapters (1.14 and 2.0)
 
 **Status:** in progress.
-Nothing has been released yet.
+Version 1.14.0 was released on December 29, 2026, and 2.0 is next.
 
 ## Context
 
@@ -264,6 +264,7 @@ Nothing is pushed until Chris says so, at each release.
 14. **Recursion.**
 15. **Labs:** Subtitles, Compare two texts, Transit cards, and Folder sizes, one commit each.
 16. **Release 2.0.0:** the counts in the docs, the changelog, and this plan's status.
+    Just before the release, review all of `docs/objectives.md` against the final levels and labs, so that the list is accurate, with nothing missing and nothing extra.
 
 Commits 6 to 9 are pushed together, since Tuples and the split chapters reach 5 levels only when they are all in.
 The test of the smallest size is added in commit 9.
