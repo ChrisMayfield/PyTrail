@@ -173,3 +173,15 @@ test-unchanged
 first-unique
 set-operators
 set-changes
+copy-lines
+file-modes
+which-except
+finally-block
+raise-error
+test-raises
+counter-defaultdict
+conditional-expression
+any-all
+grid-cells
+new-grid
+join-records

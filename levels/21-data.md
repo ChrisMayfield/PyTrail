@@ -309,12 +309,121 @@ Read a CSV file into records.
 - **CSV**: a text format for a table, with commas between the fields of each row.
 - **header**: the first line of a CSV file, which names the columns.
 
+## Combine two kinds of records
+id: join-records
+type: arrange
+
+Data often comes in two lists that have a value in common, such as orders that name a product, and products that each have a price.
+Searching the whole list of products again for every order would work, but it's slow, and the code is hard to read.
+
+Instead, go through one of the lists first, and build a dictionary for looking things up.
+Its keys are the values that both lists have in common.
+For example, a dictionary of prices might be `{"pie": 5, "tea": 3}`.
+Then go through the other list, and look up what you need.
+
+### Task
+Arrange the lines to finish the function `cost`, which takes a list of orders and a list of products, and returns the total cost of the orders.
+Here is an example of each list:
+
+```python
+orders = [
+    {"item": "tea", "count": 2},
+    {"item": "pie", "count": 1},
+]
+products = [
+    {"name": "pie", "price": 5},
+    {"name": "tea", "price": 3},
+]
+```
+
+For these lists, the function returns 11:
+
+| Item | Count | Price | Cost |
+| --- | --- | --- | --- |
+| tea | 2 | 3 | 6 |
+| pie | 1 | 5 | 5 |
+| **Total** | | | **11** |
+
+### Starter
+```python
+def cost(orders: list[dict], products: list[dict]) -> int:
+```
+
+### Solution
+```python
+def cost(orders: list[dict], products: list[dict]) -> int:
+    prices = {}
+    for product in products:
+        prices[product["name"]] = product["price"]
+    total = 0
+    for order in orders:
+        total += prices[order["item"]] * order["count"]
+    return total
+```
+
+### Extra
+```python
+prices[product["price"]] = product["name"]
+total += order["price"] * order["count"]
+```
+
+### Check
+```python
+orders = [{"item": "tea", "count": 2}, {"item": "pie", "count": 1}]
+products = [{"name": "pie", "price": 5}, {"name": "tea", "price": 3}]
+expect("cost(orders, products)", cost(orders, products), 11)
+expect("cost([], products)", cost([], products), 0)
+```
+
+### Check
+```python
+orders = [{"item": "pen", "count": 3}, {"item": "pen", "count": 1}]
+products = [{"name": "pen", "price": 2}, {"name": "ink", "price": 9}]
+expect("cost(orders, products), when both orders are for pens", cost(orders, products), 8)
+```
+
+### Wrong
+```python
+def cost(orders: list[dict], products: list[dict]) -> int:
+    prices = {}
+    for product in products:
+        prices[product["price"]] = product["name"]
+    total = 0
+    for order in orders:
+        total += prices[order["item"]] * order["count"]
+    return total
+```
+
+### Wrong
+```python
+def cost(orders: list[dict], products: list[dict]) -> int:
+    prices = {}
+    for product in products:
+        prices[product["name"]] = product["price"]
+    total = 0
+    for order in orders:
+        total += order["price"] * order["count"]
+    return total
+```
+
+### Hint
+Which keys does each kind of record have?
+The dictionary answers the question "What is the price of this item?", so what should its keys and values be?
+
+### Toolbox
+```python
+prices = {}
+for product in products:
+    prices[product["name"]] = product["price"]
+```
+Build a dictionary to look things up in a list of records.
+
 ## Warm cities
 id: warm-cities
 type: write
 require: for
 
-This level combines everything in this chapter: data nested two deep, a filter, and collecting one field from each record that passes.
+This level combines several ideas from this chapter: data nested two deep, a filter, and collecting one field from each record that passes.
 
 ### Task
 Write a function named `warm_cities` that takes a dictionary that maps each state to a list of city records, and a state.

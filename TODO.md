@@ -39,7 +39,7 @@ PyTrail will have 200 levels, its limit, so turtle graphics would extend or repl
 | The order of steps | `import-math`, `read-compute-print` |
 | Functions | `def-double`, `compose-functions` |
 | Loops | `for-each`, `fill-range`, `while-goal`, `random-basics` |
-| Nested loops and grids | `nested-loops`, and the new level about changing a grid |
+| Nested loops and grids | `nested-loops`, `new-grid` |
 | Objects and methods | the new levels in Chapter 22 about attributes, two names for one object, and a list of objects |
 | Recursion | the new level in Chapter 25 that traces the calls (Ex: a tree) |
 

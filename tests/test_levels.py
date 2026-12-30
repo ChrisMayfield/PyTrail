@@ -412,7 +412,7 @@ def test_sizes_of_chapters():
     # So that the numbers of a chapter, and its lab, fit on one line in the Levels panel
     labs = {lab["after"] for lab in build.load_labs(CHAPTERS)}
     for chapter in CHAPTERS:
-        assert len(chapter["levels"]) <= (9 if chapter["id"] in labs else 10), chapter["id"]
+        assert 5 <= len(chapter["levels"]) <= (9 if chapter["id"] in labs else 10), chapter["id"]
     assert sum(len(chapter["levels"]) for chapter in CHAPTERS) <= 200
 
 

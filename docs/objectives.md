@@ -84,31 +84,37 @@ They are grouped by PyTrail's chapters, not by week, since a course may teach th
 - Predict what happens to a list when a function changes it in place.
 - Read a text file one line at a time, using a `with` statement.
 - Write lines to a new file, and append lines to an existing one.
+- Choose the mode for opening a file, and say what happens to a file that already exists.
 
 ## Errors and exceptions (Chapter 17)
 
 - Handle an exception with a `try` statement, such as when a file is missing or its data has mistakes.
-- Predict which lines run when an exception is raised, and when none is.
+- Predict which lines run when an exception is raised, and when none is, with several `except` blocks or a `finally`.
+- Raise an exception when an argument makes no sense, and test that a function raises one.
 
 ## Dictionaries and comprehensions (Chapters 18–19)
 
 - Compare looking up a key in a dictionary with testing membership in a set.
 - Use dictionary methods such as `get()`, `keys()`, `values()`, and `items()`.
 - Add, replace, and remove a dictionary's entries.
-- Loop over a dictionary's keys, values, or items to group and summarize data.
+- Loop over a dictionary's keys, values, or items to group and summarize data, or use a `Counter` or `defaultdict`.
 - Read and write basic list, set, and dictionary comprehensions.
 - Rewrite a short accumulator loop as a comprehension, and say when a loop is clearer.
+- Choose between two values with a conditional expression.
+- Ask a question about a whole collection with `any()` and `all()`.
 
 ## Grids and nested loops (Chapter 20)
 
 - Store rows and columns in a list of lists, and process them with nested loops.
 - Predict how many times the body of a nested loop runs.
+- Change a cell of a grid, and make a grid whose rows are separate lists.
 
 ## Working with data (Chapter 21)
 
 - Navigate lists of dictionaries, dictionaries of lists, and similar combinations, and say the type at each step of an expression such as `data[2]["scores"][0]`.
 - Read data from JSON and CSV files, and explain how the two formats differ.
 - Given a description of how data is structured, write code to filter it and compute a result.
+- Combine two lists of records that have a value in common.
 
 ## Larger programs (the labs)
 

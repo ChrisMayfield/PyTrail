@@ -411,3 +411,89 @@ if key not in groups:
 groups[key].append(item)
 ```
 Group data into lists by a key.
+
+## Dictionaries that start themselves
+id: counter-defaultdict
+type: fill
+
+Tallies and groups are so common that Python's [`collections` module](https://docs.python.org/3/library/collections.html) has two special dictionaries for them.
+
+A **`Counter`** tallies the elements of a list or a string by itself:
+
+```python
+from collections import Counter
+
+print(Counter("banana"))
+# Counter({'a': 3, 'n': 2, 'b': 1})
+```
+
+Its `most_common(n)` method returns a list of the `n` largest counts, as tuples of a key and its count.
+
+A **`defaultdict`** adds a missing key when you use the key, instead of raising a `KeyError`.
+You choose the first value by naming a function that makes one, without calling it.
+For example, `int()` returns `0`, which is a good way to start a total:
+
+```python
+from collections import defaultdict
+
+totals = defaultdict(int)
+for category, amount in purchases:
+    totals[category] += amount  # starts at 0
+```
+
+### Task
+Fill in the blanks so that `counts` is a tally of the words, `top` is a list of the most common word and its count, and `groups` maps each first letter to the list of words that start with it.
+
+### Given
+```python
+words = ["fig", "apple", "fig", "avocado", "fig"]
+```
+
+### Code
+```python
+from collections import Counter, defaultdict
+
+counts = ___(words)
+top = counts.___(1)
+
+groups = defaultdict(___)
+for word in words:
+    groups[word[0]].___(word)
+```
+
+### Solution
+```python
+from collections import Counter, defaultdict
+
+counts = Counter(words)
+top = counts.most_common(1)
+
+groups = defaultdict(list)
+for word in words:
+    groups[word[0]].append(word)
+```
+
+### Check
+```python
+expect("the tally", dict(counts), {"fig": 3, "apple": 1, "avocado": 1})
+expect("top", top, [("fig", 3)])
+expect("the groups", dict(groups), {"f": ["fig", "fig", "fig"], "a": ["apple", "avocado"]})
+```
+
+### Hint
+Each value in `groups` starts out empty, and gets one more word at a time.
+What type of value is that?
+
+### Toolbox
+```python
+from collections import Counter, defaultdict
+
+counts = Counter(words)
+groups = defaultdict(list)
+groups[key].append(item)
+```
+Tally with Counter, and group with defaultdict.
+
+### Terms
+- **`Counter`**: a dictionary from the `collections` module that tallies the elements it's given.
+- **`defaultdict`**: a dictionary from the `collections` module that gives each missing key a starting value.

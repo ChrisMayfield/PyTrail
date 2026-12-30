@@ -232,14 +232,14 @@ def test_settings_file_has_the_defaults():
 
 
 @pytest.mark.parametrize("text, expected", [
-    ("{}", (158, 40)),
+    ("{}", (170, 43)),
     ('{"achievement": 80, "effort": 20}', (80, 20)),
     ('{"achievement": 90}', (90, 23)),   # effort is a fourth of the points that were set
-    ('{"effort": 50}', (158, 50)),
-    ('{"achievement": "auto", "effort": 0}', (158, 0)),
+    ('{"effort": 50}', (170, 50)),
+    ('{"achievement": "auto", "effort": 0}', (170, 0)),
 ])
 def test_points_can_be_set(text, expected):
-    assert grader.points(grader.read_settings(text), [{}] * 158) == expected
+    assert grader.points(grader.read_settings(text), [{}] * 170) == expected
 
 
 def test_levels_share_the_points(data):

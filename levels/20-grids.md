@@ -45,6 +45,63 @@ Index into a list of lists.
 ### Terms
 - **nested data**: containers inside containers, such as a list of lists or a list of dictionaries.
 
+## Rows and cells
+id: grid-cells
+type: click
+difficulty: intermediate
+
+An element of a grid is called a **cell**.
+When you use only one index, you get a whole row, and a for loop over a grid gives you one row at a time.
+
+There is no shortcut for a whole *column*, because each of its cells is in a different list.
+Instead, go through the rows, and use the same column index in each one:
+
+```python
+for row in grid:
+    print(row[2])  # the cell in column 2 of each row
+```
+
+### Task
+Look at this grid.
+
+### Code
+```python
+grid = [
+    [{{15|4}}, {{27|1}}, {{31|0}}],
+    [{{42|0}}, {{53|1,4}}, {{64|2}}],
+    [{{70|3}}, {{86|1,3}}, {{98|3,4}}],
+]
+```
+
+### Step
+Click every cell that is printed by `for row in grid: print(row[1])`.
+
+### Step
+Click the cell `grid[1][2]`.
+
+### Step
+Click every cell that is printed by `for n in grid[2]: print(n)`.
+
+### Step
+Click every cell that is printed by `for i in range(3): print(grid[i][i])`.
+
+### Hint
+Rows and columns are numbered from `0`.
+The first index is the row, and the second index is the column.
+For the last step, write down both indexes for each value of `i`.
+
+### Toolbox
+```python
+grid[r]     # row r
+grid[r][c]  # one cell
+for row in grid:
+    print(row[c])  # column c
+```
+Reach a row, a column, or a cell.
+
+### Terms
+- **cell**: one element of a grid, at a certain row and column.
+
 ## Loops inside loops
 id: nested-loops
 type: predict
@@ -168,6 +225,104 @@ for i in range(len(items)):
         ...  # items[i] and items[j]
 ```
 Visit every pair once.
+
+## Make a game board
+id: new-grid
+type: write
+
+Many games are played on a grid, such as tic-tac-toe, and a program changes one cell for each move.
+To change a cell, assign to it with both indexes, as in `board[0][0] = "X"`.
+
+Be careful when you make the grid.
+`["-"] * 3` is a good way to make one row, but multiplying a list of rows doesn't copy the row:
+
+```python
+board = [["-"] * 3] * 3
+board[0][0] = "X"
+for row in board:
+    print(row)
+```
+
+This program puts *one* X on the board, but prints three:
+
+```text
+['X', '-', '-']
+['X', '-', '-']
+['X', '-', '-']
+```
+
+There is only one row *object*, and `board` refers to that same list three times.
+As when you [assign a list to another variable](level:copy-list-first), a change to the list shows up everywhere that the list is used.
+To get separate rows, make each one with its own `["-"] * 3`.
+
+### Task
+Write a function named `new_board` that takes a number of rows and a number of columns, and returns a grid with `"-"` in every cell.
+Each row must be a separate list, so that a game can change one cell at a time.
+
+### Starter
+```python
+def new_board(rows: int, cols: int) -> list[list[str]]:
+```
+
+### Solution
+```python
+def new_board(rows: int, cols: int) -> list[list[str]]:
+    board = []
+    for r in range(rows):
+        board.append(["-"] * cols)
+    return board
+```
+
+### Check
+```python
+expect("new_board(2, 3)", new_board(2, 3), [["-", "-", "-"], ["-", "-", "-"]])
+expect("new_board(3, 1)", new_board(3, 1), [["-"], ["-"], ["-"]])
+```
+
+### Check
+```python
+board = new_board(3, 2)
+board[0][1] = "X"
+expect('new_board(3, 2), after changing cell [0][1] to "X"', board, [["-", "X"], ["-", "-"], ["-", "-"]])
+```
+
+### Wrong
+```python
+def new_board(rows: int, cols: int) -> list[list[str]]:
+    return [["-"] * cols] * rows
+```
+
+### Wrong
+```python
+def new_board(rows: int, cols: int) -> list[list[str]]:
+    board = []
+    row = ["-"] * cols
+    for r in range(rows):
+        board.append(row)
+    return board
+```
+
+### Wrong
+```python
+def new_board(rows: int, cols: int) -> list[list[str]]:
+    board = []
+    for r in range(cols):
+        board.append(["-"] * rows)
+    return board
+```
+
+### Hint
+Start with an empty list, and add one row at a time.
+Where should the code that makes a row go, so that it runs once for each row?
+
+### Toolbox
+```python
+grid = []
+for r in range(rows):
+    grid.append(["-"] * cols)  # a new row each time
+grid[r][c] = "X"
+```
+Make a grid of separate rows, and change a cell.
 
 ## Row totals
 id: row-totals

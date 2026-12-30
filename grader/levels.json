@@ -1,5 +1,5 @@
 {
- "version": "b4327813",
+ "version": "c46f2e8f",
  "chapters": [
   {
    "id": "values",
@@ -876,6 +876,18 @@
    "type": "predict"
   },
   {
+   "id": "file-modes",
+   "title": "Choose the mode",
+   "chapter": "files",
+   "type": "choose"
+  },
+  {
+   "id": "copy-lines",
+   "title": "Copy some of the lines",
+   "chapter": "files",
+   "type": "arrange"
+  },
+  {
    "id": "count-long-words",
    "title": "Count the long words",
    "chapter": "files",
@@ -898,6 +910,31 @@
    "title": "Skip the bad data",
    "chapter": "errors",
    "type": "arrange"
+  },
+  {
+   "id": "which-except",
+   "title": "Which except runs?",
+   "chapter": "errors",
+   "type": "click"
+  },
+  {
+   "id": "finally-block",
+   "title": "Finally",
+   "chapter": "errors",
+   "type": "predict"
+  },
+  {
+   "id": "raise-error",
+   "title": "Raise an error",
+   "chapter": "errors",
+   "type": "write",
+   "starter": "def average(nums: list[float]) -> float:"
+  },
+  {
+   "id": "test-raises",
+   "title": "Test for an error",
+   "chapter": "errors",
+   "type": "write"
   },
   {
    "id": "set-or-dict",
@@ -950,6 +987,12 @@
    "type": "arrange"
   },
   {
+   "id": "counter-defaultdict",
+   "title": "Dictionaries that start themselves",
+   "chapter": "dicts",
+   "type": "fill"
+  },
+  {
    "id": "read-comprehension",
    "title": "Read a comprehension",
    "chapter": "comps",
@@ -977,6 +1020,12 @@
    "id": "set-comprehension",
    "title": "A set comprehension",
    "chapter": "comps",
+   "type": "arrange"
+  },
+  {
+   "id": "conditional-expression",
+   "title": "Choose a value in one line",
+   "chapter": "comps",
    "type": "write"
   },
   {
@@ -984,6 +1033,12 @@
    "title": "A dictionary comprehension",
    "chapter": "comps",
    "type": "fill"
+  },
+  {
+   "id": "any-all",
+   "title": "Any or all?",
+   "chapter": "comps",
+   "type": "predict"
   },
   {
    "id": "loop-or-comprehension",
@@ -998,6 +1053,12 @@
    "type": "predict"
   },
   {
+   "id": "grid-cells",
+   "title": "Rows and cells",
+   "chapter": "grids",
+   "type": "click"
+  },
+  {
    "id": "nested-loops",
    "title": "Loops inside loops",
    "chapter": "grids",
@@ -1008,6 +1069,13 @@
    "title": "Every pair once",
    "chapter": "grids",
    "type": "arrange"
+  },
+  {
+   "id": "new-grid",
+   "title": "Make a game board",
+   "chapter": "grids",
+   "type": "write",
+   "starter": "def new_board(rows: int, cols: int) -> list[list[str]]:"
   },
   {
    "id": "row-totals",
@@ -1046,6 +1114,12 @@
    "chapter": "nested",
    "type": "write",
    "starter": "import csv\n\n\ndef read_scores(path: str) -> list[dict]:"
+  },
+  {
+   "id": "join-records",
+   "title": "Combine two kinds of records",
+   "chapter": "nested",
+   "type": "arrange"
   },
   {
    "id": "warm-cities",

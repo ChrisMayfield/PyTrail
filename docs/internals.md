@@ -77,7 +77,7 @@ In the levels, every run starts with three hidden lines that install the app's o
   `Sniffer`, `QUOTE_NONE`, and dialects other than `excel` and `excel-tab` are missing.
   `writer` ends its rows with `\r\n`, as in Python, so `open()` changes that to `\n` when reading, unless it has `newline=""`.
 - `pytest`: `approx`, `raises`, `fail`, and `mark.parametrize`, since Skulpt has no `pytest`.
-  The levels use only `approx`, and run asserts directly rather than through a test runner.
+  The levels use only `approx` and `raises`, and run asserts directly rather than through a test runner.
 - `_tests`: helpers for the IDE's test runner (see [Whole programs](#whole-programs)).
 
 Before running the code, `check()` applies the level's `require` and `forbid`, and `boolIf()` rejects an if statement that returns `True` or `False` where the condition itself could be returned (see [levels.md](levels.md)).

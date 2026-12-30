@@ -33,11 +33,11 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 ## The autograder
 
 `grader/test_pytrail.py` scores a progress file.
-By default, it's out of 198 points with 158 levels, and you can [change the points, and which levels count](#settings):
+By default, it's out of 213 points with 170 levels, and you can [change the points, and which levels count](#settings):
 
 - **Achievement:** 1 point for each level solved (with or without a hint), and half as much for a level finished with Show me.
-  With 158 levels, that is 158 points.
-- **Effort:** a fourth of the points for achievement, rounded up (40 points with 158 levels), times the share of levels with at least one attempt and 10 seconds of active time.
+  With 170 levels, that is 170 points.
+- **Effort:** a fourth of the points for achievement, rounded up (43 points with 170 levels), times the share of levels with at least one attempt and 10 seconds of active time.
 - **File checks (0 points):** anything unusual, for the instructor to look at.
   Students see these too, along with how many levels of each chapter they've finished, and how many of those with Show me.
   The checks are:
@@ -142,12 +142,12 @@ These are the ids to use in `settings.json`:
 | 13. While loops and random | `while` | `while-parts`, `trace-while`, `for-or-while`, `while-goal`, `validate-input`, `random-basics`, `roll-until-six`, `break-continue`, `while-true-break` |
 | 14. Sets and membership | `sets` | `set-basics`, `list-or-set`, `count-distinct`, `set-operators`, `first-repeat`, `set-changes`, `input-until-repeat`, `compare-containers` |
 | 15. Slicing and string methods | `slices` | `slice-basics`, `slice-fill`, `function-vs-method`, `string-methods`, `split-fields`, `join-strings`, `initials`, `strings-immutable`, `list-aliasing` |
-| 16. File I/O | `files` | `with-fill`, `read-file`, `parse-fields`, `write-file`, `append-file`, `count-long-words` |
-| 17. Errors and exceptions | `errors` | `try-except`, `file-not-found`, `skip-bad-data` |
-| 18. Dictionaries in depth | `dicts` | `set-or-dict`, `loop-dict`, `loop-pairs`, `dict-methods`, `tally-get`, `totals-by-group`, `most-common`, `group-lists` |
-| 19. Comprehensions | `comps` | `read-comprehension`, `comprehension-fill`, `comprehension-filter`, `comprehension-map`, `set-comprehension`, `dict-comprehension`, `loop-or-comprehension` |
-| 20. Grids and nested loops | `grids` | `list-of-lists`, `nested-loops`, `every-pair`, `row-totals` |
-| 21. Working with data | `nested` | `list-of-dicts`, `nested-paths`, `filter-records`, `json-load`, `csv-records`, `warm-cities` |
+| 16. File I/O | `files` | `with-fill`, `read-file`, `parse-fields`, `write-file`, `append-file`, `file-modes`, `copy-lines`, `count-long-words` |
+| 17. Errors and exceptions | `errors` | `try-except`, `file-not-found`, `skip-bad-data`, `which-except`, `finally-block`, `raise-error`, `test-raises` |
+| 18. Dictionaries in depth | `dicts` | `set-or-dict`, `loop-dict`, `loop-pairs`, `dict-methods`, `tally-get`, `totals-by-group`, `most-common`, `group-lists`, `counter-defaultdict` |
+| 19. Comprehensions | `comps` | `read-comprehension`, `comprehension-fill`, `comprehension-filter`, `comprehension-map`, `set-comprehension`, `conditional-expression`, `dict-comprehension`, `any-all`, `loop-or-comprehension` |
+| 20. Grids and nested loops | `grids` | `list-of-lists`, `grid-cells`, `nested-loops`, `every-pair`, `new-grid`, `row-totals` |
+| 21. Working with data | `nested` | `list-of-dicts`, `nested-paths`, `filter-records`, `json-load`, `csv-records`, `join-records`, `warm-cities` |
 
 <!-- end of ids -->
 

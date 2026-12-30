@@ -174,7 +174,8 @@ def first_last(word):
     return word[0], word[-1]
 
 
-start, end = first_last("Dukes")  # start is "D", end is "s"
+# start is "D", end is "s"
+start, end = first_last("Dukes")
 ```
 
 ### Task

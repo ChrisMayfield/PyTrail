@@ -208,10 +208,11 @@ These are the idioms of CS 149 as of Fall 2026:
 
 - `break`, `continue`, and `while True` first appear in Chapter 13 (While loops), and `try`/`except` in Chapter 17 (Errors and exceptions); earlier levels don't use them.
   No `readlines()`, and no comprehensions before Chapter 19.
-- Dictionaries count with `if key in counts: ... else: ...` in Chapter 12; `get()` and looping over a dictionary wait for Chapter 18.
+- Dictionaries count with `if key in counts: ... else: ...` in Chapter 12; `get()` and looping over a dictionary wait for Chapter 18, and `Counter` and `defaultdict` are only in its last level.
   Sets use only `set()`, `add`, `in`, and `len`, except in the two levels about other operators and methods (`set-operators` and `set-changes`).
 - Files are opened in a `with` statement as `file` (never `f`), without `encoding=`.
-- From Chapter 9, functions have type hints (`int`, `float`, `str`, `bool`, `None`, `list[int]`, `tuple[str, int]`, `str | None`, and from Chapter 12 `dict[str, int]`); variables don't.
+  A level with two files gives them longer names, such as `old_file` and `new_file`.
+- From Chapter 9, functions have type hints (`int`, `float`, `str`, `bool`, `None`, `list[int]`, `tuple[str, int]`, `str | None`, and from Chapter 12 `dict[str, int]`); variables and test functions don't.
   Chapters 1–8 use no type hints.
 - Tests use `assert f(x) == expected`, `assert f(x)`, and `assert not f(x)`, never `== True`.
 

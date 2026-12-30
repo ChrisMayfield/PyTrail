@@ -697,7 +697,7 @@ def expovariate(lambd=1.0):
     return -_math.log(1.0 - random()) / lambd
 `;
 
-  // Skulpt has no pytest; this has the parts that a first course uses (the levels use only approx)
+  // Skulpt has no pytest; this has the parts that a first course uses (the levels use only approx and raises)
   const PYTEST_PY = `
 import re
 

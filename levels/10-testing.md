@@ -429,10 +429,11 @@ type: write
 require: def test_count_long, assert
 
 Testing tools such as pytest look for functions whose names start with `test_`, run each one, and report any assert that fails.
-A **test function** has no parameters and returns nothing; its body is a list of asserts:
+A **test function** has no parameters and returns nothing, so type hints are usually left out.
+Its body is a list of asserts:
 
 ```python
-def test_double() -> None:
+def test_double():
     assert double(0) == 0
     assert double(4) == 8
 ```
@@ -453,7 +454,7 @@ def count_long(words: list[str], size: int) -> int:
 
 ### Solution
 ```python
-def test_count_long() -> None:
+def test_count_long():
     assert count_long([], 3) == 0
     assert count_long(["hi", "cat"], 3) == 0
     assert count_long(["tree", "dog", "apple", "sun"], 3) == 2
@@ -522,7 +523,7 @@ else:
 
 ### Wrong
 ```python
-def test_count_long() -> None:
+def test_count_long():
     assert count_long([], 3) == 0
     assert count_long(["hi", "tree", "apple"], 3) == 2
 ```
@@ -533,7 +534,7 @@ Work out each expected value by hand.
 
 ### Toolbox
 ```python
-def test_double() -> None:
+def test_double():
     assert double(0) == 0
     assert double(4) == 8
 ```
@@ -565,12 +566,12 @@ def top_two(scores: list[int]) -> list[int]:
 
 ### Starter
 ```python
-def test_top_two() -> None:
+def test_top_two():
 ```
 
 ### Solution
 ```python
-def test_top_two() -> None:
+def test_top_two():
     scores = [70, 95, 80]
     result = top_two(scores)
     assert result == [95, 80]
@@ -625,7 +626,7 @@ else:
 
 ### Wrong
 ```python
-def test_top_two() -> None:
+def test_top_two():
     scores = [70, 95, 80]
     assert scores == [70, 95, 80]
     result = top_two(scores)
@@ -634,7 +635,7 @@ def test_top_two() -> None:
 
 ### Wrong
 ```python
-def test_top_two() -> None:
+def test_top_two():
     scores = [70, 95, 80]
     scores = top_two(scores)
     assert scores == [70, 95, 80]
@@ -642,7 +643,7 @@ def test_top_two() -> None:
 
 ### Wrong
 ```python
-def test_top_two() -> None:
+def test_top_two():
     scores = [70, 95, 80]
     result = top_two(scores)
     assert result == [95, 80]

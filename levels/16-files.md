@@ -264,6 +264,179 @@ with open("log.txt", "a") as file:
 ```
 Add to the end of a file.
 
+## Choose the mode
+id: file-modes
+type: choose
+
+The mode decides what happens as soon as `open` runs, before the program reads or writes anything:
+
+| Mode | If the file exists | If the file doesn't exist |
+| --- | --- | --- |
+| `"r"` | starts at the beginning | raises an error |
+| `"w"` | erases everything in it | makes an empty file |
+| `"a"` | keeps everything in it | makes an empty file |
+
+A file object also does only what its mode is for: one that was opened to read can't write, and one that was opened to write can't read.
+
+### Task
+Choose the answer to each question.
+
+### Question
+A thermometer runs a program every hour, which saves one more temperature in the same file.
+Which mode should the program use?
+- [ ] `"r"`
+- [ ] `"w"`
+- [x] `"a"`
+
+### Question
+A program runs `open("essay.txt", "w")`, and then crashes before it writes anything.
+What is in `essay.txt`, which had 500 words before?
+- [x] Nothing
+- [ ] The same 500 words
+- [ ] The 500 words, and then an empty line
+
+### Question
+What happens when this code runs, if `notes.txt` exists?
+
+```python
+with open("notes.txt") as file:
+    file.write("Buy milk")
+```
+- [ ] The file has only `Buy milk`
+- [x] An error, and the file doesn't change
+- [ ] `Buy milk` is added at the end of the file
+
+### Question
+A game saves the player's settings, and only the latest settings matter.
+Which mode should the program use to save them?
+- [ ] `"r"`
+- [x] `"w"`
+- [ ] `"a"`
+
+### Question
+The name of a file is misspelled in a call to `open`.
+In which mode does the program find out right away?
+- [x] `"r"`
+- [ ] `"w"`
+- [ ] `"a"`
+
+### Hint
+Ask whether the old contents of the file are still needed.
+When `open` has no second argument, the mode is `"r"`.
+
+### Toolbox
+```python
+open(path)       # "r": read a file that exists
+open(path, "w")  # erase the file, or make a new one
+open(path, "a")  # add to the end, or make a new one
+```
+Choose the mode for a file.
+
+## Copy some of the lines
+id: copy-lines
+type: arrange
+
+A program can have two files open at the same time, such as one to read and another to write.
+Put one `with` statement inside the other, and give the file objects different names.
+
+A file object for writing stays open until its `with` block ends, so each call to `write` adds after the text that was written before.
+Opening the file again is what erases it, or not, depending on the mode.
+
+### Task
+Arrange the lines to finish the function `copy_errors`, which takes the names of two files.
+It copies the lines that start with `ERROR` from the first file to the second.
+If the second file already exists, its old contents are replaced.
+
+### Files
+`log.txt`:
+```text
+OK: started
+ERROR: no paper
+OK: printed page 1
+ERROR: low ink
+```
+
+### Starter
+```python
+def copy_errors(source: str, target: str) -> None:
+```
+
+### Solution
+```python
+def copy_errors(source: str, target: str) -> None:
+    with open(source) as old_file:
+        with open(target, "w") as new_file:
+            for line in old_file:
+                if line.startswith("ERROR"):
+                    new_file.write(line)
+```
+
+### Extra
+```python
+with open(target, "a") as new_file:
+new_file.write(line + "\n")
+```
+
+### Check
+```python
+copy_errors("log.txt", "errors.txt")
+with open("errors.txt") as file:
+    text = file.read()
+expect("the text of errors.txt", text, "ERROR: no paper\nERROR: low ink\n")
+```
+
+### Check
+```python
+copy_errors("log.txt", "errors.txt")
+copy_errors("log.txt", "errors.txt")
+with open("errors.txt") as file:
+    text = file.read()
+expect("the text of errors.txt after calling copy_errors twice", text, "ERROR: no paper\nERROR: low ink\n")
+```
+
+### Wrong
+```python
+def copy_errors(source: str, target: str) -> None:
+    with open(source) as old_file:
+        with open(target, "a") as new_file:
+            for line in old_file:
+                if line.startswith("ERROR"):
+                    new_file.write(line)
+```
+
+### Wrong
+```python
+def copy_errors(source: str, target: str) -> None:
+    with open(source) as old_file:
+        with open(target, "w") as new_file:
+            for line in old_file:
+                if line.startswith("ERROR"):
+                    new_file.write(line + "\n")
+```
+
+### Wrong
+```python
+def copy_errors(source: str, target: str) -> None:
+    with open(source) as old_file:
+        for line in old_file:
+            if line.startswith("ERROR"):
+                with open(target, "w") as new_file:
+                    new_file.write(line)
+```
+
+### Hint
+How many times should each file be opened?
+What is the last character of each line that the loop gets?
+
+### Toolbox
+```python
+with open(source) as old_file:
+    with open(target, "w") as new_file:
+        for line in old_file:
+            new_file.write(line)
+```
+Read one file while writing another.
+
 ## Count the long words
 id: count-long-words
 type: arrange

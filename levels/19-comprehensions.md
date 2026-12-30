@@ -206,9 +206,7 @@ Transform every element.
 
 ## A set comprehension
 id: set-comprehension
-type: write
-lines: 1
-require: for
+type: arrange
 
 A set comprehension looks like a list comprehension, but in curly braces.
 Like any set, it keeps one copy of each value, in no particular order:
@@ -218,34 +216,131 @@ Like any set, it keeps one copy of each value, in no particular order:
 ```
 
 Use one when you want the different values that an expression gives, such as all the word lengths that appear.
+Since the result is a set, you can then [combine it with another set](level:set-operators).
 
 ### Task
-Using a set comprehension, make a set named `firsts` of the first letters of the words in `words`.
+Arrange the lines to finish the function `new_words`, which takes a text and a list of words that a reader already knows, in lowercase.
+It returns a sorted list of the other words in the text, also in lowercase, without duplicates.
+For example, `new_words("The cat saw the dog", ["the", "saw"])` returns `["cat", "dog"]`.
 
-### Given
+### Starter
 ```python
-words = ["apple", "avocado", "banana", "cherry", "blueberry"]
+def new_words(text: str, known: list[str]) -> list[str]:
 ```
 
 ### Solution
 ```python
-firsts = {w[0] for w in words}
+def new_words(text: str, known: list[str]) -> list[str]:
+    words = text.split()
+    found = {w.lower() for w in words}
+    unknown = found - set(known)
+    return sorted(unknown)
+```
+
+### Extra
+```python
+found = [w.lower() for w in words]
+unknown = set(known) - found
 ```
 
 ### Check
 ```python
-expect("firsts", firsts, {"a", "b", "c"})
+expect('new_words("The cat saw the dog", ["the", "saw"])', new_words("The cat saw the dog", ["the", "saw"]), ["cat", "dog"])
+expect('new_words("Go go GO", ["stop"])', new_words("Go go GO", ["stop"]), ["go"])
+expect('new_words("", ["the"])', new_words("", ["the"]), [])
+```
+
+### Wrong
+```python
+def new_words(text: str, known: list[str]) -> list[str]:
+    words = text.split()
+    found = [w.lower() for w in words]
+    unknown = found - set(known)
+    return sorted(unknown)
+```
+
+### Wrong
+```python
+def new_words(text: str, known: list[str]) -> list[str]:
+    words = text.split()
+    found = {w.lower() for w in words}
+    unknown = set(known) - found
+    return sorted(unknown)
 ```
 
 ### Hint
-It's like a list comprehension, but in curly braces.
-The expression at the front is each word's first letter.
+What type does each variable have?
+Which operator works on two sets, but not on a list and a set, and does the order of the two sets matter?
 
 ### Toolbox
 ```python
-firsts = {w[0] for w in words}
+found = {w.lower() for w in words}
 ```
 Build a set in one line.
+
+## Choose a value in one line
+id: conditional-expression
+type: write
+lines: 1
+require: for, if, else
+forbid: append
+
+A **conditional expression** chooses between two values:
+
+```python
+kind = "even" if n % 2 == 0 else "odd"
+```
+
+If the condition is `True`, the value is the one on the left; otherwise, the value is the one after `else`.
+Unlike an if statement, a conditional expression has a value, so it can go anywhere that a value can, such as in an f-string, in a call, or at the front of a comprehension.
+
+In a comprehension, the two uses of `if` do different jobs.
+An `if` at the *end* decides whether to keep an element, and has no `else`.
+A conditional expression at the *front* decides what each element becomes, so the new list is as long as the old one.
+
+### Task
+Using a list comprehension, make a list named `results` that has `"pass"` for each score that is at least 70, and `"fail"` for each of the others, in order.
+
+### Given
+```python
+scores = [95, 62, 70]
+```
+
+### Solution
+```python
+results = ["pass" if s >= 70 else "fail" for s in scores]
+```
+
+### Check
+```python
+expect("results", results, ["pass", "fail", "pass"])
+```
+
+### Check
+```python
+scores = []
+...
+expect("results when scores is empty", results, [])
+```
+
+### Wrong
+```python
+results = ["pass" if s > 70 else "fail" for s in scores]
+```
+
+### Hint
+First, write the expression that gives the result for one score `s`.
+Then put `for` and the list of scores after that expression.
+
+### Toolbox
+```python
+bigger = a if a > b else b
+["pass" if s >= 70 else "fail" for s in scores]
+```
+Choose between two values in an expression.
+
+### Terms
+- **conditional expression**: an expression that chooses one of two values, written `x if condition else y`.
 
 ## A dictionary comprehension
 id: dict-comprehension
@@ -292,6 +387,59 @@ What is the key, and what is the value?
 sizes = {w: len(w) for w in words}
 ```
 Build a dictionary in one line.
+
+## Any or all?
+id: any-all
+type: predict
+
+Two built-in functions answer a yes-or-no question about a whole collection:
+
+- `any(...)` looks for a value that is `True`, and stops as soon as it finds one.
+- `all(...)` looks for a value that is `False`, and stops as soon as it finds one.
+
+To check a condition for every element, put `for` after the condition, as in a comprehension, but without the brackets:
+
+```python
+if any(age < 18 for age in ages):
+    print("Someone needs a permission slip.")
+```
+
+This is called a **generator expression**.
+It gives the function one value at a time, without building a list first, and works with functions such as `sum` and `max`, too.
+
+### Task
+What does each expression evaluate to?
+
+### Code
+```python
+nums = [4, 7, 10]
+words = ["hi", "Yo"]
+```
+
+### Items
+```python
+any(n > 8 for n in nums)
+all(n > 8 for n in nums)
+all(w != "yo" for w in words)
+any(w == "yo" for w in words)
+sum(n * 2 for n in nums)
+any(n > 0 for n in [])
+all(n > 0 for n in [])
+```
+
+### Hint
+Two strings are equal only if their letters are the same case.
+For an empty list, think about what each function looks for, and what it returns if it never finds that.
+
+### Toolbox
+```python
+any(n < 0 for n in nums)  # is at least one negative?
+all(n < 0 for n in nums)  # is every one negative?
+```
+Ask a question about a whole collection.
+
+### Terms
+- **generator expression**: like a list comprehension without the brackets, giving a function one value at a time instead of building a list.
 
 ## Loop or comprehension?
 id: loop-or-comprehension
