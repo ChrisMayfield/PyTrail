@@ -55,6 +55,7 @@ def test_similarity_no_words():
 
 
 def test_compare_files():
+    # Unlike splitlines(), split("\n") shows whether there is an extra newline at the end
     lines = compare_files("grapes.txt", "crow.txt").split("\n")
     assert lines == [
         "Most common in grapes.txt: fox",

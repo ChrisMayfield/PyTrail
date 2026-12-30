@@ -13,7 +13,7 @@ In this lab, you will write functions that do both, and one that finds the key t
 (Real encryption today is much stronger.
 Part 4 shows how easy this kind is to break.)
 
-The file `cipher.py` already has the first line and docstring of each function.
+The file `cipher.py` already has the definition and docstring of each function.
 The file `test_cipher.py` has some tests.
 Each part below explains one of those tests.
 Click **Test** at any time to run the tests.

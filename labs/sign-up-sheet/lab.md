@@ -22,7 +22,7 @@ Real data is often like this, and cleaning up the data is the first step of many
 In this lab, you will write functions that read the messy file and write a clean one.
 
 The messy file is `signups.txt`.
-The file `signups.py` already has the first line and docstring of each function, and the file `test_signups.py` has some tests.
+The file `signups.py` already has the definition and docstring of each function, and the file `test_signups.py` has some tests.
 Each part below explains one of those tests.
 Click **Test** at any time to run the tests.
 Finish one part, and get its tests to pass, before you start the next.

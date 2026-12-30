@@ -14,7 +14,7 @@ In this lab, you will write four functions for a fitness app.
 Each function takes a list of step counts, with one number for each day.
 For example, `[3000, 9000, 4000]` means 3,000 steps on day 1, 9,000 on day 2, and 4,000 on day 3.
 
-The file `steps.py` already has the first line and docstring of each function.
+The file `steps.py` already has the definition and docstring of each function.
 The file `test_steps.py` has tests, which use `assert` statements to say what each function should do.
 Each part below explains one of those tests.
 

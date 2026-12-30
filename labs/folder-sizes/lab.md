@@ -28,7 +28,7 @@ FOLDER = {
 }
 ```
 
-The file `sizes.py` already has the first line and docstring of each function, and the file `test_sizes.py` has some tests.
+The file `sizes.py` already has the definition and docstring of each function, and the file `test_sizes.py` has some tests.
 Click **Test** at any time to run the tests.
 Finish one part, and get its tests to pass, before you start the next.
 
@@ -119,12 +119,13 @@ song.mp3 (90)
 ```
 
 After the tests pass, find out what is on somebody's laptop.
-The file `laptop.json` has a larger folder, and the function `load_folder` is already finished.
-Click **Run**, and then type these lines in the shell:
+The file `laptop.json` has a larger folder, and the last function in `sizes.py`, `load_folder`, is already finished.
+Add these lines to the end of `sizes.py`, and then click **Run**:
 
 ```python
-laptop = load_folder("laptop.json")
-print("\n".join(make_outline(laptop)))
+if __name__ == "__main__":
+    laptop = load_folder("laptop.json")
+    print("\n".join(make_outline(laptop)))
 ```
 
 The disk is almost full.

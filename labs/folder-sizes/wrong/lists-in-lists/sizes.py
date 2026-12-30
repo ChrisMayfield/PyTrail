@@ -6,21 +6,6 @@ Author: PyTrail
 import json
 
 
-def load_folder(filename: str) -> dict:
-    """Read a folder from a JSON file.
-
-    This function is already finished.
-
-    Args:
-        filename: The name of the file.
-
-    Returns:
-        The size of each file and the contents of each folder, by name.
-    """
-    with open(filename) as file:
-        return json.load(file)
-
-
 def total_size(folder: dict) -> int:
     """Add up the sizes of all the files in a folder, at any depth.
 
@@ -108,3 +93,23 @@ def make_outline(folder: dict) -> list[str]:
         else:
             lines.append(f"{name} ({item})")
     return lines
+
+
+def load_folder(filename: str) -> dict:
+    """Read a folder from a JSON file.
+
+    This function is already finished.
+
+    Args:
+        filename: The name of the file.
+
+    Returns:
+        The size of each file and the contents of each folder, by name.
+    """
+    with open(filename) as file:
+        return json.load(file)
+
+
+if __name__ == "__main__":
+    laptop = load_folder("laptop.json")
+    print("\n".join(make_outline(laptop)))

@@ -11,7 +11,7 @@ In this lab, you will write the functions for a game like that.
 The dice are a list of five integers from 1 to 6, such as `[3, 5, 3, 3, 1]`.
 The order of the dice doesn't matter for the score, and none of the functions should change the list.
 
-The file `dice.py` already has the first line and docstring of each function.
+The file `dice.py` already has the definition and docstring of each function.
 The file `test_dice.py` has some tests.
 Each part below explains one or two of those tests.
 Click **Test** at any time to run the tests.

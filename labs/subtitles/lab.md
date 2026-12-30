@@ -20,7 +20,7 @@ The time has two digits each for the hours, minutes, and seconds, with colons be
 So the second subtitle appears 12 seconds after the movie starts.
 
 In this lab, you will write functions that move the subtitles to the right times.
-The file `subtitles.py` has a list named `SUBTITLES` to try, and the first line and docstring of each function.
+The file `subtitles.py` has a list named `SUBTITLES` to try, and the definition and docstring of each function.
 The file `test_subtitles.py` has some tests.
 Each part below explains one or two of those tests.
 Click **Test** at any time to run the tests.
@@ -47,7 +47,7 @@ assert to_time(7209) == "02:00:09"
 ```
 
 Each of the three numbers always has two digits.
-You can assume that the number of seconds isn't negative, and that no movie is 100 hours long.
+You can assume that the number of seconds isn't negative, and that every movie is less than 100 hours long.
 
 ## Part 2: Shift one subtitle
 

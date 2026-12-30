@@ -34,7 +34,7 @@ This is the first part of that file:
 ```
 
 In this lab, you will write functions that load both files, put the data together, and make a report.
-The file `bikes.py` already has the first line and docstring of each function, and the file `test_bikes.py` has some tests.
+The file `bikes.py` already has the definition and docstring of each function, and the file `test_bikes.py` has some tests.
 Click **Test** at any time to run the tests.
 Finish one part, and get its tests to pass, before you start the next.
 

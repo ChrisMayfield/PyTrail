@@ -135,7 +135,7 @@ class Bus:
         Returns:
             Whether the person boarded the bus.
         """
-        price = card.fare()
+        price = card.fare()   # before the ride, which can change the next fare
         self.riders.append(card.owner)
         if not card.ride():
             return False

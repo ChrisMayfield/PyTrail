@@ -6,21 +6,6 @@ Author: YOUR NAME
 import json
 
 
-def load_folder(filename: str) -> dict:
-    """Read a folder from a JSON file.
-
-    This function is already finished.
-
-    Args:
-        filename: The name of the file.
-
-    Returns:
-        The size of each file and the contents of each folder, by name.
-    """
-    with open(filename) as file:
-        return json.load(file)
-
-
 def total_size(folder: dict) -> int:
     """Add up the sizes of all the files in a folder, at any depth.
 
@@ -76,3 +61,18 @@ def make_outline(folder: dict) -> list[str]:
     Returns:
         One line for each file and folder, in the same order as the folder.
     """
+
+
+def load_folder(filename: str) -> dict:
+    """Read a folder from a JSON file.
+
+    This function is already finished.
+
+    Args:
+        filename: The name of the file.
+
+    Returns:
+        The size of each file and the contents of each folder, by name.
+    """
+    with open(filename) as file:
+        return json.load(file)

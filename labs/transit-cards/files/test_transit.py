@@ -93,6 +93,21 @@ def test_subclasses():
     assert isinstance(DayPass("Cy", 600), Card)
 
 
+def test_inherited_methods():
+    assert StudentCard.ride is Card.ride
+    assert DayPass.ride is Card.ride
+    assert DayPass.__str__ is Card.__str__
+
+
+def test_student_card_uses_super():
+    with open("transit.py") as file:
+        code = file.read()
+    code = code.split("class StudentCard")[1].split("\nclass ")[0]   # only this class
+    assert "super().__init__(" in code
+    assert "super().__str__()" in code
+    assert "super().fare()" in code
+
+
 def test_bus():
     bus = Bus("Green Line")
     assert bus.route == "Green Line"

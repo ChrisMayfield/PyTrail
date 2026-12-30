@@ -13,7 +13,7 @@ A date is a tuple of three integers: the year, the month (from 1 to 12), and the
 For example, `(2027, 3, 14)` is March 14, 2027.
 You can assume that every date is a real one.
 
-The file `dates.py` already has the first line and docstring of each function.
+The file `dates.py` already has the definition and docstring of each function.
 The file `test_dates.py` has tests, which use `assert` statements to say what each function should do.
 Each part below explains some of those tests.
 

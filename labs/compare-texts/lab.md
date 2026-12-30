@@ -16,7 +16,7 @@ One hot day, a hungry fox saw some grapes on a high vine.
 "Those grapes look sweet," said the fox.
 ```
 
-The file `compare.py` already has the first line and docstring of each function, and the file `test_compare.py` has some tests.
+The file `compare.py` already has the definition and docstring of each function, and the file `test_compare.py` has some tests.
 You can write other functions too, if they would help.
 Click **Test** at any time to run the tests.
 Finish one part, and get its tests to pass, before you start the next.
@@ -37,7 +37,7 @@ If a piece of the text has no letters at all, such as a dash with spaces around 
 
 ## Part 2: Count the words
 
-Words such as "the" and "a" are in almost every text, so they don't say much about what the text means.
+Words such as "the" and "a" are in almost every text, so they don't show what makes a text different from the others.
 The set `SMALL_WORDS` in `compare.py` has some of these words.
 
 `count_words(words)` returns a dictionary with the number of times that each word appears in the list, without any of the small words.
@@ -105,7 +105,7 @@ If there are no words to list, write `none` instead.
 The last line is the similarity as a percentage, rounded to the nearest whole number.
 Each line except for the last one ends with a newline character.
 
-The function doesn't print anything, so use `print` in the shell to see the report.
+The function doesn't print anything, but you can use `print` in the shell to see the report.
 The tests make a file named `output.txt`, which you can delete.
 
 After the tests pass, make two files of your own, such as two of your essays or the words of two songs.
