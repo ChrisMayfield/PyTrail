@@ -2,6 +2,11 @@
 
 **Status:** in progress.
 Version 1.14.0 was released on December 29, 2026, and 2.0 is next.
+These things changed along the way:
+
+- Each lab has a difficulty rating, and buttons for the previous and next lab (see [labs.md](../docs/labs.md#difficulty)).
+- On a phone, the numbers of the longer chapters still wrap in the Levels panel, as they did in 1.14.
+- Before the release, Chris added a review of the ratings, the changelog, the docs, and the code, and panels of the IDE that can be moved.
 
 ## Context
 

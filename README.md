@@ -16,7 +16,7 @@ It's for students in a first programming course (CS1), and anyone learning on th
 ## Using PyTrail in your course
 
 **Send students to [pytrail.org](https://pytrail.org).** There is nothing to set up.
-The chapters follow the order of [CS 149](https://w3.cs.jmu.edu/cs149) at James Madison University, where PyTrail was developed, but the lessons don't assume any one course.
+Chapters 1 to 21 follow the order of [CS 149](https://w3.cs.jmu.edu/cs149) at James Madison University, where PyTrail was developed, but the lessons don't assume any one course.
 See the [learning objectives](docs/objectives.md) for what each chapter covers.
 
 **Give credit, if you like.** Students download a progress file and submit it to Gradescope, where an [autograder](docs/grading.md) scores achievement and effort.

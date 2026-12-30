@@ -45,4 +45,4 @@ It was piloted from start to finish, and the issues found were fixed, before it 
 | [plan08.md](../plans/plan08.md) | removing the week numbers, and choosing which levels count, for 1.11 |
 | [plan09.md](../plans/plan09.md) | adding Parsons problems, and rebalancing the types of levels, for 1.12 |
 | [plan10.md](../plans/plan10.md) | adding labs to complete in the IDE, and retiring Chapter 20, for 1.13 |
-| [plan11.md](../plans/plan11.md) | new topics, chapters, and labs, for 1.14 and 2.0 (in progress) |
+| [plan11.md](../plans/plan11.md) | new topics, chapters, and labs, for 1.14 and 2.0 |

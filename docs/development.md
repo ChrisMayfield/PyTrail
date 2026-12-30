@@ -116,7 +116,7 @@ To make a release:
 
 1. Move those lines under a heading such as `## [1.4.0] - 2026-11-07`, newest first.
    The middle number is for new features or levels, and the last is for fixes.
-   (2.0.0 is saved for a big expansion.)
+   The first is for a big expansion, such as the new chapters and labs in 2.0.0.
 2. Run `python build.py`.
    It turns the released versions into the app's "What's new" page, and puts the newest number in the pages.
    It stops if the headings are out of order.
