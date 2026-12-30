@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - Four chapters, about classes, inheritance, functions as objects, and recursion, with 30 levels.
-- A lab, "Subtitles."
+- Two labs, "Subtitles" and "Compare two texts."
 
 ### Changed
 
