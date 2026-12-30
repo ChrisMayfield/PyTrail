@@ -24,17 +24,35 @@ body.ide { --code-bg: var(--work-bg); height: 100vh; height: 100dvh; display: fl
 #menu-button { display: none; }
 #help-button { width: 38px; justify-content: center; }
 
-/* Panes: --files, --globals, and --shell are set by dragging the splitters. The fold buttons hide a pane, which
- * adds a class to the body: hide-files, hide-globals, hide-shell, or hide-editor. */
-main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-size: clamp(110px, var(--globals, 25vw), 40vw); flex: 1; min-height: 0; max-width: none; width: 100%; margin: 0; padding: 0; display: grid; grid-template-columns: var(--files-size) auto minmax(0, 1fr) auto var(--globals-size); }
+/* The files, globals, and shell are in docks on three sides of the editor: left, right, and below. ide.js moves them,
+ * and sets a dock's --size when its splitter is dragged. The fold buttons hide a dock or the editor, which adds a class to
+ * the body: hide-left, hide-right, hide-bottom, or hide-editor. */
+main.ide-main { flex: 1; min-height: 0; max-width: none; width: 100%; margin: 0; padding: 0; display: flex; }
+.dock { flex: none; min-width: 0; display: flex; }
+.dock:empty { display: none; }
+.dock > section { flex: var(--share, 1) 1 0; min-width: 0; min-height: 0; }
+.side { --least: 110px; --start: 15vw; --most: 40vw; flex-direction: column; width: clamp(var(--least), var(--size, var(--start)), var(--most)); }
+.side:has(.files-pane) { --least: 190px; }
+.side:has(.globals-pane) { --start: 25vw; }
+.side:has(.shell-pane) { --least: 200px; --start: 35vw; --most: 55vw; }
+#bottom-dock { height: clamp(80px, var(--size, 35vh), 75vh); }
 .files-pane, .globals-pane { min-width: 0; background: var(--side-bg); }
 .files-pane { overflow-y: auto; }
-.work-pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.work-pane { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .pane-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; box-sizing: border-box; height: 38px; padding: 0 10px; background: var(--side-bg); }
-.pane-title h2 { margin: 0; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.pane-title h2 { margin: 0 auto 0 0; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .pane-title .btn { padding-inline: 8px; }
 .pane-buttons { display: flex; gap: 6px; }
 .pane-scrim { display: none; }
+.grip { position: relative; flex: none; display: grid; place-items: center; width: 14px; height: 22px; margin: 0 -3px 0 -4px; padding: 0; border: none; border-radius: 3px; background: none; color: var(--muted); cursor: inherit; }
+.grip:hover { background: var(--surface-2); color: var(--ink); }
+.grip svg { width: 8px; height: 14px; }
+@media (min-width: 701px) { .dock .pane-title { cursor: grab; touch-action: none; user-select: none; } }
+/* While a pane is dragged: the three places it can go, and where it would be */
+.moving-pane, .moving-pane * { cursor: grabbing !important; }
+#drop-spots { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+#drop-spots div { position: absolute; box-sizing: border-box; border: 2px dashed var(--accent); border-radius: 6px; }
+#drop-spots .target { border-style: solid; background: color-mix(in srgb, var(--accent) 25%, transparent); }
 .divider { position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; background: var(--line); }
 .divider.across { width: 7px; }
 .divider.down { height: 7px; }
@@ -50,12 +68,10 @@ main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-
 .fold[data-to="left"] svg { transform: rotate(180deg); }
 .fold[data-to="up"] svg { transform: rotate(-90deg); }
 .fold[data-to="down"] svg { transform: rotate(90deg); }
-.hide-shell .shell-pane, .hide-editor .tabs, .hide-editor .code-pane, .hide-editor .no-file { display: none; }
-.hide-editor .shell-pane { flex: 1; min-height: 0; }
-@media (min-width: 701px) {   /* on a small screen, these two open over the editor instead */
-  .hide-files .ide-main { --files-size: 0px; }
-  .hide-globals .ide-main { --globals-size: 0px; }
-  .hide-files .files-pane, .hide-globals .globals-pane { visibility: hidden; }
+.hide-bottom #bottom-dock, .hide-editor .tabs, .hide-editor .code-pane, .hide-editor .no-file { display: none; }
+.hide-editor #bottom-dock { flex: 1; min-height: 0; }
+@media (min-width: 701px) {   /* on a small screen, the files and globals open over the editor instead */
+  .hide-left #left-dock, .hide-right #right-dock { display: none; }
 }
 @media (pointer: coarse) {   /* room for a finger: a tap just outside of a button counts, too */
   .divider.across { width: 10px; }
@@ -66,6 +82,7 @@ main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-
   .fold::after { content: ""; position: absolute; inset: -9px; }
   .down .fold::after { inset: -9px -2px; }   /* two are side by side */
   .fold svg { width: 9px; height: 9px; }
+  .grip::after { content: ""; position: absolute; inset: -8px -10px; }
 }
 
 /* Files */
@@ -116,6 +133,8 @@ main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-
 .names { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
 .names[hidden] { display: none; }
 .names + .names { border-top: 7px solid var(--line); }
+#bottom-dock .globals-pane { flex-direction: row; }   /* it's wide there, but not tall */
+#bottom-dock .names + .names { border-top: none; border-left: 7px solid var(--line); }
 .names h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .names .file { text-transform: none; letter-spacing: 0; }
 .name-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 10px 10px; font-size: 0.88rem; }
@@ -134,7 +153,7 @@ main.ide-main { --files-size: clamp(170px, var(--files, 15vw), 40vw); --globals-
 .name-list .note { margin-left: 1ch; color: var(--muted); font-family: var(--ui); }
 
 /* Shell */
-.shell-pane { flex: none; height: clamp(80px, var(--shell, 35vh), 75vh); display: flex; flex-direction: column; background: var(--code-bg); }
+.shell-pane { display: flex; flex-direction: column; background: var(--code-bg); }
 .shell-scroll { flex: 1; min-height: 0; overflow: auto; padding: 6px 10px 14px; font-family: var(--mono); font-size: 0.92rem; line-height: 1.45; font-feature-settings: "calt" 0, "liga" 0; cursor: text; }
 #shell-out > div, #shell-tail { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.45em; tab-size: 8; }
 #shell-out .command, .prompt { color: var(--accent); }
@@ -172,6 +191,7 @@ dialog:has(.ide-help) { --top: min(6vh, 48px); margin-top: var(--top); max-heigh
 .topics ul { margin: 4px 0 0; padding-left: 20px; }
 .topics li { margin: 4px 0; }
 .shortcuts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }
+.topics p + .shortcuts { margin-top: 10px; }
 .shortcuts dt { white-space: nowrap; }
 .shortcuts dd { margin: 0; }
 .ide-help .after-text { margin-top: 10px; }
@@ -195,8 +215,9 @@ dialog:has(.ide-help) { --top: min(6vh, 48px); margin-top: var(--top); max-heigh
   .ide-top:has(#save-status.bad) .right { display: contents; }
   .ide-top:has(#save-status.bad)::after { content: ""; width: 38px; }
   #save-status.bad { order: 1; flex-basis: 100%; text-align: left; }
-  main.ide-main { grid-template-columns: minmax(0, 1fr); position: relative; }
-  .files-pane, #files-divider, .globals-pane, #globals-divider { display: none; }
+  main.ide-main { position: relative; }
+  .side { display: contents; }
+  .files-pane, #left-divider, .globals-pane, #right-divider, .grip { display: none; }
   .show-files .files-pane { display: block; }
   .show-globals .globals-pane { display: flex; }
   .show-files .files-pane, .show-globals .globals-pane { position: absolute; inset: 0 auto 0 0; z-index: 10; width: min(260px, 80vw); border-right: 1px solid var(--line-strong); box-shadow: var(--shadow); }

@@ -118,13 +118,13 @@ try {
   await send("Emulation.setDeviceMetricsOverride", { width: 720, height: 660, deviceScaleFactor: 1, mobile: false });
   await sleep(50);
   check("The toolbar, and the buttons above the files, fit in a narrow window.",
-    await js("[$('.ide-top').offsetHeight < 60, filesPane.scrollWidth <= filesPane.clientWidth]"), [true, true]);
+    await js("[$('.ide-top').offsetHeight < 60, $('.files-pane').scrollWidth <= $('.files-pane').clientWidth]"), [true, true]);
   await send("Emulation.clearDeviceMetricsOverride");
 
   // Resizing each pane, and resetting the layout from the help
   const sizes = () => js("[$('.files-pane').offsetWidth, $('.globals-pane').offsetWidth, $('.shell-pane').offsetHeight]");
   const defaults = await sizes();
-  await js(`for (const [name, key] of [["files", "ArrowRight"], ["globals", "ArrowLeft"], ["shell", "ArrowUp"]]) {
+  await js(`for (const [name, key] of [["left", "ArrowRight"], ["right", "ArrowLeft"], ["bottom", "ArrowUp"]]) {
     $("#" + name + "-splitter").dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
   }`);
   check("The dividers change the panes' sizes.", await sizes(), defaults.map(size => size + 20));
@@ -136,7 +136,7 @@ try {
   const closed = await topics();
   await click(".topics summary");
   check("Help's topics start closed, and a click opens one.",
-    [closed, await topics()], [[false, false, false, false], [true, false, false, false]]);
+    [closed, await topics()], [[false, false, false, false, false], [true, false, false, false, false]]);
   await js("$('#layout-button').scrollIntoView()");
   await click("#layout-button");
   await js("save()");
@@ -177,9 +177,9 @@ try {
     return e.offsetWidth > 0 && e.offsetHeight > 0 && getComputedStyle(e).visibility === "visible";
   })`);
   const label = id => js(`$("#${id}-fold").title`);
-  await click("#files-fold");
-  await click("#globals-fold");
-  const sides = [await shown(), await label("files"), await js("$('.work-pane').offsetWidth >= innerWidth - 40")];
+  await click("#left-fold");
+  await click("#right-fold");
+  const sides = [await shown(), await label("left"), await js("$('.work-pane').offsetWidth >= innerWidth - 40")];
   await click("#down-fold");
   check("The dividers' buttons hide the files, the globals, and the shell, so the editor fills the window.",
     [sides, await shown(), await js("$('#code').offsetHeight > innerHeight - 120")],
@@ -194,8 +194,8 @@ try {
   await js("save()");
   await open();
   check("Hidden panes stay hidden after reopening the page.", await shown(), [false, false, true, false]);
-  await click("#files-fold");
-  await click("#globals-fold");
+  await click("#left-fold");
+  await click("#right-fold");
   await click("#down-fold");
   check("The same buttons bring the panes back at their old sizes.", [await shown(), await sizes()], [[true, true, true, true], defaults]);
   await click("#down-fold");
@@ -205,6 +205,72 @@ try {
   await click("#up-fold");
   await click('#file-list [data-open="main.py"]');
   check("Opening a file shows the editor.", await shown(), [true, true, true, true]);
+
+  // Moving panes: by dragging a title, with the menu on its grip, and with what was saved before panes could move
+  const docks = () => js("Object.fromEntries(DOCKS.map(side => [side, [...dockOf(side).querySelectorAll('[data-pane]')].map(e => e.dataset.pane).join()]))");
+  const spotAt = (selector, across, down) => js(`(() => { const r = $(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.left + r.width * ${across}, r.top + r.height * ${down}]; })()`);
+  const dragTitle = async (pane, to, { drop = true } = {}) => {
+    const from = await spotAt(`[data-pane="${pane}"] h2`, 0.5, 0.5);
+    await mouse("mousePressed", ...from, 1);
+    await mouse("mouseMoved", from[0] + 10, from[1] + 10, 1);
+    await mouse("mouseMoved", ...to, 1);
+    if (drop) await mouse("mouseReleased", ...to, 0);
+    await sleep(30);
+  };
+  await js("shellInput.focus()");
+  await dragTitle("shell", await spotAt("#code", 0.1, 0.5), { drop: false });
+  check("Dragging a title shows the three places it can go.", await js("[$('#drop-spots').hidden, document.querySelectorAll('.spot').length, document.querySelectorAll('.target').length]"), [false, 3, 1]);
+  await shot("moving");
+  await press("Escape");
+  await mouse("mouseReleased", 5, 5, 0);
+  check("Escape cancels the move.", [await docks(), await js("$('#drop-spots').hidden")], [{ left: "files", right: "globals", bottom: "shell" }, true]);
+  await dragTitle("shell", await spotAt("#code", 0.5, 0.1));
+  check("Nothing can go above the editor.", await docks(), { left: "files", right: "globals", bottom: "shell" });
+  await dragTitle("shell", await spotAt("#right-dock", 0.5, 0.9));
+  check("The shell can go under the globals, which leaves the editor the full height.",
+    [await docks(), await shown(), await js("$('#code').getBoundingClientRect().bottom === innerHeight && $('#bottom-divider').hidden")],
+    [{ left: "files", right: "globals,shell", bottom: "" }, [true, true, true, true], true]);
+  check("The shell keeps the focus.", await js("shellInput.hasFocus()"), true);
+  await shot("shell-right");
+  const halves = () => js("['globals', 'shell'].map(name => paneOf(name).offsetHeight)");
+  const [upper, lower] = await halves();
+  await js("$('#right-dock .splitter').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))");
+  check("The divider between two panes changes both.", await halves(), [upper - 20, lower + 20]);
+  await js("save()");
+  await open();
+  check("Panes stay where they were moved after reopening the page.", [await docks(), await halves()], [{ left: "files", right: "globals,shell", bottom: "" }, [upper - 20, lower + 20]]);
+  await click("#right-fold");
+  const folded = [await shown(), await label("right")];
+  await pressRun();
+  await idle();
+  check("A divider hides everything on its side, and running a program shows the shell there.", [folded, await shown()],
+    [[[true, false, false, true], "Show the globals and shell"], [true, true, true, true]]);
+  await dragTitle("shell", await spotAt("#right-dock", 0.5, 0.1));
+  check("Dragging can change the order.", (await docks()).right, "shell,globals");
+  await click('[data-move="files"]');
+  const places = await js("[...menu.querySelectorAll('button')].map(b => [b.textContent, b.getAttribute('aria-checked')])");
+  await press("ArrowDown"); await press("ArrowDown"); await press("Enter");
+  await sleep(30);
+  check("The menu on the dots moves a pane, too.", [places, await docks()],
+    [[["Left of the editor", "true"], ["Right of the editor", "false"], ["Below the editor", "false"]], { left: "", right: "shell,globals", bottom: "files" }]);
+  await dragTitle("globals", await spotAt("#bottom-dock", 0.9, 0.5));
+  check("Panes below the editor are side by side.", [await docks(), await js("paneOf('files').offsetTop === paneOf('globals').offsetTop && paneOf('files').offsetWidth < innerWidth / 2")],
+    [{ left: "", right: "shell", bottom: "files,globals" }, true]);
+  await shot("side-by-side");
+  await send("Emulation.setDeviceMetricsOverride", { width: 412, height: 785, deviceScaleFactor: 1, mobile: true });
+  await sleep(100);
+  const phone = [await docks(), await shown()];
+  await send("Emulation.clearDeviceMetricsOverride");
+  await sleep(100);
+  check("A phone has the usual layout, and a wide window gets the moved one back.", [phone, await docks()],
+    [[{ left: "files", right: "globals", bottom: "shell" }, [false, false, true, true]], { left: "", right: "shell", bottom: "files,globals" }]);
+  await js("index.panes = { files: 230, shell: 300, hidden: ['globals'] }; fixPanes(); placePanes()");
+  check("Sizes and hidden panes from before panes could move are kept.", [await sizes(), await shown(), await js("index.panes")],
+    [[230, 0, 300], [true, false, true, true], { hidden: ["right"], left: 230, bottom: 300 }]);
+  await js("index.panes = { layout: { left: ['files', 'files'], right: [], bottom: ['shell'] } }; fixPanes(); placePanes()");
+  check("A saved layout that isn't valid is ignored.", await docks(), { left: "files", right: "globals", bottom: "shell" });
+  await js("resetLayout()");
+  check("Resetting the layout puts every pane back.", [await docks(), await sizes()], [{ left: "files", right: "globals", bottom: "shell" }, defaults]);
 
   const centered = () => js("(() => { const { left, right } = $('.ide-buttons').getBoundingClientRect(); return Math.abs(left + right - innerWidth) < 4; })()");
   const wide = await centered();
@@ -385,7 +451,7 @@ try {
     const startDebugging = async () => { await sleep(320); await press("F7"); await sleep(50); };   // buttons ignore a click just after a change
     await reset();
     const before = [await labels(), await locals()];
-    await js("setHidden('globals', true); editor.focus()");
+    await js("setHidden('right', true); editor.focus()");
     await press("F7");
     await sleep(50);
     const boxes = await js("[...document.querySelectorAll('.ide-buttons .btn')].map(b => { const { width, height } = b.getBoundingClientRect(), icon = b.querySelector('svg').getBoundingClientRect(); return [width, height, icon.width, icon.height].join(); })");
@@ -394,7 +460,7 @@ try {
     check("Debug pauses at the first line, and its button becomes Step.", [before, await labels(), await place(), await output()],
       [[["Run", "Test", "Debug"], null], ["Stop", "Test", "Step"], ["main.py", 1], [">>> %Debug main.py"]]);
     check("Locals appears under Globals, with the same height, even if Globals was hidden.",
-      [await locals(), await js("(() => { const [a, b] = [...document.querySelectorAll('.names')].map(e => e.getBoundingClientRect()); return [Math.abs(a.height - b.height) < 9, a.bottom <= b.top, isHidden('globals')]; })()")],
+      [await locals(), await js("(() => { const [a, b] = [...document.querySelectorAll('.names')].map(e => e.getBoundingClientRect()); return [Math.abs(a.height - b.height) < 9, a.bottom <= b.top, isHidden('right')]; })()")],
       [["Not in a function."], [true, true, false]]);
     await steps(1, () => click("#debug-button"));
     check("Step goes into an imported file, and opens it.", [await place(), await js("[$('#globals-title').textContent, editor.hasFocus()]")], [["helper.py", 1], ["Globals (helper.py)", true]]);
@@ -915,10 +981,10 @@ try {
   // Reopening
   await setCode(Array.from({ length: 200 }, (_, i) => `x${i} = ${i}`).join("\n"));
   await js("editor.setCursor(150, 2); editor.scrollIntoView({ line: 150, ch: 0 }, 50)");
-  await js("$('#files-splitter').focus()");
-  await js("$('#files-splitter').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))");
+  await js("$('#left-splitter').focus()");
+  await js("$('#left-splitter').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))");
   const look = `(() => { const { line, ch } = editor.getCursor(); return { files, tabs: space.tabs, active: space.active, history: space.history,
-    line, ch, top: Math.round(editor.getScrollInfo().top), width: filesPane.offsetWidth }; })()`;
+    line, ch, top: Math.round(editor.getScrollInfo().top), width: $('.files-pane').offsetWidth }; })()`;
   const before = await js(look);
   await open();
   const after = await js(look);

@@ -61,21 +61,28 @@ For how the code works, see [Whole programs](internals.md#whole-programs) and [I
   For each one that fails, there is a link to the line in the test or example, and then the reason.
   (An example has a reason only if the two lines don't make it clear.)
 - **Saving:** everything is saved in the browser as the student types.
-  Reopening the page restores the workspace, tabs, cursors, pane sizes, hidden panes, and shell history, but not the variables or the shell's output.
+  Reopening the page restores the workspace, tabs, cursors, layout of the panes, and shell history, but not the variables or the shell's output.
   If something can't be saved, the toolbar says why, and closing the page or switching workspaces asks first.
-- **Panes:** dragging a divider changes the size of a pane, and the arrows in the middle of a divider hide the pane and bring it back.
-  The shell's divider can go down, which hides the shell, or up, which hides the editor, so either one can fill the window.
+- **Panes:** Files, Globals, and Shell can each be on the left or right of the editor, or below it.
+  Dragging a pane's title moves it, and the places where it can go are outlined.
+  The dots beside the title open a menu that does the same, for the keyboard.
+  Panes on the same side share its height, and those below the editor are side by side.
+  Locals stays with Globals.
+- **Sizes:** dragging a divider changes the size of what is beside it.
+  The arrows in the middle of a divider hide everything on that side, and bring it back.
+  The divider below the editor can go down, which hides what is there, or up, which hides the editor, so the shell can fill the window.
   Running a program or its tests shows the shell again, and opening a file shows the editor.
-  On a phone, Files and Globals are in the ☰ menu, with Help and the theme.
+  Moving a pane to another side returns both sides to their usual sizes.
+  On a phone, the panes can't be moved, and Files and Globals are in the ☰ menu, with Help and the theme.
   They open over the editor, and a tap outside closes them.
-- **Help** (the **?** button, or in the ☰ menu on a phone) has a short introduction, and then topics that open with a click: shortcuts, using the shell, testing and debugging, and the main differences from Python.
+- **Help** (the **?** button, or in the ☰ menu on a phone) has a short introduction, and then topics that open with a click: keyboard and mouse, files and workspaces, using the shell, testing and debugging, and the main differences from Python.
   They start closed so that the rest fits on a phone with little scrolling, since the shortcuts are no use there.
   Below them are:
   - **Download zip file**, which saves every workspace in one zip file, `pytrail-ide.zip`, with a folder for each.
   - **Upload zip file**, which adds that zip's files to the workspaces in this browser.
     It keeps all the others, and asks before replacing any with a different version.
     The zip from the workspace menu works, too.
-  - **Reset layout**, which returns the panes to their original sizes, and shows any that are hidden.
+  - **Reset layout**, which returns the panes to their original places and sizes, and shows any that are hidden.
   - **Erase all files**, which deletes everything the IDE has saved in the browser (but not the levels' progress), after the student types `erase`.
   - PyTrail's version, and a link to "What's new", which opens in a new tab so that it doesn't end a program.
 - **Indy**, in the corner, goes back to PyTrail's start page.
@@ -187,6 +194,8 @@ The plans are in [plan05.md](../plans/plan05.md) and, for the debugger, [plan07.
   When nothing is running, it does nothing, since the browser would reload the page.
   `Ctrl+C` works too, as in a terminal, because many Chromebooks have no function keys.
 - **Arrows on the dividers,** as in Overleaf, instead of buttons to maximize and restore: one kind of button hides any pane, and it stays where the pane was.
+- **The editor stays in the middle,** and the other panes move around it, since Chromebooks have more room beside the code than below it.
+  Nothing goes above the editor, where it would separate the code from the buttons that run it.
 - **Reset, not Clear:** an empty shell with old variables still in it would be confusing.
   Stop doesn't reset anything, so that students can look at the variables after they stop an infinite loop.
 - **Nothing is overwritten without asking,** including files opened from the computer.

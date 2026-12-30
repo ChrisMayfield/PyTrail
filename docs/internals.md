@@ -197,7 +197,7 @@ See [ide.md](ide.md) for how it works for students.
 `ide.js` has:
 
 - **Saved files**, in `localStorage`.
-  `pytrail-ide` has the `format` (`FORMAT`), the list of workspaces (`spaces`, each with an `id` and a `name`, and the id of its `lab` if it's for one), the `current` one, and the sizes of any `panes` that were changed (`panes.hidden` lists those that are hidden).
+  `pytrail-ide` has the `format` (`FORMAT`), the list of workspaces (`spaces`, each with an `id` and a `name`, and the id of its `lab` if it's for one), the `current` one, and what was changed about the `panes` (see below).
   `pytrail-ide:<id>` has one workspace: its `files` (each name and its text), open `tabs`, the `active` file, `cursors`, and shell `history`.
   It's saved half a second after a change, before each run, and when the page is hidden or closed.
   Nothing is saved past `MAX_SAVED` characters, since the levels' progress shares the browser's limit of about 5 MB.
@@ -217,7 +217,11 @@ See [ide.md](ide.md) for how it works for students.
   `uploadBackup()` matches the folders to the workspaces the same way, and asks if any files would be replaced by different ones (`mergeBackup()`).
   `readZip()` also reads zips made by other programs, which are compressed and may have an outer folder.
   A file's text is kept exactly, unlike with Open.
-- **Panes:** `setHidden()` hides one or shows it, and `applyPanes()` sets the sizes, the `hide-` classes on the body, and which way each fold button points.
+- **Panes:** the files, globals, and shell are each in a dock (`left`, `right`, or `bottom`).
+  `index.panes` has only what was changed: the `layout` (the panes in each dock, in order), each dock's size, the `shares` of panes in the same dock, and what is `hidden` (docks, or the `editor`).
+  `fixPanes()` updates what was saved before version 2.0, when sizes and hiding were by pane.
+  `movePane()` changes the layout, `placePanes()` moves the elements to match it, and `applyPanes()` sets the sizes, the `hide-` classes on the body, and which way each fold button points.
+  While a title is dragged, `findSpots()` and `findTarget()` decide where the pane would go.
   On a small screen, `showPane()` opens the files or globals over the editor instead (the `show-` classes).
 - **The editor:** one CodeMirror with a document (`docs`) for each open file, which keeps its own undo history.
 - **Debugging:** `debugFile()` starts it, and `showPause()` runs at each pause.

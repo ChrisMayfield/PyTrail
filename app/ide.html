@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="style.css?v=219b75c5">
-<link rel="stylesheet" href="ide.css?v=2d988c8d">
+<link rel="stylesheet" href="ide.css?v=77d907ca">
 <script>/* apply the saved theme before the page is drawn */ try { const t = localStorage.getItem("pytrail-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body class="ide" data-version="1.14.0">
@@ -36,62 +36,69 @@
 </header>
 
 <main class="ide-main">
-  <section class="files-pane" aria-label="Files">
-    <div class="pane-title"><h2>Files</h2>
-      <div class="pane-buttons">
-        <button class="btn small" id="new-button" type="button" title="Make a new file">New</button>
-        <button class="btn small" id="open-button" type="button" title="Open files from your computer">Open</button>
-        <input id="open-input" type="file" multiple hidden>
-      </div></div>
-    <button class="btn" id="space-button" type="button" aria-haspopup="menu" title="Workspaces"><span class="space-name" id="space-name"></span> <span aria-hidden="true">▾</span></button>
-    <a class="lab-link" id="lab-link" target="pytrail-app" hidden>Lab instructions</a>
-    <ul id="file-list"></ul>
-  </section>
-  <div class="divider across" id="files-divider">
-    <div class="splitter" id="files-splitter" role="separator" aria-orientation="vertical" aria-label="Width of the files pane" tabindex="0"></div>
-    <button class="fold" id="files-fold" type="button"></button>
+  <div class="dock side" id="left-dock">
+    <section class="files-pane" data-pane="files" aria-label="Files">
+      <div class="pane-title"><button class="grip" type="button" data-move="files" aria-haspopup="menu" title="Move this pane (or drag its title)" aria-label="Move the files"></button><h2>Files</h2>
+        <div class="pane-buttons">
+          <button class="btn small" id="new-button" type="button" title="Make a new file">New</button>
+          <button class="btn small" id="open-button" type="button" title="Open files from your computer">Open</button>
+          <input id="open-input" type="file" multiple hidden>
+        </div></div>
+      <button class="btn" id="space-button" type="button" aria-haspopup="menu" title="Workspaces"><span class="space-name" id="space-name"></span> <span aria-hidden="true">▾</span></button>
+      <a class="lab-link" id="lab-link" target="pytrail-app" hidden>Lab instructions</a>
+      <ul id="file-list"></ul>
+    </section>
+  </div>
+  <div class="divider across" id="left-divider">
+    <div class="splitter" id="left-splitter" role="separator" aria-orientation="vertical" aria-label="Width of the left side" tabindex="0"></div>
+    <button class="fold" id="left-fold" type="button"></button>
   </div>
   <div class="work-pane">
     <div class="tabs" id="tabs"></div>
     <div class="code-pane" id="code"></div>
     <p class="no-file" id="no-file" hidden></p>
-    <div class="divider down">
-      <div class="splitter" id="shell-splitter" role="separator" aria-orientation="horizontal" aria-label="Height of the shell" tabindex="0"></div>
+    <div class="divider down" id="bottom-divider">
+      <div class="splitter" id="bottom-splitter" role="separator" aria-orientation="horizontal" aria-label="Height of the panes below the editor" tabindex="0"></div>
       <button class="fold" id="up-fold" type="button"></button>
       <button class="fold" id="down-fold" type="button"></button>
     </div>
-    <section class="shell-pane" aria-label="Shell">
-      <div class="pane-title"><h2>Shell</h2><button class="btn small" id="reset-button" type="button" title="Clear the shell and all variables">Reset</button></div>
-      <div class="shell-scroll" id="shell">
-        <div id="shell-out" role="log"></div>
-        <div class="shell-line">
-          <span id="shell-tail"></span>
-          <input id="stdin" type="text" aria-label="Input for the program" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
-          <span class="prompt" id="shell-prompt" aria-hidden="true">&gt;&gt;&gt;</span>
-          <div class="shell-input" id="shell-input"></div>
+    <div class="dock" id="bottom-dock">
+      <section class="shell-pane" data-pane="shell" aria-label="Shell">
+        <div class="pane-title"><button class="grip" type="button" data-move="shell" aria-haspopup="menu" title="Move this pane (or drag its title)" aria-label="Move the shell"></button><h2>Shell</h2><button class="btn small" id="reset-button" type="button" title="Clear the shell and all variables">Reset</button></div>
+        <div class="shell-scroll" id="shell">
+          <div id="shell-out" role="log"></div>
+          <div class="shell-line">
+            <span id="shell-tail"></span>
+            <input id="stdin" type="text" aria-label="Input for the program" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
+            <span class="prompt" id="shell-prompt" aria-hidden="true">&gt;&gt;&gt;</span>
+            <div class="shell-input" id="shell-input"></div>
+          </div>
         </div>
+      </section>
+    </div>
+  </div>
+  <div class="divider across" id="right-divider">
+    <div class="splitter" id="right-splitter" role="separator" aria-orientation="vertical" aria-label="Width of the right side" tabindex="0"></div>
+    <button class="fold" id="right-fold" type="button"></button>
+  </div>
+  <div class="dock side" id="right-dock">
+    <section class="globals-pane" data-pane="globals" aria-label="Globals">
+      <div class="names">
+        <div class="pane-title"><button class="grip" type="button" data-move="globals" aria-haspopup="menu" title="Move this pane (or drag its title)" aria-label="Move the globals"></button><h2 id="globals-title">Globals</h2></div>
+        <div class="name-list" id="globals"></div>
+      </div>
+      <div class="names" id="locals-pane" hidden>
+        <div class="pane-title"><h2>Locals</h2></div>
+        <div class="name-list" id="locals"></div>
       </div>
     </section>
   </div>
-  <div class="divider across" id="globals-divider">
-    <div class="splitter" id="globals-splitter" role="separator" aria-orientation="vertical" aria-label="Width of the globals pane" tabindex="0"></div>
-    <button class="fold" id="globals-fold" type="button"></button>
-  </div>
-  <section class="globals-pane" aria-label="Globals">
-    <div class="names">
-      <div class="pane-title"><h2 id="globals-title">Globals</h2></div>
-      <div class="name-list" id="globals"></div>
-    </div>
-    <div class="names" id="locals-pane" hidden>
-      <div class="pane-title"><h2>Locals</h2></div>
-      <div class="name-list" id="locals"></div>
-    </div>
-  </section>
   <div class="pane-scrim"></div>
 </main>
 
 <div class="menu" id="menu" role="menu" hidden></div>
 <div class="drop-here" id="drop-here" hidden>Drop files here to add them to this workspace</div>
+<div id="drop-spots" hidden></div>
 <dialog id="dialog"></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
@@ -105,7 +112,7 @@
 <script src="python.js?v=cc30d15f"></script>
 <script src="session.js?v=c4d90306"></script>
 <script src="common.js?v=40436c24"></script>
-<script src="ide.js?v=0c342a53"></script>
+<script src="ide.js?v=6de2ba54"></script>
 <script data-goatcounter="https://pytrail.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

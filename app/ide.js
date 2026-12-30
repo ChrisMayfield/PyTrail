@@ -1,7 +1,7 @@
 /* The IDE: files saved in the browser, an editor with tabs, and a shell. Programs run through session.js. */
 "use strict";
 
-const STORE = "pytrail-ide";    // the list of workspaces and the sizes of the panes; see docs/internals.md
+const STORE = "pytrail-ide";    // the list of workspaces and the layout of the panes; see docs/internals.md
 const FORMAT = 1;               // of what is saved
 const MAX_SAVED = 2000000;      // characters in all workspaces, so there's room left for the levels' progress
 const SAVE_MS = 500;            // how long after the last change to save
@@ -859,12 +859,12 @@ menu.addEventListener("keydown", e => {
 });
 
 document.addEventListener("click", e => {
-  const button = e.target.closest("#space-button, #menu-button, [data-open], [data-more], [data-close], [data-line]");
+  const button = e.target.closest("#space-button, #menu-button, [data-move], [data-open], [data-more], [data-close], [data-line]");
   const again = !menu.hidden && button === menuFor;   // a second click on the button closes its menu
   if (!menu.contains(e.target)) closeMenu();
   // On a small screen, a click outside the open pane closes it, except in what the pane itself opened
   if (!e.target.closest(".files-pane, .globals-pane, .menu, dialog, #debug-button")) showPane(null);
-  if (!button || again) return;
+  if (!button || again || justMoved) return;
   const { open, more, close, line, file } = button.dataset;
   if (open) {
     setHidden("editor", false);
@@ -877,7 +877,8 @@ document.addEventListener("click", e => {
       { label: "Download", act: () => downloadFile(more) },
       { label: "Delete…", act: () => deleteFile(more) },
     ]);
-  } else if (button.id === "menu-button") {
+  } else if (button.dataset.move) openMoveMenu(button);
+  else if (button.id === "menu-button") {
     openMenu(button, [
       { label: "Files", act: () => showPane("files") },
       { label: debugged ? "Globals and locals" : "Globals", act: () => showPane("globals") },
@@ -1261,7 +1262,7 @@ function launch(command, name, words, start, finish) {
   const typed = [command, name, ...words].join(" ");
   remember(typed);
   save();
-  setHidden("shell", false);
+  reveal("shell");
   execute(typed, start, true, finish);
 }
 
@@ -1295,7 +1296,8 @@ function setDebugged(name) {
   } else {
     startSeen(name);
     showStop(true);
-    for (const pane of ["editor", "globals"]) setHidden(pane, false);
+    setHidden("editor", false);
+    reveal("globals");
   }
   $("#locals-pane").hidden = name === null;
   drawButtons();
@@ -1628,13 +1630,35 @@ document.addEventListener("keydown", e => {
   e.stopPropagation();
 }, { capture: true });
 
-/** Let a splitter change the size of a pane, by dragging it or with the arrow keys. */
-function makeSplitter(splitter, name, measure, keys) {
-  const set = size => {
-    index.panes[name] = Math.round(size);
-    applyPanes();
-    changed();
-  };
+/* The files, globals, and shell are each in a dock: on the left or right of the editor, or below it. index.panes has what
+ * the student changed: the layout (the panes in each dock, in order), the docks' sizes, the panes' shares of a dock, and
+ * what is hidden (docks, or the editor). */
+const DOCKS = ["left", "right", "bottom"];
+const FIRST_LAYOUT = { left: ["files"], right: ["globals"], bottom: ["shell"] };
+const PANES = Object.values(FIRST_LAYOUT).flat();
+const small = matchMedia("(max-width: 700px)");   // the same width as in ide.css
+
+const dockOf = side => $(`#${side}-dock`);
+const paneElements = Object.fromEntries(PANES.map(name => [name, $(`[data-pane="${name}"]`)]));   // found once, since a pane leaves the page while it moves
+const paneOf = name => paneElements[name];
+const layout = () => (small.matches ? FIRST_LAYOUT : index.panes.layout || FIRST_LAYOUT);   // on a small screen, panes can't move
+const sideOf = name => DOCKS.find(side => layout()[side].includes(name));
+
+/** Update what was saved before panes could move, when sizes and hiding were by pane, and ignore a layout that isn't valid. */
+function fixPanes() {
+  const { panes } = index;
+  for (const side of DOCKS) {
+    const [old] = FIRST_LAYOUT[side];
+    if (old in panes) panes[side] = panes[old];
+    delete panes[old];
+    if (panes.hidden) panes.hidden = panes.hidden.map(part => (part === old ? side : part));
+  }
+  const placed = DOCKS.flatMap(side => (panes.layout || FIRST_LAYOUT)[side] || []);
+  if ([...placed].sort().join() !== [...PANES].sort().join() || DOCKS.some(side => panes.layout && !panes.layout[side])) delete panes.layout;
+}
+
+/** Let a splitter change a size, by dragging it or with the arrow keys. */
+function makeSplitter(splitter, set, measure, keys) {
   splitter.addEventListener("pointerdown", e => {
     e.preventDefault();
     splitter.setPointerCapture(e.pointerId);
@@ -1649,69 +1673,222 @@ function makeSplitter(splitter, name, measure, keys) {
   });
 }
 
-const isHidden = pane => (index.panes.hidden || []).includes(pane);
+function makeDockSplitter(side, at, keys) {
+  const dock = dockOf(side), size = () => (side === "bottom" ? dock.offsetHeight : dock.offsetWidth);
+  makeSplitter($(`#${side}-splitter`), value => {
+    index.panes[side] = Math.round(value);
+    applyPanes();
+    changed();
+  }, { at, size }, keys);
+}
+makeDockSplitter("left", e => e.clientX, { ArrowLeft: -20, ArrowRight: 20 });
+makeDockSplitter("right", e => innerWidth - e.clientX, { ArrowLeft: 20, ArrowRight: -20 });
+makeDockSplitter("bottom", e => innerHeight - e.clientY, { ArrowUp: 20, ArrowDown: -20 });
 
-/** Hide a pane (files, globals, shell, or editor), or show it again. */
-function setHidden(pane, hide) {
-  if (isHidden(pane) === hide) return;
-  const others = (index.panes.hidden || []).filter(name => name !== pane);
-  index.panes.hidden = hide ? [...others, pane] : others;
+/** Make the divider between two panes in the same dock. */
+function innerDivider(side, before, after) {
+  const row = side === "bottom", divider = document.createElement("div");
+  divider.className = `divider ${row ? "across" : "down"}`;
+  divider.innerHTML = `<div class="splitter" role="separator" aria-orientation="${row ? "vertical" : "horizontal"}" aria-label="Size of the ${before}" tabindex="0"></div>`;
+  const sizeOf = name => (row ? paneOf(name).offsetWidth : paneOf(name).offsetHeight);
+  makeSplitter($(".splitter", divider), value => {
+    const shares = Object.fromEntries(layout()[side].map(name => [name, sizeOf(name)]));
+    const both = shares[before] + shares[after];
+    shares[before] = Math.round(Math.max(80, Math.min(value, both - 80)));
+    shares[after] = both - shares[before];
+    index.panes.shares = { ...index.panes.shares, ...shares };
+    applyPanes();
+    changed();
+  }, {
+    at: e => (row ? e.clientX - paneOf(before).getBoundingClientRect().left : e.clientY - paneOf(before).getBoundingClientRect().top),
+    size: () => sizeOf(before),
+  }, row ? { ArrowLeft: -20, ArrowRight: 20 } : { ArrowUp: -20, ArrowDown: 20 });
+  return divider;
+}
+
+/** Put each pane in its dock. */
+function placePanes() {
+  const focused = document.activeElement;
+  for (const side of DOCKS) {
+    const names = layout()[side];
+    dockOf(side).replaceChildren(...names.flatMap((name, i) => (i ? [innerDivider(side, names[i - 1], name), paneOf(name)] : [paneOf(name)])));
+    $(`#${side}-divider`).hidden = !names.length;
+  }
+  applyPanes();
+  atEnd();   // moving an element scrolls it to the top, and takes the focus
+  if (focused !== document.activeElement && focused.isConnected) focused.focus();
+}
+small.addEventListener("change", placePanes);
+
+/** Move a pane to a dock, before the pane that is now at an index (not counting itself). */
+function movePane(name, side, at = PANES.length) {
+  const from = sideOf(name), next = Object.fromEntries(DOCKS.map(d => [d, layout()[d].filter(other => other !== name)]));
+  next[side].splice(at, 0, name);
+  if (from === side && next[side].join() === layout()[side].join()) return;
+  const { panes } = index;
+  panes.layout = next;
+  // What was set for the old contents may not suit the new ones (Ex: the shell needs more width than the files)
+  if (from !== side) for (const dock of [from, side]) delete panes[dock];
+  for (const pane of [name, ...next[from], ...next[side]]) if (panes.shares) delete panes.shares[pane];
+  panes.hidden = (panes.hidden || []).filter(part => part !== side && (part !== "editor" || next.bottom.length));
+  placePanes();
+  changed();
+}
+
+const isHidden = part => (index.panes.hidden || []).includes(part);
+
+/** Hide a dock (left, right, or bottom) or the editor, or show it again. */
+function setHidden(part, hide) {
+  if (isHidden(part) === hide) return;
+  const others = (index.panes.hidden || []).filter(name => name !== part);
+  index.panes.hidden = hide ? [...others, part] : others;
   applyPanes();
   changed();
 }
 
-// Each fold button points the way that its divider will move. The shell's divider has two: from the middle, it
-// can go up, which hides the editor, or down, which hides the shell.
+/** Make sure that a pane isn't hidden. */
+const reveal = name => setHidden(sideOf(name), false);
+
+// Each fold button points the way that its divider will move. The bottom divider has two: from the middle, it can go
+// up, which hides the editor, or down, which hides what is below.
 const FOLD = `<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 2l3 3-3 3M5.5 2l3 3-3 3"/></svg>`;
 for (const button of document.querySelectorAll(".fold")) {
   button.innerHTML = FOLD;
   button.addEventListener("click", () => {
-    const { pane, hide } = button.dataset;
-    setHidden(pane, hide === "true");
+    const { part, hide } = button.dataset;
+    setHidden(part, hide === "true");
     if (button.hidden) $(".fold:not([hidden])", button.parentElement).focus();
-    if (pane === "shell") atEnd();
+    if (part === sideOf("shell")) atEnd();
   });
 }
 
-function drawFold(id, to, pane, hide) {
-  const button = $(id), label = `${hide ? "Hide" : "Show"} the ${pane}`;
-  Object.assign(button.dataset, { to, pane, hide });
+function drawFold(id, to, part, hide) {
+  const names = part === "editor" ? [part] : layout()[part];
+  const button = $(id), label = `${hide ? "Hide" : "Show"} the ${new Intl.ListFormat("en").format(names)}`;
+  Object.assign(button.dataset, { to, part, hide });
   button.title = label;
   button.setAttribute("aria-label", label);
 }
 
-/** Set the panes' sizes, and hide some. One that hasn't been changed has its default size, from ide.css. */
+/** Set the sizes, and hide some parts. What hasn't been changed has its default size, from ide.css. */
 function applyPanes() {
-  for (const name of ["files", "globals", "shell"]) {
-    if (name in index.panes) document.body.style.setProperty(`--${name}`, `${index.panes[name]}px`);
-    else document.body.style.removeProperty(`--${name}`);
-  }
-  const hidden = Object.fromEntries(["files", "globals", "shell", "editor"].map(name => [name, isHidden(name)]));
-  for (const name in hidden) document.body.classList.toggle(`hide-${name}`, hidden[name]);
-  drawFold("#files-fold", hidden.files ? "right" : "left", "files", !hidden.files);
-  drawFold("#globals-fold", hidden.globals ? "left" : "right", "globals", !hidden.globals);
-  drawFold("#up-fold", "up", hidden.shell ? "shell" : "editor", !hidden.shell);
-  drawFold("#down-fold", "down", hidden.editor ? "editor" : "shell", !hidden.editor);
+  const { panes } = index, setSize = (element, name, value) => {
+    if (value === undefined) element.style.removeProperty(name);
+    else element.style.setProperty(name, value);
+  };
+  for (const side of DOCKS) setSize(dockOf(side), "--size", side in panes ? `${panes[side]}px` : undefined);
+  for (const name of PANES) setSize(paneOf(name), "--share", (panes.shares || {})[name]);
+  const hidden = Object.fromEntries([...DOCKS, "editor"].map(part => [part, isHidden(part)]));
+  for (const part in hidden) document.body.classList.toggle(`hide-${part}`, hidden[part]);
+  drawFold("#left-fold", hidden.left ? "right" : "left", "left", !hidden.left);
+  drawFold("#right-fold", hidden.right ? "left" : "right", "right", !hidden.right);
+  drawFold("#up-fold", "up", hidden.bottom ? "bottom" : "editor", !hidden.bottom);
+  drawFold("#down-fold", "down", hidden.editor ? "editor" : "bottom", !hidden.editor);
   $("#up-fold").hidden = hidden.editor;
-  $("#down-fold").hidden = hidden.shell;
+  $("#down-fold").hidden = hidden.bottom;
   // A divider can't be dragged when there's nothing on one side of it
-  $("#files-splitter").hidden = hidden.files;
-  $("#globals-splitter").hidden = hidden.globals;
-  $("#shell-splitter").hidden = hidden.shell || hidden.editor;
+  $("#left-splitter").hidden = hidden.left;
+  $("#right-splitter").hidden = hidden.right;
+  $("#bottom-splitter").hidden = hidden.bottom || hidden.editor;
   editor.refresh();
   shellInput.refresh();
 }
 
 function resetLayout() {
   index.panes = {};
-  applyPanes();
+  placePanes();
   changed();
 }
 
-const filesPane = $(".files-pane"), shellPane = $(".shell-pane");
-makeSplitter($("#files-splitter"), "files", { at: e => e.clientX, size: () => filesPane.offsetWidth }, { ArrowLeft: -20, ArrowRight: 20 });
-makeSplitter($("#shell-splitter"), "shell", { at: e => innerHeight - e.clientY, size: () => shellPane.offsetHeight }, { ArrowUp: 20, ArrowDown: -20 });
-makeSplitter($("#globals-splitter"), "globals", { at: e => innerWidth - e.clientX, size: () => $(".globals-pane").offsetWidth }, { ArrowLeft: 20, ArrowRight: -20 });
+/* ---------- moving a pane by its title ---------- */
+
+const GRIP = `<svg viewBox="0 0 8 14" aria-hidden="true" fill="currentColor">${[2, 7, 12].map(y => `<circle cx="2" cy="${y}" r="1.2"/><circle cx="6" cy="${y}" r="1.2"/>`).join("")}</svg>`;
+for (const grip of document.querySelectorAll(".grip")) grip.innerHTML = GRIP;
+
+let move = null;         // the pane being dragged: its name, where the drag began, and once it's moving, the spots
+let justMoved = false;   // so that the end of a drag doesn't also click the grip
+
+/** Find where a pane can be dropped: each dock, or if a dock is empty or hidden, that edge of the editor (which always works). */
+function findSpots() {
+  const box = $(".work-pane").getBoundingClientRect(), below = dockOf("bottom");
+  const { left, top, width } = box, quarter = width / 4;
+  const height = (below.offsetHeight && !isHidden("editor") ? below.getBoundingClientRect().top : box.bottom) - top;
+  const edges = {
+    left: new DOMRect(left, top, quarter, height),
+    right: new DOMRect(box.right - quarter, top, quarter, height),
+    bottom: new DOMRect(left + quarter, top + height * 0.65, width - 2 * quarter, height * 0.35),
+  };
+  const spots = DOCKS.map(side => {
+    const isOpen = dockOf(side).offsetWidth > 0;
+    return { side, isOpen, edge: edges[side], rect: isOpen ? dockOf(side).getBoundingClientRect() : edges[side] };
+  });
+  return spots.sort((a, b) => a.isOpen - b.isOpen);   // edges first, since they can be on top of a dock that fills the window
+}
+
+/** Find the spot under the pointer, the pane's place among the others there, and the part of the spot it would fill. */
+function findTarget(e) {
+  const isIn = rect => e.clientX >= rect.left && e.clientX < rect.right && e.clientY >= rect.top && e.clientY < rect.bottom;
+  const spot = move.spots.find(({ rect }) => isIn(rect)) || move.spots.find(({ edge }) => isIn(edge));
+  if (!spot) return null;
+  const { side, isOpen, rect } = spot, others = layout()[side].filter(name => name !== move.name);
+  if (!isOpen || !others.length) return { side, at: others.length, rect };
+  const row = side === "bottom", count = others.length + 1;
+  const at = others.filter(name => {
+    const pane = paneOf(name).getBoundingClientRect();
+    return row ? e.clientX > pane.left + pane.width / 2 : e.clientY > pane.top + pane.height / 2;
+  }).length;
+  const width = row ? rect.width / count : rect.width, height = row ? rect.height : rect.height / count;
+  return { side, at, rect: new DOMRect(rect.left + (row ? at * width : 0), rect.top + (row ? 0 : at * height), width, height) };
+}
+
+function drawSpots() {
+  const box = ({ left, top, width, height }, name) => `<div class="${name}" style="left: ${left}px; top: ${top}px; width: ${width}px; height: ${height}px"></div>`;
+  $("#drop-spots").innerHTML = move.spots.map(spot => box(spot.rect, "spot")).join("") + (move.target ? box(move.target.rect, "target") : "");
+}
+
+function endMove(drop) {
+  if (!move) return;
+  const { name, spots, target } = move;
+  move = null;
+  if (!spots) return;   // it was only a click
+  $("#drop-spots").hidden = true;
+  document.body.classList.remove("moving-pane");
+  justMoved = true;
+  setTimeout(() => { justMoved = false; });
+  if (drop && target) movePane(name, target.side, target.at);
+}
+
+for (const title of document.querySelectorAll(".dock .pane-title")) {
+  title.addEventListener("mousedown", e => { if (!e.target.closest("button")) e.preventDefault(); });   // keep the focus where it was
+  title.addEventListener("pointerdown", e => {
+    if (e.button || small.matches || e.target.closest("button:not(.grip)")) return;
+    move = { name: title.closest("[data-pane]").dataset.pane, title, id: e.pointerId, x: e.clientX, y: e.clientY };
+  });
+}
+document.addEventListener("pointermove", e => {
+  if (!move || e.pointerId !== move.id) return;
+  if (!move.spots) {
+    if (Math.hypot(e.clientX - move.x, e.clientY - move.y) < 6) return;
+    closeMenu();
+    move.title.setPointerCapture(e.pointerId);
+    move.spots = findSpots();
+    $("#drop-spots").hidden = false;
+    document.body.classList.add("moving-pane");
+  }
+  move.target = findTarget(e);
+  drawSpots();
+});
+document.addEventListener("pointerup", () => endMove(true));
+document.addEventListener("pointercancel", () => endMove(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape") endMove(false); });
+
+function openMoveMenu(button) {
+  const { move: name } = button.dataset;
+  const choices = { left: "Left of the editor", right: "Right of the editor", bottom: "Below the editor" };
+  openMenu(button, Object.entries(choices).map(([side, label]) => ({
+    label, checked: side === sideOf(name), act: () => { if (side !== sideOf(name)) movePane(name, side); },
+  })));
+}
 
 /** On a small screen, show the files or the globals over the editor, or neither (null). */
 function showPane(name) {
@@ -1728,7 +1905,7 @@ function openHelp() {
     <p>Write Python programs and <b>Run</b> them in your browser. After a program ends, <b>Globals</b> shows the names it
       created, and you can use them in the shell.</p>
     <div class="topics">
-      <details><summary>Shortcuts</summary>
+      <details><summary>Keyboard and mouse</summary>
         <dl class="shortcuts">
           <dt><kbd>F5</kbd> or <kbd>Ctrl+Enter</kbd></dt><dd>Run the current file</dd>
           <dt><kbd>F6</kbd> or <kbd>Ctrl+Shift+Enter</kbd></dt><dd>Run its tests</dd>
@@ -1738,14 +1915,27 @@ function openHelp() {
           <dt><kbd>Ctrl+S</kbd></dt><dd>Save now (it also saves as you type)</dd>
           <dt>Drag a tab</dt><dd>Move it (or <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> on the tab)</dd>
           <dt>Drag a divider</dt><dd>Change the size of a pane</dd>
-          <dt>Arrows on a divider</dt><dd>Hide a pane, or show it again</dd>
+          <dt>Arrows on a divider</dt><dd>Hide what is beside it, or show it again</dd>
+          <dt>Drag a pane's title<br>(or click the dots)</dt><dd>Move the pane to the left, right, or bottom</dd>
         </dl></details>
+      <details><summary>Files and workspaces</summary>
+        <p>A <b>workspace</b> is a separate set of files, such as one for each week or assignment. The menu under <b>Files</b>
+          switches between workspaces, and makes, renames, or deletes them.</p>
+        <p><b>New</b> makes a file, and <b>Open</b> copies files from your computer, or you can drop them on the page. The
+          <b>⋮</b> menu renames, downloads, or deletes a file.</p>
+        <p>A program can import or open any file in the same workspace, such as <code>open("scores.csv")</code>. Files that a
+          program writes appear in the list, too.</p></details>
       <details><summary>Using the shell</summary>
+        <p>Type Python code after <kbd>&gt;&gt;&gt;</kbd> and press <kbd>Enter</kbd> to run it. The shell shows the value of an
+          expression, such as <code>2 + 3</code> or <code>add(2, 3)</code>. When a program asks for input, type your answer
+          here, too.</p>
         <dl class="shortcuts">
           <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Earlier and later commands</dd>
           <dt><kbd>Shift+Enter</kbd></dt><dd>Start a new line</dd>
+          <dt><kbd>Enter</kbd> on a blank line</dt><dd>Finish a loop, function, or other block</dd>
           <dt><kbd>%Run hello.py</kbd></dt><dd>Run a file (or <kbd>%Test</kbd> or <kbd>%Debug</kbd>)</dd>
           <dt><kbd>%Run hello.py 2</kbd></dt><dd>Run a file with command-line arguments</dd>
+          <dt><kbd>%Stop</kbd></dt><dd>Stop the program while debugging</dd>
         </dl>
         <p><b>Reset</b> clears the shell and all variables, but not your files.</p></details>
       <details><summary>Testing and debugging</summary>
@@ -1785,7 +1975,7 @@ Hours: 2.0</pre>
     <div>
       <h3>Start over?</h3>
       <div class="row">
-        <button class="btn" id="layout-button" value="layout" title="Return the panes to their original sizes">Reset layout</button>
+        <button class="btn" id="layout-button" value="layout" title="Return the panes to their original places and sizes">Reset layout</button>
         <button class="btn danger-outline" id="erase-button" type="button">Erase all files…</button>
       </div>
       <div class="confirm" id="erase-confirm" hidden>
@@ -1828,7 +2018,8 @@ $("#help-button").addEventListener("click", openHelp);
 /* ---------- start ---------- */
 
 for (const svg of document.querySelectorAll("[data-indy]")) svg.outerHTML = INDY;
-applyPanes();
+fixPanes();
+placePanes();
 drawGlobals();
 openFile(space.active in files ? space.active : space.tabs[0] || null);
 showStatus("");
