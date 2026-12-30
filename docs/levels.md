@@ -179,6 +179,9 @@ Check every new or changed level against these rules before you build it:
   Answers and trace tables follow the same rule, and accept either kind of quote.
 - **Two spaces before an end-of-line comment.** To line up the comments of several lines, put them two spaces after the longest line.
   A Fill level's `Code` is the exception, since the app draws its blanks wider than `___`, so line its comments up as they will look.
+- **Blank lines.** Put two blank lines around functions and classes, as in a module.
+  But in a short example with only one function, or one class with only one method, put one blank line before the code that uses it.
+  An `if __name__ == "__main__":` block always has two.
   Toolboxes have single blank lines, even between functions.
   A Click level's code has them too, since its lines are taller.
   In an Arrange level, the app puts space above each function after the first (but not above a class's first method), so students don't place blank lines.
@@ -215,6 +218,7 @@ These are the idioms of CS 149 as of Fall 2026:
   Chapters 1–8 use no type hints.
 - Classes first appear in Chapter 22, with type hints on their methods, including `-> None` on `__init__`.
   The type of `other` in `__eq__` is the class's name in quotes, since Python before 3.14 can't read the name there without them.
+- `key=` and lambda expressions first appear in Chapter 24, and so does the type hint `Callable`.
 - Tests use `assert f(x) == expected`, `assert f(x)`, and `assert not f(x)`, never `== True`.
 
 Checks themselves may use anything, since students never see them.

@@ -5,7 +5,7 @@
 **[pytrail.org](https://pytrail.org)** is a free, self-paced tutorial and practice site for the basic building blocks of Python.
 It's for students in a first programming course (CS1), and anyone learning on their own.
 
-- **186 short levels** in 23 chapters go from `x = 123` to classes and inheritance.
+- **192 short levels** in 24 chapters go from `x = 123` to classes and inheritance.
   Each one has a short lesson, a task that is checked right away, and the vocabulary that quiz and exam questions use.
   Students read and trace code as well as write it.
 - **A toolbox** collects a code example from each finished level, as a reference page to review before an exam.

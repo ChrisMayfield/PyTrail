@@ -133,6 +133,14 @@ They are grouped by PyTrail's chapters, not by week, since a course may teach th
 - Write a subclass that sets its own attributes, or overrides a method, with the help of `super()`.
 - Predict what a loop does with objects of different subclasses.
 
+## Functions as objects (Chapter 24)
+
+- Tell apart a function and a call to that function, and pass a function as an argument.
+- Sort a list, or find its smallest or largest element, by the value that a key function returns.
+- Write a short function as a lambda expression, and say when `def` or a comprehension is better.
+- Predict the result of `map()` and `filter()`.
+- Find the few largest values in a dictionary.
+
 ## Larger programs (the labs)
 
 - Choose the right tools for a problem that doesn't say which ones to use.

@@ -105,7 +105,6 @@ class Player:
         self.name = name
         self.score = 10
 
-
 ann = Player("Ann")
 bob = Player("Bob")
 ann.score += 5
@@ -148,7 +147,6 @@ class Account:
     def __init__(self, owner: str) -> None:
         self.owner = owner
         self.balance = 0
-
 
 savings = Account("Ada")
 ```
@@ -393,7 +391,6 @@ This program makes only one `Cup` object, so spilling `b` also spills `a`:
 def spill(cup: Cup) -> None:
     cup.ounces = 0
 
-
 a = Cup(8)
 b = a            # another name for a
 spill(b)         # cup is another name too
@@ -601,6 +598,7 @@ class Dog:
 
     def report(self) -> str:
         return f"Tricks: {tricks}"
+
 
 rex = Dog()
 print(rex.report())

@@ -342,7 +342,6 @@ def half(text: str) -> int:
     finally:
         print("end")
 
-
 print(half("8"))
 print(half("x"))
 ```

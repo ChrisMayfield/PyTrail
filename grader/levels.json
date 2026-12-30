@@ -1,5 +1,5 @@
 {
- "version": "8be26e6b",
+ "version": "111bd02e",
  "chapters": [
   {
    "id": "values",
@@ -92,6 +92,10 @@
   {
    "id": "inheritance",
    "title": "Inheritance"
+  },
+  {
+   "id": "function-objects",
+   "title": "Functions as objects"
   }
  ],
  "levels": [
@@ -1233,6 +1237,43 @@
    "title": "Different kinds of objects",
    "chapter": "inheritance",
    "type": "predict"
+  },
+  {
+   "id": "function-or-call",
+   "title": "A function or a call?",
+   "chapter": "function-objects",
+   "type": "click"
+  },
+  {
+   "id": "sort-by-key",
+   "title": "Sort by a key",
+   "chapter": "function-objects",
+   "type": "write",
+   "starter": "def last_name(name: str) -> str:"
+  },
+  {
+   "id": "lambda-key",
+   "title": "Functions without a name",
+   "chapter": "function-objects",
+   "type": "fill"
+  },
+  {
+   "id": "map-filter",
+   "title": "Map and filter",
+   "chapter": "function-objects",
+   "type": "predict"
+  },
+  {
+   "id": "lambda-or-def",
+   "title": "Which kind of function?",
+   "chapter": "function-objects",
+   "type": "choose"
+  },
+  {
+   "id": "top-scores",
+   "title": "The top scores",
+   "chapter": "function-objects",
+   "type": "arrange"
   }
  ]
 }

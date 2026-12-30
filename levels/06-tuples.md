@@ -192,7 +192,6 @@ def split_time(seconds):
 def split_time(seconds):
     return seconds // 60, seconds % 60
 
-
 m, s = split_time(200)
 ```
 

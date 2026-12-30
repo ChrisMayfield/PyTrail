@@ -354,7 +354,6 @@ def first_vowel(word: str) -> str | None:
             return ch
     return None
 
-
 a = first_vowel("tree")
 b = first_vowel("sky")
 ```

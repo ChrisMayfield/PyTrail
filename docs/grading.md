@@ -32,11 +32,11 @@ assert hashlib.sha256(text.encode()).hexdigest()[:16] == claimed
 ## The autograder
 
 `grader/test_pytrail.py` scores a progress file.
-By default, it's out of 233 points with 186 levels, and you can [change the points, and which levels count](#settings):
+By default, it's out of 240 points with 192 levels, and you can [change the points, and which levels count](#settings):
 
 - **Achievement:** 1 point for each level solved (with or without a hint), and half as much for a level finished with Show me.
-  With 186 levels, that is 186 points.
-- **Effort:** a fourth of the points for achievement, rounded up (47 points with 186 levels), times the share of levels with at least one attempt and 10 seconds of active time.
+  With 192 levels, that is 192 points.
+- **Effort:** a fourth of the points for achievement, rounded up (48 points with 192 levels), times the share of levels with at least one attempt and 10 seconds of active time.
 - **File checks (0 points):** anything unusual, for the instructor to look at.
   Students see these too, along with how many levels of each chapter they've finished, and how many of those with Show me.
   The checks are:
@@ -148,6 +148,7 @@ These are the ids to use in `settings.json`:
 | 21. Working with data | `nested` | `list-of-dicts`, `nested-paths`, `filter-records`, `json-load`, `csv-records`, `join-records`, `warm-cities` |
 | 22. Classes and objects | `classes` | `class-parts`, `object-attributes`, `write-init`, `write-method`, `str-method`, `object-aliases`, `eq-method`, `class-mistakes`, `search-objects`, `named-tuple` |
 | 23. Inheritance | `inheritance` | `subclass-inherits`, `is-a-has-a`, `method-lookup`, `super-init`, `override-method`, `mixed-objects` |
+| 24. Functions as objects | `function-objects` | `function-or-call`, `sort-by-key`, `lambda-key`, `map-filter`, `lambda-or-def`, `top-scores` |
 
 <!-- end of ids -->
 
@@ -162,7 +163,7 @@ The toolbox shows how many levels each chapter has.
 ### Gradescope
 
 Download [autograder_pytrail.zip](https://pytrail.org/autograder_pytrail.zip), create a programming assignment on Gradescope, and upload the zip as its autograder.
-Set the assignment's autograder points to the total for achievement and effort, which is 233 unless you change the [settings](#settings) or the levels.
+Set the assignment's autograder points to the total for achievement and effort, which is 240 unless you change the [settings](#settings) or the levels.
 The submission must be named exactly `pytrail.json`; Gradescope rejects anything else, such as `pytrail (1).json`.
 
 The zip is rebuilt each time the website is deployed, so it always matches the levels there.

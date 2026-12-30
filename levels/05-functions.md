@@ -443,7 +443,6 @@ A parameter can have a **default value**, which is used when a call leaves out t
 def greet(name, greeting="Hello", end="!"):
     return f"{greeting}, {name}{end}"
 
-
 greet("Ada")           # "Hello, Ada!"
 greet("Ada", "Hi")     # "Hi, Ada!"
 greet("Ada", end="?")  # "Hello, Ada?"
@@ -473,7 +472,6 @@ Then call `banner` to put 5 stars on each side of `"Sale"`, without giving an ar
 def banner(text, mark="*", count=3):
     return mark * count + text + mark * count
 
-
 sign = banner("Sale", count=5)
 ```
 
@@ -491,7 +489,6 @@ expect("sign", sign, "*****Sale*****")
 def banner(text, mark="*", count=3):
     return mark * 3 + text + mark * 3
 
-
 sign = "*****Sale*****"
 ```
 
@@ -499,7 +496,6 @@ sign = "*****Sale*****"
 ```python
 def banner(text, count=3, mark="*"):
     return mark * count + text + mark * count
-
 
 sign = banner("Sale", count=5)
 ```

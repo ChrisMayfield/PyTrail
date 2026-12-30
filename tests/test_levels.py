@@ -549,6 +549,38 @@ def test_end_comments_are_found():
     assert end_comments('x = 1  # one\ny = "a # b"\nz = 22   # two') == {0: (5, 7), 2: (6, 9)}
 
 
+def shown_code():
+    # The Python code that students see with two blank lines between functions: all but the Click levels and toolboxes
+    for name in sorted(os.listdir(os.path.join(ROOT, "levels"))):
+        if not name.endswith(".md"):
+            continue
+        with open(os.path.join(ROOT, "levels", name), encoding="utf-8") as file:
+            text = file.read()
+        for part in re.split(r"(?m)^(?=## )", text)[1:]:
+            level_id = re.findall(r"(?m)^id: (\S+)", part)[0]
+            section = "lesson"
+            for heading, code in re.findall(r"(?ms)^### (\w+)$|^```python\n(.*?)^```", part):
+                if heading:
+                    section = heading
+                elif section not in ("Check", "Toolbox") and not (section == "Code" and "\ntype: click\n" in part):
+                    yield level_id, section, code
+
+
+def test_blank_lines_after_functions():
+    # Two, but only one if the code before has a single function, or a single class with one method
+    pairs = re.compile(r"(?m)^ +\S.*\n(\n+)(\S.*)")
+    wrong = []
+    for level_id, section, code in shown_code():
+        several = len(re.findall(r"(?m)^ *def ", code)) > 1 or len(re.findall(r"(?m)^(?:def|class) ", code)) > 1
+        for match in pairs.finditer(code):
+            blank, line = match.groups()
+            two = several or re.match(r"def |class |@|if (__name__|___) == ", line)
+            after_function = re.search(r"(?m)^(def|class) ", code[:match.start()])
+            if after_function and not line.startswith("#") and len(blank) != (2 if two else 1):
+                wrong.append(f"{level_id} ({section}): {line}")
+    assert not wrong
+
+
 def test_click_levels_have_single_blank_lines():
     for level in LEVELS:
         assert level["type"] != "click" or "\n\n\n" not in level["code"], level["id"]

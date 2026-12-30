@@ -201,3 +201,9 @@ super-init
 override-method
 mixed-objects
 is-a-has-a
+function-or-call
+sort-by-key
+lambda-key
+map-filter
+top-scores
+lambda-or-def
