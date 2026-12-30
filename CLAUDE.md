@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-PyTrail (<https://pytrail.org>) is a static web app that teaches the building blocks of Python in 170 short levels, for students in a first programming course.
+PyTrail (<https://pytrail.org>) is a static web app that teaches the building blocks of Python in 180 short levels, for students in a first programming course.
 It also has an IDE, at `/ide`, for writing whole programs.
 Read the page in `docs/` that covers your task before changing anything:
 

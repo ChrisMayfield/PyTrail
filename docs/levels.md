@@ -113,7 +113,7 @@ Each level shows a rating after its title, with the symbols of ski trails: 🟢 
 | Choose | never |
 | Click | the code has an `if` (a step asks which branch runs or which test fails) |
 | Fill | it has 4 or more blanks, or 3 in code with a loop or `if` |
-| Predict | it has 7 or more expressions, an answer that is an error, 3 or more lines of output, or a trace table; its code has a loop, `if`, function, or comprehension; or its code and expressions have 13 or more operators, calls, indexes, and attributes |
+| Predict | it has 7 or more expressions, an answer that is an error, 3 or more lines of output, or a trace table; its code has a loop, `if`, function, class, or comprehension; or its code and expressions have 13 or more operators, calls, indexes, and attributes |
 | Arrange | the solution has a loop, `if`, or `try` |
 | Write | the solution has a loop, `if`, or comprehension, 4 or more lines, or 60 or more characters |
 
@@ -213,6 +213,8 @@ These are the idioms of CS 149 as of Fall 2026:
   A level with two files gives them longer names, such as `old_file` and `new_file`.
 - From Chapter 9, functions have type hints (`int`, `float`, `str`, `bool`, `None`, `list[int]`, `tuple[str, int]`, `str | None`, and from Chapter 12 `dict[str, int]`); variables and test functions don't.
   Chapters 1–8 use no type hints.
+- Classes first appear in Chapter 22, with type hints on their methods, including `-> None` on `__init__`.
+  The type of `other` in `__eq__` is the class's name in quotes, since Python before 3.14 can't read the name there without them.
 - Tests use `assert f(x) == expected`, `assert f(x)`, and `assert not f(x)`, never `== True`.
 
 Checks themselves may use anything, since students never see them.

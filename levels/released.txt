@@ -185,3 +185,13 @@ any-all
 grid-cells
 new-grid
 join-records
+class-parts
+object-attributes
+write-init
+write-method
+object-aliases
+str-method
+eq-method
+class-mistakes
+search-objects
+named-tuple

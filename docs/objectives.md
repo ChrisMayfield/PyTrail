@@ -116,6 +116,16 @@ They are grouped by PyTrail's chapters, not by week, since a course may teach th
 - Given a description of how data is structured, write code to filter it and compute a result.
 - Combine two lists of records that have a value in common.
 
+## Classes and objects (Chapter 22)
+
+- Identify the parts of a class, and tell apart a class, an object, an attribute, and a method.
+- Write a class with an `__init__` method and other methods, and use its objects.
+- Predict what happens when two variables refer to the same object.
+- Choose how objects are printed and compared, with `__str__` and `__eq__`.
+- Find and fix common mistakes in a class, such as a missing `self`.
+- Search a list of objects by their attributes.
+- Use a named tuple for a simple object that doesn't change.
+
 ## Larger programs (the labs)
 
 - Choose the right tools for a problem that doesn't say which ones to use.

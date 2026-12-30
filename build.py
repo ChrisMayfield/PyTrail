@@ -591,7 +591,7 @@ def rate(level):
                    or any(item["answer"].endswith("Error") for item in items)
                    or len(level.get("output", "").splitlines()) >= 3
                    or "table" in level
-                   or uses(parse_python(level["code"]), BRANCHES + (ast.FunctionDef,))
+                   or uses(parse_python(level["code"]), BRANCHES + (ast.FunctionDef, ast.ClassDef))
                    or operations(level["code"]) + sum(operations(i["expr"]) for i in items) >= 13)
     if kind == "arrange":
         tree = parse_python(level["solution"])

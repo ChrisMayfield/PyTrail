@@ -5,7 +5,7 @@
 **[pytrail.org](https://pytrail.org)** is a free, self-paced tutorial and practice site for the basic building blocks of Python.
 It's for students in a first programming course (CS1), and anyone learning on their own.
 
-- **170 short levels** in 21 chapters go from `x = 123` to JSON and CSV files.
+- **180 short levels** in 22 chapters go from `x = 123` to classes and objects.
   Each one has a short lesson, a task that is checked right away, and the vocabulary that quiz and exam questions use.
   Students read and trace code as well as write it.
 - **A toolbox** collects a code example from each finished level, as a reference page to review before an exam.

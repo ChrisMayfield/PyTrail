@@ -1,5 +1,5 @@
 {
- "version": "c46f2e8f",
+ "version": "5459cef2",
  "chapters": [
   {
    "id": "values",
@@ -84,6 +84,10 @@
   {
    "id": "nested",
    "title": "Working with data"
+  },
+  {
+   "id": "classes",
+   "title": "Classes and objects"
   }
  ],
  "levels": [
@@ -1127,6 +1131,68 @@
    "chapter": "nested",
    "type": "write",
    "starter": "def warm_cities(cities: dict[str, list[dict]], state: str) -> list[str]:"
+  },
+  {
+   "id": "class-parts",
+   "title": "Parts of a class",
+   "chapter": "classes",
+   "type": "click"
+  },
+  {
+   "id": "object-attributes",
+   "title": "Each object has its own data",
+   "chapter": "classes",
+   "type": "predict"
+  },
+  {
+   "id": "write-init",
+   "title": "Write a class",
+   "chapter": "classes",
+   "type": "write"
+  },
+  {
+   "id": "write-method",
+   "title": "Write a method",
+   "chapter": "classes",
+   "type": "write",
+   "starter": "class Battery:\n    def __init__(self, charge: int) -> None:\n        self.charge = charge"
+  },
+  {
+   "id": "str-method",
+   "title": "Print an object",
+   "chapter": "classes",
+   "type": "fill"
+  },
+  {
+   "id": "object-aliases",
+   "title": "Two names for one object",
+   "chapter": "classes",
+   "type": "predict"
+  },
+  {
+   "id": "eq-method",
+   "title": "Equal objects",
+   "chapter": "classes",
+   "type": "write",
+   "starter": "class Card:\n    def __init__(self, rank: str, suit: str) -> None:\n        self.rank = rank\n        self.suit = suit\n\n    def __eq__(self, other: \"Card\") -> bool:"
+  },
+  {
+   "id": "class-mistakes",
+   "title": "What went wrong?",
+   "chapter": "classes",
+   "type": "choose"
+  },
+  {
+   "id": "search-objects",
+   "title": "Search a list of objects",
+   "chapter": "classes",
+   "type": "arrange"
+  },
+  {
+   "id": "named-tuple",
+   "title": "Named tuples",
+   "chapter": "classes",
+   "type": "write"
   }
  ]
 }
