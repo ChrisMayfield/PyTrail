@@ -7,15 +7,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- Four chapters, about classes, inheritance, functions as objects, and recursion, with 30 levels.
-- Four labs, "Subtitles," "Compare two texts," "Transit cards," and "Folder sizes."
-- In the IDE, you can move Files, Globals, and Shell to the left, right, or bottom by dragging their titles.
+- Four chapters with 30 levels, about classes, inheritance, functions as objects, and recursion, for 200 levels in all.
+- Four labs, "Subtitles", "Compare two texts", "Transit cards", and "Folder sizes", for 12 labs in all.
+- In the IDE, you can move Files, Globals, and Shell to the left, right, or bottom.
 - Each lab has a difficulty rating, and buttons for the previous and next lab.
+- The IDE's help explains what workspaces and the shell are for.
 
 ### Changed
 
-- After the numbers of a chapter's levels, the link to a lab says only "Lab", as in the Levels panel.
-- Some levels have a more accurate difficulty rating.
+- The difficulty ratings of 12 levels better match how hard the levels are.
 
 ### Fixed
 
@@ -33,7 +33,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Errors and grids have their own chapters, and "Nested data" is now "Working with data".
 - "A whole program" and "A set comprehension" are now levels where you put lines in order.
-- Most levels where you put lines in order have more extra lines.
+- Most levels where you put lines in order have more lines that don't belong.
 - The "Dice game" lab is now after Chapter 13, and "Sign-up sheet" is after Chapter 17.
 - In the IDE, you need to stop a program before you run another one or edit the code.
 - `id()` and printed objects show an address in memory, as in Python.
@@ -59,7 +59,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - In the IDE's light theme, the editor and the shell are white, so that your code stands out.
 - The IDE's help stays in place when you open a topic.
 - After you finish every level, the button at the top of your toolbox opens a random level to review.
-- "Handy list functions" and "Sets of values" each have one more expression.
 
 ### Removed
 
@@ -81,6 +80,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - The IDE's help shows the version of PyTrail, with a link to "What's new".
+- Teachers can choose which chapters and levels the autograder counts, and for how many points.
 
 ### Changed
 
@@ -116,7 +116,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - In the IDE, you can stop a file that has many short tests, and each result appears as soon as it's ready.
-- `in` and `+=` work with a generator, or a class with its own `__contains__()`, that takes over 0.1 seconds.
+- `in` and `+=` give the right result with a slow generator, or a slow `__contains__()` method.
 - A function that uses `yield` can have a parameter called `name`, and can use its parameters in a list comprehension.
 
 ## [1.8.0] - 2026-12-27
@@ -148,21 +148,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Decimals print and round exactly as in Python: `0.1 + 0.2` shows `0.30000000000000004`.
 - Large integers work in every calculation, and so do `&`, `|`, and `^` with negative numbers.
-- `0**-1` is an error.
 - `random.seed()` with a number gives the same "random" numbers as in Python.
 - Accented letters, and letters of other alphabets, count as letters: `"Zoë".isalpha()` is `True`.
-- `json.loads()` keeps `1.0` as a float, every digit of a large integer, and the order of the keys.
+- `json.loads()` keeps decimals such as `1.0`, every digit of a large integer, and the order of the keys.
+- More mistakes are errors, as in Python, such as `0**-1`, `math.log2(0)`, and `abs("a")`.
+- More code works, such as `except LookupError`, `name: str` with no value, and `"\n"` inside the braces of an f-string.
 - An exception class of your own can set its message with `super().__init__(message)`.
-- `math` functions raise an error for numbers they can't use, such as `math.log2(0)`.
 - Error messages in the IDE have the same wording as in Python.
 - An error for a bracket or quote that is never closed has the line where it starts.
 - For syntax that PyTrail can't run, such as `match`, the error says what to use instead.
-- `f"{'\n'.join(words)}"`, `except LookupError`, and `except ArithmeticError` work.
-- Using a format such as `:.2f` with `None` or a list is a `TypeError`, and so is `abs("a")`.
-- All type hints on variables work, including `name: str` with no value.
 - An extra line of spaces at the end of what your program prints no longer fails a level's check.
 - In a list of Predict questions, Enter moves to the next empty box.
-- The IDE no longer blames PyTrail when your own program raises `NotImplementedError`.
 
 ## [1.6.0] - 2026-12-24
 
@@ -173,7 +169,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
-- A function that takes longer than a tenth of a second no longer loses its return value.
+- A slow function no longer loses its return value.
 - A comprehension no longer changes another variable that has the same name.
 - Using a file after closing it is an error, as in Python.
 
@@ -199,10 +195,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - The Toolbox's examples are more specific to their levels.
-- A few lessons and tasks were revised, and *Write a docstring* has more blanks.
+- A few lessons and tasks were revised, and "Write a docstring" has more blanks.
 - The Toolbox shows at most two columns, and prints its code without wrapping long lines.
-- Some vocabulary moved to the first level that uses it (Ex: *nested loop* is now in *Count the long words*).
-- *Return or print?* now comes before *Define a function from examples*.
+- Some vocabulary moved to the first level that uses it (Ex: *nested loop* is now in "Count the long words").
+- "Return or print?" now comes before "Define a function from examples".
 - Strings are shown in double quotes, though single quotes are still accepted.
 
 ### Fixed
@@ -220,7 +216,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Expand all** and **Collapse all** in the Toolbox.
 - Searching the vocabulary shows the definition, and each word leads to the level that teaches it.
 - A "What's new" page (this one).
-- Two levels: *Letters as numbers* (`ord` and `chr`) and *Nothing to return* (`is None`).
+- Two levels: "Letters as numbers" (`ord` and `chr`) and "Nothing to return" (`is None`).
 
 ### Changed
 
@@ -230,7 +226,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Removed
 
-- *Remove the vowels*, which repeated other levels in Chapter 11.
+- "Remove the vowels", which repeated other levels about strings.
 
 ### Fixed
 
@@ -247,12 +243,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- Chapters 9–20 were revised after a review on a phone: clearer lessons, new examples, and fewer surprises in the checks.
+- Chapters 9–20 were revised: clearer lessons, new examples, and fewer surprises in the checks.
 - Write levels that ask for a function give you its first line, unless writing that line is the point of the level.
 
 ### Removed
 
-- *A while loop over indexes*, since a for loop does that job better.
+- "A while loop over indexes", since a for loop does that job better.
 
 ## [1.2.1] - 2026-11-07
 
@@ -268,13 +264,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- Chapters 1–8 were revised after a review on a phone: clearer wording, and links to the official Python documentation.
-- *Boolean expressions* is now two levels, *Comparison operators* and *Logical operators*, and *Ranges* is now *Ranges* and *Number the elements*.
+- Chapters 1–8 were revised: clearer wording, and links to the official Python documentation.
+- "Boolean expressions" is now two levels, "Comparison operators" and "Logical operators", and "Ranges" is now "Ranges" and "Number the elements".
 - Reset progress asks you to type "erase" instead of clicking twice.
 
 ### Removed
 
-- *Copy before you change* and the review level *Keep the odd numbers*, to stay at 150 levels.
+- "Copy before you change" and the review level "Keep the odd numbers", to stay at 150 levels.
 
 ### Fixed
 
@@ -284,7 +280,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- 26 new levels, for 150 levels in 20 chapters, covering topics from the homework and quizzes.
+- 26 new levels, for 150 levels in 20 chapters, covering more topics.
 - A "New chapter" banner at the start of each chapter, and confetti when you finish one.
 - A **Copy a tab** button for Predict levels whose output has a tab.
 
@@ -299,7 +295,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- PyTrail, released on the course website (it was called the Python Refresher while it was built).
+- PyTrail, released on the website of a course at JMU (it was called the Python Refresher while it was built).
 - After three levels, PyTrail asks once for your name and email, so your progress can count toward a course.
 
 ### Changed
