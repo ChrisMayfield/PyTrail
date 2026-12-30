@@ -1,7 +1,6 @@
 # PyTrail: plan for new topics and chapters (1.14 and 2.0)
 
-**Status:** in progress.
-Version 1.14.0 was released on December 29, 2026, and 2.0 is next.
+**Status:** finished, and released as 1.14.0 on December 29, 2026, and 2.0.0 on December 30, 2026.
 These things changed along the way:
 
 - Each lab has a difficulty rating, and buttons for the previous and next lab (see [labs.md](../docs/labs.md#difficulty)).

@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-30
+
 ### Added
 
 - Four chapters with 30 levels, about classes, inheritance, functions as objects, and recursion, for 200 levels in all.
@@ -58,7 +60,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - In the IDE's light theme, the editor and the shell are white, so that your code stands out.
 - The IDE's help stays in place when you open a topic.
-- After you finish every level, the button at the top of your toolbox opens a random level to review.
+- After you finish every level, the button at the top of the Toolbox opens a random level to review.
 
 ### Removed
 
@@ -109,7 +111,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- The IDE's Run button becomes Stop while a program is running, and running a program clears Globals right away.
+- The IDE's **Run** button becomes **Stop** while a program is running, and running a program clears Globals right away.
 - In the IDE, `F6` runs the tests, and a test can use `input()`.
 - The button for the light or dark theme is at the right end of the toolbar.
 
@@ -129,7 +131,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- Run, Test, and Stop are in the center of the IDE's toolbar, and New and Open are in the Files pane.
+- **Run**, **Test**, and **Stop** are in the center of the IDE's toolbar, and **New** and **Open** are in the Files pane.
 - On a phone, the IDE's toolbar fits on one row, with the rest in the ☰ menu.
 - Indy, in the corner of the IDE, takes you back to PyTrail's start page.
 
@@ -158,7 +160,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - An error for a bracket or quote that is never closed has the line where it starts.
 - For syntax that PyTrail can't run, such as `match`, the error says what to use instead.
 - An extra line of spaces at the end of what your program prints no longer fails a level's check.
-- In a list of Predict questions, Enter moves to the next empty box.
+- In a list of Predict questions, `Enter` moves to the next empty box.
 
 ## [1.6.0] - 2026-12-24
 
@@ -182,7 +184,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
-- Backspace at the start of a line deletes a whole level of indentation.
+- `Backspace` at the start of a line deletes a whole level of indentation.
 - The messages of checks that fail show every space in a value.
 
 ## [1.5.0] - 2026-11-23
@@ -216,7 +218,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Expand all** and **Collapse all** in the Toolbox.
 - Searching the vocabulary shows the definition, and each word leads to the level that teaches it.
 - A "What's new" page (this one).
-- Two levels: "Letters as numbers" (`ord` and `chr`) and "Nothing to return" (`is None`).
+- Two levels: "Letters as numbers" (`ord()` and `chr()`) and "Nothing to return" (`is None`).
 
 ### Changed
 
@@ -239,7 +241,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Trace tables: some Predict levels ask for the value of each variable after each step of a loop.
 - Lessons link back to the earlier levels they build on, so you can review.
-- `csv.reader` works in PyTrail's Python.
+- `csv.reader()` works in PyTrail's Python.
 
 ### Changed
 
@@ -266,7 +268,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Chapters 1–8 were revised: clearer wording, and links to the official Python documentation.
 - "Boolean expressions" is now two levels, "Comparison operators" and "Logical operators", and "Ranges" is now "Ranges" and "Number the elements".
-- Reset progress asks you to type "erase" instead of clicking twice.
+- **Reset progress** asks you to type "erase" instead of clicking twice.
 
 ### Removed
 
@@ -287,7 +289,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - Six Write levels became Fill levels, so that you practice just the new idea.
-- The search opens with `/` (or `Alt`+`/` while typing).
+- The search opens with `/` (or `Alt+/` while typing).
 - The answer box gets the cursor only when it's on the screen, so phones don't scroll past the lesson.
 - Hints point you to the next step instead of giving away the answer.
 
@@ -306,10 +308,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- Search the levels from the **Levels** panel.
+- Search the levels from the Levels panel.
 - A light and dark theme.
 - `,` and `.` go to the previous and next level.
-- Reset progress, in the Progress dialog.
+- **Reset progress**, in the Progress dialog.
 - 7 levels, for 125.
 
 ### Changed
