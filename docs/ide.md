@@ -1,6 +1,6 @@
 # PyTrail: the IDE
 
-The PyTrail IDE (<https://pytrail.org/ide>) is a page for writing and running whole programs.
+The PyTrail IDE (<https://pytrail.org/ide.html>) is a page for writing and running whole programs.
 It works like a small version of [Thonny](https://thonny.org/), but in a browser, so it needs no installation and runs on a Chromebook.
 For how the code works, see [Whole programs](internals.md#whole-programs) and [Inside the IDE](internals.md#inside-the-ide).
 

@@ -168,7 +168,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- The [PyTrail IDE](https://pytrail.org/ide), a place to write, run, and test longer programs, which are saved in your browser.
+- The [PyTrail IDE](https://pytrail.org/ide.html), a place to write, run, and test longer programs, which are saved in your browser.
 - `sys.exit()`, and type hints with brackets, such as `counts: dict[str, int] = {}`, work in the levels.
 
 ### Fixed

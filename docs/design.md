@@ -28,7 +28,7 @@ How the app works for students, and the decisions behind it.
   | Fill | fills in the blanks in some code |
   | Arrange | puts lines of code in order and indents them (a Parsons problem); the program is run and checked |
 
-  Each level shows its difficulty on the right of its title ("Difficulty: ◆"), with the symbols of ski trails (🟢 Beginner, 🟦 Intermediate, ◆ Advanced, ◆◆ Expert), which the start page explains; the name is the symbol's tooltip, and the Levels panel shows it in each level's tooltip.
+  Each level shows its difficulty on the right of its title ("Difficulty: ◆"), with the symbols of ski trails, which the start page explains; the name is the symbol's tooltip, and the Levels panel shows it in each level's tooltip.
   See [levels.md](levels.md#difficulty) for how levels are rated, and [labs.md](labs.md#difficulty) for the labs.
 
 - **Arrange levels** have two lists: "Your program", with line numbers and any starter code at the top, and "Lines to use", which says how many are extra.
@@ -113,7 +113,7 @@ These were settled by the author (Chris Mayfield) during development:
   They are for students who want to learn, so nothing is hidden or tracked.
   A check mark for passing the tests was tried and dropped, since students can edit the tests.
 - **Vocabulary matters:** task wording follows exam wording ("Write a function named `x` that takes ... and returns ..."), and each level defines its new terms.
-- **Skulpt, not Pyodide:** Skulpt is a small download (0.25 MB, compared with 6.2 MB) that starts quickly even on a slow computer, and it's what students meet on the computer quizzes.
+- **Skulpt, not Pyodide:** Skulpt is a small download that starts quickly even on a slow computer, and it's what students meet on the computer quizzes.
   Its gaps are covered by the app (see [Python in the browser](internals.md#python-in-the-browser)).
   We looked at this again in December 2026, and [pyodide.md](pyodide.md) has the measurements and when to reconsider.
 - **Colors:** JMU purple marks the task and the student's answers (the task box, Check, selections, the current level); JMU gold marks help and rewards (Hint, Show me, the toolbox).

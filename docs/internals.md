@@ -5,7 +5,7 @@ How the app's code is organized, and how it runs Python.
 
 ## Inside the app
 
-- `common.js` has what the app's pages share: `$`, `esc`, and `inline`, `makeEditor()` (CodeMirror with PyTrail's settings), `download()`, `closeFromBackdrop()` for dialogs, Indy's picture, and the light/dark button.
+- `common.js` has what the app's pages share: `$`, `esc`, `inline`, and `plural`, `makeEditor()` (CodeMirror with PyTrail's settings), `download()`, `closeFromBackdrop()` for dialogs, `confirmErase()` for the buttons that erase everything, Indy's picture, and the light/dark button.
   It loads before `app.js` or `ide.js`.
 - **Labs** are in `LABS` (from `labs.js`), which both pages load.
   The links between the two pages have a named `target`, and each page sets its `window.name` to match, so that they return to the same tabs.
@@ -98,7 +98,8 @@ Python doesn't run them, so `removeHints()` in `fixes.js` removes them after a p
 (Skulpt already ignores the ones in a `def` line.)
 And `allowSubscripts()` makes `dict[str, int]` mean the same as `dict`, and so on for `list`, `set`, and `tuple`, so that a type can have a name (Ex: `Grid = list[list[int]]`).
 
-`fixes.js` also fixes these bugs in Skulpt:
+`fixes.js` also fixes these bugs in Skulpt.
+Some of the fixes edit each program's syntax tree after it is parsed (`changeTree()`), or the JavaScript that it is compiled to (`changeCompiled()`).
 
 - `fixCompiled()`: Skulpt pauses a running program every 100 ms so the page can respond, and a function that was paused could lose its return value, with no error.
   Also, an error that passed through a `with` or `try` statement was listed twice in the traceback.

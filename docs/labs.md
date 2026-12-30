@@ -41,7 +41,7 @@ Students can open any of them at any time, even if they haven't finished the lev
 
 ## Difficulty
 
-Each lab shows a rating, with the same symbols as the levels: 🟢 Beginner, 🟦 Intermediate, ◆ Advanced, and ◆◆ Expert.
+Each lab shows a rating, with the same symbols as the levels.
 Every lab is longer than any level, so the rules for [rating the levels](levels.md#difficulty) don't work here.
 The labs are rated against each other instead, by how much a student has to plan:
 
@@ -91,7 +91,8 @@ card: Estimate how much gas a trip needs, what it costs, and what each person pa
 
 The file of tests is named for the file that it tests: `test_steps.py` for `steps.py`, or `test_road_trip.txt` for `road_trip.py`.
 
-A code block that starts with ` ```shell ` shows what the program looks like when it runs. It has the same `[[...]]` marks as a file of examples, and what is inside them is shown in blue, without the brackets.
+A code block that starts with ` ```shell ` shows what the program looks like when it runs.
+It has the same `[[...]]` marks as a file of examples, and what is inside them is shown in blue, without the brackets.
 
 Run `python build.py`, which writes `app/labs.js`, and then `pytest tests/test_labs.py`.
 The tests check, in real Python and in Skulpt, that the solution passes, and that the starter code and every wrong version fail.

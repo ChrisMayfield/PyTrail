@@ -75,7 +75,7 @@ In milliseconds:
 
 ### Maintenance
 
-- **Less code:** `fixes.js`, `errors.js`, and most of `modules.js` would go, about 2,300 of their 2,800 lines (an estimate).
+- **Less code:** `fixes.js`, `errors.js`, and most of `modules.js` would go, about 2,300 of the 2,800 lines that they had in 1.7 (an estimate).
   `session.js` and part of `python.js` would be rewritten.
   We would still need `_check`, the test runner, and either `pytest` or our small version of it.
 - **New versions of Python** would mostly need a new version of Pyodide and a run of the tests.

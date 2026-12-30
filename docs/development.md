@@ -22,20 +22,21 @@ Run these commands from the root of the repository:
 
 ```sh
 pip install -r requirements.txt
-python build.py                         # after editing levels/, labs/, CHANGELOG.md, or the app
+python build.py                         # after editing levels/, labs/, CHANGELOG.md, or anything in app/
 pytest                                  # levels, labs, IDE, contrast, and autograder tests
+pytest tests/test_grader.py             # the tests in one file
 pytest tests/test_levels.py -k filter-odds     # the tests of one level
 ruff check .                            # style of the Python files
-node tests/check_browser.mjs            # solve every level through the real app in headless Chrome
+node tests/check_browser.mjs            # after changing the app: solve every level in headless Chrome
 node tests/check_browser.mjs --sample   # the same, and remake grader/pytrail.json (see grading.md)
-node tests/check_ide.mjs                # use the IDE in headless Chrome
+node tests/check_ide.mjs                # after changing the IDE, or what it shares with the levels
 ```
 
 In the Markdown files, put one sentence on each line, however long it is.
 Then a diff shows which sentences changed, without the noise of lines that only wrapped in a new place.
 
-Commit what `build.py` writes along with the change that caused it.
-The checks on GitHub fail if it wasn't run.
+Don't edit what `build.py` writes, but commit it along with the change that caused it.
+The checks on GitHub fail if it wasn't run, and in most cases, so does `pytest`.
 
 To review the levels quickly, open any level and press `.` and `,` to move forward and back (see [design.md](design.md#how-it-works-for-students) for the other shortcuts).
 The app saves progress in the browser's `localStorage`, so use a private window for a fresh start.
@@ -50,10 +51,13 @@ That file is a summary for Claude Code, which helped write PyTrail, but its rule
 | `levels/*.md` | The levels, one file per chapter, in order of file name. **Edit these.** |
 | `levels/released.txt` | Every level id ever built, so none can disappear unnoticed. |
 | `labs/` | The labs, one folder each. [labs.md](labs.md) explains the format. **Edit these.** |
-| `build.py` | Builds `app/levels.js` and `grader/levels.json` from `levels/`, and `app/labs.js` from `labs/`, computing the Predict answers with real Python. Also updates `released.txt`, the version and hashes in the pages, and the list of ids in [grading.md](grading.md#ids). |
 | `CHANGELOG.md` | What's new in each version, for students. |
+| `build.py` | Builds `app/levels.js` and `grader/levels.json` from `levels/`, and `app/labs.js` from `labs/`, computing the Predict answers with real Python. Also updates `released.txt`, the version and hashes in the pages, and the list of ids in [grading.md](grading.md#ids). |
+| `requirements.txt`, `pytest.ini`, `ruff.toml` | The Python packages to install, and the settings for the tests and the style checks. |
+| `.github/workflows/deploy.yml` | Runs the checks on GitHub, and [publishes](#publishing) the website. |
 
-**The website**, in `app/`, which has only the files that are published:
+**The website**, in `app/`, which has only the files that are published.
+It has no framework or bundler, so the browser loads these files as they are:
 
 | File | What it is |
 | --- | --- |
@@ -81,15 +85,15 @@ That file is a summary for Claude Code, which helped write PyTrail, but its rule
 | File | What it checks |
 | --- | --- |
 | `test_levels.py`, `check_levels.js` | Every solution passes in real Python and in Skulpt, and an empty answer and each `### Wrong` answer fail. Also tests `build.py` and `python.js`'s own rules. |
-| `test_ide.py`, `check_ide.js`, `operators.py` | Whole programs print the same output, write the same files, and report errors in the same places as in real Python, and tests pass or fail as in real pytest. Also tests the shell and Stop. |
 | `test_labs.py` | Every lab's solution passes its tests, in real Python and in Skulpt, and its starter code and wrong versions fail. |
+| `test_ide.py`, `check_ide.js`, `operators.py` | Whole programs print the same output, write the same files, and report errors in the same places as in real Python, and tests pass or fail as in real pytest. Also tests the shell and Stop. |
 | `test_grader.py` | The autograder's settings and scoring, on variations of the sample. |
 | `test_contrast.py` | Color contrast in both themes. |
 | `check_browser.mjs` | Every level rejects a wrong answer and accepts its solution, through the app in headless Chrome. Then it checks the app's other features one at a time. |
 | `check_ide.mjs` | The IDE works in headless Chrome, used the way a student would. |
+| `conftest.py` | Downloads Skulpt for the tests that use it. |
 | `load_skulpt.js` | Loads Skulpt and the app's fixes for it in Node, for the tests that run Python there. |
 | `chrome.mjs` | Starts headless Chrome for both browser checks, which can run at the same time. |
-| `conftest.py` | Downloads Skulpt for the tests that use it. |
 
 ## Publishing
 
@@ -105,6 +109,7 @@ You will also want to:
 
 - Remove the GoatCounter line from `index.html` and `ide.html`, which counts visits, or change it to your own account.
 - Change the mentions of CS 149 and JMU in `app/app.js`, on the start page and beside the email field.
+- Change the author's name and the links in the footer of `index.html`.
 - [Build your own autograder](grading.md#gradescope) if you add, remove, or move levels, since it has a list of them.
 
 ## Releases

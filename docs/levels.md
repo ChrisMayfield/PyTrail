@@ -174,7 +174,7 @@ Check every new or changed level against these rules before you build it:
   Use the level's id, which doesn't change when levels move.
   `build.py` makes it a link with the level's chapter and title as a tooltip, and stops if the id doesn't exist.
   Links work anywhere but in Terms, whose meanings are plain text.
-  Put the link on words already in the sentence, as with the documentation, and say what the earlier level was about, since the app doesn't show level numbers.
+  Say what the earlier level was about, since the app doesn't show level numbers.
 - **Values in code font.** Write a Python value as code: the value of a condition is `True` or `False` (not "true" or "false"), and an index is `0`, not 0 or *0*.
   Ordinary counts and amounts can stay plain (Ex: "start the total at 0").
 - **Double quotes for strings,** in code and in comments that show a value (Ex: `str(7)  # "7"`), except where Python itself prints single quotes: printed output (including a printed list or `repr`), and `<class 'int'>`.
