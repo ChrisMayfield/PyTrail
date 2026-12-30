@@ -153,7 +153,7 @@ They are grouped by PyTrail's chapters, not by week, since a course may teach th
 ## Larger programs (the labs)
 
 - Choose the right tools for a problem that doesn't say which ones to use.
-- Write a program as several functions that use each other, and test each one before going on to the next.
+- Write a program as several functions or classes that use each other, and test each one before going on to the next.
 - Write tests for the cases that the given tests leave out.
 
 ## Not covered

@@ -17,6 +17,7 @@ Students can open any of them at any time, even if they haven't finished the lev
 | 17 | [Sign-up sheet](../labs/sign-up-sheet/lab.md) | functions that read a messy file and write a clean one |
 | 19 | [Compare two texts](../labs/compare-texts/lab.md) | functions that count the words in two files and compare them |
 | 21 | [Bike share](../labs/bike-share/lab.md) | functions that make a report from a CSV file and a JSON file |
+| 23 | [Transit cards](../labs/transit-cards/lab.md) | classes for a bus and for several kinds of cards |
 
 ## How it works for students
 
