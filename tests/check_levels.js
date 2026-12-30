@@ -1,18 +1,11 @@
-/* Check every Write and Fill solution with Skulpt, as the app would. Used by test_levels.py.
+/* Check every Write, Fill, and Arrange solution with Skulpt, as the app would. Used by test_levels.py.
  * Usage: node tests/check_levels.js <folder with skulpt.min.js and skulpt-stdlib.js> < levels.json
  * Reads the levels to check (a JSON list) from stdin, and prints one JSON object:
  * {level id: {solution: result, empty: result, wrong: [result, ...]}}
  * and _probe, the result of code whose third line is wrong.
  */
 "use strict";
-global.window = global;
-const path = require("path");
-require(path.join(process.argv[2], "skulpt.min.js"));
-require(path.join(process.argv[2], "skulpt-stdlib.js"));
-require("../app/fixes.js");
-require("../app/errors.js");
-require("../app/modules.js");
-const Py = require("../app/python.js");
+const Py = require("./load_skulpt.js")(process.argv[2]);
 const levels = JSON.parse(require("fs").readFileSync(0, "utf8"));
 
 (async () => {

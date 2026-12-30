@@ -136,6 +136,24 @@ def parse_meta(lines, where):
     return meta, lines[i:]
 
 
+def read_front_matter(path, where):
+    """Read a Markdown file that begins with "key: value" lines between --- lines.
+
+    Args:
+        path (str): Path of the file.
+        where (str): What to call it in error messages.
+
+    Returns:
+        tuple: The metadata dictionary, and the text after it.
+    """
+    with open(path, encoding="utf-8") as file:
+        match = re.fullmatch(r"---\n(.*?)\n---\n(.*)", file.read(), re.S)
+    if not match:
+        sys.exit(f"{where}: expected front matter between --- lines")
+    meta, _ = parse_meta(match.group(1).split("\n"), where)
+    return meta, match.group(2)
+
+
 def parse_checklist(text, where):
     """Split a Choose question into its prompt and its options.
 
@@ -713,13 +731,8 @@ def parse_chapter(path):
         dict: The chapter's id, title, introduction, and levels.
     """
     name = os.path.basename(path)
-    with open(path, encoding="utf-8") as file:
-        text = file.read()
-    match = re.match(r"^---\n(.*?)\n---\n", text, re.S)
-    if not match:
-        sys.exit(f"{name}: expected front matter between --- lines")
-    meta, _ = parse_meta(match.group(1).split("\n"), name)
-    intro, *levels = split_outside_fences(text[match.end():], "## ")
+    meta, text = read_front_matter(path, name)
+    intro, *levels = split_outside_fences(text, "## ")
     return {
         "id": meta["id"],
         "title": meta["title"],
@@ -741,11 +754,23 @@ def load_chapters():
     seen = set()
     for chapter in chapters:
         for level in chapter["levels"]:
-            for level_id in [level["id"], *level.get("formerly", [])]:
+            for level_id in all_ids(level):
                 if level_id in seen:
                     sys.exit(f"level id {level_id} is used twice")
                 seen.add(level_id)
     return chapters
+
+
+def all_ids(level):
+    """List a level's id and its former ids.
+
+    Args:
+        level (dict): The level, from parse_level.
+
+    Returns:
+        list: The current id, and then any others.
+    """
+    return [level["id"], *level.get("formerly", [])]
 
 
 def level_places(chapters):
@@ -760,7 +785,7 @@ def level_places(chapters):
     where = {}
     for number, chapter in enumerate(chapters, 1):
         for level in chapter["levels"]:
-            for level_id in [level["id"], *level.get("formerly", [])]:
+            for level_id in all_ids(level):
                 where[level_id] = (level["id"], f"Chapter {number}: {level['title']}")
     return where
 
@@ -862,11 +887,7 @@ def load_lab(lab_id, chapters):
     where = f"labs/{lab_id}"
     if not ID.fullmatch(lab_id):
         sys.exit(f"{where}: an id has only lowercase letters, digits, and hyphens")
-    with open(os.path.join(LABS, lab_id, "lab.md"), encoding="utf-8") as file:
-        match = re.fullmatch(r"---\n(.*?)\n---\n(.*)", file.read(), re.S)
-    if not match:
-        sys.exit(f"{where}: expected front matter between --- lines")
-    meta, _ = parse_meta(match.group(1).split("\n"), where)
+    meta, text = read_front_matter(os.path.join(LABS, lab_id, "lab.md"), where)
     if set(meta) != {"title", "after", "difficulty", "card"}:
         sys.exit(f"{where}: expected title:, after:, difficulty:, and card: in the front matter")
     meta["difficulty"] = parse_difficulty(meta["difficulty"], where)
@@ -877,7 +898,7 @@ def load_lab(lab_id, chapters):
     main = re.sub(r"^test_|\.\w+$", "", tests[0]) + ".py" if len(tests) == 1 else None
     if main not in files:
         sys.exit(f"{where}: expected one file of tests, named for the file that it tests")
-    text = resolve_links(color_shell(to_html(match.group(2))), level_places(chapters), where)
+    text = resolve_links(color_shell(to_html(text)), level_places(chapters), where)
     return {"id": lab_id, **meta, "text": text, "files": files, "main": main, "test": tests[0],
             "count": count_tests(tests[0], files[tests[0]])}
 
@@ -923,7 +944,7 @@ def missing_released(chapters, released):
         list: The ids of the missing levels.
     """
     levels = [level for chapter in chapters for level in chapter["levels"]]
-    known = {i for level in levels for i in [level["id"], *level.get("formerly", [])]}
+    known = {i for level in levels for i in all_ids(level)}
     return [i for i, retired in released.items() if not retired and i not in known]
 
 

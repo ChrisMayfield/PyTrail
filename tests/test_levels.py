@@ -326,9 +326,7 @@ def test_trace_tables():
 
 def run_skulpt(skulpt, call, data):
     # The result of a call to one of python.js's functions (Py), which can use the data
-    script = ("global.window = global; require(process.argv[1] + '/skulpt.min.js');"
-              "require(process.argv[1] + '/skulpt-stdlib.js'); require('./fixes.js'); require('./errors.js'); require('./modules.js');"
-              "const Py = require('./python.js');"
+    script = ("const Py = require('../tests/load_skulpt.js')(process.argv[1]);"
               "const data = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
               f"{call}.then(r => process.stdout.write(JSON.stringify(r)));")
     result = subprocess.run(["node", "-e", script, skulpt], input=json.dumps(data),
@@ -440,7 +438,7 @@ def test_page_links_are_current(path):
 def test_ids_for_the_autograder():
     # settings.json can name a chapter or a level, so no id can be both
     chapters = [chapter["id"] for chapter in CHAPTERS]
-    levels = [i for c in CHAPTERS for level in c["levels"] for i in [level["id"], *level.get("formerly", [])]]
+    levels = [i for c in CHAPTERS for level in c["levels"] for i in build.all_ids(level)]
     assert len(set(chapters + levels)) == len(chapters + levels)
     with open(build.GRADING, encoding="utf-8") as file:
         page = file.read()
@@ -528,22 +526,25 @@ def test_changelog(tmp_path):
 
 
 def python_blocks():
-    # Every python block in the levels' Markdown, as (level id, section, code), but not the Code of a
-    # Fill or Click level, whose blanks and marks are drawn wider than they are typed
-    for name in sorted(os.listdir(os.path.join(ROOT, "levels"))):
-        if not name.endswith(".md"):
-            continue
-        with open(os.path.join(ROOT, "levels", name), encoding="utf-8") as file:
+    # Every python block in the levels' Markdown, as (level id, type, section, code)
+    for path in sorted(glob.glob(os.path.join(ROOT, "levels", "*.md"))):
+        with open(path, encoding="utf-8") as file:
             text = file.read()
         for part in re.split(r"(?m)^(?=## )", text)[1:]:
             level_id = re.findall(r"(?m)^id: (\S+)", part)[0]
             kind = re.findall(r"(?m)^type: (\w+)", part)[0]
             section = "lesson"
-            for line_section, code in re.findall(r"(?ms)^### (\w+)$|^```python\n(.*?)^```", part):
-                if line_section:
-                    section = line_section
-                elif not (section == "Code" and kind in ("fill", "click")):
-                    yield level_id, section, code
+            for heading, code in re.findall(r"(?ms)^### (\w+)$|^```python\n(.*?)^```", part):
+                if heading:
+                    section = heading
+                else:
+                    yield level_id, kind, section, code
+
+
+BLOCKS = list(python_blocks())
+# But not the Code of a Fill or Click level, whose blanks and marks are drawn wider than they are typed
+AS_TYPED = [(level_id, section, code) for level_id, kind, section, code in BLOCKS
+            if section != "Code" or kind not in ("fill", "click")]
 
 
 def end_comments(code):
@@ -557,7 +558,7 @@ def end_comments(code):
     return found
 
 
-@pytest.mark.parametrize("level_id, section, code", list(python_blocks()))
+@pytest.mark.parametrize("level_id, section, code", AS_TYPED)
 def test_comment_spacing(level_id, section, code):
     # Two spaces before a comment, or, for lines aligned with each other (lines in a row, or lines that
     # share a column), two spaces after the longest of them
@@ -574,28 +575,14 @@ def test_end_comments_are_found():
     assert end_comments('x = 1  # one\ny = "a # b"\nz = 22   # two') == {0: (5, 7), 2: (6, 9)}
 
 
-def shown_code():
-    # The Python code that students see with two blank lines between functions: all but the Click levels and toolboxes
-    for name in sorted(os.listdir(os.path.join(ROOT, "levels"))):
-        if not name.endswith(".md"):
-            continue
-        with open(os.path.join(ROOT, "levels", name), encoding="utf-8") as file:
-            text = file.read()
-        for part in re.split(r"(?m)^(?=## )", text)[1:]:
-            level_id = re.findall(r"(?m)^id: (\S+)", part)[0]
-            section = "lesson"
-            for heading, code in re.findall(r"(?ms)^### (\w+)$|^```python\n(.*?)^```", part):
-                if heading:
-                    section = heading
-                elif section not in ("Check", "Toolbox") and not (section == "Code" and "\ntype: click\n" in part):
-                    yield level_id, section, code
-
-
 def test_blank_lines_after_functions():
-    # Two, but only one if the code before has a single function, or a single class with one method
+    # Two, but only one if the code before has a single function, or a single class with one method. Click levels and
+    # toolboxes have single blank lines everywhere.
     pairs = re.compile(r"(?m)^ +\S.*\n(\n+)(\S.*)")
     wrong = []
-    for level_id, section, code in shown_code():
+    for level_id, kind, section, code in BLOCKS:
+        if section in ("Check", "Toolbox") or (section == "Code" and kind == "click"):
+            continue
         several = len(re.findall(r"(?m)^ *def ", code)) > 1 or len(re.findall(r"(?m)^(?:def|class) ", code)) > 1
         for match in pairs.finditer(code):
             blank, line = match.groups()

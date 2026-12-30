@@ -3,6 +3,26 @@
 (function (root) {
   "use strict";
 
+  /** Change the JavaScript of each program after Skulpt compiles it: change() gets the code, and returns the new code. */
+  function changeCompiled(change) {
+    const { compile } = Sk;
+    Sk.compile = function (...args) {
+      const compiled = compile.apply(this, args);
+      compiled.code = change(compiled.code);
+      return compiled;
+    };
+  }
+
+  /** Change the syntax tree of each program after Skulpt parses it: change() gets the tree. */
+  function changeTree(change) {
+    const { astFromParse } = Sk;
+    Sk.astFromParse = function (...args) {
+      const tree = astFromParse.apply(this, args);
+      change(tree);
+      return tree;
+    };
+  }
+
   /**
    * Fix three bugs in the JavaScript that Skulpt compiles a program to.
    *
@@ -17,16 +37,11 @@
    * that calls the student's __repr__ or __str__, before __init__ has finished. So look for an object's type instead.
    */
   function fixCompiled() {
-    const compile = Sk.compile;
-    Sk.compile = function (...args) {
-      const compiled = compile.apply(this, args);
-      compiled.code = compiled.code
-        .replaceAll("$ret=susp.child.resume();", "$ret=susp.child.resume();Sk.lastYield=Date.now();")
-        .replace(/throw (\$err|\$finally_reraise\d+);/g, "{$1.$again=true;throw $1;}")
-        .replaceAll("err.traceback.push(", "if(err.$again)err.$again=false;else err.traceback.push(")
-        .replaceAll('self.toString().indexOf("Window") > 0', "!self.ob$type");
-      return compiled;
-    };
+    changeCompiled(code => code
+      .replaceAll("$ret=susp.child.resume();", "$ret=susp.child.resume();Sk.lastYield=Date.now();")
+      .replace(/throw (\$err|\$finally_reraise\d+);/g, "{$1.$again=true;throw $1;}")
+      .replaceAll("err.traceback.push(", "if(err.$again)err.$again=false;else err.traceback.push(")
+      .replaceAll('self.toString().indexOf("Window") > 0', "!self.ob$type"));
   }
 
   /**
@@ -44,21 +59,16 @@
     const END = /case (\d+): \/\* --- (finalbody|withtidyup) --- \*\//g;
     const JUMP = /(\$postfinally=\{isBreak:true,gotoBlock:\d+\};)/g;
     const leave = last => `while($exc.length&&$exc[$exc.length-1]>${last})$exc.pop();`;
-    const compile = Sk.compile;
-    Sk.compile = function (...args) {
-      const compiled = compile.apply(this, args);
-      // Each function, class, and module has its own numbers, and starts with an empty list
-      compiled.code = compiled.code.split(/(?=,\$exc=\[\],)/).map(part => {
-        if (!part.includes("$exc.push(")) return part;   // so that most loops aren't any slower
-        const ends = {};   // the block of each finally, by the one that handles an error before it
-        for (const [, number, kind] of part.matchAll(END)) ends[kind === "finalbody" ? +number + 1 : number - 1] = +number;
-        return part
-          .replace(LOOP, (_, start, number, name) => start + leave(number) + name)   // addDebugging() looks for what comes after the name
-          .replace(END, (start, number, kind) => start + leave(kind === "finalbody" ? number : number - 2))
-          .replace(JUMP, `$1$blk=${JSON.stringify(ends)}[$exc.findLast(n=>n in ${JSON.stringify(ends)})];continue;`);
-      }).join("");
-      return compiled;
-    };
+    // Each function, class, and module has its own numbers, and starts with an empty list
+    changeCompiled(code => code.split(/(?=,\$exc=\[\],)/).map(part => {
+      if (!part.includes("$exc.push(")) return part;   // so that most loops aren't any slower
+      const ends = {};   // the block of each finally, by the one that handles an error before it
+      for (const [, number, kind] of part.matchAll(END)) ends[kind === "finalbody" ? +number + 1 : number - 1] = +number;
+      return part
+        .replace(LOOP, (_, start, number, name) => start + leave(number) + name)   // addDebugging() looks for what comes after the name
+        .replace(END, (start, number, kind) => start + leave(kind === "finalbody" ? number : number - 2))
+        .replace(JUMP, `$1$blk=${JSON.stringify(ends)}[$exc.findLast(n=>n in ${JSON.stringify(ends)})];continue;`);
+    }).join(""));
   }
 
   /**
@@ -81,16 +91,11 @@
 
     // The code before a generator's own runs each time that it continues, so it must not set a variable again
     const START = /(\$loc=\$gen\.gi\$locals,.*?\$wakeFromSuspension\(\); \} else \{)(.*?)(\}while\(true\)\{)/gs;
-    const compile = Sk.compile;
-    Sk.compile = function (...args) {
-      const compiled = compile.apply(this, args);
-      compiled.code = compiled.code
-        .replaceAll("new Sk.builtins['generator'](", "Sk.newGenerator(")
-        .replace(START, (all, before, setup, after) => before + setup
-          .replace(/if\(([\w$]+)===undefined\)\1=/g, "if($loc.$1===undefined)$loc.$1=")
-          .replace(/\$cell\.([\w$]+)=\1;/g, "if($cell.$1===undefined)$cell.$1=$loc.$1;") + after);
-      return compiled;
-    };
+    changeCompiled(code => code
+      .replaceAll("new Sk.builtins['generator'](", "Sk.newGenerator(")
+      .replace(START, (all, before, setup, after) => before + setup
+        .replace(/if\(([\w$]+)===undefined\)\1=/g, "if($loc.$1===undefined)$loc.$1=")
+        .replace(/\$cell\.([\w$]+)=\1;/g, "if($cell.$1===undefined)$cell.$1=$loc.$1;") + after));
   }
 
   /**
@@ -131,12 +136,7 @@
       }
     }
 
-    const parse = Sk.astFromParse;
-    Sk.astFromParse = function (...args) {
-      const tree = parse.apply(this, args);
-      rename(tree, new Map());
-      return tree;
-    };
+    changeTree(tree => rename(tree, new Map()));
   }
 
   /**
@@ -158,12 +158,7 @@
       }
     }
 
-    const parse = Sk.astFromParse;
-    Sk.astFromParse = function (...args) {
-      const tree = parse.apply(this, args);
-      remove(tree.body);
-      return tree;
-    };
+    changeTree(tree => remove(tree.body));
   }
 
   /**
@@ -234,12 +229,7 @@
       if (helper === "repr") node.conversion = "s";   // it's already the repr
     }
 
-    const parse = Sk.astFromParse;
-    Sk.astFromParse = function (...args) {
-      const tree = parse.apply(this, args);
-      rewrite(tree);
-      return tree;
-    };
+    changeTree(rewrite);
   }
 
   /**

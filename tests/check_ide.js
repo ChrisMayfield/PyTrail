@@ -13,14 +13,7 @@
  * the names of the files written.
  */
 "use strict";
-global.window = global;
-const path = require("path");
-require(path.join(process.argv[2], "skulpt.min.js"));
-require(path.join(process.argv[2], "skulpt-stdlib.js"));
-require("../app/fixes.js");
-require("../app/errors.js");
-require("../app/modules.js");
-require("../app/python.js");
+require("./load_skulpt.js")(process.argv[2]);
 const createSession = require("../app/session.js");
 const scenarios = JSON.parse(require("fs").readFileSync(0, "utf8"));
 

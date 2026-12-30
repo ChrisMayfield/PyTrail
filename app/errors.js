@@ -509,7 +509,8 @@
 
   /**
    * Look for what Skulpt can parse but not run, in a list of statements or anything in one, and raise a SyntaxError
-   * for it. Also change each ... to the name Ellipsis, since Skulpt can't compile it (see fixEllipsis()). The generator is the function around the node, if it has a yield.
+   * for it. Also change each ... to the name Ellipsis, since Skulpt can't compile it (see fixEllipsis()). generator is
+   * whether the function around the node has a yield.
    */
   function findUnsupported(node, filename, generator) {
     if (Array.isArray(node)) return node.forEach(child => findUnsupported(child, filename, generator));

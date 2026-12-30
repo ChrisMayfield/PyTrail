@@ -475,11 +475,12 @@ function getIndex() {
   return searchIndex;
 }
 
+const wordsOf = query => query.toLowerCase().split(/\s+/).filter(Boolean);
 const escapeRegExp = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** HTML of some text, with the words of the query marked. */
 function highlightWords(text, query) {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean).map(escapeRegExp);
+  const words = wordsOf(query).map(escapeRegExp);
   if (!words.length) return esc(text);
   // Split around the matches (the odd pieces) before escaping, so a match can't land inside &quot; or &lt;
   return text.split(new RegExp(`(${words.join("|")})`, "gi"))
@@ -488,7 +489,7 @@ function highlightWords(text, query) {
 
 /** The levels and labs that contain every word of the query, best first, each with an excerpt around a match. */
 function search(query) {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = wordsOf(query);
   const found = [];
   for (const entry of getIndex()) {
     let score = 0;
@@ -578,7 +579,7 @@ function warnEmail(root) {
   warning.hidden = !n;
   if (!n) return;
   // The change is saved when the field is left, so the warning says what it does and how to undo it
-  const done = `You finished ${n} ${n === 1 ? "level" : "levels"} as ${old}.`;
+  const done = `You finished ${plural(n, "level")} as ${old}.`;
   warning.textContent = typed
     ? `${done} With a new email, your instructor will see that it changed, and only progress files saved with the new one ` +
       `can be loaded here. To undo it, enter ${old} again.`
@@ -737,7 +738,7 @@ function chapterBanner(level, from) {
   if (from && from.ci === level.ci - 1) {
     const left = from.chapter.levels.filter(l => !resultOf(l.id)).length;
     note = left
-      ? `You have ${left} ${left === 1 ? "level" : "levels"} left in “${esc(from.chapter.title)}”. You can come back to ${left === 1 ? "it" : "them"} anytime from Levels.`
+      ? `You have ${plural(left, "level")} left in “${esc(from.chapter.title)}”. You can come back to ${left === 1 ? "it" : "them"} anytime from Levels.`
       : `You finished every level of “${esc(from.chapter.title)}”.`;
   }
   return `<div class="new-chapter pop" role="status">
@@ -865,7 +866,7 @@ function renderRecord(level) {
     const how = r.result === "shown" ? "finished this level with Show me" : r.hint ? "solved this level with a hint" : "solved this level";
     parts.push(`You ${how}. Practicing it again won't change that.`);
   } else {
-    if (r.tries) parts.push(`${r.tries} ${r.tries === 1 ? "attempt" : "attempts"} so far`);
+    if (r.tries) parts.push(`${plural(r.tries, "attempt")} so far`);
     // Only in records from before 1.4.0, when Show me didn't finish the level
     if (r.shown) parts.push("this level will count as half credit");
     else if (r.hint) parts.push("hint used");
@@ -1095,12 +1096,65 @@ function writeSpace(level, r, el) {
   };
 }
 
-const SENTINEL = "BLANKXQZ";
+/** The saved draft of a level with boxes to type in: the text of each one, or "" if it has none. */
+const savedBoxes = (r, count) => Array.from({ length: count },
+  (_, i) => (Array.isArray(r.draft) && typeof r.draft[i] === "string" ? r.draft[i] : ""));
+
+/**
+ * What the levels with boxes to type in have in common. The values are the text of each box, and mark(i, verdict)
+ * shows whether box i is right, or nothing without a verdict. Enter goes to the next empty box, or checks after the
+ * last one, unless enterChecks is true. Returns the parts of a workspace, and grade(judge, right), where
+ * judge(value, i) returns a verdict, { ok }, and right is what to say after "2 of 3".
+ */
+function boxSpace(r, boxes, values, mark, enterChecks = false) {
+  const saveDraft = () => {
+    r.draft = values.slice();
+    save();
+  };
+  boxes.forEach((box, i) => {
+    box.addEventListener("input", () => {
+      values[i] = box.value;
+      mark(i);
+      saveDraft();
+      edited();
+    });
+    box.addEventListener("keydown", e => {
+      if (e.key !== "Enter" || e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      const next = !enterChecks && boxes.slice(i + 1).find(later => !later.value);
+      if (next) next.focus(); else doCheck();
+    });
+  });
+  return {
+    state: () => values.slice(),
+    restore: list => {
+      boxes.forEach((box, i) => {
+        values[i] = box.value = list[i];
+        mark(i);
+      });
+      saveDraft();
+    },
+    blank: values.map(() => ""),
+    focus: () => autoFocus(boxes.find(box => !box.value) || boxes[0]),
+    answer: () => JSON.stringify(values),
+    grade(judge, right) {
+      const verdicts = values.map(judge), count = verdicts.filter(verdict => verdict.ok).length;
+      verdicts.forEach((verdict, i) => mark(i, verdict));
+      return count === boxes.length ? { ok: true } : { ok: false, error: "Wrong", message: `${count} of ${boxes.length} ${right}` };
+    },
+  };
+}
+
+/** The mark() of boxSpace() for boxes that turn green or red. */
+const colorBox = boxes => (i, verdict) => {
+  boxes[i].classList.toggle("ok", Boolean(verdict && verdict.ok));
+  boxes[i].classList.toggle("bad", Boolean(verdict && !verdict.ok));
+};
 
 function fillSpace(level, r, el) {
-  const values = level.blanks.map((_, i) => (Array.isArray(r.draft) && typeof r.draft[i] === "string" ? r.draft[i] : ""));
+  const values = savedBoxes(r, level.blanks.length);
   let k = 0;
-  const html = highlight(level.code.split("___").join(SENTINEL)).replace(new RegExp(SENTINEL, "g"), () => {
+  const html = highlight(level.code).replace(/___/g, () => {
     const i = k++;
     const width = Math.max(4, level.blanks[i].length + 2);
     return `<input class="blank" data-i="${i}" size="${width}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Blank ${i + 1}" value="${esc(values[i])}">`;
@@ -1110,31 +1164,11 @@ function fillSpace(level, r, el) {
     ${expectedHtml(level)}
     <div><div class="label">Fill in the blanks</div><pre><code>${html}</code></pre></div>`;
   const inputs = Array.from(el.querySelectorAll(".blank"));
-  inputs.forEach(input => {
-    input.addEventListener("input", () => {
-      values[+input.dataset.i] = input.value;
-      input.classList.remove("ok", "bad");
-      r.draft = values.slice();
-      save();
-      edited();
-    });
-    input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); doCheck(); } });
-  });
   const norm = s => s.trim().replace(/\s+/g, " ").replace(/'/g, '"');
   const runs = level.checks.length > 0 || level.output !== undefined;
+  const { grade, ...space } = boxSpace(r, inputs, values, colorBox(inputs), true);
   return {
-    state: () => values.slice(),
-    restore: list => {
-      inputs.forEach((input, i) => {
-        values[i] = input.value = list[i];
-        input.classList.remove("ok", "bad");
-      });
-      r.draft = values.slice();
-      save();
-    },
-    blank: values.map(() => ""),
-    focus: () => autoFocus(inputs.find(i => !i.value) || inputs[0]),
-    answer: () => JSON.stringify(values),
+    ...space,
     async check() {
       if (values.some(v => !v.trim())) return { ok: false, skip: true, message: "Fill in every blank first." };
       if (runs) {
@@ -1142,15 +1176,7 @@ function fillSpace(level, r, el) {
         const code = level.code.replace(/___/g, () => values[i++]);
         return Py.check(level, code);
       }
-      let right = 0;
-      inputs.forEach((input, i) => {
-        const ok = norm(values[i]) === norm(level.blanks[i]);
-        input.classList.toggle("ok", ok);
-        input.classList.toggle("bad", !ok);
-        if (ok) right++;
-      });
-      if (right === inputs.length) return { ok: true };
-      return { ok: false, error: "Wrong", message: `${right} of ${inputs.length} blanks are right. The wrong ones are marked in red.` };
+      return grade((value, i) => ({ ok: norm(value) === norm(level.blanks[i]) }), "blanks are right. The wrong ones are marked in red.");
     },
     reveal: () => `<div class="label">The completed code</div>${codeBlock(level.solution)}<p>Make sure you see why each blank is right.</p>`,
   };
@@ -1163,7 +1189,7 @@ function fillSpace(level, r, el) {
 function traceSpace(level, r, el) {
   const { names, rows } = level.table;
   const answers = rows.slice(1).flatMap(row => row.values);
-  const values = answers.map((_, i) => (Array.isArray(r.draft) && typeof r.draft[i] === "string" ? r.draft[i] : ""));
+  const values = savedBoxes(r, answers.length);
   const head = `<thead><tr><th scope="col">Step</th>${names.map(n => `<th scope="col"><code>${esc(n)}</code></th>`).join("")}</tr></thead>`;
   let k = 0;
   el.innerHTML = `<div><div class="label">Code</div>${codeBlock(level.code)}</div>
@@ -1175,42 +1201,12 @@ function traceSpace(level, r, el) {
             aria-label="${esc(names[ci])} ${esc(row.label)}" value="${esc(values[k - 1])}"></td>`)).join("")}</tr>`).join("")}</tbody>
     </table></div></div>`;
   const cells = Array.from(el.querySelectorAll(".cell"));
-  cells.forEach((cell, i) => {
-    cell.addEventListener("input", () => {
-      values[i] = cell.value;
-      cell.classList.remove("ok", "bad");
-      r.draft = values.slice();
-      save();
-      edited();
-    });
-    cell.addEventListener("keydown", e => {   // Enter moves to the next empty cell, or checks
-      if (e.key !== "Enter" || e.ctrlKey || e.metaKey) return;
-      e.preventDefault();
-      const next = cells.slice(i + 1).find(c => !c.value);
-      if (next) next.focus(); else doCheck();
-    });
-  });
+  const { grade, ...space } = boxSpace(r, cells, values, colorBox(cells));
   return {
-    state: () => values.slice(),
-    restore: list => {
-      cells.forEach((cell, i) => { values[i] = cell.value = list[i]; cell.classList.remove("ok", "bad"); });
-      r.draft = values.slice();
-      save();
-    },
-    blank: values.map(() => ""),
-    focus: () => autoFocus(cells.find(c => !c.value) || cells[0]),
-    answer: () => JSON.stringify(values),
+    ...space,
     async check() {
       if (values.some(v => !v.trim())) return { ok: false, skip: true, message: "Fill in every cell first." };
-      let right = 0;
-      cells.forEach((cell, i) => {
-        const ok = judgeItem(values[i], answers[i]).ok;
-        cell.classList.toggle("ok", ok);
-        cell.classList.toggle("bad", !ok);
-        if (ok) right++;
-      });
-      if (right === cells.length) return { ok: true };
-      return { ok: false, error: "Wrong", message: `${right} of ${cells.length} cells are right. The wrong ones are marked in red.` };
+      return grade((value, i) => judgeItem(value, answers[i]), "cells are right. The wrong ones are marked in red.");
     },
     reveal: () => `<div class="label">The trace table</div><div class="trace-wrap"><table class="trace">
       ${head}
@@ -1284,71 +1280,41 @@ function judgeItem(given, answer) {
   return { ok: false, note };
 }
 
+/** A Predict level with a list of expressions, and a box for the value of each one. */
+function itemsSpace(level, r, el) {
+  const { items } = level;
+  const values = savedBoxes(r, items.length);
+  el.innerHTML = `${level.code ? `<div><div class="label">Code</div>${codeBlock(level.code)}</div>` : ""}
+    <div><div class="label">Expression and value</div>
+    <div class="items">${items.map((item, i) => `<div class="item">
+      <code>${highlight(item.expr)}</code>
+      <input data-i="${i}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Value of ${esc(item.expr)}" value="${esc(values[i])}">
+      <span class="mark" aria-hidden="true"></span>
+      <div class="note" hidden></div>
+    </div>`).join("")}</div></div>`;
+  const rows = Array.from(el.querySelectorAll(".item"));
+  function mark(i, verdict) {
+    const symbol = $(".mark", rows[i]), note = $(".note", rows[i]);
+    symbol.textContent = !verdict ? "" : verdict.ok ? "✓" : "✗";
+    symbol.className = "mark" + (!verdict ? "" : verdict.ok ? " ok" : " bad");
+    note.textContent = (verdict && verdict.note) || "";
+    note.hidden = !note.textContent;
+  }
+  const { grade, ...space } = boxSpace(r, rows.map(row => $("input", row)), values, mark);
+  return {
+    ...space,
+    async check() {
+      if (values.some(v => !v.trim())) return { ok: false, skip: true, message: "Answer every item first." };
+      return grade((value, i) => judgeItem(value, items[i].answer), "are right.");
+    },
+    reveal: () => `<div class="label">The answers</div><pre><code class="language-text">${items.map(item =>
+      esc(`${item.expr}  →  ${item.answer}`)).join("\n")}</code></pre><p>Make sure you see why each one is right.</p>`,
+  };
+}
+
 function predictSpace(level, r, el) {
   if (level.table) return traceSpace(level, r, el);
-  const items = level.items;
-  if (items) {
-    const values = items.map((_, i) => (Array.isArray(r.draft) && typeof r.draft[i] === "string" ? r.draft[i] : ""));
-    el.innerHTML = `${level.code ? `<div><div class="label">Code</div>${codeBlock(level.code)}</div>` : ""}
-      <div><div class="label">Expression and value</div>
-      <div class="items">${items.map((item, i) => `<div class="item">
-        <code>${highlight(item.expr)}</code>
-        <input data-i="${i}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Value of ${esc(item.expr)}" value="${esc(values[i])}">
-        <span class="mark" aria-hidden="true"></span>
-        <div class="note" hidden></div>
-      </div>`).join("")}</div></div>`;
-    const rows = Array.from(el.querySelectorAll(".item"));
-    rows.forEach((row, i) => {
-      const input = $("input", row);
-      input.addEventListener("input", () => {
-        values[i] = input.value;
-        $(".mark", row).textContent = "";
-        $(".note", row).hidden = true;
-        r.draft = values.slice();
-        save();
-        edited();
-      });
-      input.addEventListener("keydown", e => {
-        if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
-          e.preventDefault();
-          const next = rows.slice(i + 1).map(later => $("input", later)).find(box => !box.value);
-          if (next) next.focus(); else doCheck();
-        }
-      });
-    });
-    return {
-      state: () => values.slice(),
-      restore: list => {
-        rows.forEach((row, i) => {
-          values[i] = $("input", row).value = list[i];
-          $(".mark", row).textContent = "";
-          $(".note", row).hidden = true;
-        });
-        r.draft = values.slice();
-        save();
-      },
-      blank: values.map(() => ""),
-      focus: () => autoFocus(rows.map(row => $("input", row)).find(i => !i.value) || $("input", rows[0])),
-      answer: () => JSON.stringify(values),
-      async check() {
-        if (values.some(v => !v.trim())) return { ok: false, skip: true, message: "Answer every item first." };
-        let right = 0;
-        rows.forEach((row, i) => {
-          const verdict = judgeItem(values[i], items[i].answer);
-          const mark = $(".mark", row), note = $(".note", row);
-          mark.textContent = verdict.ok ? "✓" : "✗";
-          mark.className = "mark " + (verdict.ok ? "ok" : "bad");
-          note.textContent = verdict.note || "";
-          note.hidden = !verdict.note;
-          if (verdict.ok) right++;
-        });
-        if (right === rows.length) return { ok: true };
-        return { ok: false, error: "Wrong", message: `${right} of ${rows.length} are right.` };
-      },
-      reveal: () => `<div class="label">The answers</div><pre><code class="language-text">${items.map(item =>
-        esc(`${item.expr}  →  ${item.answer}`)).join("\n")}</code></pre><p>Make sure you see why each one is right.</p>`,
-    };
-  }
+  if (level.items) return itemsSpace(level, r, el);
   let text = typeof r.draft === "string" ? r.draft : "";
   el.innerHTML = `<div><div class="label">Code</div>${codeBlock(level.code)}</div>
     <div><div class="answer-label"><label class="label" for="answer">What it prints, exactly</label>
@@ -1391,7 +1357,7 @@ function predictSpace(level, r, el) {
       while (line < want.length && line < got.length && got[line].trimEnd() === want[line].trimEnd()) line++;
       const where = line < want.length && line < got.length ? `Line ${line + 1} isn't right.`
         : got.length < want.length ? `The first ${got.length} lines are right, but the program prints more.`
-          : `The program prints only ${want.length} ${want.length === 1 ? "line" : "lines"}.`;
+          : `The program prints only ${plural(want.length, "line")}.`;
       return { ok: false, error: "Wrong", message: where };
     },
     reveal: () => `<div class="label">The output</div><pre><code class="language-text">${esc(level.output)}</code></pre>
@@ -1415,6 +1381,7 @@ function clickSpace(level, r, el) {
   html += highlight(level.code.slice(last));
   let step = 0;
   const picked = new Set();
+  const inOrder = () => Array.from(picked).sort((a, b) => a - b);
   el.innerHTML = `<div class="clickable"><pre><code>${html}</code></pre></div>
     <ol class="step-list">${level.steps.map(s => `<li>${s.replace(/^<p>|<\/p>$/g, "")}</li>`).join("")}</ol>`;
   const tokens = Array.from(el.querySelectorAll(".tok"));
@@ -1438,7 +1405,7 @@ function clickSpace(level, r, el) {
   const targets = () => new Set(marks.map((mk, k) => (mk.steps.includes(step + 1) ? k : -1)).filter(k => k >= 0));
   return {
     // Clear unclicks the current step's picks; finished steps stay finished
-    state: () => Array.from(picked).sort((a, b) => a - b),
+    state: inOrder,
     restore: list => {
       picked.clear();
       list.forEach(k => picked.add(k));
@@ -1446,7 +1413,7 @@ function clickSpace(level, r, el) {
     },
     blank: [],
     focus: () => {},
-    answer: () => `step ${step + 1}: ` + Array.from(picked).sort((a, b) => a - b).map(k => marks[k].text).join(", "),
+    answer: () => `step ${step + 1}: ` + inOrder().map(k => marks[k].text).join(", "),
     async check() {
       if (!picked.size) return { ok: false, skip: true, message: "Click at least one part of the code first." };
       const want = targets();
@@ -1823,16 +1790,7 @@ function arrangeSpace(level, r, el) {
 
 const SPACES = { write: writeSpace, fill: fillSpace, predict: predictSpace, click: clickSpace, choose: chooseSpace, arrange: arrangeSpace };
 
-/* ---------- toolbox ---------- */
-
-/** The levels of a chapter with a saved answer, which Clear my answers can erase (their records stay). */
-function answered(chapter) {
-  return chapter.levels.filter(level => {
-    const r = state.levels[level.id];
-    if (!r || !hasDraft(r, level.type)) return false;
-    return !(level.type === "write" && r.draft.trim() === startCode(level.starter).trim());   // only the starter code
-  });
-}
+/* ---------- labs ---------- */
 
 /** The buttons that go to the previous and next level, or the previous and next lab. */
 const pager = (kind, prev, next) => `<nav class="pager">
@@ -1857,6 +1815,17 @@ function renderLab(lab) {
     ${pager("lab", LABS[at - 1], LABS[at + 1])}
   </article>`;
   colorCode(view);
+}
+
+/* ---------- toolbox ---------- */
+
+/** The levels of a chapter with a saved answer, which Clear my answers can erase (their records stay). */
+function answered(chapter) {
+  return chapter.levels.filter(level => {
+    const r = state.levels[level.id];
+    if (!r || !hasDraft(r, level.type)) return false;
+    return !(level.type === "write" && r.draft.trim() === startCode(level.starter).trim());   // only the starter code
+  });
 }
 
 function renderToolbox() {
@@ -1899,8 +1868,8 @@ function renderToolbox() {
         ${terms.length ? `<dl class="glossary">${terms.map(t => `<div><dt><a href="#/level/${t.level.id}" title="Defined in ${esc(t.level.title)}">${inline(t.term)}</a></dt>: <dd>${inline(t.meaning)}</dd></div>`).join("")}</dl>` : ""}
         ${clearable ? `<div class="drawer-clear" data-ci="${ci}">
           <button class="btn danger-outline small clear-ask" type="button">Clear my answers…</button>
-          <div class="confirm" hidden><p>Clear your answers in the ${clearable}
-            ${clearable === 1 ? "level" : "levels"} of this chapter that have one? Your credit for finished levels stays.</p>
+          <div class="confirm" hidden><p>Clear your answers in the
+            ${plural(clearable, "level")} of this chapter that have one? Your credit for finished levels stays.</p>
             <div class="row"><button class="btn small clear-yes" type="button">Clear them</button>
             <button class="btn quiet small clear-no" type="button">Cancel</button></div></div>
         </div>` : ""}
@@ -1923,7 +1892,7 @@ function renderToolbox() {
       const levels = answered(CHAPTERS[+box.dataset.ci]);
       for (const level of levels) state.levels[level.id].draft = null;
       save();
-      box.innerHTML = `<p class="cleared" role="status">✓ Cleared your answers in ${levels.length} ${levels.length === 1 ? "level" : "levels"}.</p>`;
+      box.innerHTML = `<p class="cleared" role="status">✓ Cleared your answers in ${plural(levels.length, "level")}.</p>`;
     });
   }
   // Each chapter opens and closes, one at a time or all at once; style.css shows them all when printing

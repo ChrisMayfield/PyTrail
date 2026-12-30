@@ -658,7 +658,6 @@ async function uploadBackup(file) {
   if (space.active === null) openFile(null);   // its message depends on whether there are files
   changed();
   save();
-  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
   return `✓ Uploaded ${plural(count, "file")} in ${plural(added.size, "workspace")}.${skipped.length ? ` Skipped, since the IDE has only text files: ${skipped.join(", ")}` : ""}`;
 }
 

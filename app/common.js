@@ -33,6 +33,8 @@ const CLOSE_X = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke=
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;   // Ex: "1 level" or "2 levels"
+
 /**
  * Text with `code` in backticks, as HTML. The checks mark values with \x02 and \x03 instead, since a value
  * may hold a backtick; those keep every space (Ex: two spaces between words).

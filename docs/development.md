@@ -87,6 +87,7 @@ That file is a summary for Claude Code, which helped write PyTrail, but its rule
 | `test_contrast.py` | Color contrast in both themes. |
 | `check_browser.mjs` | Every level rejects a wrong answer and accepts its solution, through the app in headless Chrome. Then it checks the app's other features one at a time. |
 | `check_ide.mjs` | The IDE works in headless Chrome, used the way a student would. |
+| `load_skulpt.js` | Loads Skulpt and the app's fixes for it in Node, for the tests that run Python there. |
 | `chrome.mjs` | Starts headless Chrome for both browser checks, which can run at the same time. |
 | `conftest.py` | Downloads Skulpt for the tests that use it. |
 

@@ -19,7 +19,8 @@ How the app's code is organized, and how it runs Python.
 - **Active time** grows by a second whenever the tab is visible and focused and the student has typed, clicked, or scrolled in the last 60 seconds.
   It doesn't grow on a lab's page, or in the IDE, which has no clock.
 - **Routes** are hashes: `#/start`, `#/toolbox`, `#/changelog` (What's new), `#/level/<id>`, and `#/lab/<id>`.
-- Each type of level has a "workspace" function (`writeSpace`, `fillSpace`, `predictSpace`, `clickSpace`, `chooseSpace`, `arrangeSpace`; a Predict level with a trace table uses `traceSpace`) that draws it and returns `check()`, `answer()` (the text recorded in an attempt), and `reveal()` (for Show me), plus `state()`, `restore()`, and `blank` for the Clear button; each calls `edited()` when the student changes the answer.
+- Each type of level has a "workspace" function (`writeSpace`, `fillSpace`, `predictSpace`, `clickSpace`, `chooseSpace`, `arrangeSpace`; a Predict level with a trace table uses `traceSpace`, and one with a list of expressions uses `itemsSpace`) that draws it and returns `check()`, `answer()` (the text recorded in an attempt), and `reveal()` (for Show me), plus `state()`, `restore()`, and `blank` for the Clear button; each calls `edited()` when the student changes the answer.
+  The ones with boxes to type in (Fill, trace tables, and lists of expressions) share `boxSpace()`, which saves, restores, and grades the boxes.
   `doCheck()` records attempts and results, and `showFeedback()` shows them.
 - **Arrange levels:** `build.py` writes the mixed-up lines as `pieces`, without indentation, and the number of `extras`.
   The draft is the lines placed so far, as they would be typed, so it doesn't depend on the order of `pieces`.
