@@ -346,6 +346,16 @@ try {
   await press("F5", SHIFT);
   await idle();
   check("Ctrl+C doesn't stop it when some code is selected, but Shift+F5 does.", [goesOn, (await output()).at(-1), await ideButtons()], [true, "Stopped.", resting]);
+  // As if Skulpt never finishes loading
+  await js("window.loadPython = Py.load; Py.load = () => new Promise(() => {})");
+  await press("F5");
+  await sleep(150);
+  const loading = await ideButtons();
+  await press("F5", SHIFT);
+  await sleep(50);
+  check("Stop works while Python is still loading.", [loading, (await output()).at(-1), await ideButtons(), await js("[session.isRunning(), editor.getOption('readOnly')]")],
+    [running, "Stopped.", resting, [false, false]]);
+  await js("session.stop(); Py.load = window.loadPython");
   await js("window.samePage = true");
   await press("F5", SHIFT);
   await sleep(200);

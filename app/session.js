@@ -174,8 +174,9 @@
       running = { stop, stopped };
       try {
         try {
-          await Py.load();
+          await Promise.race([Py.load(), stopped]);   // it may take a long time, or never finish
         } catch (e) {
+          if (e instanceof Stopped) return { status: "stopped", error: null };
           return { status: "error", error: { name: "Error", message: "Python couldn't be loaded", frames: [],
             hint: "Check your internet connection, and then reload the page." } };
         }
