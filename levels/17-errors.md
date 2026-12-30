@@ -8,7 +8,6 @@ Some errors aren't mistakes in the code, such as a missing file, and a program c
 ## Catch an error
 id: try-except
 type: click
-difficulty: intermediate
 
 A **try statement** lets a program handle an error instead of crashing.
 Python runs the code in the `try` block.
@@ -247,7 +246,6 @@ Skip lines that aren't numbers.
 ## Which except runs?
 id: which-except
 type: click
-difficulty: intermediate
 
 The code in a `try` block may be able to fail in several ways.
 A `try` statement can have an `except` block for each type of error, so that the program can respond to each one differently.

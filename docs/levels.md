@@ -110,20 +110,22 @@ Each level shows a rating after its title, with the symbols of ski trails: 🟢 
 
 | Type | Intermediate if... |
 | --- | --- |
-| Choose | never |
-| Click | the code has an `if` (a step asks which branch runs or which test fails) |
+| Choose | at least half of its questions show a program with a loop, `if`, function, or class, to trace or debug |
+| Click | the code has an `if` or `try` (a step asks which lines run or which test fails) |
 | Fill | it has 4 or more blanks, or 3 in code with a loop or `if` |
 | Predict | it has 7 or more expressions, an answer that is an error, 3 or more lines of output, or a trace table; its code has a loop, `if`, function, class, or comprehension; or its code and expressions have 13 or more operators, calls, indexes, and attributes |
-| Arrange | the solution has a loop, `if`, or `try` |
-| Write | the solution has a loop, `if`, or comprehension, 4 or more lines, or 60 or more characters |
+| Arrange | the solution has a loop, `if`, `try`, comprehension, or class, or 6 or more lines to place |
+| Write | the solution has a loop, `if`, comprehension, or class, 4 or more lines, or 60 or more characters |
 
 Only Arrange and Write levels go higher.
-An Arrange level is Advanced with nested blocks and 6 or more lines to place.
-A Write level is Advanced with nested blocks (a loop, `if`, or `try` inside another one, not counting an `elif` or a `with`) or 6 or more lines, and Expert with nested blocks and 115 or more characters.
+Nested blocks are a loop, `if`, or `try` inside another one, not counting an `elif` or a `with`.
+An Arrange level is Advanced with nested blocks and 5 or more lines to place, or with blocks nested three deep.
+A Write level is Advanced with nested blocks or a recursive function, and Expert with 6 or more lines, not counting `def` and `class` lines.
 Lines and characters don't count a `### Starter` line, and a run of spaces counts as one character.
 Most levels should be Beginner or Intermediate.
 
 Where the rules miss what makes a level hard for a beginner, set the rating with `difficulty:` and one of `beginner`, `intermediate`, `advanced`, or `expert` (Ex: `boolean-expressions`, whose string comparisons surprise beginners).
+The tests fail if the setting gives the same rating as the rules, so that each one is there for a reason.
 The rating doesn't affect scoring.
 
 ## Checks

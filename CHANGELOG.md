@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - After the numbers of a chapter's levels, the link to a lab says only "Lab", as in the Levels panel.
+- Some levels have a more accurate difficulty rating.
 
 ### Fixed
 

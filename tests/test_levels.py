@@ -10,6 +10,7 @@ an if, spaces in the output, and exit()), and fixes.js (functions that Skulpt pa
 
 import contextlib
 import copy
+import glob
 import io
 import json
 import os
@@ -453,9 +454,13 @@ def test_ids_for_the_autograder():
 def test_difficulty_rules():
     rate = build.rate
     # Reading levels are beginner or intermediate
-    assert rate({"type": "choose"}) == 0
+    fact = {"prompt": "<p>Which <code>if x:</code> is best?</p>"}
+    program = {"prompt": '<p>What happens?</p>\n<pre><code class="language-python">if x &gt; 1:\n    y = 2</code></pre>'}
+    assert rate({"type": "choose", "questions": [fact, fact, program]}) == 0
+    assert rate({"type": "choose", "questions": [fact, program]}) == 1
     assert rate({"type": "click", "code": "{{x|1}} = {{5|2}}"}) == 0
     assert rate({"type": "click", "code": "if {{x|1}}:\n    print(x)"}) == 1
+    assert rate({"type": "click", "code": "try:\n    {{f()|1}}\nexcept ValueError:\n    print(x)"}) == 1
     assert rate({"type": "fill", "code": "x = ___", "solution": "x = 1"}) == 0
     assert rate({"type": "fill", "code": "for ___ in ___:\n    t += ___", "solution": "for n in a:\n    t += n"}) == 1
     assert rate({"type": "predict", "code": "", "items": [{"expr": "1 + 2", "answer": "3"}]}) == 0
@@ -468,16 +473,35 @@ def test_difficulty_rules():
     assert rate({"type": "arrange", "starter": "", "solution": lines}) == 1   # nested, but short
     assert rate({"type": "arrange", "starter": "", "solution": "x = 1\ny = 2\n" + lines}) == 2
     assert rate({"type": "arrange", "starter": "x = 1\ny = 2", "solution": "x = 1\ny = 2\n" + lines}) == 1
+    assert rate({"type": "arrange", "starter": "", "solution": "a = [n for n in nums]"}) == 1
+    assert rate({"type": "arrange", "starter": "", "solution": "a = 1\n" * 6}) == 1   # long, but no blocks
+    deep = "for a in x:\n    for b in y:\n        if a == b:\n            print(a)"
+    assert rate({"type": "arrange", "starter": "", "solution": deep}) == 2
     # Write levels go up to expert
+    assert rate({"type": "write", "solution": "class A:\n    pass"}) == 1
     assert rate({"type": "write", "solution": "x = 123"}) == 0
     assert rate({"type": "write", "solution": "for n in nums:\n    print(n)"}) == 1
-    elifs = "if x > 2:\n    y = 1\nelif x > 1:\n    y = 2\nelse:\n    y = 3"
-    assert rate({"type": "write", "solution": elifs}) == 2   # six lines, but an elif isn't nested
     nested = "for n in nums:\n    if n > 0:\n        count += 1"
     assert rate({"type": "write", "solution": nested}) == 2
-    long = "def f(numbers: list[int]) -> int:\n" + "\n".join(
-        f"    for value_{i} in numbers:\n        if value_{i} > {i}:\n            total += value_{i}" for i in range(3))
-    assert rate({"type": "write", "solution": long, "starter": "def f(numbers: list[int]) -> int:"}) == 3
+    assert rate({"type": "write", "solution": "def f(n):\n    return n and f(n - 1)"}) == 2   # recursive
+    elifs = "if x > 2:\n    y = 1\nelif x > 1:\n    y = 2\nelse:\n    y = 3"
+    assert rate({"type": "write", "solution": elifs}) == 3   # six lines, though an elif isn't nested
+    five = "def f(x):\n    a = 1\n    b = 2\n    c = 3\n    d = 4\n    return x"
+    assert rate({"type": "write", "solution": five}) == 1   # the def line doesn't count
+    assert rate({"type": "write", "solution": f"def f(x):\n{elifs}", "starter": "def f(x):"}) == 3
+
+
+def test_difficulty_settings_are_needed():
+    ratings = {level["id"]: (build.DIFFICULTY[level["difficulty"]], build.DIFFICULTY[build.rate(level)])
+               for chapter in CHAPTERS for level in chapter["levels"]}
+    settings = []
+    for path in glob.glob(os.path.join(ROOT, "levels", "*.md")):
+        with open(path, encoding="utf-8") as file:
+            settings += re.findall(r"^id: (\S+)\n(?:\w+: .*\n)*?difficulty: (\w+)$", file.read(), re.M)
+    assert settings
+    for level_id, setting in settings:
+        by_setting, by_rules = ratings[level_id]
+        assert setting == by_setting != by_rules, level_id
 
 
 def test_difficulty_setting():

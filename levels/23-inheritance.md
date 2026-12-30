@@ -244,7 +244,6 @@ Override a method in a subclass.
 ## Start with the superclass
 id: super-init
 type: arrange
-difficulty: intermediate
 
 If a subclass defines its own `__init__`, that method overrides the one in the superclass.
 So the superclass's `__init__` doesn't run, and the attributes that it sets are missing, unless you call that method yourself.

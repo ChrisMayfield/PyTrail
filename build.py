@@ -501,6 +501,8 @@ def parse_terms(text, where):
 
 BLOCKS = (ast.For, ast.While, ast.If, ast.Try)     # statements that nest
 BRANCHES = (ast.For, ast.While, ast.If, ast.comprehension)
+DEFINITIONS = (ast.FunctionDef, ast.ClassDef)
+PROGRAM = re.compile(r"<pre><code[^>]*>(.*?)</code></pre>", re.S)   # a code block, in HTML
 OPERATIONS = (ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.Call, ast.Subscript,
               ast.Attribute)   # what a reader has to evaluate
 
@@ -550,6 +552,20 @@ def nesting(node, depth=0):
     return deepest
 
 
+def is_recursive(tree):
+    """Tell whether any function in a parsed program calls itself.
+
+    Args:
+        tree (ast.Module): The parsed program.
+
+    Returns:
+        bool: True if the name of a function is called inside that function.
+    """
+    return any(isinstance(node, ast.Call) and getattr(node.func, "id", None) == function.name
+               for function in ast.walk(tree) if isinstance(function, ast.FunctionDef)
+               for node in ast.walk(function))
+
+
 def operations(code):
     """Count the operators, calls, indexes, and attributes that a reader has to evaluate.
 
@@ -577,10 +593,13 @@ def rate(level):
         int: The index of the rating in DIFFICULTY.
     """
     kind = level["type"]
-    if kind == "choose":
-        return 0
-    if kind == "click":   # deciding which branch runs, rather than naming parts
-        return int(uses(parse_python(MARK.sub(r"\1", level["code"])), ast.If))
+    if kind == "choose":   # tracing or debugging a program, rather than knowing a fact
+        programs = [question for question in level["questions"]
+                    if any(uses(parse_python(html.unescape(code)), BRANCHES + DEFINITIONS)
+                           for code in PROGRAM.findall(question["prompt"]))]
+        return int(len(programs) >= len(level["questions"]) / 2)
+    if kind == "click":   # deciding which lines run, rather than naming parts
+        return int(uses(parse_python(MARK.sub(r"\1", level["code"])), (ast.If, ast.Try)))
     if kind == "fill":
         blanks = level["code"].count(BLANK)
         loops = uses(parse_python(level["solution"]), (ast.For, ast.While, ast.If))
@@ -591,26 +610,27 @@ def rate(level):
                    or any(item["answer"].endswith("Error") for item in items)
                    or len(level.get("output", "").splitlines()) >= 3
                    or "table" in level
-                   or uses(parse_python(level["code"]), BRANCHES + (ast.FunctionDef, ast.ClassDef))
+                   or uses(parse_python(level["code"]), BRANCHES + DEFINITIONS)
                    or operations(level["code"]) + sum(operations(i["expr"]) for i in items) >= 13)
     if kind == "arrange":
         tree = parse_python(level["solution"])
-        if tree and nesting(tree) >= 2 and len(lines_to_place(level)) >= 6:
+        depth, lines = nesting(tree) if tree else 0, len(lines_to_place(level))
+        if depth >= 3 or (depth == 2 and lines >= 5):
             return 2
-        return int(uses(tree, BLOCKS))
+        return int(uses(tree, BLOCKS + (ast.comprehension, ast.ClassDef)) or lines >= 6)
     code = level["solution"]
     starter = level.get("starter", "")
     if starter and code.startswith(starter):   # the given def line isn't the student's work
         code = code[len(starter):]
     lines = len([line for line in code.split("\n") if line.strip()])
+    body = lines - len(re.findall(r"^ *(?:def|class) ", code, re.M))   # without def and class lines
     size = len(re.sub(r"\s+", " ", code).strip())   # each run of spaces counts as one character
     tree = parse_python(level["solution"])
-    nested = nesting(tree) >= 2 if tree else False
-    if nested and size >= 115:
+    if body >= 6:
         return 3
-    if nested or lines >= 6:
+    if tree and (nesting(tree) >= 2 or is_recursive(tree)):
         return 2
-    return int(uses(tree, BRANCHES) or lines >= 4 or size >= 60)
+    return int(uses(tree, BRANCHES + (ast.ClassDef,)) or lines >= 4 or size >= 60)
 
 
 def difficulty(level, setting, where):

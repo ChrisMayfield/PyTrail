@@ -219,6 +219,7 @@ Return a tuple and unpack it.
 ## Pack or unpack?
 id: pack-or-unpack
 type: click
+difficulty: intermediate
 
 Making a tuple from separate values is called **packing**, and it's the opposite of [unpacking](level:tuple-unpack).
 Both use commas, so look at where the commas are:

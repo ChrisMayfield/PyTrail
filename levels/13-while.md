@@ -404,6 +404,7 @@ Make a random choice.
 ## Roll until six
 id: roll-until-six
 type: write
+difficulty: advanced
 require: while, randint
 
 A random event is a classic reason for a while loop: you can't know how many tries it will take.

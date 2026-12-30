@@ -8,6 +8,7 @@ A function is an object, so you can store it in a variable or pass it to another
 ## A function or a call?
 id: function-or-call
 type: click
+difficulty: intermediate
 
 Parentheses after a function's name *call* the function.
 Without the parentheses, the name refers to the function itself, which is an object like any other.

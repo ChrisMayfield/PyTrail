@@ -397,6 +397,7 @@ Read the documentation of a function.
 ## Round-off error
 id: float-roundoff
 type: predict
+difficulty: intermediate
 
 A `float` is [stored in binary](https://docs.python.org/3/tutorial/floatingpoint.html), so most decimal fractions, such as 0.1, can only be stored approximately.
 Usually the difference is too small to see, but sometimes it shows up in a result: `0.1 * 3` is `0.30000000000000004`.
@@ -487,7 +488,6 @@ Find each operand's type before you evaluate.
 ## A whole program
 id: whole-program
 type: arrange
-difficulty: intermediate
 
 A complete program usually has [three steps](level:read-compute-print): read the input, compute the results, and print them.
 Plan each step before you arrange the lines:

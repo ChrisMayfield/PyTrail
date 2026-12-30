@@ -1024,7 +1024,7 @@ const CHAPTERS = [
       "answer": "True"
      }
     ],
-    "difficulty": 0
+    "difficulty": 1
    },
    {
     "id": "mixed-types",
@@ -1468,7 +1468,7 @@ const CHAPTERS = [
       "answer": 1
      }
     ],
-    "difficulty": 0
+    "difficulty": 1
    }
   ]
  },
@@ -1931,7 +1931,7 @@ const CHAPTERS = [
      "<p>Click the variables that cause a <code>ValueError</code>, because there aren't enough values for them.</p>",
      "<p>Click every place where a tuple is <em>unpacked</em> into variables without an error.</p>"
     ],
-    "difficulty": 0
+    "difficulty": 1
    },
    {
     "id": "sort-three",
@@ -3521,7 +3521,7 @@ const CHAPTERS = [
     "wrong": [
      "def count_letters(word: str) -> dict[str, int]:\n    counts = {}\n    for ch in word:\n        counts[ch] = 1\n    return counts"
     ],
-    "difficulty": 2
+    "difficulty": 3
    },
    {
     "id": "first-unique",
@@ -3553,7 +3553,7 @@ const CHAPTERS = [
      "if counts[ch] == 1:",
      "if ch in counts:"
     ],
-    "difficulty": 1
+    "difficulty": 2
    },
    {
     "id": "missing-keys",
@@ -4250,7 +4250,7 @@ const CHAPTERS = [
     "wrong": [
      "seen = set()\nwhile True:\n    word = input()\n    seen.add(word)\n    if word in seen:\n        break\nrepeat = word"
     ],
-    "difficulty": 2
+    "difficulty": 3
    },
    {
     "id": "compare-containers",
@@ -4667,7 +4667,7 @@ const CHAPTERS = [
     "files": {
      "scores.txt": "Ada,95\nAlan,88\nGrace,100\n"
     },
-    "difficulty": 2
+    "difficulty": 3
    },
    {
     "id": "write-file",
@@ -4804,7 +4804,7 @@ const CHAPTERS = [
      "if line.startswith(\"ERROR\"):",
      "with open(target, \"a\") as new_file:"
     ],
-    "difficulty": 1
+    "difficulty": 2
    },
    {
     "id": "count-long-words",
@@ -5507,7 +5507,7 @@ const CHAPTERS = [
      "unknown = set(known) - found",
      "words = text.split()"
     ],
-    "difficulty": 0
+    "difficulty": 1
    },
    {
     "id": "conditional-expression",
@@ -5783,7 +5783,7 @@ const CHAPTERS = [
      "return False",
      "return True"
     ],
-    "difficulty": 1
+    "difficulty": 2
    },
    {
     "id": "new-grid",
@@ -5942,7 +5942,7 @@ const CHAPTERS = [
       "answer": 0
      }
     ],
-    "difficulty": 0
+    "difficulty": 1
    },
    {
     "id": "filter-records",
@@ -6033,7 +6033,7 @@ const CHAPTERS = [
     "files": {
      "scores.csv": "name,score\nAda,95\nAlan,88\nGrace,100\n"
     },
-    "difficulty": 2
+    "difficulty": 3
    },
    {
     "id": "join-records",
@@ -6316,7 +6316,7 @@ const CHAPTERS = [
      "class Card:\n    def __init__(self, rank: str, suit: str) -> None:\n        self.rank = rank\n        self.suit = suit\n\n    def __eq__(self, other: \"Card\") -> bool:\n        return self.rank == other.rank",
      "class Card:\n    def __init__(self, rank: str, suit: str) -> None:\n        self.rank = rank\n        self.suit = suit\n\n    def __eq__(self, other: \"Card\") -> bool:\n        return self.rank == other.rank or self.suit == other.suit"
     ],
-    "difficulty": 0
+    "difficulty": 1
    },
    {
     "id": "class-mistakes",
@@ -6368,7 +6368,7 @@ const CHAPTERS = [
       "answer": 1
      }
     ],
-    "difficulty": 0
+    "difficulty": 1
    },
    {
     "id": "search-objects",
@@ -6670,7 +6670,7 @@ const CHAPTERS = [
      "<p>Click the call that runs <code>whisper</code> one time, and runs <code>shout</code> another time.</p>",
      "<p>Click the call that runs <code>shout</code> by using another name for that function, outside of any function.</p>"
     ],
-    "difficulty": 0
+    "difficulty": 1
    },
    {
     "id": "sort-by-key",
@@ -6935,7 +6935,7 @@ const CHAPTERS = [
      "def count_digits(n: int) -> int:\n    if n == 0:\n        return 0\n    return 1 + count_digits(n // 10)",
      "def count_digits(n: int) -> int:\n    if n <= 10:\n        return 1\n    return 1 + count_digits(n // 10)"
     ],
-    "difficulty": 1
+    "difficulty": 2
    },
    {
     "id": "recursion-mistakes",
@@ -6993,7 +6993,7 @@ const CHAPTERS = [
       "answer": 2
      }
     ],
-    "difficulty": 0
+    "difficulty": 1
    },
    {
     "id": "reverse-recursive",
@@ -7049,7 +7049,7 @@ const CHAPTERS = [
      "def add_up(nums: list[int]) -> int:\n    if len(nums) == 1:\n        return nums[0]\n    return nums[0] + add_up(nums[1:])",
      "def add_up(nums: list[int]) -> int:\n    if len(nums) == 0:\n        return 0\n    return nums.pop() + add_up(nums)"
     ],
-    "difficulty": 1
+    "difficulty": 2
    },
    {
     "id": "sum-nested",

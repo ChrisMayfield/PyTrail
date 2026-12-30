@@ -51,6 +51,7 @@ Follow the path into nested data.
 ## Choose the path
 id: nested-paths
 type: choose
+difficulty: intermediate
 
 Exam questions often describe the shape of the data and ask for an expression that reaches part of it.
 Say each step out loud: "the state's list, then the second record, then its `"name"`."
