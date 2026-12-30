@@ -614,8 +614,8 @@ try {
   for (const [at, count] of [[-1, 1], [-2, 0]]) {
     await go("#/level/" + await js(`CHAPTERS[1].levels.at(${at}).id`));
     await js("showFeedback(current.level, { ok: true }, false, true, false)");
-    expectLab(`the tile on the page of level ${at} of Chapter 2`, await js("document.querySelectorAll('.lesson .lab-tile').length") === 1);
-    expectLab(`the link after level ${at} of Chapter 2`, await js("document.querySelectorAll('#feedback a[href=\"#/lab/road-trip\"]').length") === count);
+    expectLab(`the tile on the page of level ${at} of Chapter 2`, await js("[...document.querySelectorAll('.lesson .lab-tile')].map(a => a.textContent).join()") === "Lab");
+    expectLab(`the link after level ${at} of Chapter 2`, await js("[...document.querySelectorAll('#feedback a[href=\"#/lab/road-trip\"]')].filter(a => a.textContent === 'Lab: Road trip').length") === count);
   }
   // The clock needs a page with the focus and a student who is active
   const clock = async hash => {

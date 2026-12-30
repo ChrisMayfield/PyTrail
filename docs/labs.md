@@ -19,10 +19,10 @@ Students can open any of them at any time, even if they haven't finished the lev
 ## How it works for students
 
 - **Finding one:** in the Levels panel and on each level's page, a blue tile comes after the numbers of the chapter's levels.
-  In the panel, the tile says only "Lab", so that it's not much larger than the numbers, and its tooltip has the title.
+  The tile says only "Lab", so that it's not much larger than the numbers, and its tooltip has the title.
   The search finds labs, too.
   In the toolbox, each lab is a card after the last chapter that it needs.
-  Finishing the last level of that chapter also links to it.
+  Finishing the last level of that chapter also links to it, with its title.
 - **Its page** has the instructions.
   **Open in IDE** opens another tab, so that the two can be side by side, and makes a workspace with the starter code and some tests.
   Using the button again returns to that workspace, and puts back any files that are missing, but never replaces one.

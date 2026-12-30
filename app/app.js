@@ -330,21 +330,21 @@ function renderMeter() {
 
 const labsAfter = chapter => LABS.filter(lab => lab.after === chapter.id);
 
-/** A link to a lab, which looks like the numbers of the levels. If it's short, the title is only in the tooltip. */
-function labTile(lab, short = false) {
+/** A link to a lab, which looks like the numbers of the levels. The title is only in the tooltip, unless it's named. */
+function labTile(lab, named = false) {
   const here = location.hash === `#/lab/${lab.id}`;
   return `<a class="lab-tile" href="#/lab/${lab.id}" title="${esc(`${lab.title}: ${plain(inline(lab.card))}`)}"
-    aria-label="Lab: ${esc(lab.title)}" ${here ? 'aria-current="page"' : ""}>${short ? "Lab" : `Lab: ${esc(lab.title)}`}</a>`;
+    aria-label="Lab: ${esc(lab.title)}" ${here ? 'aria-current="page"' : ""}>${named ? `Lab: ${esc(lab.title)}` : "Lab"}</a>`;
 }
 
 /** Links to the levels of a chapter, by number, and to any labs that come after it. */
-function dots(chapter, active, shortLabs = false) {
+function dots(chapter, active) {
   return chapter.levels.map((level, i) => {
     const r = resultOf(level.id);
     const label = `${level.title} (${RATINGS[level.difficulty]}${r ? `, ${r}` : ""})`;
     return `<a class="dot ${r || ""}" href="#/level/${level.id}" title="${esc(label)}" aria-label="${esc(label)}"
       ${level === active ? 'aria-current="page"' : ""}>${i + 1}</a>`;
-  }).join("") + labsAfter(chapter).map(lab => labTile(lab, shortLabs)).join("");
+  }).join("") + labsAfter(chapter).map(lab => labTile(lab)).join("");
 }
 
 /* ---------- level list ---------- */
@@ -357,7 +357,7 @@ function chapterRows() {
     const done = chapter.levels.filter(level => resultOf(level.id)).length;
     return `<div class="chapter-row">
       <h3>${ci + 1}. ${esc(chapter.title)} <span>${done}/${chapter.levels.length}</span></h3>
-      <div class="chapter-dots">${dots(chapter, current.level, true)}</div>
+      <div class="chapter-dots">${dots(chapter, current.level)}</div>
     </div>`;
   }).join("");
 }
@@ -963,7 +963,7 @@ function showFeedback(level, result, wasFinished, finishedNow, repeat) {
     <p>${next ? `<a class="btn primary" href="#/level/${next.id}">${next.chapter === level.chapter ? "Next level" : "Next chapter"}: ${esc(next.title)} →</a>`
     : `<a class="btn primary" href="#/toolbox">Open your toolbox →</a>`}</p>
     ${next && next.chapter === level.chapter ? "" : labsAfter(level.chapter).map(lab =>
-      `<p>Ready for a longer program? ${labTile(lab)}</p>`).join("")}
+      `<p>Ready for a longer program? ${labTile(lab, true)}</p>`).join("")}
   </div>`;
   colorCode(box);
   if (chapterDone) confetti();

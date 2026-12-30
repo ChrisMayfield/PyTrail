@@ -9,6 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Four chapters, about classes, inheritance, functions as objects, and recursion, with 30 levels.
 
+### Changed
+
+- After the numbers of a chapter's levels, the link to a lab says only "Lab", as in the Levels panel.
+
 ### Fixed
 
 - A `RecursionError` in a level has the same message as in Python.
