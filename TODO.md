@@ -31,7 +31,7 @@ The most valuable places are early, to see the order of the steps and what a loo
 Skulpt has a `turtle` module, but it hasn't been tested in PyTrail, and the tests run Skulpt in Node, which has nothing to draw on.
 The IDE leaves turtle graphics out on purpose now (see [its design](docs/ide.md#design-decisions)).
 
-PyTrail will have 200 levels, its limit, so turtle graphics would extend or replace levels like these:
+PyTrail has 200 levels, its limit, so turtle graphics would extend or replace levels like these:
 
 | Idea | Levels |
 | --- | --- |
@@ -40,7 +40,7 @@ PyTrail will have 200 levels, its limit, so turtle graphics would extend or repl
 | Loops | `for-each`, `fill-range`, `while-goal`, `random-basics` |
 | Nested loops and grids | `nested-loops`, `new-grid` |
 | Objects and methods | `object-attributes`, `object-aliases`, `search-objects` |
-| Recursion | the new level in Chapter 25 that traces the calls (Ex: a tree) |
+| Recursion | `trace-recursion` (Ex: draw a tree) |
 
 A lab that draws pixel art would also be possible.
 

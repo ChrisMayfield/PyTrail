@@ -378,6 +378,7 @@ def test_exit_in_a_level(level, code, ok, skulpt):
     ("x = 1\nif x:\nprint(x)", "IndentationError on line 3: Python couldn't understand this line."),
     ("x = 1\ny = {**{}, 'a': x}", "SyntaxError on line 2: PyTrail can't run '**' inside a dictionary's braces."),
     ("x = {}\nprint(x['a'])", "KeyError on line 2: 'a'"),
+    ("def f():\n    return f()\nf()", "RecursionError on line 2: maximum recursion depth exceeded"),
     ("print('a' + 1)", 'TypeError on line 1: can only concatenate str (not "int") to str'),
 ])
 def test_error_in_a_level(code, start, skulpt):

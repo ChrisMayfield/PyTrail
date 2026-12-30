@@ -47,6 +47,7 @@
     [/^<native JS>\(\) takes no keyword arguments$/, "PyTrail can't call this function with keyword arguments"],
     [/^cannot concatenate 'str' and '(.+)' objects$/, `can only concatenate str (not "$1") to str`],
     [/^integer division or modulo by zero$/, "division by zero"],
+    [/^(?:Maximum call stack size exceeded|too much recursion)$/, "maximum recursion depth exceeded"],   // the browser's
     [/^0(?:\.0)? cannot be raised to a negative power$/, "zero to a negative power"],
     [/^string indices must be integers, not (\w+)$/, "string indices must be integers, not '$1'"],
     [/^('.+') does not support indexing$/, "$1 object is not subscriptable"],

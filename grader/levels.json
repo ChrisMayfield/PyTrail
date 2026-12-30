@@ -1,5 +1,5 @@
 {
- "version": "111bd02e",
+ "version": "8916c580",
  "chapters": [
   {
    "id": "values",
@@ -96,6 +96,10 @@
   {
    "id": "function-objects",
    "title": "Functions as objects"
+  },
+  {
+   "id": "recursion",
+   "title": "Recursion"
   }
  ],
  "levels": [
@@ -1274,6 +1278,56 @@
    "title": "The top scores",
    "chapter": "function-objects",
    "type": "arrange"
+  },
+  {
+   "id": "recursion-parts",
+   "title": "A function that calls itself",
+   "chapter": "recursion",
+   "type": "click"
+  },
+  {
+   "id": "trace-recursion",
+   "title": "Follow the calls",
+   "chapter": "recursion",
+   "type": "predict"
+  },
+  {
+   "id": "count-digits",
+   "title": "Down to the base case",
+   "chapter": "recursion",
+   "type": "write",
+   "starter": "def count_digits(n: int) -> int:"
+  },
+  {
+   "id": "recursion-mistakes",
+   "title": "When recursion goes wrong",
+   "chapter": "recursion",
+   "type": "choose"
+  },
+  {
+   "id": "reverse-recursive",
+   "title": "The first one and the rest",
+   "chapter": "recursion",
+   "type": "arrange"
+  },
+  {
+   "id": "sum-recursive",
+   "title": "Add up a list",
+   "chapter": "recursion",
+   "type": "write",
+   "starter": "def add_up(nums: list[int]) -> int:"
+  },
+  {
+   "id": "sum-nested",
+   "title": "Lists inside lists inside lists",
+   "chapter": "recursion",
+   "type": "arrange"
+  },
+  {
+   "id": "loop-or-recursion",
+   "title": "Loop or recursion?",
+   "chapter": "recursion",
+   "type": "choose"
   }
  ]
 }

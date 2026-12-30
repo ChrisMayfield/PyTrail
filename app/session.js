@@ -859,7 +859,6 @@
     if (!args.length) text = e.args ? "" : String(e.message || e);
     else if (args.length > 1) text = `(${args.map(repr).join(", ")})`;
     else text = name === "KeyError" ? repr(args[0]) : new Sk.builtin.str(args[0]).v;
-    if (name === "RecursionError" && /^(Maximum call stack|too much recursion)/.test(text)) return "maximum recursion depth exceeded";
     return text;
   }
 

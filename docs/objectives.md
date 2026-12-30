@@ -141,6 +141,15 @@ They are grouped by PyTrail's chapters, not by week, since a course may teach th
 - Predict the result of `map()` and `filter()`.
 - Find the few largest values in a dictionary.
 
+## Recursion (Chapter 25)
+
+- Identify the base case and the recursive call of a recursive function.
+- Trace a recursive function, including the code that runs after a recursive call returns.
+- Write a recursive function that works with an integer, a string, or a list.
+- Find and fix a mistake that causes a `RecursionError` or a wrong result.
+- Use recursion to go through lists that are nested to any depth.
+- Choose between a loop and recursion.
+
 ## Larger programs (the labs)
 
 - Choose the right tools for a problem that doesn't say which ones to use.

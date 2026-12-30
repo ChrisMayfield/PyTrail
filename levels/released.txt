@@ -207,3 +207,11 @@ lambda-key
 map-filter
 top-scores
 lambda-or-def
+recursion-parts
+trace-recursion
+count-digits
+recursion-mistakes
+reverse-recursive
+sum-recursive
+sum-nested
+loop-or-recursion
