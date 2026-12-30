@@ -17,7 +17,6 @@ It has:
 - `emails`: each email the student has used, with when (`at`), so a level done in this browser (without a `load`) can be credited to the email that was set when it was finished.
 - `levels`: one entry per level opened, with `result` (`solved`, `shown`, or `unfinished`), `hint`, `shown`, `first_seen`, `finished`, `active_seconds`, `tries`, `pasted`, the last 20 `attempts`, and `draft`, the answer on the level's screen (up to 2,000 characters), if there is one.
   `pasted` counts the characters (not spaces, tabs, or newlines) pasted or dropped into the level's answer before it was finished, including any single edit that adds 20 or more at once, which is how a phone keyboard's clipboard inserts text (without a paste event).
-  Files saved before November 7, 2026 missed pastes from a phone's keyboard.
   Each attempt has `t` (the level's active seconds at the time), `answer` (up to 2,000 characters), `ok`, and `error` (the error's name, or `Wrong`) if it was wrong.
 - `checksum`: the first 16 hex digits of the SHA-256 of `cs149:pytrail:v1` followed by the rest of the file as compact JSON.
   It shows whether the file was edited by hand; a student who reads `app.js` could forge it, which is acceptable for participation credit.
@@ -59,7 +58,6 @@ By default, it's out of 213 points with 170 levels, and you can [change the poin
 The thresholds are constants at the top of the file.
 Neither typing check is hard to get around (type the answer in slowly, or wait before checking), so like the checksum they are for participation credit, not proof.
 `levels.json` gives each level's `type`, and a Write level's `starter`, for the typing check.
-Unless you set the points, adding levels raises the total.
 
 ### Settings
 
@@ -162,17 +160,15 @@ The toolbox shows how many levels each chapter has.
 ### Gradescope
 
 Download [autograder_pytrail.zip](https://pytrail.org/autograder_pytrail.zip), create a programming assignment on Gradescope, and upload the zip as its autograder.
-Set the assignment's autograder points to the total for achievement and effort, which is 179 unless you change the [settings](#settings) or the levels.
+Set the assignment's autograder points to the total for achievement and effort, which is 213 unless you change the [settings](#settings) or the levels.
 The submission must be named exactly `pytrail.json`; Gradescope rejects anything else, such as `pytrail (1).json`.
 
 The zip is rebuilt each time the website is deployed, so it always matches the levels there.
 Download and upload it again after the levels change in a way the autograder sees (adding, removing, renaming, or moving a level, or changing a title or a Write level's starter code), or the grader itself changes.
-A change to a lesson, hint, solution, or check doesn't matter, since it doesn't change `grader/levels.json`.
+A change to a lesson, hint, solution, or check doesn't matter.
 If a student's file has a different `version` from the autograder's levels, the feedback asks them to reload the app and download the file again.
 
-The autograder is built with [jmu_pytest_utils](https://github.com/JMU-CS/jmu_pytest_utils), a pytest plugin for Gradescope autograders, which you can also use for your own assignments.
-It's installed by `requirements.txt`.
-To build the zip yourself (for example, for your own version of PyTrail), run these commands from the root of the repository.
+To build the zip yourself (for example, for your own version of PyTrail), install the packages in `requirements.txt`, and run these commands from the root of the repository.
 `jmu_pytest_utils build` names the zip after its folder, hence the rename:
 
     python build.py

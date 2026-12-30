@@ -6,8 +6,7 @@ The current plan is [plan11.md](plans/plan11.md), for versions 1.14 and 2.0.
 
 ## Topics
 
-None of these have to be added.
-They are only topics that might be relevant for PyTrail, with what we know about each one.
+These topics might be relevant for PyTrail.
 
 - **Searching and sorting** (binary search, sorting algorithms, counting steps): usually taught in CS2.
 - **Binary and hexadecimal** (converting between bases, bitwise operators): usually taught in a computer systems course.
@@ -17,7 +16,7 @@ They are only topics that might be relevant for PyTrail, with what we know about
 - **Regular expressions:** Skulpt's `re` has no `sub()` or `fullmatch()`.
 - **Generators:** these work in Skulpt.
 - **`match` and `:=`:** Skulpt can't run either one (see [pyodide.md](docs/pyodide.md)).
-- **`datetime`:** dates, `timedelta`, and `strftime()` work in Skulpt, but reading a date from text (`strptime()` and `fromisoformat()`) doesn't.
+- **`datetime`:** dates, `timedelta`, and `strftime()` work in Skulpt, but reading a date from text doesn't.
   A level can't check today's date, which changes.
 - **`pprint` and other modules:** Skulpt has no `pprint`.
   It has `itertools`.

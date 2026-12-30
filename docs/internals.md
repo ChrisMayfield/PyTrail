@@ -30,8 +30,8 @@ How the app's code is organized, and how it runs Python.
   `migrate()` brings saved progress up to date when it is loaded: it fills in any missing fields and moves the records of renamed levels to their new ids (from each level's `formerly`).
   A change to the saved format adds a step there and raises `FORMAT`.
   A saved draft is discarded if its level has changed type (the rest of the record stays), and ignored where it no longer fits (Ex: fewer blanks).
-- **Pastes:** `countPasted()` adds up the characters (not spaces) pasted or dropped into an unfinished level's answer, and any single edit that adds `TYPED_AT_ONCE` (20) or more at once, which is how a phone keyboard's clipboard inserts text, with no paste event.
-  The autograder flags levels answered mostly by pasting ([grading.md](grading.md#the-autograder)).
+- **Pastes:** `countPasted()` adds up a level's `pasted` characters (see [grading.md](grading.md#the-progress-file)).
+  An edit that adds `TYPED_AT_ONCE` characters or more counts as a paste.
 - **Versions:** the app has three, which change for different reasons.
   `APP_VERSION` (Ex: `1.4.0`) is the newest release in `CHANGELOG.md`, which `build.py` writes in each page as the body's `data-version`, and `common.js` reads; it's for people.
   (The changelog itself goes in `levels.js` as HTML, as `CHANGELOG`, for the "What's new" page.)

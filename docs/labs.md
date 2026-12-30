@@ -14,7 +14,7 @@ Students can open any of them at any time, even if they haven't finished the lev
 | 11 | [Secret messages](../labs/secret-messages/lab.md) | functions that encrypt and decrypt, and tests of their own |
 | 13 | [Dice game](../labs/dice-game/lab.md) | functions that score five dice, and a game that uses them |
 | 17 | [Sign-up sheet](../labs/sign-up-sheet/lab.md) | functions that read a messy file and write a clean one |
-| 19 | [Bike share](../labs/bike-share/lab.md) | functions that make a report from a CSV file and a JSON file |
+| 21 | [Bike share](../labs/bike-share/lab.md) | functions that make a report from a CSV file and a JSON file |
 
 ## How it works for students
 
@@ -70,8 +70,6 @@ card: Estimate how much gas a trip needs, what it costs, and what each person pa
 The file of tests is named for the file that it tests: `test_steps.py` for `steps.py`, or `test_road_trip.txt` for `road_trip.py`.
 
 A code block that starts with ` ```shell ` shows what the program looks like when it runs. It has the same `[[...]]` marks as a file of examples, and what is inside them is shown in blue, without the brackets.
-
-As in PyTrail's other Markdown files, put one sentence on each line.
 
 Run `python build.py`, which writes `app/labs.js`, and then `pytest tests/test_labs.py`.
 The tests check, in real Python and in Skulpt, that the solution passes, and that the starter code and every wrong version fail.

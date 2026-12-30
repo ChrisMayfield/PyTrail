@@ -48,7 +48,6 @@ For how the code works, see [Whole programs](internals.md#whole-programs) and [I
     If the function had no return statement, it shows `None` and says so.
   - The shell can use the same variables, and change them.
     As in Python, assigning a new name inside a function makes a local variable, unless there's a `global` statement for it.
-  - The code can't be edited, and Test is disabled, until the program ends or **Stop** ends it.
 - **Test** (`F6` or `Ctrl+Shift+Enter`) runs the tests for the current file, as pytest does.
   For an assert that fails, it shows the values that were compared, such as `assert 3 == 4`.
   Any other error fails the test, too.
@@ -129,6 +128,7 @@ Python runs with Skulpt, so some of the language is missing or different (see [P
 - `super()` works only in a method whose first parameter is named `self`, so not in a class method (`cls`).
 - Only some modules are available.
   Missing ones include `dataclasses` and `os`.
+- `datetime` can't read a date from text, with `strptime()` or `fromisoformat()`.
 - `typing` has only names for hints, which nothing checks.
   It doesn't have `NamedTuple`, `TypedDict`, or `Protocol`.
 - `statistics` has only averages (Ex: `mean`, `median`, `mode`) and measures of spread (Ex: `stdev`, `variance`).
@@ -190,4 +190,3 @@ The plans are in [plan05.md](../plans/plan05.md) and, for the debugger, [plan07.
 - **Reset, not Clear:** an empty shell with old variables still in it would be confusing.
   Stop doesn't reset anything, so that students can look at the variables after they stop an infinite loop.
 - **Nothing is overwritten without asking,** including files opened from the computer.
-  Upload zip file doesn't ask about files that are already the same.

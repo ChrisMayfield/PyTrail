@@ -146,8 +146,7 @@ expect("odds when nums is [2, 4]", odds, [])
 ```
 
 After changing levels, run `python build.py` and `pytest`; for a new kind of level or a change to `app.js`, also run `node tests/check_browser.mjs`.
-If a level was added, removed, renamed, or moved, or its title or starter code changed, teachers need the new autograder (see [grading.md](grading.md#gradescope)).
-It is built and published with the website.
+For some changes, teachers also need the new autograder (see [grading.md](grading.md#gradescope)).
 
 ## Writing good levels
 
@@ -192,7 +191,7 @@ Check every new or changed level against these rules before you build it:
   A Click level's steps use only italics, since the current step is already shown in bold.
 - **Keep the typing short,** especially for students on phones.
   Keep a Write level to about 150 characters and 8 lines of solution, a Predict level to about 50 characters of answers, and a Choose level to 3–5 questions.
-  Give a Write level's `def` line as `### Starter` (with type hints from Chapter 9 on), so the student can focus on the body, and the type hints show what the task asks for, unless writing the `def` line is the skill (`def-double`, `default-values`, `hints-is-teen`, `count-negatives`, and `test-function`).
+  Give a Write level's `def` line as `### Starter` (with type hints from Chapter 9 on), so the student can focus on the body, and the type hints show what the task asks for, unless writing the `def` line is the skill (Ex: `def-double` and `test-function`).
 - **Arrange the steps, not the syntax.** In an Arrange level, the hint shouldn't show the whole structure of the solution, and the lesson should leave something to plan.
   But a clear lesson matters more: show a complete example if a fragment would mislead (Ex: a `break` without its loop), or show a common bug and let students fix it.
   An `### Extra` line should be valid Python and a real mistake (Ex: `largest = 0` when finding the largest), not a typing error, and most levels should have two.
@@ -209,7 +208,7 @@ These are the idioms of CS 149 as of Fall 2026:
 - `break`, `continue`, and `while True` first appear in Chapter 13 (While loops), and `try`/`except` in Chapter 17 (Errors and exceptions); earlier levels don't use them.
   No `readlines()`, and no comprehensions before Chapter 19.
 - Dictionaries count with `if key in counts: ... else: ...` in Chapter 12; `get()` and looping over a dictionary wait for Chapter 18, and `Counter` and `defaultdict` are only in its last level.
-  Sets use only `set()`, `add`, `in`, and `len`, except in the two levels about other operators and methods (`set-operators` and `set-changes`).
+  Sets use only `set()`, `add`, `in`, and `len`, except in the two levels about other operators and methods (`set-operators` and `set-changes`), and in `set-comprehension`.
 - Files are opened in a `with` statement as `file` (never `f`), without `encoding=`.
   A level with two files gives them longer names, such as `old_file` and `new_file`.
 - From Chapter 9, functions have type hints (`int`, `float`, `str`, `bool`, `None`, `list[int]`, `tuple[str, int]`, `str | None`, and from Chapter 12 `dict[str, int]`); variables and test functions don't.
@@ -232,8 +231,6 @@ Saved progress and progress files refer to levels by id, so once students have s
   Unless it was merged into another level, move its Markdown to [archive.md](archive.md).
   [TODO.md](../TODO.md#levels-that-could-be-cut) lists the levels to look at first when a new level needs room.
 - **Adding a level** needs nothing special, but it slightly lowers everyone's score until they finish it.
-
-A change that students would notice (a new, retired, or reordered level, or a lesson rewritten) also gets a line under `[Unreleased]` in [CHANGELOG.md](../CHANGELOG.md#unreleased).
 
 `levels/released.txt` lists every level id that `build.py` has ever built, and only grows.
 The build (and `pytest`) fails if one of those ids disappears without a `formerly:` or `retired`.
