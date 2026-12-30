@@ -1,0 +1,35 @@
+{
+  "todo.txt": 2,
+  "photos": {
+    "hike": {
+      "lake.jpg": 3100,
+      "summit.jpg": 2900,
+      "trail map.pdf": 640
+    },
+    "birthday": {
+      "cake.jpg": 2400,
+      "candles.mov": 48500
+    },
+    "me.jpg": 1800
+  },
+  "school": {
+    "biology": {
+      "Lab Report.docx": 310,
+      "cells.jpg": 2900
+    },
+    "programming": {
+      "labs": {
+        "cipher.py": 3,
+        "dice.py": 4,
+        "output.txt": 1
+      },
+      "notes.txt": 12
+    },
+    "essay.docx": 95
+  },
+  "music": {
+    "practice.mp3": 7200,
+    "recital.mp3": 9600
+  },
+  "old stuff": {}
+}
