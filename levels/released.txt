@@ -195,3 +195,9 @@ eq-method
 class-mistakes
 search-objects
 named-tuple
+subclass-inherits
+method-lookup
+super-init
+override-method
+mixed-objects
+is-a-has-a

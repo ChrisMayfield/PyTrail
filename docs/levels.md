@@ -181,7 +181,7 @@ Check every new or changed level against these rules before you build it:
   A Fill level's `Code` is the exception, since the app draws its blanks wider than `___`, so line its comments up as they will look.
   Toolboxes have single blank lines, even between functions.
   A Click level's code has them too, since its lines are taller.
-  In an Arrange level, the app puts space above each function after the first, so students don't place blank lines.
+  In an Arrange level, the app puts space above each function after the first (but not above a class's first method), so students don't place blank lines.
   `test_levels.py` checks the spacing and the blank lines.
 - **One word, one meaning.** Don't use a word in two senses in the same level, because readers take the second use to mean the first (Ex: "What does the user type, and what type should it be?").
   Watch for words that are also Python terms or PyTrail's own: say *enter* for what a user does at the keyboard, and keep *type* for data types; keep *level* for PyTrail's levels, not for precedence, indentation, or nesting; keep *range* for `range` and *item* for a dictionary item; and say *argument*, not *input*, for what goes in a call's parentheses.

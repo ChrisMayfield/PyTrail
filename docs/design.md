@@ -37,7 +37,7 @@ How the app works for students, and the decisions behind it.
   With the keyboard, `Tab` and the up and down arrows go from line to line, `Enter` adds or selects one, the arrows then move and indent it, `Delete` takes it out, and `Esc` ends the selection.
   Faint guides show which lines are in the same block.
   An error marks its line in red, and the hint says what is wrong with its place or indentation (Ex: "Line 2 ends in a colon, so the line after it must be indented more").
-  Each function after the first has space above it, but not a line number, so students don't place blank lines.
+  Each function after the first has space above it (except a class's first method), but not a line number, so students don't place blank lines.
   A check with more lines left over than the extra ones isn't an attempt.
   With a mouse, lines can also be dragged into the program, within it, and back out, and a bar shows where the line will go.
   A new line is indented as if it were clicked, and dragging it left or right in the program changes that.

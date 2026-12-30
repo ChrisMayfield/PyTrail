@@ -1,5 +1,5 @@
 {
- "version": "5459cef2",
+ "version": "8be26e6b",
  "chapters": [
   {
    "id": "values",
@@ -88,6 +88,10 @@
   {
    "id": "classes",
    "title": "Classes and objects"
+  },
+  {
+   "id": "inheritance",
+   "title": "Inheritance"
   }
  ],
  "levels": [
@@ -1193,6 +1197,42 @@
    "title": "Named tuples",
    "chapter": "classes",
    "type": "write"
+  },
+  {
+   "id": "subclass-inherits",
+   "title": "What a subclass inherits",
+   "chapter": "inheritance",
+   "type": "predict"
+  },
+  {
+   "id": "is-a-has-a",
+   "title": "Is-a or has-a?",
+   "chapter": "inheritance",
+   "type": "choose"
+  },
+  {
+   "id": "method-lookup",
+   "title": "Which method runs?",
+   "chapter": "inheritance",
+   "type": "click"
+  },
+  {
+   "id": "super-init",
+   "title": "Start with the superclass",
+   "chapter": "inheritance",
+   "type": "arrange"
+  },
+  {
+   "id": "override-method",
+   "title": "Change what a method does",
+   "chapter": "inheritance",
+   "type": "write"
+  },
+  {
+   "id": "mixed-objects",
+   "title": "Different kinds of objects",
+   "chapter": "inheritance",
+   "type": "predict"
   }
  ]
 }

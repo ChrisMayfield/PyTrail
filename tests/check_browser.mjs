@@ -116,20 +116,26 @@ try {
   console.log(lost.length ? `Answers not restored by loading the progress file: ${lost.join(", ")}` : "Loading the progress file restored every answer.");
   if (lost.length) fails.push("loading a progress file");
 
-  // Space above the second function of an Arrange level, which isn't a line of the program
-  await go("#/level/compose-functions");
-  const gaps = await js(`(() => {
-    const L = BY_ID["compose-functions"];
-    current.space.restore(arranged(L));
-    const rows = [...document.querySelectorAll(".program .row")];
-    const found = rows.map((row, i) => i && row.getBoundingClientRect().top - rows[i - 1].getBoundingClientRect().bottom > 10 ? i + 1 : 0).filter(Boolean);
-    const numbers = rows.map(row => row.querySelector(".line-no").textContent).join();
-    current.space.restore(current.space.blank);
-    return found.join() + "|" + numbers;
-  })()`);
-  const spaced = gaps === "5|1,2,3,4,5,6,7,8";
-  console.log(spaced ? "An Arrange level has space above its second function." : `Wrong space between functions: ${gaps}`);
-  if (!spaced) fails.push("the space between functions");
+  // Space above the second function (or method) of an Arrange level, which isn't a line of the program
+  let spaced = true;
+  for (const [id, expected] of [["compose-functions", "5|1,2,3,4,5,6,7,8"], ["super-init", "5|1,2,3,4,5,6"]]) {
+    await go("#/level/" + id);
+    const gaps = await js(`(() => {
+      const L = BY_ID["${id}"];
+      current.space.restore(arranged(L));
+      const rows = [...document.querySelectorAll(".program .row")];
+      const found = rows.map((row, i) => i && row.getBoundingClientRect().top - rows[i - 1].getBoundingClientRect().bottom > 10 ? i + 1 : 0).filter(Boolean);
+      const numbers = rows.map(row => row.querySelector(".line-no").textContent).join();
+      current.space.restore(current.space.blank);
+      return found.join() + "|" + numbers;
+    })()`);
+    if (gaps !== expected) {
+      spaced = false;
+      console.log(`Wrong space between functions in ${id}: ${gaps}`);
+    }
+  }
+  if (spaced) console.log("An Arrange level has space above its second function, but not above a class's first method.");
+  else fails.push("the space between functions");
 
   // Progress from version 1.12, which had a Chapter 20 (retired since): the sample file, and the same progress saved in
   // the browser with one of those levels open

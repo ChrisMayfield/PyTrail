@@ -126,6 +126,13 @@ They are grouped by PyTrail's chapters, not by week, since a course may teach th
 - Search a list of objects by their attributes.
 - Use a named tuple for a simple object that doesn't change.
 
+## Inheritance (Chapter 23)
+
+- Choose between a subclass (*is-a*) and an attribute (*has-a*).
+- Predict what a subclass inherits from its superclass, and which version of a method runs.
+- Write a subclass that sets its own attributes, or overrides a method, with the help of `super()`.
+- Predict what a loop does with objects of different subclasses.
+
 ## Larger programs (the labs)
 
 - Choose the right tools for a problem that doesn't say which ones to use.

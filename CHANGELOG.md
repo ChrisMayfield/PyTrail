@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- A chapter about classes and objects, with 10 levels.
+- Chapters about classes and inheritance, with 16 levels.
 
 ## [1.14.0] - 2026-12-29
 

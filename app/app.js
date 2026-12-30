@@ -1565,7 +1565,7 @@ function arrangeSpace(level, r, el) {
   let placed = placeLines(level, r.draft) || [];
   let selected = null;    // the index in placed of the line that the buttons and arrow keys change
   let wrongLine = null;   // the line of the program with an error, until the next change
-  const isDef = line => /^\s*def\b/.test(line);
+  const isDef = line => /^\s*def\b/.test(line), isClass = line => /^\s*class\b/.test(line);
   const gaps = Math.max(0, [...starter, ...pieces].filter(isDef).length - 1);
   const extra = level.extras ? ` (${level.extras} of these ${level.extras === 1 ? "is" : "are"} extra)` : "";
   const tool = (what, label, icon) => `<button type="button" class="btn line-tool" data-do="${what}" title="${label}" aria-label="${label}">${icon}</button>`;
@@ -1591,10 +1591,12 @@ function arrangeSpace(level, r, el) {
   const where = i => `Line ${starter.length + i + 1}, indented ${placed[i].indent}`;
 
   function draw() {
-    // Each function after the first line has space above it, which isn't a line of the program
-    const row = (n, line, inside) => `<li class="row${n === wrongLine ? " bad" : ""}${n > 1 && isDef(line) ? " gap" : ""}"><span class="line-no" aria-hidden="true">${n}</span>${inside}</li>`;
-    program.innerHTML = starter.map((line, i) => row(i + 1, line, `<code class="fixed">${highlight(line)}</code>`)).join("")
-      + placed.map((p, i) => row(starter.length + i + 1, pieces[p.k], `<button type="button" class="piece" data-i="${i}" style="--indent:${p.indent}"
+    // Each function has space above it, which isn't a line of the program, unless it's first in the program or a class
+    const all = [...starter, ...placed.map(p => pieces[p.k])];
+    const hasGap = n => n > 1 && isDef(all[n - 1]) && !isClass(all[n - 2]);
+    const row = (n, inside) => `<li class="row${n === wrongLine ? " bad" : ""}${hasGap(n) ? " gap" : ""}"><span class="line-no" aria-hidden="true">${n}</span>${inside}</li>`;
+    program.innerHTML = starter.map((line, i) => row(i + 1, `<code class="fixed">${highlight(line)}</code>`)).join("")
+      + placed.map((p, i) => row(starter.length + i + 1, `<button type="button" class="piece" data-i="${i}" style="--indent:${p.indent}"
           aria-pressed="${i === selected}" aria-label="${where(i)}: ${esc(pieces[p.k])}"><code>${highlight(pieces[p.k])}</code></button>`)).join("")
       + (placed.length ? "" : '<li class="empty">Click, tap, or drag a line below to add it here.</li>');
     const left = unused();

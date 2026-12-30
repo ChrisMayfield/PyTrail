@@ -242,6 +242,8 @@ class Account:
 In the call `savings.deposit(50)`, the object before the dot becomes `self`, and `50` becomes `amount`.
 So a method always has one more parameter than the call has arguments.
 
+By convention, methods are separated by one blank line, not two as between functions.
+
 ### Task
 Add a method named `use` to the class `Battery`.
 The method takes an amount, and lowers the battery's `charge` by that amount.
