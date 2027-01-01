@@ -20,3 +20,4 @@ It was piloted from start to finish, and the issues found were fixed, before it 
 | [plan09.md](plan09.md) | adding Parsons problems, and rebalancing the types of levels, for 1.12 |
 | [plan10.md](plan10.md) | adding labs to complete in the IDE, and retiring Chapter 20, for 1.13 |
 | [plan11.md](plan11.md) | new topics, chapters, and labs, for 1.14 and 2.0 |
+| [plan12.md](plan12.md) | an account menu, a page for your data, and Google Drive sync, for 2.1 and 2.2 |

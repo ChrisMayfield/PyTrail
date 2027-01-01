@@ -2,7 +2,7 @@
 
 None of these are planned.
 When a [plan](plans/README.md) takes up an idea, move what is here into the plan, so that nothing is in both places.
-There is no current plan; the last one was [plan11.md](plans/plan11.md), for versions 1.14 and 2.0.
+The current plan is [plan12.md](plans/plan12.md), for versions 2.1 and 2.2.
 
 ## Topics
 
@@ -48,10 +48,11 @@ A lab that draws pixel art would also be possible.
 
 - **Exam mode:** hide other workspaces and the links to the levels during a quiz or exam.
 - **Host everything on pytrail.org:** CodeMirror, Skulpt, and the fonts come from CDNs, which a lockdown browser or a school's network may block.
-- **Sync with Google Drive:** keep a copy of everything in `localStorage` (the levels' progress and the IDE's files) in the student's own Google Drive.
-  Moving to another computer would be automatic, and the files would be backed up.
-  Now, students download and load a progress file, and a zip file from the IDE.
-  It would have to be optional, since PyTrail has no accounts, and it would need a way to merge changes from two computers.
+- **Load without the internet:** a service worker would keep a copy of PyTrail in the browser, so that a page can be opened or reloaded offline.
+  It needs everything hosted on pytrail.org first, and care that students don't stay on an old version.
+- **Renew Google sign-ins without a click:** after version 2.2, a signed-in student clicks once per visit to resume syncing.
+  A small backend could renew the sign-in, using the client secret and an encrypted cookie, with no database and without seeing any work.
+  Decide after a semester of use, since it would be a service to run and a secret to protect (see [plan12.md](plans/plan12.md)).
 
 ## Levels that could be cut
 
