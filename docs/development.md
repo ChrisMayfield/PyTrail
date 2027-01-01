@@ -64,6 +64,7 @@ It has no framework or bundler, so the browser loads these files as they are:
 | `index.html`, `style.css`, `app.js` | The app. |
 | `ide.html`, `ide.css`, `ide.js` | The IDE: workspaces of files, an editor with tabs, the program's global names, a shell, a debugger, and a test runner. |
 | `common.js` | What the app's pages share: small helpers, the code editor, and the light/dark button. |
+| `storage.js` | The IDE's files as they are saved in the browser, and reading and writing them as zip files. |
 | `sync.js` | Merges progress that was saved in two places, such as two browser tabs. |
 | `python.js` | Runs and checks Python with Skulpt, in the browser and in Node. |
 | `session.js` | Runs whole programs for the IDE, with a shell that shares their variables. |

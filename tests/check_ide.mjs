@@ -1129,7 +1129,7 @@ try {
   await menuItem("Quiz 03");
   await waitFor("spaceName() === 'Quiz 03'");
   await js("files['data/out.txt'] = 'a\\r\\n'; drawFiles(); changed(); save()");
-  const everything = () => js("Object.fromEntries(index.spaces.map(s => [s.name, savedSpace(s.id).files]))");
+  const everything = () => js("Object.fromEntries(index.spaces.map(s => [s.name, spaceNow(s.id).files]))");
   const saved = await everything();
   await click("#help-button");
   await click("#backup-button");
@@ -1172,7 +1172,7 @@ try {
   await click("#erase-yes");
   await waitFor("spaceName() === 'My files' && index.spaces.length === 1");
   check("Erase all files asks for a word, and then starts over.",
-    [early, await everything(), await js("[dialog.open, Object.keys(localStorage).filter(k => k.startsWith(STORE)).length, localStorage.getItem('pytrail')]")],
+    [early, await everything(), await js("[dialog.open, Object.keys(localStorage).filter(k => k.startsWith(IDE_STORE)).length, localStorage.getItem('pytrail')]")],
     [true, { "My files": { "main.py": "" } }, [false, 2, progress]]);
   await click("#help-button");
   const message = await upload(backup);
@@ -1203,14 +1203,14 @@ try {
   // Another tab deletes this workspace, and then this tab deletes the last one
   const gone = await js("spaceKey()");
   await js(`(() => {
-    const theirs = JSON.parse(localStorage.getItem(STORE));
+    const theirs = JSON.parse(localStorage.getItem(IDE_STORE));
     theirs.spaces = theirs.spaces.filter(s => s.id !== index.current);
     theirs.current = theirs.spaces[0].id;
     localStorage.removeItem(spaceKey());
     const newValue = JSON.stringify(theirs);
-    localStorage.setItem(STORE, newValue);
+    localStorage.setItem(IDE_STORE, newValue);
     editor.setValue("not saved yet");
-    dispatchEvent(new StorageEvent("storage", { key: STORE, newValue }));
+    dispatchEvent(new StorageEvent("storage", { key: IDE_STORE, newValue }));
   })()`);
   await waitFor("spaceName().startsWith('Week 1')");
   await sleep(600);
@@ -1218,7 +1218,7 @@ try {
   await menuItem("Delete");
   await click("#ask-yes");
   await waitFor("spaceName() === 'My files'");
-  check("Deleting the last workspace starts a new one.", await js("[files, index.spaces.length, Object.keys(localStorage).filter(k => k.startsWith(STORE)).length]"), [{ "main.py": "" }, 1, 2]);
+  check("Deleting the last workspace starts a new one.", await js("[files, index.spaces.length, Object.keys(localStorage).filter(k => k.startsWith(IDE_STORE)).length]"), [{ "main.py": "" }, 1, 2]);
   check("The levels' progress is unchanged.", await js("localStorage.getItem('pytrail')"), progress);
 
   if (SHOTS) {
@@ -1291,7 +1291,7 @@ try {
   await shot("lab-menu");
   await js("closeMenu()");
   check("A lab in a zip file gets its label if no other workspace is for that lab.", await js(`[["campground", "campground.py"], ["road-trip-2", "road_trip.py"], ["tomorrow", "other.py"]]
-    .map(([name, file]) => mergeBackup(new Map([[name, { [file]: "" }]])).spaces.at(-1).lab || null)`), ["campground", null, null]);
+    .map(([name, file]) => mergeBackup(index, new Map([[name, { [file]: "" }]]), spaceNow).spaces.at(-1).lab || null)`), ["campground", null, null]);
   await js(`window.realSet = Storage.prototype.setItem; $("#help-button").click(); changed();
     Storage.prototype.setItem = () => { throw new Error("full"); }; location.hash = "#step-counter"`);
   await waitFor("dialog.open && dialog.textContent.includes('Switch anyway')");

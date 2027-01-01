@@ -205,10 +205,14 @@ It differs from `Py.run()`, which the levels use:
 See [ide.md](ide.md) for how it works for students.
 
 `ide.html` is a page of its own, which doesn't load the levels or read their progress.
+`storage.js` has the parts that don't need the page: reading saved workspaces, and making and reading zip files.
+Its functions take the list of workspaces, and a way to get each one (`getSpace`), since the open workspace may have changes that aren't saved.
+Without that, they use what is in `localStorage`.
+
 `ide.js` has:
 
 - **Saved files**, in `localStorage`.
-  `pytrail-ide` has the `format` (`FORMAT`), the list of workspaces (`spaces`, each with an `id` and a `name`, and the id of its `lab` if it's for one), the `current` one, and what was changed about the `panes` (see below).
+  `pytrail-ide` has the `format` (`IDE_FORMAT`), the list of workspaces (`spaces`, each with an `id` and a `name`, and the id of its `lab` if it's for one), the `current` one, and what was changed about the `panes` (see below).
   `pytrail-ide:<id>` has one workspace: its `files` (each name and its text), open `tabs`, the `active` file, `cursors`, and shell `history`.
   It's saved half a second after the last change (or every 5 seconds if the changes don't stop), before each run, and when the page is hidden or closed.
   Nothing is saved past `MAX_SAVED` characters, since the levels' progress shares the browser's limit of about 5 MB.
@@ -224,8 +228,9 @@ See [ide.md](ide.md) for how it works for students.
   Nothing is saved about that.
 - **Moving files:** Open and drag and drop accept only text (`openFromComputer()`), and change names to ones that could be typed in the IDE.
   `makeZip()` writes a zip without compression, so it needs no library.
-- **Moving every workspace:** `downloadBackup()` makes a zip with a folder for each workspace, whose name is changed if a folder can't have it (`backupFolders()`).
-  `uploadBackup()` matches the folders to the workspaces the same way, and asks if any files would be replaced by different ones (`mergeBackup()`).
+- **Moving every workspace:** `backupContents()` lists what goes in the zip, with a folder for each workspace, whose name is changed if a folder can't have it (`backupFolders()`).
+  `readBackup()` gets the files out of a zip, and `mergeBackup()` matches its folders to the workspaces the same way.
+  `uploadBackup()` in `ide.js` asks first if any files would be replaced by different ones.
   `readZip()` also reads zips made by other programs, which are compressed and may have an outer folder.
   A file's text is kept exactly, unlike with Open.
 - **Panes:** the files, globals, and shell are each in a dock (`left`, `right`, or `bottom`).
