@@ -175,7 +175,6 @@ try {
   // The email-change warning, in the cases students run into (the email is saved when the field is left)
   const warnings = await js(`(async () => {
     const saved = state, wrong = [];
-    const wait = ms => new Promise(r => setTimeout(r, ms));
     const finish = (k, at, extra = {}) => LEVELS.slice(0, k).forEach(l => Object.assign(rec(l.id), { finished: at, result: "solved" }, extra));
     const warned = async (value, leave = false) => {
       const e = document.querySelector("#f-email");
@@ -185,8 +184,8 @@ try {
       if (leave) e.dispatchEvent(new Event("change"));
       return shown;
     };
-    const close = async () => { if (dialog.open) { dialog.close(); await wait(20); } };   // saves the fields
-    const reopen = async () => { await close(); openProgress(); };
+    const close = () => { if (document.querySelector("#f-name")) { readStudent(); view.innerHTML = ""; } };   // as when leaving the page
+    const reopen = () => { close(); renderData(); };
     const expect = (name, got, want) => { if (got !== want) wrong.push(name + (want ? ": no warning" : ": unexpected warning")); };
     const A = "ada@dukes.jmu.edu", T0 = "2026-11-01T10:00:00Z", T1 = "2026-11-02T10:00:00Z";
 
@@ -511,14 +510,14 @@ try {
   console.log(vocab.length ? `Vocabulary links wrong: ${vocab.join(", ")}` : "A vocabulary term leads to its level, from the search and the glossary.");
   if (vocab.length) fails.push("vocabulary links");
 
-  // The footer has the version and What's new, or the credit where that would repeat the page or link to itself
+  // Only two pages have the footer, with the credit
   const footers = [];
   for (const hash of ["#/start", "#/toolbox", "#/changelog", "#/level/function-parts"]) {
     await go(hash);
-    footers.push(await js(`document.querySelector(".foot").innerText.trim()`));
+    footers.push(await js(`document.querySelector(".foot").checkVisibility() ? document.querySelector(".foot").innerText.trim() : ""`));
   }
-  const credit = "PyTrail is made by Chris Mayfield · GitHub", release = `PyTrail ${await js("APP_VERSION")} · What's new`;
-  const footersOk = JSON.stringify(footers) === JSON.stringify([credit, release, credit, release]);
+  const credit = "PyTrail is made by Chris Mayfield · GitHub";
+  const footersOk = JSON.stringify(footers) === JSON.stringify([credit, "", credit, ""]);
   console.log(footersOk ? "Each page has the right footer." : `The footers are wrong: ${JSON.stringify(footers)}`);
   if (!footersOk) fails.push("footers");
 
@@ -642,9 +641,8 @@ try {
   };
   expectLab("the clock, which stops", await clock("#/lab/road-trip") === 0);
   expectLab("the clock, which runs in the toolbox", await clock("#/toolbox") > 0);
-  await js("openProgress()");
-  expectLab("the note in Your progress", await js("dialog.textContent.includes(\"don't include labs\")"));
-  await js("dialog.close()");
+  await go("#/data");
+  expectLab("the note in Your data", await js("view.textContent.includes(\"don't include labs\")"));
   const review = await js(`(() => {
     const saved = state.levels, hashes = new Set();
     state.levels = Object.fromEntries(LEVELS.map(level => [level.id, { ...rec(level.id), result: "solved" }]));
@@ -730,16 +728,19 @@ try {
 
     const installs = [state.install, there("state.install")];
     expect("one install", installs[0] === installs[1]);
-    openProgress();
+    location.hash = "#/data";
+    await wait(100);
     there('setStudent("Ada", "ada@example.edu"); save()');
     await wait(100);
-    expect("the name in the open dialog", $("#f-name").value === "Ada");
-    dialog.close();
-    await wait(50);
-    expect("the name after closing the dialog", state.student.name === "Ada" && onDisk().student.email === "ada@example.edu");
+    expect("the name on the open page", $("#f-name").value === "Ada");
+    location.hash = "#/level/" + write;
+    await wait(100);
+    expect("the name after leaving the page", state.student.name === "Ada" && onDisk().student.email === "ada@example.edu");
 
     // Erasing in one tab erases the other
-    there('openProgress(); $("#reset-button").click(); $("#reset-word").value = "erase"; $("#reset-word").dispatchEvent(new Event("input")); $("#reset-yes").click()');
+    frame.contentWindow.location.hash = "#/data";
+    await wait(100);
+    there('$("#erase-levels").click(); $("#erase-button").click(); $("#erase-word").value = "erase"; $("#erase-word").dispatchEvent(new Event("input")); $("#erase-yes").click()');
     await wait(200);
     save();
     expect("erasing", !counts().solved && !onDisk().student.name && !Object.values(onDisk().levels).some(r => r.finished || r.draft) && cm().getValue() !== "typed = 3");
@@ -748,6 +749,116 @@ try {
   })()`);
   console.log(tabs.length ? `Two tabs: wrong for ${tabs.join(", ")}` : "Two tabs share progress without overwriting each other.");
   if (tabs.length) fails.push("two tabs");
+
+  // The account menu and the Your data page
+  await go("#/start");
+  const data = await js(`(async () => {
+    const wrong = [], saved = state, savedDownload = download, files = {};
+    const wait = (ms = 60) => new Promise(r => setTimeout(r, ms));
+    const expect = (what, ok) => { if (!ok) wrong.push(what); };
+    const button = $("#account-button"), pick = n => menu.querySelectorAll("button")[n].click();
+    const visit = async hash => { location.hash = hash; await wait(); };
+    button.click();
+    expect("the menu's items", [...menu.children].map(e => e.textContent).join() === "Your data," + (isDark() ? "Light" : "Dark") + " mode,What's new");
+    button.click();
+    expect("a second click closes the menu", menu.hidden);
+    const before = isDark();
+    for (const dark of [!before, before]) {
+      button.click();
+      pick(1);
+      expect("the theme", isDark() === dark && menu.hidden);
+    }
+    delete document.documentElement.dataset.theme;
+    localStorage.removeItem(THEME);
+
+    // The message after a few levels, which shows once
+    state = freshState();
+    LEVELS.slice(0, ASK_AFTER).forEach(l => Object.assign(rec(l.id), { finished: iso(), result: "solved" }));
+    save();
+    await visit("#/level/" + LEVELS[ASK_AFTER].id);
+    expect("the message about saving", dialog.open && dialog.textContent.includes("finished 3 levels"));
+    $("#remind-go").click();
+    await wait();
+    expect("its button", !dialog.open && location.hash === "#/data" && !!$("#level-stats"));
+    await visit("#/level/" + LEVELS[ASK_AFTER + 1].id);
+    expect("the message shows once", !dialog.open);
+    state.asked = false;
+    button.click();
+    pick(0);
+    await wait();
+    await visit("#/level/" + LEVELS[ASK_AFTER].id);
+    expect("no message after visiting the page", !dialog.open);
+
+    // Downloading without a name and email, and uploading in an empty browser
+    await visit("#/data");
+    window.download = (name, text) => { files[name] = text; };
+    $("#download-button").click();
+    await wait(200);
+    expect("a download without a name and email", "pytrail.json" in files && $("#download-note").textContent.includes("without your name or email"));
+    $("#f-email").value = "ada@";
+    delete files["pytrail.json"];
+    $("#download-button").click();
+    await wait(200);
+    expect("an email that isn't valid", !("pytrail.json" in files) && $("#f-email").getAttribute("aria-invalid") === "true" && !state.student.email);
+    $("#f-name").value = "Ada";
+    $("#f-email").value = "ada@example.edu";
+    $("#download-button").click();
+    await wait(200);
+    expect("a download with both", $("#download-note").textContent.startsWith("Downloaded.") && JSON.parse(files["pytrail.json"]).student.name === "Ada");
+    const ready = [$("#erase-button").disabled];
+    for (const id of ["levels", "files", "prefs"]) $("#erase-" + id).click();
+    ready.push($("#erase-button").disabled, $("#erase-question").textContent);
+    $("#erase-files").click();
+    switchTheme();
+    $("#erase-button").click();
+    for (const word of ["eras", "erase"]) {
+      $("#erase-word").value = word;
+      $("#erase-word").dispatchEvent(new Event("input"));
+      ready.push($("#erase-yes").disabled);
+    }
+    expect("choosing what to erase", JSON.stringify(ready) === JSON.stringify([true, false, "Erase your level progress, IDE files, and preferences?", true, false]));
+    $("#erase-yes").click();
+    await wait();
+    expect("erasing progress", !counts().solved && !state.student.name && $("#f-name").value === "" && $("#erase-note").textContent === "✓ Erased your level progress and preferences.");
+    expect("erasing preferences", localStorage.getItem(THEME) === null && !document.documentElement.dataset.theme);
+    await visit("#/start");
+    expect("the name after erasing", !state.student.name);
+    await visit("#/data");
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([files["pytrail.json"]], "pytrail.json"));
+    $("#upload-input").files = transfer.files;
+    $("#upload-input").dispatchEvent(new Event("change"));
+    await wait(200);
+    expect("uploading", counts().solved === ASK_AFTER && $("#f-name").value === "Ada" && $("#load-note").classList.contains("ok"));
+
+    // Erasing everything leaves only what a first visit makes
+    const ide = localStorage.getItem(IDE_STORE), old = state.install;
+    localStorage.setItem(IDE_STORE, JSON.stringify({ format: 1, current: "a", spaces: [{ id: "a", name: "Old" }, { id: "b", name: "Older" }], panes: { left: 300 } }));
+    for (const id of ["a", "b"]) localStorage.setItem(keyOf(id), JSON.stringify({ ...emptySpace(), files: { "old.py": "x = 1" } }));
+    switchTheme();
+    for (const [id] of ERASABLE) $("#erase-" + id).click();
+    $("#erase-word").value = "erase";
+    $("#erase-word").dispatchEvent(new Event("input"));
+    $("#erase-yes").click();
+    await wait();
+    const left = read(IDE_STORE);
+    expect("erasing everything", Object.keys(localStorage).filter(key => key.startsWith("pytrail")).sort().join() === "pytrail,pytrail-ide"
+      && left.spaces.length === 1 && left.spaces[0].name === FIRST_SPACE && left.panes === null
+      && state.install !== old && !Object.keys(state.levels).length && !state.student.name);
+    localStorage.removeItem(IDE_STORE);
+    if (ide) localStorage.setItem(IDE_STORE, ide);
+
+    // A name that is typed just before leaving is kept
+    $("#f-name").value = "Grace";
+    await visit("#/start");
+    expect("leaving the page", state.student.name === "Grace");
+    window.download = savedDownload;
+    state = saved;
+    save();
+    return wrong;
+  })()`);
+  console.log(data.length ? `Your data: wrong for ${data.join(", ")}` : "The account menu and the Your data page work.");
+  if (data.length) fails.push("your data");
 
   // A box saves half a second after typing stops, not at every key
   await go("#/level/" + await js("LEVELS.find(l => l.type === 'predict' && !l.items && !l.table).id"));

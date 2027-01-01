@@ -5,28 +5,30 @@ How the app's code is organized, and how it runs Python.
 
 ## Inside the app
 
-- `common.js` has what the app's pages share: `$`, `esc`, `inline`, and `plural`, `makeEditor()` (CodeMirror with PyTrail's settings), `download()`, `closeFromBackdrop()` for dialogs, `confirmErase()` for the buttons that erase everything, Indy's picture, and the light/dark button.
+- `common.js` has what the app's pages share: `$`, `esc`, `inline`, and `plural`, `makeEditor()` (CodeMirror with PyTrail's settings), `download()`, `closeFromBackdrop()` for dialogs, Indy's picture, `openMenu()` for menus, and the account menu.
   It loads before `app.js` or `ide.js`.
 - **Labs** are in `LABS` (from `labs.js`), which both pages load.
   The links between the two pages have a named `target`, and each page sets its `window.name` to match, so that they return to the same tabs.
+  This works only if one of the tabs opened the other, since a browser doesn't let a page find or show an unrelated tab.
 - `CHAPTERS` (from `levels.js`) is flattened into `LEVELS`, with `BY_ID` for lookups by id.
 - The light/dark choice, if the student made one, is `"light"` or `"dark"` in `localStorage` under `pytrail-theme`; a tiny script in each page applies it before the page is drawn.
-  Reset progress removes it too.
 - Progress is one JSON object in `localStorage` under the key `pytrail`.
   It has `install` (a random id for the browser), `student`, `current` (the level last opened), `days` (dates with activity), `active_ms`, and `levels`: one record per level opened, with `first_seen`, `finished`, `result` (`"solved"`, `"shown"`, or null), `hint`, `shown`, `active_ms`, `tries`, `misses` (different wrong answers, for Show me), `pasted` (see Pastes below), the last 20 `attempts`, a `draft` of the answer on the level's screen with `draft_at`, when it was last edited, and `draftType`, the type of level it was saved for (the progress file carries the draft, so loading it restores the answers), and `load` if the record came from a loaded file.
-  `loads` lists those files' sources, `emails` the history of the email (`setStudent()` records each change), and `asked` whether the Progress dialog has asked for a name and email (it does once, after `ASK_AFTER` finished levels).
+  `loads` lists those files' sources, `emails` the history of the email (`setStudent()` records each change), and `asked` whether the student has been to Your data, or has seen the message about it (`remindOnce()`, after `ASK_AFTER` finished levels).
   See [grading.md](grading.md#the-progress-file).
 - **Saving:** `save()` runs right after most changes, half a second after the last key while an answer is being typed (`saveSoon()`), and every 10 seconds while the clock is running.
 - **Two browser tabs:** when one saves, a `storage` event tells the others, and `mergeStored()` merges what was saved into their own progress.
   `save()` also merges first if `localStorage` has something that this page didn't write, in case the event hasn't arrived.
   If the answer on the screen changed in the other tab, the level is drawn again.
-  Reset progress saves fresh progress with the time in `erased`, so that other tabs drop what they had.
+  Erasing the level progress saves fresh progress with the time in `erased`, so that other tabs drop what they had.
 - **Merging:** `mergeProgress()` in `sync.js` gives the same result in either order, and merging again changes nothing.
   For each level, solved is better than shown, which is better than unfinished; then the earlier finish is better, or for an unfinished level, more attempts.
   The better record is kept whole, except that the answer on the screen is the one that was edited last, so use `setDraft()` to change a draft.
+- **Erasing the IDE's files or layout** is done by the levels page (`eraseIde()` in `storage.js`).
+  An open IDE tab ignores removals, so the new list of workspaces, with one that is empty, is what makes it switch, and `panes` is null if the layout was reset.
 - **Active time** grows by a second whenever the tab is visible and focused and the student has typed, clicked, or scrolled in the last 60 seconds.
   It doesn't grow on a lab's page, or in the IDE, which has no clock.
-- **Routes** are hashes: `#/start`, `#/toolbox`, `#/changelog` (What's new), `#/level/<id>`, and `#/lab/<id>`.
+- **Routes** are hashes: `#/start`, `#/toolbox`, `#/changelog` (What's new), `#/data` (Your data), `#/level/<id>`, and `#/lab/<id>`.
 - Each type of level has a "workspace" function (`writeSpace`, `fillSpace`, `predictSpace`, `clickSpace`, `chooseSpace`, `arrangeSpace`; a Predict level with a trace table uses `traceSpace`, and one with a list of expressions uses `itemsSpace`) that draws it and returns `check()`, `answer()` (the text recorded in an attempt), and `reveal()` (for Show me), plus `state()`, `restore()`, and `blank` for the Clear button; each calls `edited()` when the student changes the answer.
   The ones with boxes to type in (Fill, trace tables, and lists of expressions) share `boxSpace()`, which saves, restores, and grades the boxes.
   `doCheck()` records attempts and results, and `showFeedback()` shows them.

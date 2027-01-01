@@ -26,6 +26,24 @@ function addSpace(spaces, name) {
 const keyOf = id => `${IDE_STORE}:${id}`;
 const savedSpace = id => Object.assign(emptySpace(), read(keyOf(id)));
 
+/**
+ * Erase every workspace, and start over as on the first visit, or reset the layout, or both. If the IDE is open in
+ * another tab, its storage event does the same there. So the new list of workspaces is saved first, and isn't just
+ * removed, and a layout that was reset is null until the IDE saves one.
+ */
+function eraseIde({ files, layout }) {
+  const index = read(IDE_STORE);
+  if (!index) return;
+  if (files) {
+    index.spaces = [];
+    index.current = addSpace(index.spaces, FIRST_SPACE);
+  }
+  if (layout) index.panes = null;
+  localStorage.setItem(IDE_STORE, JSON.stringify(index));
+  if (!files) return;
+  for (const key of Object.keys(localStorage)) if (key.startsWith(`${IDE_STORE}:`) && key !== keyOf(index.current)) localStorage.removeItem(key);
+}
+
 /** Whether a workspace that doesn't say what it's for, such as from a zip file, has the name and a file of a lab. */
 const isCopy = (lab, name, files) => name === lab.id && Object.keys(lab.files).some(file => file in files);
 

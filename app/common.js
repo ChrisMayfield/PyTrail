@@ -1,5 +1,5 @@
-/* Shared by PyTrail's pages: small helpers, the code editor, downloads, and the light/dark button. Load it
- * after CodeMirror and before the page's own script. */
+/* Shared by PyTrail's pages: small helpers, the code editor, downloads, menus, and the account menu. Load
+ * it after CodeMirror and before the page's own script. */
 "use strict";
 
 const APP_VERSION = document.body.dataset.version;   // build.py sets it in each page, from CHANGELOG.md
@@ -61,31 +61,6 @@ function closeFromBackdrop(dialog) {
   dialog.addEventListener("click", e => { if (pressed && e.target === dialog) dialog.close(); });
 }
 
-/**
- * Set up a button that erases something. Erasing takes typing a word, not just a second click, so it can't happen
- * by accident. The elements' ids are the prefix and then -button, -confirm, -word, -yes, and -no.
- */
-function confirmErase(prefix, root, erase) {
-  const [button, confirm, word, yes, no] = ["button", "confirm", "word", "yes", "no"].map(part => $(`#${prefix}-${part}`, root));
-  const typed = () => word.value.trim().toLowerCase() === "erase";
-  button.addEventListener("click", () => {
-    confirm.hidden = false;
-    word.focus();
-  });
-  word.addEventListener("input", () => { yes.disabled = !typed(); });
-  word.addEventListener("keydown", e => {
-    if (e.key !== "Enter") return;
-    e.preventDefault();   // Enter would submit the form, which closes the dialog
-    if (typed()) yes.click();
-  });
-  no.addEventListener("click", () => {
-    confirm.hidden = true;
-    word.value = "";
-    yes.disabled = true;
-  });
-  yes.addEventListener("click", () => { if (typed()) erase(); });
-}
-
 /* ---------- the code editor ---------- */
 
 /** Backspace in the spaces that indent a line deletes back to the previous tab stop (one level). */
@@ -144,12 +119,8 @@ function makeEditor(host, value, { oneLine = false, onChange = () => {}, onEnter
 
 /* ---------- theme ---------- */
 
-// The page follows the system's light or dark setting until the student picks one with this button
+// The page follows the system's light or dark setting until the student picks one in the account menu
 const THEME = "pytrail-theme";
-const SUN = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-  <circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>`;
-const MOON = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-  <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>`;
 const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
 function isDark() {
@@ -157,25 +128,103 @@ function isDark() {
   return chosen ? chosen === "dark" : systemDark.matches;
 }
 
-function paintThemeButton() {
-  const button = $("#theme-button");
-  const label = isDark() ? "Switch to the light theme" : "Switch to the dark theme";
-  button.innerHTML = isDark() ? SUN : MOON;
-  button.title = label;
-  button.setAttribute("aria-label", label);
-}
-
-$("#theme-button").addEventListener("click", () => {
+function switchTheme() {
   const theme = isDark() ? "light" : "dark";
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem(THEME, theme); } catch (e) { /* the choice lasts until the page is closed */ }
-  paintThemeButton();
+}
+
+/* ---------- menus ---------- */
+
+const menu = $("#menu");
+let menuFor = null;       // the button that opened the menu
+let reclicked = false;    // whether the click being handled was on that button, which only closes the menu
+
+function closeMenu() {
+  if (menu.hidden) return;
+  menu.hidden = true;
+  if (menu.contains(document.activeElement) && menuFor.isConnected) menuFor.focus();
+}
+
+/** Open a menu under a button. Each item is { label, act, checked, icon, tag }, or null for a line between items. */
+function openMenu(button, items) {
+  menuFor = button;
+  menu.innerHTML = "";
+  for (const item of items) {
+    if (!item) {
+      menu.append(document.createElement("hr"));
+      continue;
+    }
+    const choice = document.createElement("button");
+    choice.type = "button";
+    choice.textContent = item.label;
+    if (item.tag) choice.innerHTML = `<span class="tagged">${esc(item.label)}</span> <span class="tag">${esc(item.tag)}</span>`;
+    if (item.icon) choice.insertAdjacentHTML("afterbegin", item.icon);
+    choice.setAttribute("role", item.checked === undefined ? "menuitem" : "menuitemradio");
+    if (item.checked !== undefined) choice.setAttribute("aria-checked", String(item.checked));
+    choice.addEventListener("click", () => { closeMenu(); item.act(); });
+    menu.append(choice);
+  }
+  menu.hidden = false;
+  const at = button.getBoundingClientRect();
+  menu.style.left = `${Math.max(8, Math.min(at.left, document.documentElement.clientWidth - menu.offsetWidth - 8))}px`;
+  menu.style.top = `${Math.max(8, Math.min(at.bottom, innerHeight - menu.offsetHeight - 8))}px`;
+  (menu.querySelector('[aria-checked="true"]') || menu.querySelector("button")).focus();
+}
+
+menu.addEventListener("keydown", e => {
+  const items = [...menu.querySelectorAll("button")], step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+  if (step) {
+    e.preventDefault();
+    items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
+  } else if (e.key === "Escape" || e.key === "Tab") {
+    e.preventDefault();
+    closeMenu();
+  }
 });
-systemDark.addEventListener("change", paintThemeButton);
-paintThemeButton();
+
+// Each page's own listener for clicks comes after this one
+document.addEventListener("click", e => {
+  reclicked = !menu.hidden && menuFor.contains(e.target);
+  if (!menu.contains(e.target)) closeMenu();
+  if (e.target.closest("#account-button") && !reclicked) openAccountMenu();
+});
+
+/* ---------- the account menu ---------- */
+
+const lineIcon = shapes => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shapes}</svg>`;
+const MENU_ICONS = {
+  person: lineIcon('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>'),
+  data: lineIcon('<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'),
+  sun: lineIcon('<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>'),
+  moon: lineIcon('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+  panes: lineIcon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M9 14h12"/>'),
+  sparkle: lineIcon('<path d="M11 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4"/>'),
+};
+const inIde = document.body.classList.contains("ide");
+
+/** Go to one of the app's pages, such as "#/data". The IDE stays open, and shows the page in the app's tab. */
+function goToApp(hash) {
+  if (!inIde) location.hash = hash;
+  else {
+    save();
+    window.open(`./${hash}`, "pytrail-app");
+  }
+}
+
+function openAccountMenu() {
+  openMenu($("#account-button"), [
+    { label: "Your data", icon: MENU_ICONS.data, act: () => goToApp("#/data") },
+    { label: isDark() ? "Light mode" : "Dark mode", icon: isDark() ? MENU_ICONS.sun : MENU_ICONS.moon, act: switchTheme },
+    ...(inIde ? [{ label: "Reset layout", icon: MENU_ICONS.panes, act: resetLayout }] : []),
+    { label: "What's new", icon: MENU_ICONS.sparkle, act: () => goToApp("#/changelog") },
+  ]);
+}
+
+$("#account-button").innerHTML = MENU_ICONS.person;
 
 /* ---------- labs ---------- */
 
 // Each page's tab has a name, so that a lab's links between the two return to the same tab instead of opening more.
 // This is when the page is shown, not only loaded, since the Back button can bring back a page as it was.
-addEventListener("pageshow", () => { window.name = document.body.classList.contains("ide") ? "pytrail-ide" : "pytrail-app"; });
+addEventListener("pageshow", () => { window.name = inIde ? "pytrail-ide" : "pytrail-app"; });

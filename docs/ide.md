@@ -73,8 +73,9 @@ For how the code works, see [Whole programs](internals.md#whole-programs) and [I
   The divider below the editor can go down, which hides what is there, or up, which hides the editor, so the shell can fill the window.
   Running a program or its tests shows the shell again, and opening a file shows the editor.
   Moving a pane to another side returns both sides to their usual sizes.
-  On a phone, the panes can't be moved, and Files and Globals are in the ☰ menu, with Help and the theme.
+  On a phone, the panes can't be moved, and Files and Globals are in the ☰ menu, with Help.
   They open over the editor, and a tap outside closes them.
+- **The account menu** is the same as on the other pages (see [design.md](design.md#how-it-works-for-students)), with one more item: **Reset layout**, which returns the panes to their original places and sizes, and shows any that are hidden.
 - **Help** (the **?** button, or in the ☰ menu on a phone) has a short introduction, and then topics that open with a click: keyboard and mouse, files and workspaces, using the shell, testing and debugging, and the main differences from Python.
   They start closed so that the rest fits on a phone with little scrolling, since the shortcuts are no use there.
   Below them are:
@@ -82,9 +83,6 @@ For how the code works, see [Whole programs](internals.md#whole-programs) and [I
   - **Upload zip file**, which adds that zip's files to the workspaces in this browser.
     It keeps all the others, and asks before replacing any with a different version.
     The zip from the workspace menu works, too.
-  - **Reset layout**, which returns the panes to their original places and sizes, and shows any that are hidden.
-  - **Erase all files**, which deletes everything the IDE has saved in the browser (but not the levels' progress), after the student types `erase`.
-  - PyTrail's version, and a link to "What's new", which opens in a new tab so that it doesn't end a program.
 - **Indy**, in the corner, goes back to PyTrail's start page.
 
 ## Examples of a program
@@ -122,7 +120,7 @@ Please enter a speed above 0.
 - **There is no exam mode.** Students can see their other workspaces, the levels, and the rest of the web, so an exam needs its own proctoring, such as screen recording.
 - **It needs the internet** to load, since Skulpt, CodeMirror, and the fonts come from CDNs.
   Once everything has loaded, programs run in the browser without it.
-- **IDE work isn't graded or tracked.** It's separate from the levels' progress, isn't in the progress file, and is kept when a student uses Reset progress.
+- **IDE work isn't graded or tracked.** It's separate from the levels' progress, isn't in the progress file, and is kept when a student erases only the level progress.
   That includes the [labs](labs.md).
 
 ## What it can't do

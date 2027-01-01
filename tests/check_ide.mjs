@@ -12,7 +12,6 @@ import { join } from "node:path";
 import { ROOT, sleep, startChrome } from "./chrome.mjs";
 
 const SHOTS = process.argv[2];
-const VERSION = readFileSync(join(ROOT, "CHANGELOG.md"), "utf-8").match(/^## \[(\d+\.\d+\.\d+)\]/m)[1];   // the newest release
 const chrome = await startChrome(8150, 9334);
 const { js, send } = chrome;
 let fails = 0;
@@ -121,7 +120,7 @@ try {
     await js("[$('.ide-top').offsetHeight < 60, $('.files-pane').scrollWidth <= $('.files-pane').clientWidth]"), [true, true]);
   await send("Emulation.clearDeviceMetricsOverride");
 
-  // Resizing each pane, and resetting the layout from the help
+  // Resizing each pane, and resetting the layout from the account menu
   const sizes = () => js("[$('.files-pane').offsetWidth, $('.globals-pane').offsetWidth, $('.shell-pane').offsetHeight]");
   const defaults = await sizes();
   await js(`for (const [name, key] of [["left", "ArrowRight"], ["right", "ArrowLeft"], ["bottom", "ArrowUp"]]) {
@@ -129,16 +128,15 @@ try {
   }`);
   check("The dividers change the panes' sizes.", await sizes(), defaults.map(size => size + 20));
   await click("#help-button");
-  check("Help has the version, and a link to What's new that leaves the IDE open.",
-    await js("[$('.help-foot').textContent, $('.help-foot a').target, new URL($('.help-foot a').href).hash]"),
-    [`PyTrail ${VERSION} · What's new`, "_blank", "#/changelog"]);
   const topics = () => js("[...document.querySelectorAll('.topics details')].map(d => d.open)");
   const closed = await topics();
   await click(".topics summary");
   check("Help's topics start closed, and a click opens one.",
     [closed, await topics()], [[false, false, false, false, false], [true, false, false, false, false]]);
-  await js("$('#layout-button').scrollIntoView()");
-  await click("#layout-button");
+  await js("dialog.close()");
+  await click("#account-button");
+  check("The account menu has Reset layout.", await js("menu.children[2].textContent"), "Reset layout");
+  await js("menu.children[2].click()");
   await js("save()");
   check("Reset layout restores the panes' sizes, and saves that.",
     [await sizes(), await js("[dialog.open, JSON.parse(localStorage.getItem('pytrail-ide')).panes]")], [defaults, [false, {}]]);
@@ -304,10 +302,14 @@ try {
   const tap = async (x, y) => { await mouse("mousePressed", x, y, 1); await mouse("mouseReleased", x, y, 0); await sleep(30); };
   const pane = async n => { await click("#menu-button"); await click(`#menu button:nth-child(${n})`); };
   const looks = [await js("isDark()")];
-  for (let i = 0; i < 2; i++) { await pane(5); looks.push(await js("isDark()")); }
-  await js("delete document.documentElement.dataset.theme; localStorage.removeItem('pytrail-theme'); paintThemeButton()");
+  for (let i = 0; i < 2; i++) {
+    await click("#account-button");
+    await click("#menu button:nth-child(2)");
+    looks.push(await js("isDark()"));
+  }
+  await js("delete document.documentElement.dataset.theme; localStorage.removeItem('pytrail-theme')");
   await pane(4);
-  check("On a phone, the menu has the theme and the help.", [looks[1] !== looks[0], looks[2] === looks[0], await js("dialog.open && $('h2', dialog).textContent === 'Help'")], [true, true, true]);
+  check("On a phone, the account menu has the theme, and the other menu has the help.", [looks[1] !== looks[0], looks[2] === looks[0], await js("dialog.open && $('h2', dialog).textContent === 'Help'")], [true, true, true]);
   await js("dialog.close()");
   const overlay = () => js("['files', 'globals'].filter(p => document.body.classList.contains(`show-${p}`))");
   for (const [n, name, x] of [[1, "files", 380], [2, "globals", 30]]) {
@@ -1165,15 +1167,34 @@ try {
     [await everything(), await js("[editor.getValue(), read(spaceKey()).files['mine.py']]")],
     [{ ...saved, "Quiz 03": { ...saved["Quiz 03"], "mine.py": "kept" } }, [saved["Quiz 03"]["main.py"], "kept"]]);
 
-  await click("#erase-button");
-  await type("eras");
-  const early = await js("$('#erase-yes').disabled");
-  await type("e");
-  await click("#erase-yes");
+  // Erasing is on the Your data page, here in a frame, as if it were another tab
+  await js("dialog.close(); files['main.py'] = 'not saved'; changed(); index.panes = { left: 300 }; placePanes()");
+  const early = await js(`(async () => {
+    const frame = document.createElement("iframe");
+    frame.id = "data-frame";
+    frame.src = "index.html#/data";
+    document.body.append(frame);
+    await new Promise(r => { frame.onload = r; });
+    for (let i = 0; i < 100 && !frame.contentDocument.querySelector("#erase-button"); i++) await new Promise(r => setTimeout(r, 40));
+    const find = s => frame.contentDocument.querySelector(s), word = find("#erase-word"), early = [];
+    early.push(find("#ide-stats").textContent);
+    for (const id of ["files", "layout"]) find("#erase-" + id).click();
+    find("#erase-button").click();
+    for (const text of ["eras", "erase"]) {
+      word.value = text;
+      word.dispatchEvent(new Event("input"));
+      early.push(find("#erase-yes").disabled);
+    }
+    find("#erase-yes").click();
+    return early;
+  })()`);
   await waitFor("spaceName() === 'My files' && index.spaces.length === 1");
-  check("Erase all files asks for a word, and then starts over.",
-    [early, await everything(), await js("[dialog.open, Object.keys(localStorage).filter(k => k.startsWith(IDE_STORE)).length, localStorage.getItem('pytrail')]")],
-    [true, { "My files": { "main.py": "" } }, [false, 2, progress]]);
+  await js("save()");
+  check("Your data counts the workspaces, and the size of the files.", /^3workspaces.*[1-9]\d* KBsaved data$/.test(early[0]), true);
+  check("Erasing IDE files and the layout asks for a word, and then starts over, here too.",
+    [early.slice(1), await everything(), await js("[Object.keys(localStorage).filter(k => k.startsWith(IDE_STORE)).length, localStorage.getItem('pytrail') !== null, index.panes]")],
+    [[true, false], { "My files": { "main.py": "" } }, [2, true, {}]]);
+  await js("$('#data-frame').remove()");
   await click("#help-button");
   const message = await upload(backup);
   const moved = { "My files": { "main.py": "" }, "Week 1-2- é": saved["Week 1/2: é"], "Quiz 03": saved["Quiz 03"], Empty: {} };
@@ -1236,7 +1257,7 @@ try {
       await shot(theme);
       await js("closeMenu()");
     }
-    await click("#help-button"); await sleep(150); await shot("help"); await js("$('#layout-button').scrollIntoView()"); await sleep(50); await shot("help-end"); await js("dialog.close()");
+    await click("#help-button"); await sleep(150); await shot("help"); await js("$('#backup-button').scrollIntoView()"); await sleep(50); await shot("help-end"); await js("dialog.close()");
     await click("#new-button"); await type("random"); await sleep(100); await shot("new"); await js("dialog.close()");
     await send("Emulation.setDeviceMetricsOverride", { width: 412, height: 785, deviceScaleFactor: 1, mobile: true });
     await sleep(200); await shot("phone");
@@ -1312,15 +1333,19 @@ try {
   check("A link that also loads the IDE returns to the lab's workspace.", await js("[spaceName(), location.hash, index.spaces.filter(s => s.lab).map(s => s.lab)]"),
     ["step-counter-2", "", ["road-trip", "step-counter"]]);
 
-  // From the levels: the IDE button, and Reset progress, which keeps the IDE's files
+  // From the levels: the IDE button, and erasing level progress, which keeps the IDE's files
   await js("save()");
   const ideStorage = () => js("JSON.stringify(Object.entries(localStorage).filter(([key]) => key.startsWith('pytrail-ide')).sort())");
   await chrome.go("index.html#/start");
   await waitFor("document.querySelector('#start-button')");
   const savedFiles = await ideStorage();
-  await click("#progress-button");
-  await js("$('#reset-button').click(); $('#reset-word').value = 'erase'; $('#reset-word').dispatchEvent(new Event('input')); $('#reset-yes').click()");
-  check("Reset progress keeps the IDE's files.", [await ideStorage(), savedFiles.length > 100, await js("Object.keys(state.levels).length")], [savedFiles, true, 0]);
+  await js("location.hash = '#/data'");
+  await waitFor("document.querySelector('#erase-button')");
+  await js("$('#erase-levels').click(); $('#erase-button').click(); $('#erase-word').value = 'erase'; $('#erase-word').dispatchEvent(new Event('input')); $('#erase-yes').click()");
+  check("Erasing level progress keeps the IDE's files.", [await ideStorage(), savedFiles.length > 100, await js("Object.keys(state.levels).length")], [savedFiles, true, 0]);
+  if (SHOTS) { await sleep(100); await shot("data"); }
+  await js("location.hash = '#/start'");
+  await waitFor("document.querySelector('#start-button')");
   if (SHOTS) {
     await sleep(100); await shot("start");
     await js("[...document.querySelectorAll('h2')].at(-1).scrollIntoView()"); await sleep(100); await shot("start-notes");

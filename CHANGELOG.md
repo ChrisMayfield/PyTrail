@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- A "Your data" page shows everything that PyTrail has saved, and has the buttons to download, upload, or erase your work.
+- You can choose what to erase: level progress, IDE files, IDE layout, or preferences.
+
+### Changed
+
+- A menu at the top right has Your data, dark mode, What's new, and the IDE's Reset layout.
+- You can download your progress file without a name or email.
+
 ### Fixed
 
 - Progress is no longer lost when PyTrail is open in two tabs.

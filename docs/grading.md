@@ -5,8 +5,8 @@ If you only want to use the autograder, start with [Gradescope](#gradescope), an
 
 ## The progress file
 
-**Progress → Download progress file** saves `pytrail.json`.
-The name is fixed because the autograder requires it, and the student's email is inside the file.
+**Download progress file**, on the Your data page, saves `pytrail.json`.
+The name is fixed because the autograder requires it, and the student's email, if they entered one, is inside the file.
 It has:
 
 - `app`, `version` (of the levels, from `build.py`), `student` (`name`, `email`), `install`, `created`, and `exported`.
@@ -187,15 +187,15 @@ Copy these instructions into your assignment, and change them to fit your course
 >
 > **To save your progress:**
 >
-> 1. Open [pytrail.org](https://pytrail.org), and click **Progress**.
+> 1. Open [pytrail.org](https://pytrail.org), and choose **Your data** from the menu at the top right.
 > 2. Enter your name, and the same email address that you use for Gradescope.
 > 3. Click **Download progress file**, and keep the file somewhere safe, replacing the old one.
 >
 > **To continue on another computer:**
 >
 > 1. Copy `pytrail.json` to that computer.
-> 2. In PyTrail, click **Progress**, and enter the same email address as before.
-> 3. Click **Load a progress file**, and choose `pytrail.json`.
+> 2. In PyTrail, open **Your data** there, and enter the same email address as before.
+> 3. Click **Upload progress file**, and choose `pytrail.json`.
 >
 > **To submit your progress:** upload `pytrail.json` to Gradescope.
 > The file must have exactly that name.

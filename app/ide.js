@@ -17,6 +17,7 @@ const MODULES = ["collections", "copy", "csv", "datetime", "json", "math", "oper
 /* ---------- saved files ---------- */
 
 const index = read(IDE_STORE) || { format: IDE_FORMAT, current: null, spaces: [], panes: {} };
+index.panes = index.panes || {};   // null if the layout was reset on the Your data page
 if (!index.spaces.some(s => s.id === index.current)) index.current = index.spaces.length ? index.spaces[0].id : addSpace(index.spaces, FIRST_SPACE);
 const spaceKey = () => keyOf(index.current);
 const files = {};              // the current workspace's; always this object, since the session reads and writes it
@@ -89,6 +90,10 @@ addEventListener("storage", e => {
   if (!e.newValue) return;
   const theirs = read(e.key);
   if (e.key === IDE_STORE && theirs) {
+    if (theirs.panes === null) {
+      index.panes = {};
+      placePanes();
+    }
     index.spaces = theirs.spaces;
     if (index.spaces.some(s => s.id === index.current)) drawFiles();
     else {   // it was deleted
@@ -502,17 +507,6 @@ async function uploadBackup(file) {
   return `✓ Uploaded ${plural(count, "file")} in ${plural(added.size, "workspace")}.${skipped.length ? ` Skipped, since the IDE has only text files: ${skipped.join(", ")}` : ""}`;
 }
 
-/** Erase everything that the IDE has saved, and start over as on the first visit. */
-async function eraseAll() {
-  dialog.close();
-  const id = addSpace(index.spaces, FIRST_SPACE);
-  await switchTo(id, false);
-  index.spaces = index.spaces.filter(s => s.id === id);
-  for (const key of Object.keys(localStorage)) if (key.startsWith(`${IDE_STORE}:`) && key !== keyOf(id)) localStorage.removeItem(key);
-  resetLayout();
-  save();
-}
-
 /* ---------- workspaces ---------- */
 
 /**
@@ -650,58 +644,11 @@ function openSpaceMenu(button) {
 
 /* ---------- menus ---------- */
 
-const menu = $("#menu");
-let menuFor = null;   // the button that opened the menu
-
-function closeMenu() {
-  if (menu.hidden) return;
-  menu.hidden = true;
-  if (menu.contains(document.activeElement) && menuFor.isConnected) menuFor.focus();
-}
-
-/** Open a menu under a button. Each item is { label, act, checked }, or null for a line between items. */
-function openMenu(button, items) {
-  menuFor = button;
-  menu.innerHTML = "";
-  for (const item of items) {
-    if (!item) {
-      menu.append(document.createElement("hr"));
-      continue;
-    }
-    const choice = document.createElement("button");
-    choice.type = "button";
-    choice.textContent = item.label;
-    if (item.tag) choice.innerHTML = `<span class="tagged">${esc(item.label)}</span> <span class="tag">${esc(item.tag)}</span>`;
-    choice.setAttribute("role", item.checked === undefined ? "menuitem" : "menuitemradio");
-    if (item.checked !== undefined) choice.setAttribute("aria-checked", String(item.checked));
-    choice.addEventListener("click", () => { closeMenu(); item.act(); });
-    menu.append(choice);
-  }
-  menu.hidden = false;
-  const at = button.getBoundingClientRect();
-  menu.style.left = `${Math.max(8, Math.min(at.left, innerWidth - menu.offsetWidth - 8))}px`;
-  menu.style.top = `${Math.max(8, Math.min(at.bottom, innerHeight - menu.offsetHeight - 8))}px`;
-  (menu.querySelector('[aria-checked="true"]') || menu.querySelector("button")).focus();
-}
-
-menu.addEventListener("keydown", e => {
-  const items = [...menu.querySelectorAll("button")], step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
-  if (step) {
-    e.preventDefault();
-    items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
-  } else if (e.key === "Escape" || e.key === "Tab") {
-    e.preventDefault();
-    closeMenu();
-  }
-});
-
 document.addEventListener("click", e => {
   const button = e.target.closest("#space-button, #menu-button, [data-move], [data-open], [data-more], [data-close], [data-line]");
-  const again = !menu.hidden && button === menuFor;   // a second click on the button closes its menu
-  if (!menu.contains(e.target)) closeMenu();
   // On a small screen, a click outside the open pane closes it, except in what the pane itself opened
   if (!e.target.closest(".files-pane, .globals-pane, .menu, dialog, #debug-button")) showPane(null);
-  if (!button || again || justMoved) return;
+  if (!button || reclicked || justMoved) return;   // common.js closes the menu
   const { open, more, close, line, file } = button.dataset;
   if (open) {
     setHidden("editor", false);
@@ -721,7 +668,6 @@ document.addEventListener("click", e => {
       { label: debugged ? "Globals and locals" : "Globals", act: () => showPane("globals") },
       null,
       { label: "Help", act: openHelp },
-      { label: isDark() ? "Light theme" : "Dark theme", act: () => $("#theme-button").click() },
     ]);
   } else openSpaceMenu(button);
 });
@@ -1809,28 +1755,7 @@ Hours: 2.0</pre>
         <input type="file" id="upload-input" accept=".zip,application/zip" hidden>
       </div>
     </div>
-    <div>
-      <h3>Start over?</h3>
-      <div class="row">
-        <button class="btn" id="layout-button" value="layout" title="Return the panes to their original places and sizes">Reset layout</button>
-        <button class="btn danger-outline" id="erase-button" type="button">Erase all files…</button>
-      </div>
-      <div class="confirm" id="erase-confirm" hidden>
-        <p><strong>Erase everything in the IDE?</strong> This removes all of your workspaces and their files from this
-          browser. It can't be undone. Your progress in the levels is kept. If you might need your files, download them first.</p>
-        <div class="field">
-          <label for="erase-word">To confirm, type <kbd>erase</kbd> below.</label>
-          <input id="erase-word" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
-        </div>
-        <div class="row">
-          <button class="btn danger" id="erase-yes" type="button" disabled>Erase my files</button>
-          <button class="btn" id="erase-no" type="button">Cancel</button>
-        </div>
-      </div>
-    </div>
-    <p class="help-foot">PyTrail ${APP_VERSION} · <a href="./#/changelog" target="_blank" rel="noopener">What's new</a></p>
   </form>`;
-  $("#layout-button").addEventListener("click", resetLayout);
   $("#backup-button").addEventListener("click", downloadBackup);
   $("#upload-button").addEventListener("click", () => $("#upload-input").click());
   $("#upload-input").addEventListener("change", async e => {
@@ -1847,7 +1772,6 @@ Hours: 2.0</pre>
     note.hidden = false;
     note.scrollIntoView({ block: "center" });
   });
-  confirmErase("erase", dialog, eraseAll);
   dialog.showModal();
 }
 $("#help-button").addEventListener("click", openHelp);

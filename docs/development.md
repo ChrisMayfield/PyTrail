@@ -63,7 +63,7 @@ It has no framework or bundler, so the browser loads these files as they are:
 | --- | --- |
 | `index.html`, `style.css`, `app.js` | The app. |
 | `ide.html`, `ide.css`, `ide.js` | The IDE: workspaces of files, an editor with tabs, the program's global names, a shell, a debugger, and a test runner. |
-| `common.js` | What the app's pages share: small helpers, the code editor, and the light/dark button. |
+| `common.js` | What the app's pages share: small helpers, the code editor, menus, and the account menu. |
 | `storage.js` | The IDE's files as they are saved in the browser, and reading and writing them as zip files. |
 | `sync.js` | Merges progress that was saved in two places, such as two browser tabs. |
 | `python.js` | Runs and checks Python with Skulpt, in the browser and in Node. |
@@ -111,7 +111,6 @@ Then publish the `app/` folder on any web server, or turn on GitHub Pages for yo
 You will also want to:
 
 - Remove the GoatCounter line from `index.html` and `ide.html`, which counts visits, or change it to your own account.
-- Change the mentions of CS 149 and JMU in `app/app.js`, on the start page and beside the email field.
 - Change the author's name and the links in the footer of `index.html`.
 - [Build your own autograder](grading.md#gradescope) if you add, remove, or move levels, since it has a list of them.
 

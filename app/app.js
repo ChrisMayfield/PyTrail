@@ -12,7 +12,7 @@ const MAX_ATTEMPTS = 20;     // attempts kept per level
 const MAX_ANSWER = 2000;     // characters kept per answer
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SAVE_MS = 500;         // how long after the last key to save an answer that is being typed
-const ASK_AFTER = 3;         // finished levels before the Progress dialog asks once for a name and email
+const ASK_AFTER = 3;         // finished levels before a message says, once, where the work is saved
 const WIDE_CHARS = 10;       // characters of code past the editor's edge before the task goes under the lesson
 
 const LEVELS = [];
@@ -162,14 +162,9 @@ function mergeStored(text) {
 /** Show progress from another tab. The level, if given, is one whose answer changed there, and it's drawn again. */
 function redraw(level, newStudent) {
   renderMeter();
-  if (dialog.open && $("#f-name", dialog)) {
-    $(".stats", dialog).innerHTML = statsHtml();
-    if (newStudent) {   // otherwise, closing the dialog would bring the old ones back
-      $("#f-name", dialog).value = state.student.name;
-      $("#f-email", dialog).value = state.student.email;
-      shownStudent = { ...state.student, finished: finishedAs(state.student.email) };
-      $("#student-ask", dialog).hidden = !studentMissing();
-    }
+  if ($("#f-name")) {
+    $("#level-stats").innerHTML = statsHtml();
+    if (newStudent) showStudent();   // otherwise, leaving the page would bring the old ones back
   }
   if ($("#start-button")) renderStart();
   if (!current.level) return;
@@ -183,7 +178,10 @@ function redraw(level, newStudent) {
   }
 }
 
-addEventListener("storage", e => { if (e.key === STORE && e.newValue && e.newValue !== storedText) mergeStored(e.newValue); });
+addEventListener("storage", e => {
+  if (e.key === STORE && e.newValue && e.newValue !== storedText) mergeStored(e.newValue);
+  if (e.key && e.key.startsWith(IDE_STORE) && $("#ide-stats")) $("#ide-stats").innerHTML = ideStatsHtml();
+});
 
 /** Set a level's draft, the answer on its screen, and when it was changed. */
 function setDraft(r, draft) {
@@ -374,20 +372,22 @@ function firstUnfinished() {
 function route() {
   const hash = location.hash.replace(/^#\/?/, "");
   const [page, id] = hash.split("/");
+  if ($("#f-name")) readStudent();   // leaving Your data, perhaps without leaving the field first
   const from = current.level, lab = page === "lab" && LABS.find(l => l.id === id);
   current.level = null;
   current.space = null;
   closeList();
-  document.body.classList.remove("show-credit");   // the footer has the version, except on two pages
+  document.body.classList.remove("show-credit");   // only two pages have the footer
   if (page === "level" && BY_ID[id]) {
     state.current = id;
     state.current_at = Date.now();
     renderLevel(BY_ID[id], from);
-    askStudent();
+    remindOnce();
   }
   else if (lab) renderLab(lab);
   else if (page === "toolbox") renderToolbox();
   else if (page === "changelog") renderChangelog();
+  else if (page === "data") renderData();
   else if (page === "start" || (!state.current && !Object.keys(state.levels).length)) renderStart();
   else location.replace("#/level/" + (BY_ID[state.current] ? state.current : firstUnfinished().id));
   renderMeter();
@@ -408,7 +408,6 @@ function renderMeter() {
   const done = c.solved + c.shown;
   $("#meter-text").textContent = `${done} of ${LEVELS.length} levels`;
   $(".meter").title = `${Math.round(100 * done / LEVELS.length)}% finished`;
-  $("#progress-button").classList.toggle("needs-info", studentMissing());   // a dot until the name and email are in
 }
 
 const labsAfter = chapter => LABS.filter(lab => lab.after === chapter.id);
@@ -615,16 +614,16 @@ addEventListener("keydown", e => {
   }
 });
 
-/* ---------- name and email (in the Progress dialog) ---------- */
+/* ---------- name and email (on the Your data page) ---------- */
 
 function studentFields() {
   return `<div class="fields">
     <div class="field"><label for="f-name">Your name <span class="saved-mark" hidden>✓ Saved</span></label>
       <input id="f-name" autocomplete="name" value="${esc(state.student.name)}">
-      <span class="help">Saved only in this browser, and never shared unless you submit it.</span></div>
+      <span class="help">Saved only in this browser, and never shared unless you submit your progress file.</span></div>
     <div class="field"><label for="f-email">Email <span class="saved-mark" hidden>✓ Saved</span></label>
       <input id="f-email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(state.student.email)}">
-      <span class="help">JMU students: use your @dukes.jmu.edu address, the one Gradescope uses.</span></div>
+      <span class="help">Use the address that your course uses, such as the one for Gradescope or Canvas.</span></div>
     <p class="email-warning" id="email-warning" aria-live="polite" hidden></p>
   </div>`;
 }
@@ -653,57 +652,51 @@ function finishedAs(email) {
 }
 
 /** Warn before an email that already has finished levels is changed, since the change can't be hidden. */
-function warnEmail(root) {
-  if (!shownStudent) return;
+function warnEmail() {
   const old = shownStudent.email;
-  const typed = sameEmail($("#f-email", root).value);
+  const typed = sameEmail($("#f-email").value);
   const n = typed !== old ? shownStudent.finished : 0;
-  const warning = $("#email-warning", root);
+  const warning = $("#email-warning");
   warning.hidden = !n;
   if (!n) return;
   // The change is saved when the field is left, so the warning says what it does and how to undo it
   const done = `You finished ${plural(n, "level")} as ${old}.`;
   warning.textContent = typed
     ? `${done} With a new email, your instructor will see that it changed, and only progress files saved with the new one ` +
-      `can be loaded here. To undo it, enter ${old} again.`
-    : `${done} Without an email, your progress can't be downloaded for credit until you enter one again. ` +
-      "This browser still remembers the emails you have entered. To erase everything, click the Reset progress button below.";
+      `can be uploaded here. To undo it, enter ${old} again.`
+    : `${done} Without an email, your instructor can't tell whose progress file it is. ` +
+      "This browser still remembers the emails you have entered. To erase them, choose Level progress under Start over.";
 }
 
-const studentMissing = () => !state.student.name || !state.student.email;
-
-/** Save the name and email fields; returns false (and marks the field) if the email isn't valid. */
-function readStudent(required, root = document) {
-  const name = $("#f-name", root).value.trim();
-  const email = sameEmail($("#f-email", root).value);
-  const bad = (email || required) && !EMAIL.test(email);
-  $("#f-email", root).setAttribute("aria-invalid", bad ? "true" : "false");
-  $("#f-name", root).setAttribute("aria-invalid", required && !name ? "true" : "false");
-  if (bad || (required && !name)) {
-    // Not required (a field was left, or the dialog closed): keep the name, and the email as it was
-    if (!required) {
-      setStudent(name, state.student.email);
-      save();
-    }
-    return false;
-  }
-  setStudent(name, email);
+/** Save the name and email fields, which may be empty. If the email isn't valid, returns false, and keeps the old one. */
+function readStudent() {
+  const name = $("#f-name").value.trim(), email = sameEmail($("#f-email").value);
+  const bad = email !== "" && !EMAIL.test(email);
+  $("#f-email").setAttribute("aria-invalid", String(bad));
+  setStudent(name, bad ? state.student.email : email);
   save();
-  return true;
+  return !bad;
 }
 
-let shownStudent = null;   // the name and email when the Progress dialog opened
+let shownStudent = null;   // the name and email when the Your data page opened
 
 /** Mark a field "✓ Saved" once it is entered or changed and then saved, but not just for being there. */
-function markSaved(root) {
-  const fields = [["#f-name", state.student.name, "name"], ["#f-email", state.student.email, "email"]];
-  for (const [id, value, key] of fields) {
-    const input = $(id, root);
-    const changed = !shownStudent || value.toLowerCase() !== shownStudent[key].toLowerCase();
+function markSaved() {
+  for (const [id, key] of [["#f-name", "name"], ["#f-email", "email"]]) {
+    const input = $(id), value = state.student[key];
+    const changed = value.toLowerCase() !== shownStudent[key].toLowerCase();
     const saved = changed && !!value && input.value.trim().toLowerCase() === value.toLowerCase();
     input.closest(".field").classList.toggle("saved", saved);
     $(".saved-mark", input.closest(".field")).hidden = !saved;
   }
+}
+
+/** Put the saved name and email in the fields. */
+function showStudent() {
+  $("#f-name").value = state.student.name;
+  $("#f-email").value = state.student.email;
+  // Counted once, since leaving the email field saves it (and changes its history)
+  shownStudent = { ...state.student, finished: finishedAs(state.student.email) };
 }
 
 /** Set the student's name and email, recording each change of email and when it happened. */
@@ -717,13 +710,12 @@ function setStudent(name, email) {
     else state.emails.push({ email, at: iso() });
   }
   state.student = { name, email };
-  $("#progress-button").classList.toggle("needs-info", studentMissing());
 }
 
 /* ---------- start page ---------- */
 
 function renderStart() {
-  document.body.classList.add("show-credit");   // the version is under the title
+  document.body.classList.add("show-credit");
   const started = Object.keys(state.levels).length > 0;
   // Continue where the student was, if that level is unfinished, or else at the first unfinished level
   const next = started && BY_ID[state.current] && !resultOf(state.current) ? BY_ID[state.current] : firstUnfinished();
@@ -756,7 +748,7 @@ function renderStart() {
     </section>
     <section class="card prose">
       <p><strong>PyTrail</strong> is a self-paced tutorial and practice site for the basic building blocks of Python.
-      Follow PyTrail in a course like <a href="https://w3.cs.jmu.edu/cs149" target="_blank" rel="noopener">CS&nbsp;149</a> or on your own, and come back whenever you need a refresher.
+      Follow PyTrail in a course or on your own, and come back whenever you need a refresher.
       Our mascot <strong class="indy-name">Indy</strong> (named for <em>indentation</em>) will be your guide along the trail.</p>
     </section>
     <section class="card">
@@ -781,10 +773,10 @@ function renderStart() {
       <div class="notes">
         <div><h3>Getting help</h3><p>When you're stuck on a task, ask for a <strong>Hint</strong>. After a few tries, <strong>Show me</strong> reveals an answer,
           and the level counts as half credit. To look up a word or a topic, search in <strong>Levels</strong>, or browse the reference pages in your <strong>Toolbox</strong>.</p></div>
-        <div><h3>Your progress</h3><p>Your progress is saved in this browser only. If you're taking CS&nbsp;149, enter your name and email in <strong>Progress</strong>,
-          then download and submit your progress file. To keep working on another computer, load the file there.</p></div>
+        <div><h3>Your progress</h3><p>Your progress is saved in this browser only. On the <a href="#/data"><strong>Your data</strong></a> page, which is in the menu at the top right,
+          you can see what is saved, move to another computer, or download a progress file to submit to a course.</p></div>
         <div><h3>Writing programs</h3><p>The <a href="ide.html"><strong>PyTrail IDE</strong></a> is a place to write longer programs, for a class or just for fun. Type your code, press <strong>Run</strong> or <strong>Test</strong>,
-          and see what happens. For something to write, try one of the <strong>labs</strong>, which are listed in <strong>Levels</strong> after some of the chapters. There's nothing to install, and your programs are saved in this browser.</p></div>
+          and see what happens. For something to write, try one of the <strong>labs</strong>. There's nothing to install, and your programs are saved in this browser.</p></div>
         <div><h3>Keyboard shortcuts</h3><ul class="keys-list">
           <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks your answer</li>
           <li><kbd>,</kbd> and <kbd>.</kbd> go to the previous and next level or lab</li>
@@ -799,7 +791,7 @@ function renderStart() {
 /* ---------- what's new ---------- */
 
 function renderChangelog() {
-  document.body.classList.add("show-credit");   // the other footer links to this page
+  document.body.classList.add("show-credit");
   // The changelog's rating symbols are drawn as on the levels, not as emoji, and kept with their names
   const symbols = { "🟢": 0, "🟦": 1, "◆◆": 3, "◆": 2 };
   view.innerHTML = `<div class="start changelog">
@@ -936,13 +928,25 @@ function renderLevel(level, from = null) {
   space.focus();
 }
 
-/** Once a student has finished a few levels, ask once for a name and email. Closing the dialog is an answer. */
-function askStudent() {
-  if (!state.asked && studentMissing() && LEVELS.length - counts().unfinished >= ASK_AFTER) {
-    state.asked = true;
-    save();
-    openProgress();
-  }
+/** Once a student has finished a few levels, say where the work is saved, unless they have been to Your data already. */
+function remindOnce() {
+  const c = counts(), finished = c.solved + c.shown;
+  if (state.asked || finished < ASK_AFTER) return;
+  state.asked = true;
+  save();
+  dialog.innerHTML = `<form method="dialog" class="dialog-body">
+    <div class="panel-title"><h2>Keep your work safe</h2>
+      <button class="close-x" value="close" aria-label="Close" title="Close">${CLOSE_X}</button></div>
+    <p>You've finished ${plural(finished, "level")}! Your progress is saved only in this browser. On the <strong>Your data</strong> page,
+      you can download a copy, or add your name and email if you're taking a course.</p>
+    <p>You can find the page any time in the menu at the top right.</p>
+    <div class="row">
+      <button class="btn primary" id="remind-go" type="button">Go to Your data</button>
+      <button class="btn" value="close">Not now</button>
+    </div>
+  </form>`;
+  $("#remind-go", dialog).addEventListener("click", () => { location.hash = "#/data"; });
+  dialog.showModal();
 }
 
 function renderRecord(level) {
@@ -2050,13 +2054,13 @@ async function checkFile(data) {
   if (!data || data.app !== APP || typeof data.levels !== "object") throw new Error("This isn't a PyTrail progress file.");
   const theirs = sameEmail(data.student && data.student.email);
   if (state.student.email && theirs !== sameEmail(state.student.email)) {
-    if (!theirs) throw new Error("This progress file has no email, so it can't be loaded. You can only load your own.");
+    if (!theirs) throw new Error("This progress file has no email, so it can't be uploaded. You can only upload your own.");
     throw new Error(`This progress file belongs to ${theirs}, but this browser has ${state.student.email}. ` +
-      "If the file's email is yours, change the email above, then load the file again.");
+      "If the file's email is yours, change the email above, then upload the file again.");
   }
   if (window.crypto && crypto.subtle) {   // without it (a page served over plain http), the check is skipped
     const { checksum: claimed, ...rest } = data;
-    if (claimed !== await checksum(rest)) throw new Error("This progress file was changed after it was downloaded, so it can't be loaded.");
+    if (claimed !== await checksum(rest)) throw new Error("This progress file was changed after it was downloaded, so it can't be uploaded.");
   }
 }
 
@@ -2116,92 +2120,130 @@ function importData(data) {
 
 const dialog = $("#dialog");
 
-/** The six boxes of totals in the Progress dialog. */
+/* ---------- your data ---------- */
+
+const statBox = (number, label) => `<div class="stat"><b>${number}</b><span>${label}</span></div>`;
+
+/** The totals for the levels. */
 function statsHtml() {
-  const c = counts();
-  return `<div class="stat"><b>${c.solved}</b><span>solved${c.hinted ? ` (${c.hinted} with a hint)` : ""}</span></div>
-      <div class="stat"><b>${c.shown}</b><span>finished with Show me</span></div>
-      <div class="stat"><b>${c.unfinished}</b><span>still to do</span></div>
-      <div class="stat"><b>${c.attempts}</b><span>attempts</span></div>
-      <div class="stat"><b>${minutes(state.active_ms)}</b><span>active time</span></div>
-      <div class="stat"><b>${state.days.length}</b><span>${state.days.length === 1 ? "day" : "days"}</span></div>`;
+  const c = counts(), answers = LEVELS.filter(level => state.levels[level.id] && hasDraft(state.levels[level.id], level.type)).length;
+  return [
+    [c.solved, `solved${c.hinted ? ` (${c.hinted} with a hint)` : ""}`],
+    [c.shown, "finished with Show me"],
+    [c.unfinished, "still to do"],
+    [c.attempts, c.attempts === 1 ? "attempt" : "attempts"],
+    [minutes(state.active_ms), "active time"],
+    [state.days.length, state.days.length === 1 ? "day worked" : "days worked"],
+    [answers, answers === 1 ? "saved answer" : "saved answers"],
+    [savedSize([STORE]), "saved data"],
+  ].map(([number, label]) => statBox(number, label)).join("");
 }
 
-function openProgress() {
-  dialog.innerHTML = `<form method="dialog" class="dialog-body">
-    <div class="panel-title"><h2>Your progress</h2>
-      <button class="close-x" value="close" aria-label="Close" title="Close">${CLOSE_X}</button></div>
-    <div class="ask" id="student-ask" ${studentMissing() ? "" : "hidden"}>
-      <p><strong>Enter your name and email</strong> so your progress can count toward your course.
-      Not taking a course? No problem; everything works without it.</p>
-    </div>
-    ${studentFields()}
-    <p class="load-note" id="load-note" aria-live="polite" hidden></p>
-    <div class="stats">${statsHtml()}</div>
-    <p class="note-small">These numbers are only for the levels. They don't include labs, or anything else you do in the IDE.
-    Active time counts only while you are typing, clicking, or scrolling. The progress file records each level's result,
-    your attempts, and the time you spent, which your instructor uses for participation credit.</p>
-    <div>
-      <div class="row">
-        <button class="btn primary" id="download-button" type="button">Download progress file</button>
-        <label class="btn" for="load-file">Load a progress file</label>
-        <input type="file" id="load-file" accept=".json,application/json" hidden>
-      </div>
-      <p class="note-small" style="margin-top:6px">To move to another computer, download your file here and load it there.
-      Loading a file merges it with the progress already in this browser: for each level, whichever record is further along is kept.</p>
+/** The totals for the IDE, from what it has saved. */
+function ideStatsHtml() {
+  const { spaces } = read(IDE_STORE) || { spaces: [] };
+  const texts = spaces.flatMap(({ id }) => Object.values(savedSpace(id).files));
+  const lines = texts.reduce((sum, text) => sum + text.split("\n").filter(line => line.trim()).length, 0);
+  const keys = Object.keys(localStorage).filter(key => key.startsWith(IDE_STORE));
+  return [[spaces.length, "workspace"], [texts.length, "file"], [lines.toLocaleString(), "line"]]
+    .map(([number, word]) => statBox(number, `${word}${String(number) === "1" ? "" : "s"}${word === "line" ? " of text" : ""}`)).join("") + statBox(savedSize(keys), "saved data");
+}
+
+/** How much the browser has saved under some keys, such as "57 KB". */
+function savedSize(keys) {
+  const size = keys.reduce((sum, key) => sum + (localStorage.getItem(key) || "").length, 0);
+  return size < 1e6 ? `${Math.ceil(size / 1000)} KB` : `${(size / 1e6).toFixed(1)} MB`;
+}
+
+// What the student can erase: [id, name, what it includes]
+const ERASABLE = [
+  ["levels", "Level progress", "every level you've finished, your answers, attempts, and active time, your toolbox, and your name and email"],
+  ["files", "IDE files", "all of your workspaces, including your labs, and your shell commands"],
+  ["layout", "IDE layout", "the places and sizes of the panes"],
+  ["prefs", "Preferences", "light or dark mode"],
+];
+
+function renderData() {
+  state.asked = true;   // no need for the message that says where this page is
+  save();
+  view.innerHTML = `<div class="start data">
+    <section class="card">
+      <h1>Your data</h1>
+      <p class="section-lead">Everything you do in PyTrail is saved only in this browser. Clearing the browser's data erases your work, so download a copy now and then.</p>
+      <details><summary>What PyTrail saves</summary>
+        <ul>
+          <li><b>For each level you open:</b> when you opened and finished the level, the result, whether you used Hint or Show me, your last ${MAX_ATTEMPTS} attempts, your active time, how much text you pasted, and your latest answer</li>
+          <li><b>For all of the levels:</b> the days you worked, your total active time, the level you opened last, your name and email, any earlier emails, and where your uploaded progress files came from</li>
+          <li><b>For the IDE:</b> your workspaces and files, the open tabs and the place of the cursor in each file, your latest shell commands, and the layout</li>
+          <li><b>For this browser:</b> light or dark mode, if you chose one, and a random id, which shows which browser a progress file came from</li>
+        </ul>
+        <p>Your data stays in this browser unless you download a file.
+          PyTrail also counts visits to its pages, but those counts include nothing from this list.</p></details>
+      <h3>Levels</h3>
+      <div class="stats" id="level-stats">${statsHtml()}</div>
+      <p class="note-small">Active time counts only while you are typing, clicking, or scrolling in the levels. These numbers don't include labs, or anything else you do in the IDE.</p>
+      <h3>IDE</h3>
+      <div class="stats" id="ide-stats">${ideStatsHtml()}</div>
+    </section>
+    <section class="card">
+      <h2>Submit to a course</h2>
+      <p class="section-lead">If you're taking a course, your instructor may ask for your progress file, which has your results, attempts, and active time for each level.</p>
+      ${studentFields()}
+      <div class="row"><button class="btn primary" id="download-button" type="button">Download progress file</button></div>
       <p class="note-small" id="download-note" aria-live="polite"></p>
-    </div>
-    <div>
-      <div class="label">Start over?</div>
-      <div class="row" style="margin-top:6px">
-        <button class="btn danger-outline" id="reset-button" type="button">Reset progress…</button>
+    </section>
+    <section class="card">
+      <h2>Back up or move</h2>
+      <p>To move to another computer, download your progress file here and upload the file there. Uploading merges the file with the progress
+        already in that browser: for each level, whichever record is further along is kept. For your files in the IDE, open <b>Help</b> in the IDE.</p>
+      <div class="row">
+        <button class="btn" id="upload-button" type="button">Upload progress file</button>
+        <input type="file" id="upload-input" accept=".json,application/json" hidden>
       </div>
-      <div class="confirm" id="reset-confirm" hidden>
-        <p><strong>Erase all your progress in this browser?</strong> This removes every level you've finished,
-        your attempts and active time, your toolbox, and your name and email. It can't be undone.
-        Your files in the PyTrail IDE are kept.
-        If you might need your progress for credit, download your progress file first.</p>
+      <p class="load-note" id="load-note" aria-live="polite" hidden></p>
+    </section>
+    <section class="card">
+      <h2>Start over</h2>
+      <p>Choose what to erase from this browser. To keep a copy of your work, download the work first.</p>
+      <div class="choices">${ERASABLE.map(([id, name, what]) => `
+        <label><input type="checkbox" id="erase-${id}"> <span><b>${name}:</b> ${what}</span></label>`).join("")}
+      </div>
+      <div class="row"><button class="btn danger-outline" id="erase-button" type="button" disabled>Erase…</button></div>
+      <div class="confirm" id="erase-confirm" hidden>
+        <p><strong id="erase-question"></strong> This can't be undone.</p>
         <div class="field">
-          <label for="reset-word">To confirm, type <kbd>erase</kbd> below.</label>
-          <input id="reset-word" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <label for="erase-word">To confirm, type <kbd>erase</kbd> below.</label>
+          <input id="erase-word" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
         </div>
         <div class="row">
-          <button class="btn danger" id="reset-yes" type="button" disabled>Erase my progress</button>
-          <button class="btn" id="reset-no" type="button">Cancel</button>
+          <button class="btn danger" id="erase-yes" type="button" disabled>Erase</button>
+          <button class="btn" id="erase-no" type="button">Cancel</button>
         </div>
       </div>
-    </div>
-  </form>`;
-  confirmErase("reset", dialog, () => {
-    try {
-      localStorage.removeItem(THEME);
-    } catch (e) { /* nothing was saved */ }
-    delete document.documentElement.dataset.theme;
-    paintThemeButton();
-    state = freshState();
-    state.erased = Date.now();   // so that other tabs drop what they have, too
-    save();
-    dialog.innerHTML = "";   // so closing doesn't save the old name and email again
-    dialog.close();
-    location.hash = "#/start";
-    route();
-  });
-  $("#download-button", dialog).addEventListener("click", async () => {
-    if (!readStudent(true, dialog)) {
-      $("#download-note", dialog).textContent = "Enter your name and email first.";
+      <p class="load-note ok" id="erase-note" aria-live="polite" hidden></p>
+    </section>
+  </div>`;
+  showStudent();
+  $("#download-button").addEventListener("click", async () => {
+    if (!readStudent()) {
+      $("#download-note").textContent = "That email address isn't valid. Correct or remove the address first.";
       return;
     }
-    const data = await exportData();
-    download(`${APP}.json`, JSON.stringify(data, null, 1));   // the autograder expects this name
-    $("#download-note", dialog).textContent = "Downloaded. Submit this file to the assignment on Gradescope.";
+    markSaved();
+    download(`${APP}.json`, JSON.stringify(await exportData(), null, 1));   // the autograder expects this name
+    const missing = ["name", "email"].filter(key => !state.student[key]);
+    $("#download-note").textContent = missing.length
+      ? `Downloaded, but without your ${missing.join(" or ")}. If this file is for a course, your instructor may not be able to tell that the file is yours.`
+      : "Downloaded. If your course uses Gradescope, submit this file there.";
   });
-  $("#load-file", dialog).addEventListener("change", async e => {
+  $("#upload-button").addEventListener("click", () => $("#upload-input").click());
+  $("#upload-input").addEventListener("change", async e => {
     const file = e.target.files[0];
-    e.target.value = "";   // so loading the same file again still counts as a change
+    e.target.value = "";   // so uploading the same file again still counts as a change
     if (!file) return;
-    // The result goes above the totals, where it's seen, rather than under the buttons
     const note = (text, ok) => {
-      const p = $("#load-note", dialog);
+      const p = $("#load-note");
+      if (!p) return;   // left the page already
       p.textContent = text;
       p.className = `load-note ${ok ? "ok" : "bad"}`;
       p.hidden = false;
@@ -2210,45 +2252,82 @@ function openProgress() {
       const data = JSON.parse(await file.text());
       await checkFile(data);
       const taken = importData(data);
+      renderMeter();
+      if (!$("#load-note")) return;
+      $("#level-stats").innerHTML = statsHtml();
+      showStudent();   // a file uploaded to a browser without a name and email brings them along
+      warnEmail();
       note(`✓ Merged. ${taken} ${taken === 1 ? "level was" : "levels were"} updated from the file.`, true);
-      $(".stats", dialog).innerHTML = statsHtml();
-      // A file loaded into a browser without a name and email brings them along
-      $("#f-name", dialog).value = state.student.name;
-      $("#f-email", dialog).value = state.student.email;
-      $("#student-ask", dialog).hidden = !studentMissing();
-      markSaved(dialog);
-      route();
     } catch (err) {
       note(err instanceof SyntaxError ? "That file couldn't be read." : err.message || "That file couldn't be read.", false);
     }
   });
-  // The name and email are saved when a field is left and when the dialog closes, not as they are typed,
-  // so the email's history doesn't fill up with half-typed addresses
-  for (const field of dialog.querySelectorAll("#f-name, #f-email")) {
-    field.addEventListener("input", () => warnEmail(dialog));
+  // The name and email are saved when a field is left, not as they are typed, so the email's history doesn't fill up
+  // with half-typed addresses
+  for (const field of view.querySelectorAll("#f-name, #f-email")) {
+    field.addEventListener("input", warnEmail);
     field.addEventListener("change", () => {
-      readStudent(false, dialog);
-      markSaved(dialog);
-      $("#student-ask", dialog).hidden = !studentMissing();
+      readStudent();
+      markSaved();
     });
   }
-  // Counted once, since leaving the email field saves it (and changes its history)
-  shownStudent = { ...state.student, finished: finishedAs(state.student.email) };
-  markSaved(dialog);
-  dialog.showModal();
-  if (studentMissing()) $(state.student.name ? "#f-email" : "#f-name", dialog).focus();
+  setUpErase();
 }
 
-$("#progress-button").addEventListener("click", openProgress);
-dialog.addEventListener("close", () => { if ($("#f-name", dialog)) readStudent(false, dialog); });
-// Closing the page (or leaving it on a phone) with the dialog open saves what was typed, too
-window.addEventListener("pagehide", () => { if (dialog.open && $("#f-name", dialog)) readStudent(false, dialog); });
+/** The checkboxes and buttons under "Start over". */
+function setUpErase() {
+  const button = $("#erase-button"), confirm = $("#erase-confirm"), word = $("#erase-word"), yes = $("#erase-yes");
+  const chosen = () => ERASABLE.filter(([id]) => $(`#erase-${id}`).checked);
+  const names = () => {
+    const list = chosen().map(([, name]) => name.replace(/^[LP]/, c => c.toLowerCase()));
+    return list.length < 3 ? list.join(" and ") : `${list.slice(0, -1).join(", ")}, and ${list.at(-1)}`;
+  };
+  const typed = () => word.value.trim().toLowerCase() === "erase";
+  const close = () => {
+    confirm.hidden = true;
+    word.value = "";
+    yes.disabled = true;
+  };
+  const choose = () => {
+    button.disabled = !chosen().length;
+    $("#erase-question").textContent = `Erase your ${names()}?`;
+    if (button.disabled) close();
+  };
+  for (const [id] of ERASABLE) $(`#erase-${id}`).addEventListener("change", choose);
+  choose();   // some browsers keep the checkmarks when the page is reloaded
+  button.addEventListener("click", () => {
+    confirm.hidden = false;
+    word.focus();
+  });
+  word.addEventListener("input", () => { yes.disabled = !typed(); });
+  word.addEventListener("keydown", e => { if (e.key === "Enter" && typed()) yes.click(); });
+  $("#erase-no").addEventListener("click", close);
+  yes.addEventListener("click", () => {
+    const erase = Object.fromEntries(chosen().map(([id]) => [id, true])), done = `✓ Erased your ${names()}.`;
+    if (erase.levels) {
+      state = freshState();
+      state.erased = Date.now();   // so that other tabs drop what they have, too
+      save();
+    }
+    if (erase.files || erase.layout) eraseIde(erase);
+    if (erase.prefs) {
+      try { localStorage.removeItem(THEME); } catch (e) { /* the browser's storage is turned off */ }
+      delete document.documentElement.dataset.theme;
+    }
+    view.innerHTML = "";   // so that drawing the page again doesn't save the old name and email
+    route();
+    $("#erase-note").textContent = done;
+    $("#erase-note").hidden = false;
+    $("#erase-note").scrollIntoView({ block: "center" });
+  });
+}
+
 closeFromBackdrop(dialog);
 
 /* ---------- start ---------- */
 
 for (const svg of document.querySelectorAll("[data-indy]")) svg.outerHTML = INDY;
-$("#version").textContent = APP_VERSION;
-addEventListener("hashchange", () => { if (dialog.open) dialog.close(); route(); });
+addEventListener("hashchange", () => { if (dialog.open) dialog.close(); closeMenu(); route(); });
+addEventListener("pagehide", () => { if ($("#f-name")) readStudent(); });
 route();
 Py.load().catch(() => { /* reported when the student first checks */ });
