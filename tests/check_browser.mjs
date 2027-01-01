@@ -682,6 +682,87 @@ try {
   console.log(pasteOk ? "Text from a keyboard's clipboard counts as pasted, and typing doesn't."
     : `Pasting from a keyboard counted wrong: ${JSON.stringify(pasting)}`);
   if (!pasteOk) fails.push("pasting from a keyboard");
+  // Two tabs: a frame is a second copy of the app, with the same localStorage, which tells each about the other's saves
+  await go("#/level/arithmetic-operators");
+  const tabs = await js(`(async () => {
+    const wrong = [], expect = (what, ok) => { if (!ok) wrong.push(what); };
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const onDisk = () => JSON.parse(localStorage.getItem(STORE));
+    const frame = document.createElement("iframe");
+    frame.style.cssText = "width: 1000px; height: 700px";
+    const open = async hash => { frame.src = "index.html" + hash; document.body.append(frame); await new Promise(r => { frame.onload = r; }); await wait(300); };
+    const there = code => frame.contentWindow.eval(code);
+    state = freshState();
+    save();
+    const write = LEVELS.find(l => l.type === "write" && l.lines !== 1).id, fill = LEVELS.find(l => l.type === "fill").id;
+    location.hash = "#/level/" + write;
+    await wait(100);
+    await open("#/level/" + fill);
+
+    there('Object.assign(rec("value-types"), { result: "solved", finished: iso() }); save()');
+    await wait(100);
+    expect("a level finished in the other tab", resultOf("value-types") === "solved" && $("#meter-text").textContent.startsWith("1 of"));
+    Object.assign(rec("swap-values"), { result: "solved", finished: iso() });
+    save();
+    expect("both levels saved", ["value-types", "swap-values"].every(id => onDisk().levels[id].result === "solved"));
+
+    // A tab that didn't hear about a change still doesn't overwrite it
+    const other = onDisk();
+    other.levels["assign-variable"] = { ...rec("value-types") };
+    localStorage.setItem(STORE, JSON.stringify(other));
+    save();
+    expect("a change that this tab wasn't told about", onDisk().levels["assign-variable"].result === "solved" && resultOf("assign-variable") === "solved");
+
+    // The same level in both tabs: the other one shows the latest answer, and can still save its own
+    frame.contentWindow.location.hash = "#/level/" + write;
+    await wait(200);
+    const cm = () => $(".CodeMirror").CodeMirror;
+    cm().setValue("typed = 1");
+    expect("waiting to save", onDisk().levels[write].draft !== "typed = 1");
+    await wait(700);
+    expect("the answer shown in the other tab", there('$(".CodeMirror").CodeMirror.getValue()') === "typed = 1");
+    there('$(".CodeMirror").CodeMirror.setValue("typed = 2")');
+    await wait(700);
+    expect("the answer shown in this tab", cm().getValue() === "typed = 2");
+    cm().setValue("typed = 3");
+    save();
+    expect("the record that the level uses", onDisk().levels[write].draft === "typed = 3");
+
+    const installs = [state.install, there("state.install")];
+    expect("one install", installs[0] === installs[1]);
+    openProgress();
+    there('setStudent("Ada", "ada@example.edu"); save()');
+    await wait(100);
+    expect("the name in the open dialog", $("#f-name").value === "Ada");
+    dialog.close();
+    await wait(50);
+    expect("the name after closing the dialog", state.student.name === "Ada" && onDisk().student.email === "ada@example.edu");
+
+    // Erasing in one tab erases the other
+    there('openProgress(); $("#reset-button").click(); $("#reset-word").value = "erase"; $("#reset-word").dispatchEvent(new Event("input")); $("#reset-yes").click()');
+    await wait(200);
+    save();
+    expect("erasing", !counts().solved && !onDisk().student.name && !Object.values(onDisk().levels).some(r => r.finished || r.draft) && cm().getValue() !== "typed = 3");
+    frame.remove();
+    return wrong;
+  })()`);
+  console.log(tabs.length ? `Two tabs: wrong for ${tabs.join(", ")}` : "Two tabs share progress without overwriting each other.");
+  if (tabs.length) fails.push("two tabs");
+
+  // A box saves half a second after typing stops, not at every key
+  await go("#/level/" + await js("LEVELS.find(l => l.type === 'predict' && !l.items && !l.table).id"));
+  const soon = await js(`(async () => {
+    const onDisk = () => JSON.parse(localStorage.getItem(STORE)).levels[current.level.id].draft;
+    const box = $("#answer");
+    box.value = "42";
+    box.dispatchEvent(new Event("input"));
+    const before = onDisk();
+    await new Promise(r => setTimeout(r, 700));
+    return [before, onDisk()];
+  })()`);
+  const soonOk = soon[0] !== "42" && soon[1] === "42";
+  console.log(soonOk ? "An answer is saved soon after typing stops." : `An answer was saved at the wrong time: ${JSON.stringify(soon)}`);
+  if (!soonOk) fails.push("saving an answer");
   process.exitCode = fails.length ? 1 : 0;
 } catch (e) {
   console.log("ERROR:", e.message);

@@ -5,6 +5,7 @@ const STORE = "pytrail-ide";    // the list of workspaces and the layout of the 
 const FORMAT = 1;               // of what is saved
 const MAX_SAVED = 2000000;      // characters in all workspaces, so there's room left for the levels' progress
 const SAVE_MS = 500;            // how long after the last change to save
+const MAX_WAIT_MS = 5000;       // how long to wait at most, while changes keep coming
 const DRAW_MS = 50;             // how often new output is drawn
 const BUSY_MS = 100;            // how long code runs before the page shows it, so that quick code doesn't flicker
 const SWAP_MS = 300;            // how long a button ignores clicks after its label changes
@@ -56,7 +57,7 @@ function loadSpace() {
 }
 loadSpace();
 
-let unsaved = false, saveTimer = null;
+let unsaved = false, saveTimer = null, waitingSince = 0;
 
 function showStatus(text, bad = false) {
   const status = $("#save-status");
@@ -64,17 +65,19 @@ function showStatus(text, bad = false) {
   status.classList.toggle("bad", bad);
 }
 
-/** Save soon, unless a save is already on the way. */
+/** Save soon: after a pause in the changes, or if there isn't one, every few seconds. */
 function changed() {
+  if (!unsaved) waitingSince = Date.now();
   unsaved = true;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(save, SAVE_MS);
+  saveTimer = setTimeout(save, Math.max(0, Math.min(SAVE_MS, waitingSince + MAX_WAIT_MS - Date.now())));
 }
 
 /** Save now, if anything has changed. Returns false if it couldn't be saved. */
 function save() {
   clearTimeout(saveTimer);
   if (!unsaved) return true;
+  waitingSince = Date.now();   // if this fails, don't try again at every key
   keepCursor();
   const text = JSON.stringify(space);
   try {

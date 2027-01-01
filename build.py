@@ -36,7 +36,7 @@ RELEASED = os.path.join(LEVELS, "released.txt")          # every level id ever b
 # The pages that link to the app's files
 PAGES = [os.path.join(APP, "index.html"), os.path.join(APP, "ide.html")]
 STAMPED = ("style.css", "ide.css", "levels.js", "labs.js", "fixes.js", "errors.js", "modules.js",
-           "python.js", "session.js", "common.js", "app.js", "ide.js")
+           "python.js", "session.js", "common.js", "sync.js", "app.js", "ide.js")
 CHANGELOG = os.path.join(HERE, "CHANGELOG.md")
 # A release's heading in the changelog, such as ## [1.4.0] - 2026-11-07
 RELEASE = re.compile(r"^## \[(\d+\.\d+\.\d+)\] - (\d{4})-(\d{2})-(\d{2})$", re.M)

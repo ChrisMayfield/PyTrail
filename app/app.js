@@ -11,6 +11,7 @@ const WIDE_TOOL = 40;        // characters in a toolbox line that won't fit half
 const MAX_ATTEMPTS = 20;     // attempts kept per level
 const MAX_ANSWER = 2000;     // characters kept per answer
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SAVE_MS = 500;         // how long after the last key to save an answer that is being typed
 const ASK_AFTER = 3;         // finished levels before the Progress dialog asks once for a name and email
 const WIDE_CHARS = 10;       // characters of code past the editor's edge before the task goes under the lesson
 
@@ -25,17 +26,14 @@ CHAPTERS.forEach((chapter, ci) => chapter.levels.forEach((level, li) => {
 const BY_ID = Object.fromEntries(LEVELS.map(level => [level.id, level]));
 // Renamed levels list their old ids, so saved progress and progress files can follow them
 const RENAMED = Object.fromEntries(LEVELS.flatMap(level => (level.formerly || []).map(old => [old, level.id])));
-const FORMAT = 2;   // of the saved progress; migrate() brings older saves up to date
+const FORMAT = 3;   // of the saved progress; migrate() brings older saves up to date
 
 const PRAISE = ["Nice work!", "That's it!", "Exactly right.", "Well done!", "Correct!", "You've got it."];
 
 /* ---------- saved progress ---------- */
 
 const iso = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
+const today = () => Sync.dayOf(Date.now());
 
 function randomId() {
   const bytes = new Uint8Array(6);
@@ -44,7 +42,7 @@ function randomId() {
 }
 
 function freshState() {
-  return { app: APP, format: FORMAT, install: randomId(), created: iso(), student: { name: "", email: "" }, current: null, levels: {}, days: [], active_ms: 0, loads: [], emails: [], asked: false };
+  return { app: APP, format: FORMAT, install: randomId(), created: iso(), student: { name: "", email: "" }, student_at: 0, current: null, current_at: 0, levels: {}, days: [], active_ms: 0, loads: [], emails: [], asked: false, erased: 0 };
 }
 
 /**
@@ -80,17 +78,22 @@ function migrate(saved) {
     delete saved.levels[old];
   }
   if (RENAMED[saved.current]) saved.current = RENAMED[saved.current];
+  if (from < 3) for (const r of Object.values(saved.levels)) r.draft_at = 0;   // when the answer was edited, which wasn't saved
   saved.format = FORMAT;
   return saved;
 }
 
-let stored = false;   // whether this page has read or written its progress in localStorage
+let stored = false;      // whether this page has read or written its progress in localStorage
+let storedText = null;   // what it last read or wrote, to notice when another tab writes something else
+let storedMs = 0;        // the total active time in that
 
 function loadState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE));
+    const text = localStorage.getItem(STORE), saved = JSON.parse(text);
     if (saved && saved.app === APP) {
       stored = true;
+      storedText = text;
+      storedMs = saved.active_ms || 0;
       return migrate(saved);
     }
   } catch (e) { /* no saved progress */ }
@@ -99,24 +102,99 @@ function loadState() {
 
 let state = loadState();
 
+let saveTimer = null;
+
+/** Save soon, while an answer is being typed. */
+function saveSoon() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, SAVE_MS);
+}
+
 function save() {
+  clearTimeout(saveTimer);
   try {
+    const text = localStorage.getItem(STORE);
     // Progress that vanished since this page last read or wrote it was cleared outside the app
     // (Ex: the browser's site data was cleared), so start over instead of writing it back
-    if (stored && localStorage.getItem(STORE) === null) {
+    if (stored && text === null) {
       state = freshState();
       stored = false;
       return;
     }
-    localStorage.setItem(STORE, JSON.stringify(state));
+    if (text !== storedText) mergeStored(text);   // another tab wrote it
+    const merged = JSON.stringify(state);
+    localStorage.setItem(STORE, merged);
     stored = true;
+    storedText = merged;
+    storedMs = state.active_ms;
   } catch (e) { /* private window or storage full */ }
+}
+
+/**
+ * Merge what another tab saved into this one's progress. Each level's record stays the same object, since the level
+ * on the screen is using it. The page is redrawn afterward, because this may run in the middle of drawing it.
+ */
+function mergeStored(text) {
+  let saved = null;
+  try { saved = JSON.parse(text); } catch (e) { /* not progress */ }
+  if (!saved || saved.app !== APP) return;
+  const theirs = migrate(saved);
+  const shown = current.level && state.levels[current.level.id], draft = shown && JSON.stringify(shown.draft);
+  const student = JSON.stringify(state.student);
+  const merged = Sync.mergeProgress(state, theirs, storedMs), { levels } = state;
+  for (const id of Object.keys(levels)) {
+    if (!merged.levels[id]) delete levels[id];   // it was erased
+  }
+  for (const [id, record] of Object.entries(merged.levels)) {
+    if (!levels[id]) levels[id] = {};
+    for (const key of Object.keys(levels[id])) if (!(key in record)) delete levels[id][key];
+    Object.assign(levels[id], record);
+  }
+  Object.assign(state, merged, { levels, install: theirs.install });
+  stored = true;
+  storedText = text;
+  storedMs = theirs.active_ms;
+  const isNew = shown && (state.levels[current.level.id] !== shown || JSON.stringify(shown.draft) !== draft);
+  const level = current.level, newStudent = JSON.stringify(state.student) !== student;
+  setTimeout(() => redraw(isNew && level, newStudent), 0);
+}
+
+/** Show progress from another tab. The level, if given, is one whose answer changed there, and it's drawn again. */
+function redraw(level, newStudent) {
+  renderMeter();
+  if (dialog.open && $("#f-name", dialog)) {
+    $(".stats", dialog).innerHTML = statsHtml();
+    if (newStudent) {   // otherwise, closing the dialog would bring the old ones back
+      $("#f-name", dialog).value = state.student.name;
+      $("#f-email", dialog).value = state.student.email;
+      shownStudent = { ...state.student, finished: finishedAs(state.student.email) };
+      $("#student-ask", dialog).hidden = !studentMissing();
+    }
+  }
+  if ($("#start-button")) renderStart();
+  if (!current.level) return;
+  if (level === current.level) {
+    const top = window.scrollY;
+    renderLevel(level);
+    window.scrollTo(0, top);
+  } else {
+    renderRecord(current.level);
+    showProgress(current.level);
+  }
+}
+
+addEventListener("storage", e => { if (e.key === STORE && e.newValue && e.newValue !== storedText) mergeStored(e.newValue); });
+
+/** Set a level's draft, the answer on its screen, and when it was changed. */
+function setDraft(r, draft) {
+  r.draft = draft;
+  r.draft_at = Date.now();
 }
 
 /** The saved record for a level, made the first time the level is opened. */
 function rec(id) {
   if (!state.levels[id]) {
-    state.levels[id] = { first_seen: iso(), finished: null, result: null, hint: false, shown: false, active_ms: 0, tries: 0, misses: 0, attempts: [], draft: null, pasted: 0 };
+    state.levels[id] = { first_seen: iso(), finished: null, result: null, hint: false, shown: false, active_ms: 0, tries: 0, misses: 0, attempts: [], draft: null, draft_at: 0, pasted: 0 };
   }
   return state.levels[id];
 }
@@ -301,7 +379,12 @@ function route() {
   current.space = null;
   closeList();
   document.body.classList.remove("show-credit");   // the footer has the version, except on two pages
-  if (page === "level" && BY_ID[id]) renderLevel(BY_ID[id], from);
+  if (page === "level" && BY_ID[id]) {
+    state.current = id;
+    state.current_at = Date.now();
+    renderLevel(BY_ID[id], from);
+    askStudent();
+  }
   else if (lab) renderLab(lab);
   else if (page === "toolbox") renderToolbox();
   else if (page === "changelog") renderChangelog();
@@ -628,8 +711,9 @@ function setStudent(name, email) {
   const last = state.emails[state.emails.length - 1];
   // An email saved while it was being typed, before any level was finished with it, is replaced, not kept
   const unused = last && !Object.values(state.levels).some(r => r.finished && r.finished >= last.at);
+  if (name !== state.student.name || email !== state.student.email) state.student_at = Date.now();
   if (email !== state.student.email) {
-    if (unused && email) last.email = email;
+    if (unused && email) Object.assign(last, { email, at: iso() });
     else state.emails.push({ email, at: iso() });
   }
   state.student = { name, email };
@@ -750,13 +834,13 @@ function chapterBanner(level, from) {
 }
 
 function renderLevel(level, from = null) {
-  const r = rec(level.id);
-  if (r.draftType !== level.type) {   // a draft for another type of level is no use
-    r.draft = null;
-    r.draftType = level.type;
+  const opened = rec(level.id);
+  if (opened.draftType !== level.type) {   // a draft for another type of level is no use
+    opened.draft = null;
+    opened.draftType = level.type;
   }
-  state.current = level.id;
   save();
+  const r = rec(level.id);   // not the same one if the level was just erased in another tab
   current.level = level;
   const chapter = level.chapter;
   const prev = LEVELS[level.n - 1], next = LEVELS[level.n + 1];
@@ -850,7 +934,10 @@ function renderLevel(level, from = null) {
   });
   renderRecord(level);
   space.focus();
-  // Once a student has finished a few levels, ask once for a name and email; closing the dialog is an answer
+}
+
+/** Once a student has finished a few levels, ask once for a name and email. Closing the dialog is an answer. */
+function askStudent() {
   if (!state.asked && studentMissing() && LEVELS.length - counts().unfinished >= ASK_AFTER) {
     state.asked = true;
     save();
@@ -1057,9 +1144,8 @@ function writeSpace(level, r, el) {
     onEnter: doCheck,
     onChange: value => {
       edited();
-      r.draft = value;
-      clearTimeout(writeSpace.timer);
-      writeSpace.timer = setTimeout(save, 500);
+      setDraft(r, value);
+      saveSoon();
     },
   });
   cm.setCursor(cm.lastLine(), cm.getLine(cm.lastLine()).length);   // after any starter code or draft
@@ -1107,15 +1193,12 @@ const savedBoxes = (r, count) => Array.from({ length: count },
  * judge(value, i) returns a verdict, { ok }, and right is what to say after "2 of 3".
  */
 function boxSpace(r, boxes, values, mark, enterChecks = false) {
-  const saveDraft = () => {
-    r.draft = values.slice();
-    save();
-  };
   boxes.forEach((box, i) => {
     box.addEventListener("input", () => {
       values[i] = box.value;
       mark(i);
-      saveDraft();
+      setDraft(r, values.slice());
+      saveSoon();
       edited();
     });
     box.addEventListener("keydown", e => {
@@ -1132,7 +1215,8 @@ function boxSpace(r, boxes, values, mark, enterChecks = false) {
         values[i] = box.value = list[i];
         mark(i);
       });
-      saveDraft();
+      setDraft(r, values.slice());
+      save();
     },
     blank: values.map(() => ""),
     focus: () => autoFocus(boxes.find(box => !box.value) || boxes[0]),
@@ -1339,10 +1423,10 @@ function predictSpace(level, r, el) {
     box.focus();
   });
   box.value = text;
-  box.addEventListener("input", () => { text = box.value; r.draft = text; save(); edited(); });
+  box.addEventListener("input", () => { text = box.value; setDraft(r, text); saveSoon(); edited(); });
   return {
     state: () => text,
-    restore: value => { text = box.value = value; r.draft = text; save(); },
+    restore: value => { text = box.value = value; setDraft(r, text); save(); },
     blank: "",
     focus: () => autoFocus(box),
     answer: () => text,
@@ -1457,7 +1541,7 @@ function chooseSpace(level, r, el) {
   groups.forEach((g, qi) => g.querySelectorAll(".option").forEach(btn => btn.addEventListener("click", () => {
     chosen[qi] = +btn.dataset.o;
     g.querySelectorAll(".option").forEach(b => { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); b.classList.remove("ok", "bad"); });
-    r.draft = chosen.slice();
+    setDraft(r, chosen.slice());
     save();
     edited();
   })));
@@ -1471,7 +1555,7 @@ function chooseSpace(level, r, el) {
           b.classList.remove("ok", "bad");
         });
       });
-      r.draft = chosen.slice();
+      setDraft(r, chosen.slice());
       save();
     },
     blank: chosen.map(() => null),
@@ -1571,7 +1655,7 @@ function arrangeSpace(level, r, el) {
   function changed() {
     wrongLine = null;
     draw();
-    r.draft = lines();
+    setDraft(r, lines());
     save();
     edited();
   }
@@ -1890,7 +1974,7 @@ function renderToolbox() {
     $(".clear-no", box).addEventListener("click", () => { confirm.hidden = true; ask.hidden = false; ask.focus(); });
     $(".clear-yes", box).addEventListener("click", () => {
       const levels = answered(CHAPTERS[+box.dataset.ci]);
-      for (const level of levels) state.levels[level.id].draft = null;
+      for (const level of levels) setDraft(state.levels[level.id], null);
       save();
       box.innerHTML = `<p class="cleared" role="status">✓ Cleared your answers in ${plural(levels.length, "level")}.</p>`;
     });
@@ -2011,14 +2095,14 @@ function importData(data) {
       first_seen: lv.first_seen, finished: lv.finished || null, result: lv.result === "unfinished" ? null : lv.result,
       hint: !!lv.hint, shown: !!lv.shown, active_ms: (lv.active_seconds || 0) * 1000, tries: lv.tries || attempts.length,
       misses: distinctMisses(attempts), attempts, draft: fileDraft(BY_ID[id], lv, attempts), draftType: BY_ID[id].type,
-      pasted: lv.pasted || 0,
+      draft_at: Date.parse(lv.finished || lv.first_seen) || 0, pasted: lv.pasted || 0,
     };
     if (!mine || (!mine.finished && (theirs.finished || theirs.tries > mine.tries))) {
       theirs.load = loadIndex(Number.isInteger(lv.load) && sources[lv.load] ? sources[lv.load] : self);
       state.levels[id] = theirs;
       taken++;
     } else if (!hasDraft(mine, BY_ID[id].type) && hasDraft(theirs, BY_ID[id].type)) {   // keep this browser's record, but show the file's answer
-      mine.draft = theirs.draft;
+      setDraft(mine, theirs.draft);
       mine.draftType = theirs.draftType;
     }
   }
@@ -2090,13 +2174,13 @@ function openProgress() {
   </form>`;
   confirmErase("reset", dialog, () => {
     try {
-      localStorage.removeItem(STORE);
       localStorage.removeItem(THEME);
     } catch (e) { /* nothing was saved */ }
     delete document.documentElement.dataset.theme;
     paintThemeButton();
     state = freshState();
-    stored = false;          // this clearing was on purpose, so the next save writes the fresh state
+    state.erased = Date.now();   // so that other tabs drop what they have, too
+    save();
     dialog.innerHTML = "";   // so closing doesn't save the old name and email again
     dialog.close();
     location.hash = "#/start";

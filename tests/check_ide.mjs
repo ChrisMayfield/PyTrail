@@ -1106,6 +1106,21 @@ try {
   await open();
   check("Reopening the page returns to the same workspace.", await js("[spaceName(), document.title, editor.getValue()]"), ["Quiz 03", "Quiz 03 - PyTrail IDE", "while True:\n    pass"]);
 
+  // Typing without a pause still saves every few seconds
+  const typing = await js(`(async () => {
+    const text = editor.getValue(), saved = () => read(spaceKey()).files["main.py"], start = Date.now(), times = [];
+    for (let i = 0, last = saved(); Date.now() - start < MAX_WAIT_MS + 1000; i++) {
+      editor.setValue("x = " + i);
+      await new Promise(r => setTimeout(r, 100));
+      if (saved() !== last) times.push(Date.now() - start);
+      last = saved();
+    }
+    editor.setValue(text);
+    save();
+    return [times.length, times[0] > SAVE_MS * 2, saved() === text];
+  })()`);
+  check("Typing without stopping is saved every few seconds.", typing, [1, true, true]);
+
   // Moving every workspace to another browser, and erasing them all
   let asked = "";   // the last question about replacing files
   const original = await js("JSON.stringify(localStorage)");   // to put back at the end

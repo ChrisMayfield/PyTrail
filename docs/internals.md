@@ -13,9 +13,17 @@ How the app's code is organized, and how it runs Python.
 - The light/dark choice, if the student made one, is `"light"` or `"dark"` in `localStorage` under `pytrail-theme`; a tiny script in each page applies it before the page is drawn.
   Reset progress removes it too.
 - Progress is one JSON object in `localStorage` under the key `pytrail`.
-  It has `install` (a random id for the browser), `student`, `current` (the level last opened), `days` (dates with activity), `active_ms`, and `levels`: one record per level opened, with `first_seen`, `finished`, `result` (`"solved"`, `"shown"`, or null), `hint`, `shown`, `active_ms`, `tries`, `misses` (different wrong answers, for Show me), `pasted` (see Pastes below), the last 20 `attempts`, a `draft` of the answer on the level's screen with `draftType`, the type of level it was saved for (the progress file carries the draft, so loading it restores the answers), and `load` if the record came from a loaded file.
+  It has `install` (a random id for the browser), `student`, `current` (the level last opened), `days` (dates with activity), `active_ms`, and `levels`: one record per level opened, with `first_seen`, `finished`, `result` (`"solved"`, `"shown"`, or null), `hint`, `shown`, `active_ms`, `tries`, `misses` (different wrong answers, for Show me), `pasted` (see Pastes below), the last 20 `attempts`, a `draft` of the answer on the level's screen with `draft_at`, when it was last edited, and `draftType`, the type of level it was saved for (the progress file carries the draft, so loading it restores the answers), and `load` if the record came from a loaded file.
   `loads` lists those files' sources, `emails` the history of the email (`setStudent()` records each change), and `asked` whether the Progress dialog has asked for a name and email (it does once, after `ASK_AFTER` finished levels).
   See [grading.md](grading.md#the-progress-file).
+- **Saving:** `save()` runs right after most changes, half a second after the last key while an answer is being typed (`saveSoon()`), and every 10 seconds while the clock is running.
+- **Two browser tabs:** when one saves, a `storage` event tells the others, and `mergeStored()` merges what was saved into their own progress.
+  `save()` also merges first if `localStorage` has something that this page didn't write, in case the event hasn't arrived.
+  If the answer on the screen changed in the other tab, the level is drawn again.
+  Reset progress saves fresh progress with the time in `erased`, so that other tabs drop what they had.
+- **Merging:** `mergeProgress()` in `sync.js` gives the same result in either order, and merging again changes nothing.
+  For each level, solved is better than shown, which is better than unfinished; then the earlier finish is better, or for an unfinished level, more attempts.
+  The better record is kept whole, except that the answer on the screen is the one that was edited last, so use `setDraft()` to change a draft.
 - **Active time** grows by a second whenever the tab is visible and focused and the student has typed, clicked, or scrolled in the last 60 seconds.
   It doesn't grow on a lab's page, or in the IDE, which has no clock.
 - **Routes** are hashes: `#/start`, `#/toolbox`, `#/changelog` (What's new), `#/level/<id>`, and `#/lab/<id>`.
@@ -27,9 +35,10 @@ How the app's code is organized, and how it runs Python.
   `placeLines()` matches a draft with the pieces, and returns null if a line isn't one of them, such as in an answer from when the level was a Write level.
   An attempt has the whole program, with the starter code.
   Dragging uses pointer events, since the browser's own drag and drop would count as a paste.
-- Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `ASK_AFTER`, `IDLE_MS`, `WIDE_TOOL`, `MAX_ATTEMPTS`, `MAX_ANSWER`, `WIDE_CHARS`, and `FORMAT`, the version of the saved progress (now 2; see `unaliasLoads()`).
+- Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `ASK_AFTER`, `IDLE_MS`, `WIDE_TOOL`, `MAX_ATTEMPTS`, `MAX_ANSWER`, `WIDE_CHARS`, and `FORMAT`, the version of the saved progress (now 3).
   `migrate()` brings saved progress up to date when it is loaded: it fills in any missing fields and moves the records of renamed levels to their new ids (from each level's `formerly`).
   A change to the saved format adds a step there and raises `FORMAT`.
+  Format 2 undid a rewrite of emails (see `unaliasLoads()`), and format 3 added the times that merging needs: `draft_at`, `student_at`, `current_at`, and `erased`, all in milliseconds.
   A saved draft is discarded if its level has changed type (the rest of the record stays), and ignored where it no longer fits (Ex: fewer blanks).
 - **Pastes:** `countPasted()` adds up a level's `pasted` characters (see [grading.md](grading.md#the-progress-file)).
   An edit that adds `TYPED_AT_ONCE` characters or more counts as a paste.
@@ -201,7 +210,7 @@ See [ide.md](ide.md) for how it works for students.
 - **Saved files**, in `localStorage`.
   `pytrail-ide` has the `format` (`FORMAT`), the list of workspaces (`spaces`, each with an `id` and a `name`, and the id of its `lab` if it's for one), the `current` one, and what was changed about the `panes` (see below).
   `pytrail-ide:<id>` has one workspace: its `files` (each name and its text), open `tabs`, the `active` file, `cursors`, and shell `history`.
-  It's saved half a second after a change, before each run, and when the page is hidden or closed.
+  It's saved half a second after the last change (or every 5 seconds if the changes don't stop), before each run, and when the page is hidden or closed.
   Nothing is saved past `MAX_SAVED` characters, since the levels' progress shares the browser's limit of about 5 MB.
   `save()` returns whether it worked, so that closing the page or switching workspaces can ask first if work would be lost.
 - **Two browser tabs:** when one saves, a `storage` event updates the other, so neither overwrites the other's work with an old copy.

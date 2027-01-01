@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- Progress is no longer lost when PyTrail is open in two tabs.
+- The IDE saves your code even if you type for a long time without a pause.
+
 ## [2.0.0] - 2026-12-30
 
 ### Added
