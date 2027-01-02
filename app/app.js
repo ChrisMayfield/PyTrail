@@ -162,10 +162,8 @@ function mergeStored(text) {
 /** Show progress from another tab. The level, if given, is one whose answer changed there, and it's drawn again. */
 function redraw(level, newStudent) {
   renderMeter();
-  if ($("#f-name")) {
-    $("#level-stats").innerHTML = statsHtml();
-    if (newStudent) showStudent();   // otherwise, leaving the page would bring the old ones back
-  }
+  if ($("#level-stats")) $("#level-stats").innerHTML = statsHtml();
+  if ($("#f-name") && newStudent) showStudent();   // otherwise, leaving the fields would bring the old ones back
   if ($("#start-button")) renderStart();
   if (!current.level) return;
   if (level === current.level) {
@@ -369,6 +367,15 @@ function firstUnfinished() {
   return LEVELS.find(level => !resultOf(level.id)) || LEVELS[0];
 }
 
+// Where Your data and What's new link back to, as { href, name }: the last other page, which may be the IDE
+let backTo = /\/ide\.html$/.test(document.referrer.split(/[?#]/)[0]) ? { href: "ide.html", name: "the IDE" } : null;
+
+/** A button, beside the page's title, that goes back to where the student was, or if that isn't known, to the last level they opened. */
+function backLink() {
+  const level = BY_ID[state.current], { href, name } = backTo || (level ? { href: `#/level/${level.id}`, name: level.title } : {});
+  return href ? `<a class="btn small back-link" href="${href}" title="Back to ${esc(name)}" aria-label="Back to ${esc(name)}">← Back</a>` : "";
+}
+
 function route() {
   const hash = location.hash.replace(/^#\/?/, "");
   const [page, id] = hash.split("/");
@@ -378,6 +385,8 @@ function route() {
   current.space = null;
   closeList();
   document.body.classList.remove("show-credit");   // only two pages have the footer
+  const names = { level: BY_ID[id] && BY_ID[id].title, lab: lab && lab.title, toolbox: "the toolbox", start: "the start page" };
+  if (names[page]) backTo = { href: `#/${hash}`, name: names[page] };
   if (page === "level" && BY_ID[id]) {
     state.current = id;
     state.current_at = Date.now();
@@ -614,7 +623,7 @@ addEventListener("keydown", e => {
   }
 });
 
-/* ---------- name and email (on the Your data page) ---------- */
+/* ---------- name and email (on the Your data page, and in two dialogs) ---------- */
 
 function studentFields() {
   return `<div class="fields">
@@ -624,7 +633,7 @@ function studentFields() {
     <div class="field"><label for="f-email">Email <span class="saved-mark" hidden>✓ Saved</span></label>
       <input id="f-email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(state.student.email)}">
       <span class="help">Use the address that your course uses, such as the one for Gradescope or Canvas.</span></div>
-    <p class="email-warning" id="email-warning" aria-live="polite" hidden></p>
+    <p class="gold-note" id="email-warning" aria-live="polite" hidden></p>
   </div>`;
 }
 
@@ -677,7 +686,74 @@ function readStudent() {
   return !bad;
 }
 
-let shownStudent = null;   // the name and email when the Your data page opened
+let shownStudent = null;   // the name and email when the fields were shown
+
+const missingStudent = () => ["name", "email"].filter(key => !state.student[key]);
+
+/** Say what is wrong with the name or email, next to the fields. */
+function showStudentError(text) {
+  const warning = $("#email-warning");
+  warning.textContent = text;
+  warning.hidden = false;
+}
+
+const BAD_EMAIL = "That email address isn't valid. Correct or remove the address first.";
+
+/**
+ * Show the name and email, and save them when a field is left, not as they are typed, so the email's history doesn't
+ * fill up with half-typed addresses.
+ */
+function setUpStudent() {
+  showStudent();
+  for (const field of document.querySelectorAll("#f-name, #f-email")) {
+    field.addEventListener("input", warnEmail);
+    field.addEventListener("change", () => {
+      readStudent();
+      markSaved();
+    });
+  }
+}
+
+/**
+ * Before downloading progress without a name or email, show the fields in a dialog. Returns whether to download. The
+ * fields are moved there and back, not copied, so that the page never has two of them.
+ */
+async function askStudent() {
+  const missing = missingStudent();
+  if (!missing.length) return true;
+  const fields = $(".fields", view), place = document.createElement("div");
+  dialog.innerHTML = `<form method="dialog" class="dialog-body" novalidate>
+    <div class="panel-title"><h2>Add your ${missing.join(" and ")}</h2>
+      <button class="close-x" id="student-close" type="button" aria-label="Close" title="Close">${CLOSE_X}</button></div>
+    <p>If this file is for a course, your instructor may not be able to tell that the file is yours without your ${missing.join(" and ")}.</p>
+    <div id="student-place"></div>
+    <div class="row">
+      <button class="btn primary" value="yes">Download</button>
+      <button class="btn" id="student-skip" type="button">Download without ${missing.length > 1 ? "them" : `your ${missing[0]}`}</button>
+    </div>
+  </form>`;
+  fields.replaceWith(place);
+  $("#student-place", dialog).replaceWith(fields);
+  $("#student-close", dialog).addEventListener("click", () => dialog.close());
+  $("#student-skip", dialog).addEventListener("click", () => dialog.close("yes"));
+  $("form", dialog).addEventListener("submit", e => {
+    const ok = readStudent();
+    markSaved();
+    if (ok && !missingStudent().length) return;
+    e.preventDefault();
+    showStudentError(ok ? `Enter your ${missingStudent().join(" and ")}, or choose the other button.` : BAD_EMAIL);
+  });
+  dialog.returnValue = "";
+  dialog.showModal();
+  $(`#f-${missing[0]}`).focus();
+  return new Promise(resolve => dialog.addEventListener("close", () => {
+    if (place.isConnected) readStudent();   // or the student left the page, which already did
+    place.replaceWith(fields);
+    dialog.innerHTML = "";
+    if (fields.isConnected) warnEmail();
+    resolve(dialog.returnValue === "yes");
+  }, { once: true }));
+}
 
 /** Mark a field "✓ Saved" once it is entered or changed and then saved, but not just for being there. */
 function markSaved() {
@@ -795,7 +871,7 @@ function renderChangelog() {
   const symbols = { "🟢": 0, "🟦": 1, "◆◆": 3, "◆": 2 };
   view.innerHTML = `<div class="start changelog">
     <section class="card prose">
-      <h1>What's new</h1>
+      <div class="back-row"><h1>What's new</h1>${backLink()}</div>
       <p class="section-lead">You're using PyTrail ${APP_VERSION}. Here's what changed in each version, newest first.</p>
       ${CHANGELOG.replace(/(🟢|🟦|◆◆|◆)\s+(\w+)/g, (_, s, word) => `<span class="nowrap">${ratingIcon(symbols[s], false)} ${word}</span>`)}
     </section>
@@ -933,18 +1009,30 @@ function remindOnce() {
   if (state.asked || finished < ASK_AFTER) return;
   state.asked = true;
   save();
-  dialog.innerHTML = `<form method="dialog" class="dialog-body">
+  dialog.innerHTML = `<form method="dialog" class="dialog-body" novalidate>
     <div class="panel-title"><h2>Keep your work safe</h2>
-      <button class="close-x" value="close" aria-label="Close" title="Close">${CLOSE_X}</button></div>
-    <p>You've finished ${plural(finished, "level")}! Your progress is saved only in this browser. On the <strong>Your data</strong> page,
-      you can download a backup, or add your name and email if you're taking a course.</p>
-    <p>You can find the page any time in the menu at the top right.</p>
+      <button class="close-x" type="button" aria-label="Close" title="Close">${CLOSE_X}</button></div>
+    <p>You've finished ${plural(finished, "level")}! Your progress is saved only in this browser. To keep a copy, download a backup on the
+      <strong>Your data</strong> page, which is always in the menu at the top right.</p>
+    <p><strong>Are you taking a course?</strong> Enter your name and email now, so that your instructor can tell that your work is yours.</p>
+    ${studentFields()}
     <div class="row">
-      <button class="btn primary" id="remind-go" type="button">Go to Your data</button>
-      <button class="btn" value="close">Not now</button>
+      <button class="btn primary" value="close">Continue</button>
+      <button class="btn" id="remind-go" type="button">Go to Your data</button>
     </div>
   </form>`;
+  setUpStudent();
+  $(".close-x", dialog).addEventListener("click", () => dialog.close());
   $("#remind-go", dialog).addEventListener("click", () => { location.hash = "#/data"; });
+  $("form", dialog).addEventListener("submit", e => {
+    if (readStudent()) return;
+    e.preventDefault();
+    showStudentError(BAD_EMAIL);
+  });
+  dialog.addEventListener("close", () => {
+    if (dialog.contains($("#f-name"))) readStudent();   // or Your data is open, with its own fields
+    dialog.innerHTML = "";
+  }, { once: true });
   dialog.showModal();
 }
 
@@ -2194,7 +2282,7 @@ function renderData() {
   save();
   view.innerHTML = `<div class="start data">
     <section class="card">
-      <h1>Your data</h1>
+      <div class="back-row"><h1>Your data</h1>${backLink()}</div>
       <p class="section-lead">Everything you do in PyTrail is saved only in this browser. Clearing the browser's data erases your work, so download a backup now and then. For more, see <a href="privacy.html">Privacy and terms</a>.</p>
       <details><summary>What PyTrail saves</summary>
         <ul>
@@ -2227,6 +2315,7 @@ function renderData() {
         <button class="btn" id="upload-button" type="button">Upload backup</button>
         <input type="file" id="upload-input" accept=".zip,.json,application/zip,application/json" hidden>
       </div>
+      <p class="gold-note" id="backup-note" aria-live="polite" hidden></p>
       <p class="load-note" id="load-note" aria-live="polite" hidden></p>
     </section>
     <section class="card">
@@ -2250,23 +2339,30 @@ function renderData() {
       <p class="load-note ok" id="erase-note" aria-live="polite" hidden></p>
     </section>
   </div>`;
-  showStudent();
+  setUpStudent();
   $("#download-button").addEventListener("click", async () => {
+    $("#download-note").textContent = "";
     if (!readStudent()) {
-      $("#download-note").textContent = "That email address isn't valid. Correct or remove the address first.";
+      showStudentError(BAD_EMAIL);
       return;
     }
     markSaved();
+    if (!await askStudent()) return;
     download(PROGRESS_FILE, await progressText());   // the autograder expects this name
-    const missing = ["name", "email"].filter(key => !state.student[key]);
-    $("#download-note").textContent = missing.length
-      ? `Downloaded, but without your ${missing.join(" or ")}. If this file is for a course, your instructor may not be able to tell that the file is yours.`
+    const missing = missingStudent();
+    $("#download-note").textContent = missing.length ? `Downloaded without your ${missing.join(" or ")}.`
       : "Downloaded. If your course uses Gradescope, submit this file there.";
   });
   $("#backup-button").addEventListener("click", async () => {
     readStudent();   // an email that isn't valid stays as it was
     const { spaces } = read(IDE_STORE) || { spaces: [] };
     download(`${BACKUP}.zip`, makeZip({ [PROGRESS_FILE]: await progressText(), ...backupContents(spaces) }), "application/zip");
+    const missing = missingStudent(), note = $("#backup-note"), words = missing.join(" and ");
+    if (!note) return;   // left the page already
+    note.hidden = !missing.length;
+    note.innerHTML = `Downloaded, but the backup doesn't have your ${missing.join(" or ")}. If you're taking a course,
+      <button class="text-link" type="button">add your ${words}</button>, and then download the backup again.`;
+    $("button", note).addEventListener("click", () => $(`#f-${missing[0]}`).focus());
   });
   $("#upload-button").addEventListener("click", () => $("#upload-input").click());
   $("#upload-input").addEventListener("change", async e => {
@@ -2286,15 +2382,6 @@ function renderData() {
     note.className = `load-note ${ok ? "ok" : "bad"}`;
     note.hidden = false;
   });
-  // The name and email are saved when a field is left, not as they are typed, so the email's history doesn't fill up
-  // with half-typed addresses
-  for (const field of view.querySelectorAll("#f-name, #f-email")) {
-    field.addEventListener("input", warnEmail);
-    field.addEventListener("change", () => {
-      readStudent();
-      markSaved();
-    });
-  }
   setUpErase();
 }
 

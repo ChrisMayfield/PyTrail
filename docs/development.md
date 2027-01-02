@@ -29,6 +29,7 @@ pytest tests/test_levels.py -k filter-odds     # the tests of one level
 ruff check .                            # style of the Python files
 node tests/check_browser.mjs            # after changing the app: solve every level in headless Chrome
 node tests/check_browser.mjs --sample   # the same, and remake grader/pytrail.json (see grading.md)
+node tests/check_browser.mjs --quick    # solve only Chapter 1, and then check the app's other features
 node tests/check_ide.mjs                # after changing the IDE, or what it shares with the levels
 ```
 

@@ -9,10 +9,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - In the IDE, `Alt+PageDown` and `Alt+PageUp` switch tabs.
 - In the IDE, `Alt+E` moves the cursor to the editor, and `Alt+S` to the shell.
+- Your data and What's new have a button that goes back to where you were.
 
 ### Changed
 
 - On a phone, the IDE's ☰ menu has icons.
+- PyTrail asks for your name and email sooner, in case you're taking a course.
 
 ## [2.1.0] - 2027-01-01
 

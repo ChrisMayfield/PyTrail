@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { ROOT, sleep, startChrome } from "./chrome.mjs";
 
 const SAMPLE = process.argv.includes("--sample");
+const QUICK = process.argv.includes("--quick");   // solve only Chapter 1, since solving every level takes most of the time
 const chrome = await startChrome(8149, 9333);
 
 try {
@@ -24,7 +25,7 @@ try {
     try { if (await js("typeof LEVELS !== 'undefined'")) break; } catch { /* still loading */ }
     await sleep(250);
   }
-  const ids = await js("LEVELS.map(l => l.id)");
+  const ids = await js(`LEVELS.filter(l => !${QUICK} || l.ci === 0).map(l => l.id)`);
   // The solution of an Arrange level as its lines to place (go() changes only the hash, so this stays defined)
   await js(`window.arranged = L => L.solution.slice(L.starter.length).split("\\n").filter(line => line.trim()); 0`);
   const fails = [];
@@ -110,7 +111,7 @@ try {
       }
     }
     state = saved;
-    if (LEVELS.filter(l => l.type !== "click" && hasDraft(saved.levels[l.id], l.type)).length < 100) lost.push("(too few answers to check)");
+    if (!${QUICK} && LEVELS.filter(l => l.type !== "click" && hasDraft(saved.levels[l.id], l.type)).length < 100) lost.push("(too few answers to check)");
     return lost;
   })()`);
   console.log(lost.length ? `Answers not restored by loading the progress file: ${lost.join(", ")}` : "Loading the progress file restored every answer.");
@@ -480,6 +481,9 @@ try {
   // A vocabulary term leads to the level that defines it: first in the search, and from the toolbox's glossary
   const vocab = await js(`(async () => {
     const wrong = [];
+    // Unlock its drawer, with --quick
+    for (const { id } of BY_ID["accumulate-sum"].chapter.levels) if (!resultOf(id)) Object.assign(rec(id), { finished: iso(), result: "solved" });
+    route();
     openList(true);
     const box = document.querySelector("#level-search");
     box.value = "accumulator";
@@ -790,7 +794,7 @@ try {
   // The account menu and the Your data page
   await go("#/start");
   const data = await js(`(async () => {
-    const wrong = [], saved = state, savedDownload = download, files = {};
+    const wrong = [], saved = state, savedDownload = download, files = {}, onDisk = () => JSON.parse(localStorage.getItem(STORE));
     const wait = (ms = 60) => new Promise(r => setTimeout(r, ms));
     const expect = (what, ok) => { if (!ok) wrong.push(what); };
     const button = $("#account-button"), pick = n => menu.querySelectorAll("button")[n].click();
@@ -814,9 +818,34 @@ try {
     save();
     await visit("#/level/" + LEVELS[ASK_AFTER].id);
     expect("the message about saving", dialog.open && dialog.textContent.includes("finished 3 levels"));
+    const fill = (id, text) => { $(id).value = text; $(id).dispatchEvent(new Event("input")); };
+    fill("#f-name", " Ada ");
+    fill("#f-email", "ada@");
+    $("form .primary", dialog).click();
+    expect("an email that isn't valid, in the message", dialog.open && $("#email-warning").textContent.includes("isn't valid") && !state.student.email);
+    fill("#f-email", "ada@example.edu");
+    $("form .primary", dialog).click();
+    await wait();
+    expect("the name and email from the message", !dialog.open && !$("#f-name") && onDisk().student.name === "Ada" && onDisk().student.email === "ada@example.edu"
+      && location.hash === "#/level/" + LEVELS[ASK_AFTER].id);
+    setStudent("", "");
+    state.asked = false;
+    await visit("#/level/" + LEVELS[ASK_AFTER + 1].id);
     $("#remind-go").click();
     await wait();
-    expect("its button", !dialog.open && location.hash === "#/data" && !!$("#level-stats"));
+    expect("its button", !dialog.open && location.hash === "#/data" && !!$("#level-stats") && document.querySelectorAll("#f-name").length === 1);
+    const back = () => [$(".back-link").getAttribute("href"), $(".back-link").title];
+    const level = LEVELS[ASK_AFTER + 1], toLevel = JSON.stringify(["#/level/" + level.id, "Back to " + level.title]);
+    const links = [JSON.stringify(back()) === toLevel];
+    await visit("#/changelog");
+    links.push(JSON.stringify(back()) === toLevel);
+    await visit("#/lab/" + LABS[0].id);
+    await visit("#/data");
+    links.push(back()[1] === "Back to " + LABS[0].title);
+    $(".back-link").click();
+    await wait();
+    links.push(location.hash === "#/lab/" + LABS[0].id);
+    expect("the Back buttons: " + links, links.every(Boolean));
     await visit("#/level/" + LEVELS[ASK_AFTER + 1].id);
     expect("the message shows once", !dialog.open);
     state.asked = false;
@@ -829,9 +858,48 @@ try {
     // Downloading without a name and email, and uploading in an empty browser
     await visit("#/data");
     window.download = (name, text) => { files[name] = text; };
+    const inPlace = () => !dialog.open && view.contains($("#f-name")) && document.querySelectorAll("#f-name").length === 1;
     $("#download-button").click();
+    await wait();
+    expect("asking for a name and email", dialog.open && dialog.contains($("#f-name")) && $("h2", dialog).textContent === "Add your name and email");
+    $("#student-close").click();
     await wait(200);
-    expect("a download without a name and email", "pytrail.json" in files && $("#download-note").textContent.includes("without your name or email"));
+    expect("closing the question", inPlace() && !("pytrail.json" in files));
+    $("#download-button").click();
+    await wait();
+    $("#student-skip").click();
+    await wait(200);
+    expect("a download without a name and email", inPlace() && "pytrail.json" in files && $("#download-note").textContent === "Downloaded without your name or email.");
+    delete files["pytrail.json"];
+    $("#download-button").click();
+    await wait();
+    fill("#f-name", "Grace");
+    $("form .primary", dialog).click();
+    expect("only a name", dialog.open && $("#email-warning").textContent.includes("Enter your email"));
+    fill("#f-email", "grace@example.edu");
+    $("form .primary", dialog).click();
+    await wait(200);
+    expect("a download from the question", inPlace() && JSON.parse(files["pytrail.json"]).student.email === "grace@example.edu" && $("#email-warning").hidden);
+    $("#download-button").click();
+    await wait();
+    expect("no question with both", !dialog.open);
+    $("#backup-button").click();
+    await wait();
+    expect("no note with both", $("#backup-note").hidden);
+    setStudent("", "");
+    showStudent();
+    $("#backup-button").click();
+    await wait();
+    $("#backup-note button").click();
+    expect("the note about a backup", !$("#backup-note").hidden && $("#backup-note").textContent.includes("doesn't have your name or email") && document.activeElement === $("#f-name"));
+    $("#download-button").click();
+    await wait();
+    fill("#f-name", "Alan");
+    await visit("#/start");
+    expect("leaving with the question open", !dialog.open && !$("#f-name") && state.student.name === "Alan");
+    await visit("#/data");
+    setStudent("", "");
+    showStudent();
     $("#f-email").value = "ada@";
     delete files["pytrail.json"];
     $("#download-button").click();

@@ -8,10 +8,13 @@ How the app works for students, and the decisions behind it.
   Below it come a sentence about PyTrail and three sections: how a level works (learn, practice, collect), the trail ratings, and notes on hints, saving progress, the IDE and labs, and keyboard shortcuts.
   It asks for nothing, so no one skips past a form.
 - **Account menu:** a round button at the right end of the header, on every page, with Your data, What's new, and light or dark mode (and in the IDE, Reset layout), each with an icon.
-- **A reminder:** after a student finishes three levels, the next level they open brings up a message, once, which says that their work is saved only in this browser, and offers to go to Your data.
+- **A reminder:** after a student finishes three levels, the next level they open brings up a message, once, which says that their work is saved only in this browser, and where to download a backup.
+  For students taking a course, it has the name and email fields, so that they are entered early without leaving the level.
   It doesn't show if they have been to that page already.
 - **Name and email:** both are optional, and are on the Your data page, under "Submit to a course".
-  Without them, the progress file still downloads, with a note that the instructor may not be able to tell whose it is.
+  **Download progress** asks for what is missing, in a dialog with the same fields, since the instructor may not be able to tell whose file it is, but the file can be downloaded without them.
+  **Download backup** doesn't ask, since it's also for people who aren't in a course, but a gold note says what is missing, with a link to the field.
+  Gold means something to notice, and red means an error.
   The wording fits any school: students are asked for the address that their course uses, which the autograder compares with their Gradescope account.
   Both are saved when a field or the page is left (the email only once it looks valid or is emptied), so the email's history has no half-typed addresses, and a green "✓ Saved" confirms it.
   Changing an email that already has finished levels shows a warning: the instructor will see the change.
@@ -65,7 +68,8 @@ How the app works for students, and the decisions behind it.
   Printing opens every chapter, with the code in a smaller font, and an example with a line longer than `WIDE_TOOL` (40 characters) spans both columns, so that no line wraps on letter or A4 paper.
   Each term in a drawer's glossary links to the level that defines it.
   A drawer whose levels have saved answers ends with **Clear my answers…**, which asks first, and then erases those answers (so the chapter can be worked through again) but keeps the levels' records and credit.
-- **Your data** is a page with everything about the student's work in one place:
+- **Your data** is a page with everything about the student's work in one place.
+  Like What's new, it has a small **← Back** button beside the title, which goes to where the student was, such as a level or the IDE.
   - A list, closed at first, of exactly what PyTrail saves, and then totals for the levels (with active time, and a note that they don't include labs) and for the IDE.
     Both sets of totals end with the size of the saved data.
   - **Submit to a course:** the name, the email, and **Download progress**.

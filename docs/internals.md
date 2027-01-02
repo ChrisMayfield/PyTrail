@@ -28,6 +28,9 @@ How the app's code is organized, and how it runs Python.
   An open IDE tab ignores removals, so the new list of workspaces, with one that is empty, is what makes it switch, and `panes` is null if the layout was reset.
 - **Active time** grows by a second whenever the tab is visible and focused and the student has typed, clicked, or scrolled in the last 60 seconds.
   It doesn't grow on a lab's page, or in the IDE, which has no clock.
+- **Links back:** `route()` keeps the last page that wasn't Your data or What's new in `backTo`, for the Back button beside the title of those two (`backLink()`).
+  A student who comes from the IDE is recognized by `document.referrer`.
+- **Name and email:** the fields are on Your data and in the message from `remindOnce()`, and `askStudent()` moves them into a dialog and back, so that the page never has two with the same id.
 - **Routes** are hashes: `#/start`, `#/toolbox`, `#/changelog` (What's new), `#/data` (Your data), `#/level/<id>`, and `#/lab/<id>`.
 - Each type of level has a "workspace" function (`writeSpace`, `fillSpace`, `predictSpace`, `clickSpace`, `chooseSpace`, `arrangeSpace`; a Predict level with a trace table uses `traceSpace`, and one with a list of expressions uses `itemsSpace`) that draws it and returns `check()`, `answer()` (the text recorded in an attempt), and `reveal()` (for Show me), plus `state()`, `restore()`, and `blank` for the Clear button; each calls `edited()` when the student changes the answer.
   The ones with boxes to type in (Fill, trace tables, and lists of expressions) share `boxSpace()`, which saves, restores, and grades the boxes.

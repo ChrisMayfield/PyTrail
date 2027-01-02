@@ -1413,9 +1413,9 @@ try {
   await click("#account-button");
   await js("void setTimeout(() => menu.querySelector('button').click())");
   await sleep(1000);
-  const left6 = await js("[location.hash, !!document.querySelector('#ide-stats')]");
+  const left6 = await js("[location.hash, !!document.querySelector('#ide-stats'), document.querySelector('.back-link').title]");
   await open();
-  check("Your data opens in the same tab, and the IDE saves first.", [left6, await js("files['main.py']")], [["#/data", true], "typed = 1"]);
+  check("Your data opens in the same tab, and the IDE saves first.", [left6, await js("files['main.py']")], [["#/data", true, "Back to the IDE"], "typed = 1"]);
 
   // While the IDE waits for the Back button, another page replaces this file and adds a workspace
   await js("window.isSame = true");
