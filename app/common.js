@@ -117,6 +117,44 @@ function makeEditor(host, value, { oneLine = false, onChange = () => {}, onEnter
   return cm;
 }
 
+/* ---------- questions ---------- */
+
+/**
+ * Ask for a name, or just for confirmation if there's no label. Resolves to the name (or true), or to null if
+ * canceled. check(text) returns { error } to refuse a name, or { note } to say something about it. With stem,
+ * a file name's extension isn't selected, so that typing replaces only the part before it. With only, there's
+ * no Cancel button.
+ */
+function ask({ title, text = "", label = "", value = "", stem = false, button, danger = false, only = false, check = () => ({}) }) {
+  dialog.innerHTML = `<form method="dialog" class="dialog-body">
+    <h2>${esc(title)}</h2>
+    ${text ? text.split("\n").map(part => `<p>${inline(part)}</p>`).join("") : ""}
+    ${label ? `<div class="field"><label for="ask-name">${esc(label)}</label>
+      <input id="ask-name" type="text" value="${esc(value)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="ask-note">
+      <span class="help" id="ask-note" role="status"></span></div>` : ""}
+    <div class="row"><button class="btn ${danger ? "danger" : "primary"}" id="ask-yes" value="yes">${esc(button)}</button>
+      <button class="btn" id="ask-no" type="button"${only ? " hidden" : ""}>Cancel</button></div>
+  </form>`;
+  const input = $("#ask-name", dialog), yes = $("#ask-yes", dialog);
+  const look = () => {
+    const { error, note } = check(input.value);
+    $("#ask-note", dialog).textContent = error || note || "";
+    yes.disabled = error !== undefined;
+  };
+  $("#ask-no", dialog).addEventListener("click", () => dialog.close());
+  dialog.returnValue = "";
+  dialog.showModal();
+  if (input) {
+    input.addEventListener("input", look);
+    look();
+    input.focus();
+    input.setSelectionRange(0, stem && value.lastIndexOf(".") > 0 ? value.lastIndexOf(".") : value.length);
+  }
+  return new Promise(resolve => dialog.addEventListener("close", () => {
+    resolve(dialog.returnValue === "yes" ? (input ? input.value : true) : null);
+  }, { once: true }));
+}
+
 /* ---------- theme ---------- */
 
 // The page follows the system's light or dark setting until the student picks one in the account menu

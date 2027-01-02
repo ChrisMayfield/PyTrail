@@ -208,8 +208,7 @@ See [ide.md](ide.md) for how it works for students.
 
 `ide.html` is a page of its own, which doesn't load the levels or read their progress.
 `storage.js` has the parts that don't need the page: reading saved workspaces, and making and reading zip files.
-Its functions take the list of workspaces, and a way to get each one (`getSpace`), since the open workspace may have changes that aren't saved.
-Without that, they use what is in `localStorage`.
+The levels page uses it to download and upload backups, and the IDE for its own files.
 
 `ide.js` has:
 
@@ -231,8 +230,9 @@ Without that, they use what is in `localStorage`.
 - **Moving files:** Open and drag and drop accept only text (`openFromComputer()`), and change names to ones that could be typed in the IDE.
   `makeZip()` writes a zip without compression, so it needs no library.
 - **Moving every workspace:** `backupContents()` lists what goes in the zip, with a folder for each workspace, whose name is changed if a folder can't have it (`backupFolders()`).
-  `readBackup()` gets the files out of a zip, and `mergeBackup()` matches its folders to the workspaces the same way.
-  `uploadBackup()` in `ide.js` asks first if any files would be replaced by different ones.
+  `readBackup()` gets the files and the progress out of a zip, and `mergeBackup()` matches its folders to the workspaces the same way.
+  `uploadFile()` in `app.js` checks everything and asks any questions before it saves, and `writeBackup()` puts back what was there if the browser's storage is full.
+  The IDE takes no part in this: if it's open, its `storage` event shows the new files.
   `readZip()` also reads zips made by other programs, which are compressed and may have an outer folder.
   A file's text is kept exactly, unlike with Open.
 - **Panes:** the files, globals, and shell are each in a dock (`left`, `right`, or `bottom`).

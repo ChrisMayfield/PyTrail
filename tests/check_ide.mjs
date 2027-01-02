@@ -8,7 +8,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { ROOT, sleep, startChrome } from "./chrome.mjs";
 
 const SHOTS = process.argv[2];
@@ -1063,19 +1063,18 @@ try {
   await click('#menu button:nth-child(2)');
   await arrive("dropped.py");
   check("Download saves one file.", readFileSync(join(scratch, "dropped.py"), "utf-8"), "dropped = 1\n");
-  await js("index.spaces[0].name = 'Week 1/2: é'; downloadAll()");
-  await arrive("Week 1-2- é.zip");
-  const unzip = "import json, sys, time, zipfile\nz = zipfile.ZipFile(sys.argv[1])\nassert z.testzip() is None\n"
-    + "assert abs(time.mktime(z.infolist()[0].date_time + (0, 0, -1)) - time.time()) < 100\n"
-    + "print(json.dumps({n: z.read(n).decode() for n in z.namelist()}))";
-  const zipped = JSON.parse(execFileSync("python3", ["-I", "-c", unzip, join(scratch, "Week 1-2- é.zip")], { encoding: "utf-8" }));
-  check("The zip holds every file, and Python can read it.", zipped, await js("files"));
 
   // Workspaces
   const menuItem = async label => {
     await click("#space-button");
     await js(`[...menu.querySelectorAll("button")].find(b => b.textContent.startsWith(${JSON.stringify(label)})).click()`);
   };
+  await js("index.spaces[0].name = 'Week 1/2: é'");
+  await menuItem("Download workspace");
+  await arrive("Week 1-2- é.zip");
+  const unzip = "import json, sys, zipfile\nz = zipfile.ZipFile(sys.argv[1])\nassert z.testzip() is None\nprint(json.dumps({n: z.read(n).decode() for n in z.namelist()}))";
+  const zipped = JSON.parse(execFileSync("python3", ["-I", "-c", unzip, join(scratch, "Week 1-2- é.zip")], { encoding: "utf-8" }));
+  check("Download workspace makes a zip with every file, which Python can read.", zipped, await js("files"));
   const firstFiles = await js("({ ...files })");
   await runCode("secret = 1");
   await menuItem("New workspace");
@@ -1133,49 +1132,59 @@ try {
   await js("files['data/out.txt'] = 'a\\r\\n'; drawFiles(); changed(); save()");
   const everything = () => js("Object.fromEntries(index.spaces.map(s => [s.name, spaceNow(s.id).files]))");
   const saved = await everything();
-  await click("#help-button");
-  await click("#backup-button");
-  await arrive("pytrail-ide.zip");
-  const list = "import json, sys, zipfile\nz = zipfile.ZipFile(sys.argv[1])\nassert z.testzip() is None\nprint(json.dumps(sorted(z.namelist())))";
-  const backup = join(scratch, "pytrail-ide.zip");
-  check("Download zip file has a folder for each workspace.",
-    JSON.parse(execFileSync("python3", ["-I", "-c", list, backup], { encoding: "utf-8" })),
-    ["Empty/", "Quiz 03/data/out.txt", "Quiz 03/main.py", ...Object.keys(saved["Week 1/2: é"]).map(n => `Week 1-2- é/${n}`)].sort());
-  const upload = async (path, replace = null) => {   // replace is the button to click when it asks, if it should
-    const { result: { root } } = await send("DOM.getDocument");
-    const { result: { nodeId } } = await send("DOM.querySelector", { nodeId: root.nodeId, selector: "#upload-input" });
-    await js("$('#upload-note').hidden = true");
-    await send("DOM.setFileInputFiles", { nodeId, files: [path] });
-    if (replace) {
-      await waitFor("$('#ask-yes')", "the question about replacing files");
-      asked = await js("$('.dialog-body p').textContent");
-      if (SHOTS) await shot("upload-asks");
-      await click(replace);
-      await waitFor("dialog.open && $('#upload-note')");
-      if (replace === "#ask-no") return null;
-    }
-    await waitFor("$('#upload-note') && !$('#upload-note').hidden");
-    return js("$('#upload-note').textContent");
-  };
-  await js("files['main.py'] = 'changed'; files['mine.py'] = 'kept'; syncDoc('main.py'); changed()");
-  const unchanged = await everything();
-  await upload(backup, "#ask-no");
-  check("Upload zip file asks before replacing files, naming only those that are different, and Cancel changes nothing.",
-    [asked.includes("Quiz 03/main.py. Replace it?"), await everything()], [true, unchanged]);
-  await upload(backup, "#ask-yes");
-  check("Upload zip file replaces files with the same names, and keeps the others.",
-    [await everything(), await js("[editor.getValue(), read(spaceKey()).files['mine.py']]")],
-    [{ ...saved, "Quiz 03": { ...saved["Quiz 03"], "mine.py": "kept" } }, [saved["Quiz 03"]["main.py"], "kept"]]);
-
-  // Erasing is on the Your data page, here in a frame, as if it were another tab
-  await js("dialog.close(); files['main.py'] = 'not saved'; changed(); index.panes = { left: 300 }; placePanes()");
-  const early = await js(`(async () => {
+  // The Your data page, in a frame, as if it were another tab. So these also check that an open IDE updates itself.
+  const data = code => js(`document.querySelector("#data-frame").contentWindow.eval(${JSON.stringify(code)})`);
+  await js(`(() => {
     const frame = document.createElement("iframe");
     frame.id = "data-frame";
     frame.src = "index.html#/data";
+    frame.style.cssText = "position: fixed; inset: 0; width: 100%; height: 100%; z-index: 50";
     document.body.append(frame);
-    await new Promise(r => { frame.onload = r; });
-    for (let i = 0; i < 100 && !frame.contentDocument.querySelector("#erase-button"); i++) await new Promise(r => setTimeout(r, 40));
+  })()`);
+  await waitFor("$('#data-frame').contentDocument.querySelector('#backup-button')");
+  await data("setStudent('Ada', 'ada@example.edu'); showStudent(); save(); $('#backup-button').click()");   // or uploading would ask about the name
+  await arrive("pytrail-backup.zip");
+  const list = "import json, sys, time, zipfile\nz = zipfile.ZipFile(sys.argv[1])\nassert z.testzip() is None\n"
+    + "assert abs(time.mktime(z.infolist()[0].date_time + (0, 0, -1)) - time.time()) < 100\nprint(json.dumps(sorted(z.namelist())))";
+  const backup = join(scratch, "pytrail-backup.zip");
+  check("Download backup has the progress, and a folder for each workspace.",
+    JSON.parse(execFileSync("python3", ["-I", "-c", list, backup], { encoding: "utf-8" })),
+    ["pytrail.json", "Empty/", "Quiz 03/data/out.txt", "Quiz 03/main.py", ...Object.keys(saved["Week 1/2: é"]).map(n => `Week 1-2- é/${n}`)].sort());
+  const upload = async (path, replace = null) => {   // replace is the button to click when it asks, if it should
+    await data(`(() => {
+      const bytes = Uint8Array.from(atob("${readFileSync(path, "base64")}"), c => c.charCodeAt(0)), transfer = new DataTransfer();
+      transfer.items.add(new File([bytes], ${JSON.stringify(basename(path))}));
+      $("#load-note").hidden = true;
+      $("#upload-input").files = transfer.files;
+      $("#upload-input").dispatchEvent(new Event("change"));
+    })()`);
+    const inFrame = selector => `$('#data-frame').contentDocument.querySelector('${selector}')`;
+    if (replace) {
+      await waitFor(inFrame("#ask-yes"), "the question about replacing files");
+      asked = await data("dialog.textContent");
+      if (SHOTS) await shot("upload-asks");
+      await data(`$("${replace}").click()`);
+      await sleep(50);
+      if (replace === "#ask-no") return null;
+    }
+    await waitFor(`!${inFrame("#load-note")}.hidden`);
+    await sleep(50);   // for the IDE's storage events
+    return data("$('#load-note').textContent");
+  };
+  await js("files['main.py'] = 'changed'; files['mine.py'] = 'kept'; syncDoc('main.py'); changed(); save()");
+  const unchanged = await everything();
+  await upload(backup, "#ask-no");
+  check("Upload asks before replacing files, naming only those that are different, and Cancel changes nothing.",
+    [asked.includes("will replace yours: Quiz 03/main.py. This"), await everything()], [true, unchanged]);
+  await upload(backup, "#ask-yes");
+  check("Upload replaces files with the same names, and keeps the others.",
+    [await everything(), await js("[editor.getValue(), read(spaceKey()).files['mine.py']]")],
+    [{ ...saved, "Quiz 03": { ...saved["Quiz 03"], "mine.py": "kept" } }, [saved["Quiz 03"]["main.py"], "kept"]]);
+
+  // Erasing everything in the IDE
+  await js("files['main.py'] = 'not saved'; changed(); index.panes = { left: 300 }; placePanes()");
+  const early = await js(`(async () => {
+    const frame = $("#data-frame");
     const find = s => frame.contentDocument.querySelector(s), word = find("#erase-word"), early = [];
     early.push(find("#ide-stats").textContent);
     for (const id of ["files", "layout"]) find("#erase-" + id).click();
@@ -1194,30 +1203,36 @@ try {
   check("Erasing IDE files and the layout asks for a word, and then starts over, here too.",
     [early.slice(1), await everything(), await js("[Object.keys(localStorage).filter(k => k.startsWith(IDE_STORE)).length, localStorage.getItem('pytrail') !== null, index.panes]")],
     [[true, false], { "My files": { "main.py": "" } }, [2, true, {}]]);
-  await js("$('#data-frame').remove()");
-  await click("#help-button");
   const message = await upload(backup);
   const moved = { "My files": { "main.py": "" }, "Week 1-2- é": saved["Week 1/2: é"], "Quiz 03": saved["Quiz 03"], Empty: {} };
-  check("Upload zip file brings back every workspace.", [await everything(), message.startsWith("✓ Uploaded")], [moved, true]);
+  check("Upload brings back every workspace.", [await everything(), message.startsWith("✓ Uploaded")], [moved, true]);
   // As a Mac makes it: unzipped, and zipped again with compression, the outer folder, and extra files
   const rezip = "import sys, zipfile\na = zipfile.ZipFile(sys.argv[1])\nb = zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_DEFLATED)\n"
-    + "b.writestr('pytrail-ide 2/', '')\nb.writestr('__MACOSX/pytrail-ide 2/._x', b'\\xff')\n"
-    + "for n in a.namelist(): b.writestr('pytrail-ide 2/' + n, a.read(n))\n"
-    + "b.writestr('pytrail-ide 2/Quiz 03/long.txt', 'word ' * 1000)\nb.writestr('pytrail-ide 2/Quiz 03/photo.png', b'\\x89PNG\\xff')\nb.close()";
+    + "b.writestr('pytrail-backup 2/', '')\nb.writestr('__MACOSX/pytrail-backup 2/._x', b'\\xff')\n"
+    + "for n in a.namelist(): b.writestr('pytrail-backup 2/' + n, a.read(n))\n"
+    + "b.writestr('pytrail-backup 2/Quiz 03/long.txt', 'word ' * 1000)\nb.writestr('pytrail-backup 2/Quiz 03/photo.png', b'\\x89PNG\\xff')\nb.close()";
   execFileSync("python3", ["-I", "-c", rezip, backup, join(scratch, "again.zip")]);
   const again = await upload(join(scratch, "again.zip"));
   moved["Quiz 03"]["long.txt"] = "word ".repeat(1000);
-  check("Upload zip file reads a zip made by another program, and says what it skipped.", [await everything(), again.includes("photo.png")], [moved, true]);
+  check("Upload reads a zip made by another program, and says what it skipped.", [await everything(), again.includes("photo.png")], [moved, true]);
   await upload(join(scratch, "Week 1-2- é.zip"), "#ask-yes");   // it has an older dropped.py
   Object.assign(moved["Week 1-2- é"], zipped);
   check("Uploading the zip of one workspace adds to that workspace.", await everything(), moved);
+  // The zip that the IDE made before there were backups, which had only the workspaces
+  const justIde = "import sys, zipfile\na = zipfile.ZipFile(sys.argv[1])\nb = zipfile.ZipFile(sys.argv[2], 'w')\n"
+    + "for n in a.namelist():\n    if n != 'pytrail.json': b.writestr(n, a.read(n))\nb.writestr('Old/notes.txt', 'hello')\nb.close()";
+  execFileSync("python3", ["-I", "-c", justIde, backup, join(scratch, "pytrail-ide.zip")]);
+  await upload(join(scratch, "pytrail-ide.zip"), "#ask-yes");   // it has the newer dropped.py
+  moved["Week 1-2- é"]["dropped.py"] = "secret = 1";
+  moved.Old = { "notes.txt": "hello" };
+  check("Upload reads the IDE's zip from before backups.", await everything(), moved);
   const big = "import sys, zipfile\nz = zipfile.ZipFile(sys.argv[1], 'w')\nfor i in range(3): z.writestr(f'Big/{i}.txt', 'x' * 900000)\nz.close()";
   execFileSync("python3", ["-I", "-c", big, join(scratch, "big.zip")]);
   const tooBig = await upload(join(scratch, "big.zip"));
-  check("An upload that's too big, or isn't a zip, changes nothing.",
+  check("An upload that's too big, or isn't from PyTrail, changes nothing.",
     [tooBig, await upload(join(scratch, "dropped.py")), await everything()],
-    ["Nothing was uploaded, because there isn't enough room for all of the files.", "That file couldn't be read. Choose a zip file that you downloaded from the IDE.", moved]);
-  await js("dialog.close()");
+    ["Nothing was uploaded, because there isn't enough room for all of the files.", "That file couldn't be read. Choose a file that you downloaded from PyTrail.", moved]);
+  await js("$('#data-frame').remove()");
   await js(`clearTimeout(saveTimer); unsaved = false; localStorage.clear(); Object.assign(localStorage, ${original})`);
   await open();
 
@@ -1257,7 +1272,7 @@ try {
       await shot(theme);
       await js("closeMenu()");
     }
-    await click("#help-button"); await sleep(150); await shot("help"); await js("$('#backup-button').scrollIntoView()"); await sleep(50); await shot("help-end"); await js("dialog.close()");
+    await click("#help-button"); await sleep(150); await shot("help"); await js("$('.topics').nextElementSibling.scrollIntoView()"); await sleep(50); await shot("help-end"); await js("dialog.close()");
     await click("#new-button"); await type("random"); await sleep(100); await shot("new"); await js("dialog.close()");
     await send("Emulation.setDeviceMetricsOverride", { width: 412, height: 785, deviceScaleFactor: 1, mobile: true });
     await sleep(200); await shot("phone");
@@ -1312,7 +1327,7 @@ try {
   await shot("lab-menu");
   await js("closeMenu()");
   check("A lab in a zip file gets its label if no other workspace is for that lab.", await js(`[["campground", "campground.py"], ["road-trip-2", "road_trip.py"], ["tomorrow", "other.py"]]
-    .map(([name, file]) => mergeBackup(index, new Map([[name, { [file]: "" }]]), spaceNow).spaces.at(-1).lab || null)`), ["campground", null, null]);
+    .map(([name, file]) => JSON.parse(mergeBackup(index, new Map([[name, { [file]: "" }]])).writes.at(-1)[1]).spaces.at(-1).lab || null)`), ["campground", null, null]);
   await js(`window.realSet = Storage.prototype.setItem; $("#help-button").click(); changed();
     Storage.prototype.setItem = () => { throw new Error("full"); }; location.hash = "#step-counter"`);
   await waitFor("dialog.open && dialog.textContent.includes('Switch anyway')");

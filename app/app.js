@@ -662,8 +662,7 @@ function warnEmail() {
   // The change is saved when the field is left, so the warning says what it does and how to undo it
   const done = `You finished ${plural(n, "level")} as ${old}.`;
   warning.textContent = typed
-    ? `${done} With a new email, your instructor will see that it changed, and only progress files saved with the new one ` +
-      `can be uploaded here. To undo it, enter ${old} again.`
+    ? `${done} With a new email, your instructor will see that the email changed. To undo the change, enter ${old} again.`
     : `${done} Without an email, your instructor can't tell whose progress file it is. ` +
       "This browser still remembers the emails you have entered. To erase them, choose Level progress under Start over.";
 }
@@ -938,7 +937,7 @@ function remindOnce() {
     <div class="panel-title"><h2>Keep your work safe</h2>
       <button class="close-x" value="close" aria-label="Close" title="Close">${CLOSE_X}</button></div>
     <p>You've finished ${plural(finished, "level")}! Your progress is saved only in this browser. On the <strong>Your data</strong> page,
-      you can download a copy, or add your name and email if you're taking a course.</p>
+      you can download a backup, or add your name and email if you're taking a course.</p>
     <p>You can find the page any time in the menu at the top right.</p>
     <div class="row">
       <button class="btn primary" id="remind-go" type="button">Go to Your data</button>
@@ -2049,19 +2048,52 @@ async function exportData() {
   return data;
 }
 
-/** Refuse a progress file that isn't this student's, or that was edited after it was downloaded. */
+const progressText = async () => JSON.stringify(await exportData(), null, 1);
+
+/** Check that a progress file wasn't edited. Throws an Error with a message for the student if it was. */
 async function checkFile(data) {
-  if (!data || data.app !== APP || typeof data.levels !== "object") throw new Error("This isn't a PyTrail progress file.");
-  const theirs = sameEmail(data.student && data.student.email);
-  if (state.student.email && theirs !== sameEmail(state.student.email)) {
-    if (!theirs) throw new Error("This progress file has no email, so it can't be uploaded. You can only upload your own.");
-    throw new Error(`This progress file belongs to ${theirs}, but this browser has ${state.student.email}. ` +
-      "If the file's email is yours, change the email above, then upload the file again.");
+  if (!window.crypto || !crypto.subtle) return;   // a page served over plain http can't check
+  const { checksum: claimed, ...rest } = data;
+  if (claimed !== await checksum(rest)) throw new Error("This progress file was changed after it was downloaded, so it can't be uploaded.");
+}
+
+const MAX_LISTED = 10;   // files named when asking whether to replace them
+
+/**
+ * Upload a backup, a progress file, or any other zip of text files. Everything is checked first, so that a file that is
+ * refused or canceled changes nothing. Returns a message that says what was added, or null if canceled. Throws an
+ * Error with a message for the student if it can't be done.
+ */
+async function uploadFile(file) {
+  const zipped = new TextDecoder().decode(await file.slice(0, 2).arrayBuffer()) === "PK";
+  const { added, count, skipped, progress } = zipped ? await readBackup(file)
+    : { added: new Map(), count: 0, skipped: [], progress: asProgress(await file.text()) };
+  if (!zipped && !progress) throw new Error("That file couldn't be read. Choose a file that you downloaded from PyTrail.");
+  if (progress) await checkFile(progress);
+  const merge = () => mergeBackup(read(IDE_STORE) || { format: IDE_FORMAT, current: null, spaces: [], panes: {} }, added);
+  const { replaced } = added.size ? merge() : { replaced: [] };   // before asking, in case there isn't enough room
+
+  const questions = [], mine = sameEmail(state.student.email), theirs = progress ? sameEmail(progress.student && progress.student.email) : "";
+  if (mine && theirs && theirs !== mine) {
+    questions.push(`The progress in this file belongs to ${theirs}, but this browser has ${mine}. Levels from the file will stay marked as done by ${theirs}, which your instructor can see.`);
   }
-  if (window.crypto && crypto.subtle) {   // without it (a page served over plain http), the check is skipped
-    const { checksum: claimed, ...rest } = data;
-    if (claimed !== await checksum(rest)) throw new Error("This progress file was changed after it was downloaded, so it can't be uploaded.");
+  const missing = progress ? ["name", "email"].filter(key => !(progress.student && progress.student[key])) : [];
+  if (missing.length) {
+    questions.push(`The progress in this file has no ${missing.join(" or ")}. If you're taking a course, your instructor may not be able to tell that the levels are yours. ` +
+      `To fix the file, cancel, add your ${missing.join(" and ")} on the computer where you downloaded the file, and download the file again.`);
   }
+  if (replaced.length) {
+    const many = replaced.length > 1, more = replaced.length - MAX_LISTED;
+    questions.push(`The file has ${many ? "different versions of files" : "a different version of a file"} that you already have in the IDE, and will replace ${many ? "them" : "yours"}: ` +
+      `${replaced.slice(0, MAX_LISTED).map(path => `\`${path}\``).join(", ")}${more > 0 ? `, and ${more} more` : ""}. This can't be undone.`);
+  }
+  if (questions.length && !await ask({ title: "Upload this file?", text: questions.join("\n"), button: "Upload", danger: replaced.length > 0 })) return null;
+
+  if (added.size) writeBackup(merge().writes);   // merged again, since the IDE may have saved something by now
+  const done = [];
+  if (progress) done.push(`${plural(importData(progress), "level")} updated`);
+  if (added.size) done.push(`${plural(count, "IDE file")} in ${plural(added.size, "workspace")}`);
+  return `✓ Uploaded: ${done.join(", and ")}.${skipped.length ? ` Skipped, since the IDE has only text files: ${skipped.join(", ")}` : ""}`;
 }
 
 /** The index of a file's source in state.loads, adding it the first time. */
@@ -2113,7 +2145,7 @@ function importData(data) {
   for (const day of data.days || []) if (!state.days.includes(day)) state.days.push(day);
   state.days.sort();
   if (data.summary) state.active_ms = Math.max(state.active_ms, (data.summary.active_minutes || 0) * 60000);
-  if (data.student && !state.student.email) setStudent(data.student.name || "", sameEmail(data.student.email));
+  if (data.student && !state.student.email) setStudent(data.student.name || state.student.name, sameEmail(data.student.email));
   save();
   return taken;
 }
@@ -2169,7 +2201,7 @@ function renderData() {
   view.innerHTML = `<div class="start data">
     <section class="card">
       <h1>Your data</h1>
-      <p class="section-lead">Everything you do in PyTrail is saved only in this browser. Clearing the browser's data erases your work, so download a copy now and then.</p>
+      <p class="section-lead">Everything you do in PyTrail is saved only in this browser. Clearing the browser's data erases your work, so download a backup now and then.</p>
       <details><summary>What PyTrail saves</summary>
         <ul>
           <li><b>For each level you open:</b> when you opened and finished the level, the result, whether you used Hint or Show me, your last ${MAX_ATTEMPTS} attempts, your active time, how much text you pasted, and your latest answer</li>
@@ -2189,22 +2221,23 @@ function renderData() {
       <h2>Submit to a course</h2>
       <p class="section-lead">If you're taking a course, your instructor may ask for your progress file, which has your results, attempts, and active time for each level.</p>
       ${studentFields()}
-      <div class="row"><button class="btn primary" id="download-button" type="button">Download progress file</button></div>
+      <div class="row"><button class="btn primary" id="download-button" type="button">Download progress</button></div>
       <p class="note-small" id="download-note" aria-live="polite"></p>
     </section>
     <section class="card">
       <h2>Back up or move</h2>
-      <p>To move to another computer, download your progress file here and upload the file there. Uploading merges the file with the progress
-        already in that browser: for each level, whichever record is further along is kept. For your files in the IDE, open <b>Help</b> in the IDE.</p>
+      <p class="section-lead">A backup has all of your work: your progress in the levels, and your files in the IDE. To move to another computer, download a backup here, and upload the file there.</p>
+      <p>Uploading happens only in your browser, and keeps the work that is already there. For each level, whichever record is further along is kept, and PyTrail asks before replacing any files.</p>
       <div class="row">
-        <button class="btn" id="upload-button" type="button">Upload progress file</button>
-        <input type="file" id="upload-input" accept=".json,application/json" hidden>
+        <button class="btn primary" id="backup-button" type="button">Download backup</button>
+        <button class="btn" id="upload-button" type="button">Upload backup</button>
+        <input type="file" id="upload-input" accept=".zip,.json,application/zip,application/json" hidden>
       </div>
       <p class="load-note" id="load-note" aria-live="polite" hidden></p>
     </section>
     <section class="card">
       <h2>Start over</h2>
-      <p>Choose what to erase from this browser. To keep a copy of your work, download the work first.</p>
+      <p>Choose what to erase from this browser. To keep a copy of your work, download a backup first.</p>
       <div class="choices">${ERASABLE.map(([id, name, what]) => `
         <label><input type="checkbox" id="erase-${id}"> <span><b>${name}:</b> ${what}</span></label>`).join("")}
       </div>
@@ -2230,37 +2263,34 @@ function renderData() {
       return;
     }
     markSaved();
-    download(`${APP}.json`, JSON.stringify(await exportData(), null, 1));   // the autograder expects this name
+    download(PROGRESS_FILE, await progressText());   // the autograder expects this name
     const missing = ["name", "email"].filter(key => !state.student[key]);
     $("#download-note").textContent = missing.length
       ? `Downloaded, but without your ${missing.join(" or ")}. If this file is for a course, your instructor may not be able to tell that the file is yours.`
       : "Downloaded. If your course uses Gradescope, submit this file there.";
+  });
+  $("#backup-button").addEventListener("click", async () => {
+    readStudent();   // an email that isn't valid stays as it was
+    const { spaces } = read(IDE_STORE) || { spaces: [] };
+    download(`${BACKUP}.zip`, makeZip({ [PROGRESS_FILE]: await progressText(), ...backupContents(spaces) }), "application/zip");
   });
   $("#upload-button").addEventListener("click", () => $("#upload-input").click());
   $("#upload-input").addEventListener("change", async e => {
     const file = e.target.files[0];
     e.target.value = "";   // so uploading the same file again still counts as a change
     if (!file) return;
-    const note = (text, ok) => {
-      const p = $("#load-note");
-      if (!p) return;   // left the page already
-      p.textContent = text;
-      p.className = `load-note ${ok ? "ok" : "bad"}`;
-      p.hidden = false;
-    };
-    try {
-      const data = JSON.parse(await file.text());
-      await checkFile(data);
-      const taken = importData(data);
-      renderMeter();
-      if (!$("#load-note")) return;
-      $("#level-stats").innerHTML = statsHtml();
-      showStudent();   // a file uploaded to a browser without a name and email brings them along
-      warnEmail();
-      note(`✓ Merged. ${taken} ${taken === 1 ? "level was" : "levels were"} updated from the file.`, true);
-    } catch (err) {
-      note(err instanceof SyntaxError ? "That file couldn't be read." : err.message || "That file couldn't be read.", false);
-    }
+    let text, ok = true;
+    try { text = await uploadFile(file); } catch (err) { text = err.message; ok = false; }
+    renderMeter();
+    const note = $("#load-note");
+    if (!text || !note) return;   // canceled, or left the page already
+    $("#level-stats").innerHTML = statsHtml();
+    $("#ide-stats").innerHTML = ideStatsHtml();
+    showStudent();   // a file uploaded to a browser without a name and email brings them along
+    warnEmail();
+    note.textContent = text;
+    note.className = `load-note ${ok ? "ok" : "bad"}`;
+    note.hidden = false;
   });
   // The name and email are saved when a field is left, not as they are typed, so the email's history doesn't fill up
   // with half-typed addresses

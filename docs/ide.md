@@ -12,7 +12,8 @@ For how the code works, see [Whole programs](internals.md#whole-programs) and [I
 - **Labs:** the button on a [lab's](labs.md) page makes a workspace for it, with the starter code and tests, and the Files pane links back to the instructions.
   The workspace has the lab's id as its name (Ex: `road-trip`), which is a better folder name than the title, and a "Lab" label in the menu.
 - **Files:** New makes a file, and Open (or dropping files on the page) copies files from the computer, asking before it replaces any.
-  The ⋮ menu renames, deletes, or downloads a file, and the workspace menu downloads all of them as a zip.
+  The ⋮ menu renames, deletes, or downloads a file.
+  The workspace menu's **Download workspace (.zip)** is for submitting a lab, and has only that workspace's files.
   Text files such as `.csv` sit beside the code, and files that a program writes appear in the list.
   If a program doesn't close a file, what it wrote is saved when the program ends, crashes, or is stopped.
 - **Run** (`F5` or `Ctrl+Enter`) clears the shell and Globals, and then runs the current file.
@@ -78,11 +79,7 @@ For how the code works, see [Whole programs](internals.md#whole-programs) and [I
 - **The account menu** is the same as on the other pages (see [design.md](design.md#how-it-works-for-students)), with one more item: **Reset layout**, which returns the panes to their original places and sizes, and shows any that are hidden.
 - **Help** (the **?** button, or in the ☰ menu on a phone) has a short introduction, and then topics that open with a click: keyboard and mouse, files and workspaces, using the shell, testing and debugging, and the main differences from Python.
   They start closed so that the rest fits on a phone with little scrolling, since the shortcuts are no use there.
-  Below them are:
-  - **Download zip file**, which saves every workspace in one zip file, `pytrail-ide.zip`, with a folder for each.
-  - **Upload zip file**, which adds that zip's files to the workspaces in this browser.
-    It keeps all the others, and asks before replacing any with a different version.
-    The zip from the workspace menu works, too.
+  Below them is where the files are saved, and that they can be backed up or moved on the Your data page (see [design.md](design.md#how-it-works-for-students)).
 - **Indy**, in the corner, goes back to PyTrail's start page.
 
 ## Examples of a program
@@ -114,7 +111,7 @@ Please enter a speed above 0.
 
 ## For teachers
 
-- **Files are only in that browser, on that computer.** Students should download their work to submit it or keep it, and can use Download zip file and Upload zip file to move it to another browser.
+- **Files are only in that browser, on that computer.** Students should download their work to submit it or keep it, and can use Download backup and Upload backup, on the Your data page, to move it to another browser.
   Clearing the browser's data, or closing a private window, erases it.
   Lab computers may do this when a student logs out.
 - **There is no exam mode.** Students can see their other workspaces, the levels, and the rest of the web, so an exam needs its own proctoring, such as screen recording.

@@ -4,6 +4,7 @@
 
 const IDE_STORE = "pytrail-ide";    // the list of workspaces and the layout of the panes; see docs/internals.md
 const IDE_FORMAT = 1;               // of what is saved
+const MAX_UNZIPPED = 10000000;      // bytes in one file of a zip, more than all of a browser's storage for PyTrail
 const MAX_SAVED = 2000000;          // characters in all workspaces, so there's room left for the levels' progress
 const FIRST_SPACE = "My files";     // the workspace made on the first visit, which has an empty main.py
 
@@ -89,7 +90,7 @@ function makeZip(contents, now = new Date()) {
 
 /**
  * Read a zip file, including one made by another program. Returns a Map from each path to its bytes, or to null if
- * it's too big to be one of the IDE's files.
+ * it's too big to be one of PyTrail's files.
  */
 async function readZip(blob) {
   const bytes = new Uint8Array(await blob.arrayBuffer()), view = new DataView(bytes.buffer), found = new Map();
@@ -104,7 +105,7 @@ async function readZip(blob) {
     const start = view.getUint32(at + 42, true);
     const path = new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameSize)).replace(/\\/g, "/");
     at += 46 + nameSize + extraSize + noteSize;
-    if (size > MAX_SAVED) {
+    if (size > MAX_UNZIPPED) {
       found.set(path, null);
       continue;
     }
@@ -119,14 +120,15 @@ async function readZip(blob) {
 
 /* ---------- moving every workspace to another browser ---------- */
 
-const BACKUP = "pytrail-ide";   // the name of the zip, which has a folder for each workspace
+const BACKUP = "pytrail-backup";       // the name of the zip, which has a folder for each workspace
+const PROGRESS_FILE = "pytrail.json";  // and the levels' progress
 
 /** A workspace's name, changed if necessary to one that a file or folder can have on any computer. */
 const safeName = name => name.replace(/[\\/:*?"<>|]|\.+$/g, "-");
 
 /** The workspaces' folders in the zip: a Map from each name to the workspace's id. */
 function backupFolders(spaces) {
-  const folders = new Map(), used = new Set();
+  const folders = new Map(), used = new Set([PROGRESS_FILE]);
   for (const { id, name } of spaces) {
     let folder = safeName(name);
     for (let n = 2; used.has(folder.toLowerCase()); n++) folder = `${safeName(name)} (${n})`;   // Ex: a/b and a-b
@@ -136,68 +138,77 @@ function backupFolders(spaces) {
   return folders;
 }
 
-/** What goes in the zip, for makeZip(). Like mergeBackup(), it can be given another way to get a workspace by its id. */
-function backupContents(spaces, getSpace = savedSpace) {
+/** The IDE's part of what goes in the zip, for makeZip(). */
+function backupContents(spaces) {
   const contents = {};
   for (const [folder, id] of backupFolders(spaces)) {
-    const saved = Object.entries(getSpace(id).files);
+    const saved = Object.entries(savedSpace(id).files);
     if (!saved.length) contents[`${folder}/`] = "";
     for (const [name, text] of saved) contents[`${folder}/${name}`] = text;
   }
   return contents;
 }
 
+/** The levels' progress from the text of a file, or null if it's something else. */
+function asProgress(text) {
+  try {
+    const data = JSON.parse(text);
+    return data && data.app === "pytrail" && data.levels && typeof data.levels === "object" ? data : null;
+  } catch (e) { return null; }
+}
+
 /**
- * Read the files in a zip that came from the IDE. Returns the files added, as a Map from each folder's name to an
- * object with the text of its files, how many there are (count), and the paths skipped because they aren't text.
- * Throws an Error with a message for the student if there are none.
+ * Read a zip that came from PyTrail: a backup, or any other zip of text files. Returns the files added, as a
+ * Map from each folder's name to an object with the text of its files, how many there are (count), the paths skipped
+ * because they aren't text, and the levels' progress, or null. Throws an Error for the student if there is nothing.
  */
 async function readBackup(file) {
   let entries;
   try {
     entries = [...await readZip(file)].filter(([path]) => !/(^|\/)(__MACOSX\/|\._|\.DS_Store$)/.test(path));   // added by a Mac
   } catch (e) {
-    throw new Error("That file couldn't be read. Choose a zip file that you downloaded from the IDE.");
+    throw new Error("That file couldn't be read. Choose a file that you downloaded from PyTrail.");
   }
   // The zip may have been unzipped, and then zipped again with the folder that it was in
   const inside = entries.map(([path, data]) => [path.replace(/^[^/]*\//, ""), data]).filter(([path]) => path);
-  if (entries.every(([path]) => path.startsWith(BACKUP) && path.includes("/")) && inside.every(([path]) => path.includes("/"))) entries = inside;
+  if (entries.every(([path]) => /^pytrail-(backup|ide)[^/]*\//.test(path)) && inside.every(([path]) => path.includes("/") || path === PROGRESS_FILE)) entries = inside;
 
   const added = new Map(), skipped = [];   // added has the new files for each folder
-  let count = 0;
+  let count = 0, progress = null;
   const addTo = folder => added.get(folder) || added.set(folder, {}).get(folder);
-  // Files that aren't in a folder came from downloading one workspace, which the zip is named for
+  // Files that aren't in a folder go in a workspace with the zip's name
   const zipName = file.name.replace(/( ?\(\d+\))?\.zip$/i, "");
   for (const [path, data] of entries) {
     const slash = path.indexOf("/"), folder = slash < 0 ? zipName : path.slice(0, slash), name = path.slice(slash + 1);
     if (!name) addTo(folder);
     if (!name || name.endsWith("/")) continue;
     try {
-      if (!data) throw new Error("too big");
+      if (!data || (data.length > MAX_SAVED && path !== PROGRESS_FILE)) throw new Error("too big");
       const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(data);
+      if (path === PROGRESS_FILE && (progress = asProgress(text))) continue;
       addTo(folder)[name] = text;
       count++;
     } catch (e) { skipped.push(path); }
   }
-  if (!added.size) throw new Error(skipped.length ? "That zip file has no text files." : "That zip file is empty.");
-  return { added, count, skipped };
+  if (!added.size && !progress) throw new Error(skipped.length ? "That zip file has no text files." : "That zip file is empty.");
+  return { added, count, skipped, progress };
 }
 
 /**
- * Work out what the workspaces would be with more files, without changing anything: the list of spaces, the merged
- * ones by id, what to write in localStorage, and the files that would be replaced by different ones. The files added
- * are in a Map from each folder's name to an object, as from readBackup(). Throws an Error if there isn't enough room.
+ * Work out what the workspaces would be with more files, without changing anything: what to write in
+ * localStorage, and the files that would be replaced by different ones (not counting empty files). The files added are in a Map from each
+ * folder's name to an object, as from readBackup(). Throws an Error if there isn't enough room.
  */
-function mergeBackup(index, added, getSpace = savedSpace) {
-  const spaces = [...index.spaces], merged = new Map([[index.current, getSpace(index.current)]]), replaced = [];
+function mergeBackup(index, added) {
+  const spaces = [...index.spaces], merged = new Map(), replaced = [];
   for (const [folder, texts] of added) {
     const wanted = (folder.trim() || FIRST_SPACE).slice(0, 40);
     const match = [...backupFolders(spaces)].find(([other]) => other.toLowerCase() === safeName(wanted).toLowerCase());
     const id = match ? match[1] : addSpace(spaces, wanted);
-    const old = merged.get(id) || getSpace(id), { name } = spaces.find(s => s.id === id);
+    const old = merged.get(id) || savedSpace(id), { name } = spaces.find(s => s.id === id);
     const lab = !match && LABS.find(l => isCopy(l, name, texts) && !spaces.some(s => s.lab === l.id));
     if (lab) spaces.find(s => s.id === id).lab = lab.id;
-    for (const file in texts) if (file in old.files && old.files[file] !== texts[file]) replaced.push(`${name}/${file}`);
+    for (const file in texts) if ((old.files[file] || "").trim() && old.files[file] !== texts[file]) replaced.push(`${name}/${file}`);
     merged.set(id, { ...old, files: { ...old.files, ...texts } });
   }
   const writes = [...merged].map(([id, saved]) => [keyOf(id), JSON.stringify(saved)]);
@@ -205,5 +216,22 @@ function mergeBackup(index, added, getSpace = savedSpace) {
   for (const { id } of spaces) if (!merged.has(id)) size += (localStorage.getItem(keyOf(id)) || "").length;
   if (size > MAX_SAVED) throw new Error("Nothing was uploaded, because there isn't enough room for all of the files.");
   writes.push([IDE_STORE, JSON.stringify({ ...index, spaces })]);
-  return { spaces, merged, writes, replaced };
+  return { writes, replaced };
+}
+
+/** Write what mergeBackup() returned. If there isn't enough room, puts back what was there, and throws an Error. */
+function writeBackup(writes) {
+  const before = [];
+  try {
+    for (const [key, text] of writes) {
+      before.push([key, localStorage.getItem(key)]);
+      localStorage.setItem(key, text);
+    }
+  } catch (e) {
+    for (const [key, text] of before.reverse()) {
+      if (text === null) localStorage.removeItem(key);
+      else try { localStorage.setItem(key, text); } catch (e2) { /* the storage is turned off */ }
+    }
+    throw new Error("Nothing was uploaded, because the browser's storage is full or turned off.");
+  }
 }

@@ -831,6 +831,57 @@ try {
     await wait(200);
     expect("uploading", counts().solved === ASK_AFTER && $("#f-name").value === "Ada" && $("#load-note").classList.contains("ok"));
 
+    // A backup with no name or email, a file with a different email, and files that are refused
+    const upload = async (name, content, answer) => {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([content], name));
+      $("#load-note").hidden = true;
+      $("#upload-input").files = transfer.files;
+      $("#upload-input").dispatchEvent(new Event("change"));
+      await wait(150);
+      const asked = dialog.open ? dialog.textContent : "";
+      if (asked) $(answer).click();
+      await wait(100);
+      return [asked, $("#load-note").hidden ? "" : $("#load-note").textContent];
+    };
+    const own = files["pytrail.json"];
+    state = freshState();
+    Object.assign(rec("value-types"), { finished: iso(), result: "solved" });
+    save();
+    view.innerHTML = "";
+    route();
+    localStorage.setItem(IDE_STORE, JSON.stringify({ format: 1, current: "a", spaces: [{ id: "a", name: "Week 1" }], panes: {} }));
+    localStorage.setItem(keyOf("a"), JSON.stringify({ ...emptySpace(), files: { "trip.py": "x = 1" } }));
+    $("#backup-button").click();
+    await wait(200);
+    const backup = files["pytrail-backup.zip"];
+    eraseIde({ files: true });
+    state = freshState();
+    state.student = { name: "Bob", email: "" };
+    save();
+    view.innerHTML = "";
+    route();
+    const [nameless, canceled] = await upload("pytrail-backup.zip", backup, "#ask-no");
+    expect("asking about a file with no name or email", nameless.includes("has no name or email") && !canceled && !counts().solved);
+    const [, done] = await upload("pytrail-backup.zip", backup, "#ask-yes");
+    const space = read(IDE_STORE).spaces.find(s => s.name === "Week 1");
+    expect("a backup's round trip", done === "✓ Uploaded: 1 level updated, and 1 IDE file in 1 workspace."
+      && resultOf("value-types") === "solved" && savedSpace(space.id).files["trip.py"] === "x = 1");
+    expect("the name in this browser", state.student.name === "Bob" && $("#f-name").value === "Bob");
+    setStudent("Bob", "bob@example.edu");
+    save();
+    const unchanged = JSON.stringify(state.levels);
+    const [whose, none] = await upload("pytrail.json", own, "#ask-no");
+    expect("asking about a different email", whose.includes("ada@example.edu") && whose.includes("bob@example.edu") && !none && JSON.stringify(state.levels) === unchanged);
+    await upload("pytrail.json", own, "#ask-yes");
+    const marked = Object.values(state.levels).filter(r => Number.isInteger(r.load) && state.loads[r.load].email === "ada@example.edu").length;
+    expect("levels from a different email", marked > 0 && state.student.email === "bob@example.edu");
+    const edited = JSON.stringify({ ...JSON.parse(own), days: ["2026-01-01"] }), stored = localStorage.getItem(STORE), ideStored = localStorage.getItem(IDE_STORE);
+    const zip = makeZip({ "pytrail.json": edited, "New/a.py": "1" });
+    const refused = [await upload("pytrail.json", edited), await upload("b.zip", zip), await upload("c.json", "{}")].map(([, text]) => text);
+    expect("refused files", refused[0].includes("was changed") && refused[1] === refused[0] && refused[2].includes("couldn't be read"));
+    expect("a refused file changes nothing", localStorage.getItem(IDE_STORE) === ideStored && JSON.stringify(JSON.parse(stored).levels) === JSON.stringify(state.levels));
+
     // Erasing everything leaves only what a first visit makes
     const ide = localStorage.getItem(IDE_STORE), old = state.install;
     localStorage.setItem(IDE_STORE, JSON.stringify({ format: 1, current: "a", spaces: [{ id: "a", name: "Old" }, { id: "b", name: "Older" }], panes: { left: 300 } }));

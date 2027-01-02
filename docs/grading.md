@@ -5,7 +5,7 @@ If you only want to use the autograder, start with [Gradescope](#gradescope), an
 
 ## The progress file
 
-**Download progress file**, on the Your data page, saves `pytrail.json`.
+**Download progress**, on the Your data page, saves `pytrail.json`.
 The name is fixed because the autograder requires it, and the student's email, if they entered one, is inside the file.
 It has:
 
@@ -182,24 +182,28 @@ To build the zip yourself (for example, for your own version of PyTrail), instal
 
 Copy these instructions into your assignment, and change them to fit your course:
 
-> PyTrail saves your progress only in the browser you are using.
-> Download a progress file regularly, so that you don't lose your work and can use another computer.
+> PyTrail saves your work only in the browser you are using.
+> Download a backup regularly, so that you don't lose your work and can use another computer.
 >
-> **To save your progress:**
+> **To back up your work:**
 >
 > 1. Open [pytrail.org](https://pytrail.org), and choose **Your data** from the menu at the top right.
 > 2. Enter your name, and the same email address that you use for Gradescope.
-> 3. Click **Download progress file**, and keep the file somewhere safe, replacing the old one.
+> 3. Click **Download backup**, and keep `pytrail-backup.zip` somewhere safe, replacing the old one.
 >
 > **To continue on another computer:**
 >
-> 1. Copy `pytrail.json` to that computer.
-> 2. In PyTrail, open **Your data** there, and enter the same email address as before.
-> 3. Click **Upload progress file**, and choose `pytrail.json`.
+> 1. Copy `pytrail-backup.zip` to that computer.
+> 2. In PyTrail, open **Your data** there, click **Upload backup**, and choose the file.
 >
-> **To submit your progress:** upload `pytrail.json` to Gradescope.
-> The file must have exactly that name.
-> If your browser named it `pytrail (1).json` or similar, rename it first.
+> **To submit your progress:**
+>
+> 1. In **Your data**, check your name and email, and click **Download progress**.
+> 2. Upload `pytrail.json` to Gradescope.
+>    The file must have exactly that name.
+>    If your browser named it `pytrail (1).json` or similar, rename it first.
+>
+> Submit `pytrail.json`, not the backup.
 > You can submit again whenever you have made more progress.
 
 ### Testing the autograder

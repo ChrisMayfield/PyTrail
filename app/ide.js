@@ -302,42 +302,6 @@ tabRow.addEventListener("keydown", e => {
 const dialog = $("#dialog");
 closeFromBackdrop(dialog);
 
-/**
- * Ask for a name, or just for confirmation if there's no label. Resolves to the name (or true), or to null if
- * canceled. check(text) returns { error } to refuse a name, or { note } to say something about it. With stem,
- * a file name's extension isn't selected, so that typing replaces only the part before it. With only, there's
- * no Cancel button.
- */
-function ask({ title, text = "", label = "", value = "", stem = false, button, danger = false, only = false, check = () => ({}) }) {
-  dialog.innerHTML = `<form method="dialog" class="dialog-body">
-    <h2>${esc(title)}</h2>
-    ${text ? `<p>${inline(text)}</p>` : ""}
-    ${label ? `<div class="field"><label for="ask-name">${esc(label)}</label>
-      <input id="ask-name" type="text" value="${esc(value)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="ask-note">
-      <span class="help" id="ask-note" role="status"></span></div>` : ""}
-    <div class="row"><button class="btn ${danger ? "danger" : "primary"}" id="ask-yes" value="yes">${esc(button)}</button>
-      <button class="btn" id="ask-no" type="button"${only ? " hidden" : ""}>Cancel</button></div>
-  </form>`;
-  const input = $("#ask-name", dialog), yes = $("#ask-yes", dialog);
-  const look = () => {
-    const { error, note } = check(input.value);
-    $("#ask-note", dialog).textContent = error || note || "";
-    yes.disabled = error !== undefined;
-  };
-  $("#ask-no", dialog).addEventListener("click", () => dialog.close());
-  dialog.returnValue = "";
-  dialog.showModal();
-  if (input) {
-    input.addEventListener("input", look);
-    look();
-    input.focus();
-    input.setSelectionRange(0, stem && value.lastIndexOf(".") > 0 ? value.lastIndexOf(".") : value.length);
-  }
-  return new Promise(resolve => dialog.addEventListener("close", () => {
-    resolve(dialog.returnValue === "yes" ? (input ? input.value : true) : null);
-  }, { once: true }));
-}
-
 /** Close the dialog if it is open, and wait until that is over, since ask() would take its close event as an answer. */
 async function closeDialog() {
   if (!dialog.open) return;
@@ -462,50 +426,14 @@ document.addEventListener("drop", e => {
 
 const BYTES = "application/octet-stream";   // so that the browser keeps the file's own extension
 const downloadFile = name => download(name, files[name], BYTES);
-const downloadAll = () => download(`${safeName(spaceName())}.zip`, makeZip(Object.fromEntries(Object.entries(files).map(([name, text]) => [name.replace(/[/\\]/g, "_"), text]))), "application/zip");
 
 /* ---------- moving every workspace to another browser ---------- */
 
-const MAX_LISTED = 10;          // files named when asking whether to replace them
+/** Download a zip of the current workspace, such as to submit a lab. Its files aren't in a folder. */
+const downloadWorkspace = () => download(`${safeName(spaceName())}.zip`, makeZip(Object.fromEntries(Object.entries(files).map(([name, text]) => [name.replace(/[/\\]/g, "_"), text]))), "application/zip");
+
 /** Any workspace as it is now. The current one may have changes that aren't saved yet. */
 const spaceNow = id => (id === index.current ? space : savedSpace(id));
-
-const downloadBackup = () => download(`${BACKUP}.zip`, makeZip(backupContents(index.spaces, spaceNow)), "application/zip");
-
-/**
- * Add the files in a zip to the workspaces with the same names as its folders, making any that don't exist. Files
- * with the same names are replaced, after asking, and all others are kept. Returns a message that says what was
- * added, or null if canceled. Throws an Error with a message for the student if it can't be done.
- */
-async function uploadBackup(file) {
-  const { added, count, skipped } = await readBackup(file);
-  const { replaced } = mergeBackup(index, added, spaceNow);   // before asking, in case there isn't enough room
-  if (replaced.length) {
-    await closeDialog();
-    const more = replaced.length - MAX_LISTED;
-    if (!await ask({
-      title: replaced.length > 1 ? "Replace files" : "Replace file",
-      text: `The zip file has ${replaced.length > 1 ? "different versions of files" : "a different version of a file"} that you already have: ${replaced.slice(0, MAX_LISTED).map(path => `\`${path}\``).join(", ")}${more > 0 ? `, and ${more} more` : ""}. Replace ${replaced.length > 1 ? "them" : "it"}? This can't be undone.`,
-      button: "Replace",
-      danger: true,
-    })) return null;
-  }
-  keepCursor();
-  const { spaces, merged, writes } = mergeBackup(index, added, spaceNow);   // again, since a program may have written a file by now
-  try {
-    for (const [key, text] of writes) localStorage.setItem(key, text);
-  } catch (e) {
-    throw new Error("The files couldn't be saved, because the browser's storage is full or turned off.");
-  }
-  index.spaces = spaces;
-  Object.assign(files, merged.get(index.current).files);
-  Object.keys(files).forEach(syncDoc);
-  drawFiles();
-  if (space.active === null) openFile(null);   // its message depends on whether there are files
-  changed();
-  save();
-  return `✓ Uploaded ${plural(count, "file")} in ${plural(added.size, "workspace")}.${skipped.length ? ` Skipped, since the IDE has only text files: ${skipped.join(", ")}` : ""}`;
-}
 
 /* ---------- workspaces ---------- */
 
@@ -636,9 +564,9 @@ function openSpaceMenu(button) {
     ...sorted.map(({ id, name, lab }) => ({ label: name, tag: lab && "Lab", checked: id === index.current, act: () => { if (id !== index.current) switchTo(id); } })),
     null,
     { label: "New workspace…", act: newWorkspace },
-    { label: "Rename…", act: renameWorkspace },
-    { label: "Download all files (.zip)", act: downloadAll },
-    { label: "Delete…", act: deleteWorkspace },
+    { label: "Rename workspace…", act: renameWorkspace },
+    { label: "Download workspace (.zip)", act: downloadWorkspace },
+    { label: "Delete workspace…", act: deleteWorkspace },
   ]);
 }
 
@@ -1684,7 +1612,6 @@ function openHelp() {
   dialog.innerHTML = `<form method="dialog" class="dialog-body ide-help">
     <div class="panel-title"><h2>Help</h2>
       <button class="close-x" value="close" aria-label="Close" title="Close">${CLOSE_X}</button></div>
-    <p class="load-note" id="upload-note" aria-live="polite" hidden></p>
     <p>Write Python programs and <b>Run</b> them in your browser. After a program ends, <b>Globals</b> shows the names it
       created, and you can use them in the shell.</p>
     <div class="topics">
@@ -1748,30 +1675,9 @@ Hours: 2.0</pre>
     <div>
       <h3>Your files</h3>
       <p>Your files are only in this browser, and clearing its data erases them. To back them up or move them to another
-        browser, download all of your workspaces here, and upload the zip file there. Uploading asks before replacing files.</p>
-      <div class="row after-text">
-        <button class="btn primary" id="backup-button" type="button">Download zip file</button>
-        <button class="btn" id="upload-button" type="button">Upload zip file</button>
-        <input type="file" id="upload-input" accept=".zip,application/zip" hidden>
-      </div>
+        computer, choose <b>Your data</b> in the menu at the top right.</p>
     </div>
   </form>`;
-  $("#backup-button").addEventListener("click", downloadBackup);
-  $("#upload-button").addEventListener("click", () => $("#upload-input").click());
-  $("#upload-input").addEventListener("change", async e => {
-    const file = e.target.files[0];
-    e.target.value = "";   // so uploading the same file again still counts as a change
-    if (!file) return;
-    let text, ok = true;
-    try { text = await uploadBackup(file); } catch (err) { text = err.message; ok = false; }
-    if (!dialog.open) openHelp();   // it closed to ask about replacing files
-    const note = $("#upload-note");
-    if (!text || !note) return;
-    note.textContent = text;
-    note.className = `load-note ${ok ? "ok" : "bad"}`;
-    note.hidden = false;
-    note.scrollIntoView({ block: "center" });
-  });
   dialog.showModal();
 }
 $("#help-button").addEventListener("click", openHelp);

@@ -232,7 +232,7 @@ Saved progress and progress files refer to levels by id, so once students have s
 - **Rewording a level, fixing its checks, or moving it** (within or between chapters) is always safe.
   A student who has finished a level keeps it, even if its checks become stricter.
 - **Renaming a level** needs `formerly: old-id` under its heading.
-  The app moves a student's saved record to the new id, and the autograder and Upload progress file accept the old id in older files.
+  The app moves a student's saved record to the new id, and the autograder and Upload backup accept the old id in older files.
   Keep the `formerly:` line for good.
 - **Removing a level:** add `retired` after its id in `levels/released.txt`.
   It stops counting, and students' records of it are ignored.

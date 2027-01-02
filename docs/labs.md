@@ -57,7 +57,7 @@ Set the rating with `difficulty:`, and keep at least two labs at each one.
 
 ## For teachers
 
-- **To grade a lab,** have students choose **Download all files (.zip)** in the workspace menu of the IDE, and submit that zip file to an autograder of your own (Ex: on Gradescope).
+- **To grade a lab,** have students choose **Download workspace (.zip)** in the workspace menu of the IDE, and submit that zip file to an autograder of your own (Ex: on Gradescope).
   The zip has every file in the workspace, so you can grade the tests that they wrote, too.
   PyTrail doesn't have an autograder for labs.
 - **Write your own tests for the autograder.** The provided tests cover only the basics, and students can read and change them.

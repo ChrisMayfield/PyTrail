@@ -216,9 +216,9 @@ def problem(data):
         str: What is wrong with it, or "" if nothing is.
     """
     if not isinstance(data, dict) or data.get("app") != "pytrail":
-        return "This isn't a PyTrail progress file. In PyTrail, open Your data, and click Download progress file."
+        return "This isn't a PyTrail progress file. In PyTrail, open Your data, and click Download progress."
     if not isinstance(data.get("levels"), dict):
-        return "This progress file has no levels in it. In PyTrail, open Your data, and click Download progress file."
+        return "This progress file has no levels in it. In PyTrail, open Your data, and click Download progress."
     return ""
 
 

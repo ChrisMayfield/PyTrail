@@ -14,9 +14,8 @@ How the app works for students, and the decisions behind it.
   Without them, the progress file still downloads, with a note that the instructor may not be able to tell whose it is.
   The wording fits any school: students are asked for the address that their course uses, which the autograder compares with their Gradescope account.
   Both are saved when a field or the page is left (the email only once it looks valid or is emptied), so the email's history has no half-typed addresses, and a green "✓ Saved" confirms it.
-  Changing an email that already has finished levels shows a warning: the instructor will see the change, and only progress files saved with the new email can be uploaded in this browser.
+  Changing an email that already has finished levels shows a warning: the instructor will see the change.
   Emptying the field removes the email (for anyone who doesn't want it saved), with a warning that the instructor can't tell whose file it is without one, and that erasing the level progress also erases the emails the browser remembers.
-  If a file is refused because its email is different, the message says to change the email first if the file's email is the right one.
 - **Levels:** the lesson and its vocabulary are on the left; the task is on the right.
   There are six types of levels:
 
@@ -69,12 +68,18 @@ How the app works for students, and the decisions behind it.
 - **Your data** is a page with everything about the student's work in one place:
   - A list, closed at first, of exactly what PyTrail saves, and then totals for the levels (with active time, and a note that they don't include labs) and for the IDE.
     Both sets of totals end with the size of the saved data.
-  - **Submit to a course:** the name, the email, and **Download progress file**.
-  - **Back up or move:** **Upload progress file** merges a file with what is there (for each level, whichever record is further along is kept).
-    The totals update right away, and each level's answer comes along too (from the file's `draft`, or for an older file its last attempt), so the levels look the same on the new computer.
-    It takes only an unedited file (the checksum must match) that is the student's own: its email must be the same as this browser's, if one was entered here.
-    If not, the file's name and email are filled in.
+  - **Submit to a course:** the name, the email, and **Download progress**.
+  - **Back up or move:** **Download backup** saves `pytrail-backup.zip`, with the progress file and a folder for each of the IDE's workspaces.
+    It needs no name or email, and no account.
+    **Upload backup** takes that file, a progress file, the zip of one workspace, or any other zip of text files (each folder is a workspace), and merges it with what is there.
+    For each level, whichever record is further along is kept, and each level's answer comes along too (from the file's `draft`, or for an older file its last attempt), so the levels look the same on the new computer.
+    Files in the IDE are added, after asking if any would replace a different version.
+    Everything is checked before anything is saved, so a file that is refused or canceled changes nothing.
+    A progress file must not have been edited (the checksum must match).
+    If its email is different from the one in this browser, PyTrail says whose it is and asks first, since students may have more than one address.
+    It also asks if the file has no name or no email, in case the student forgot to enter them before downloading it.
     Levels taken from a file stay marked with their source, and the app keeps a history of the email, so the autograder can point out work that came from someone else even if the email was changed (see [grading.md](grading.md)).
+    If this browser has no email, the file's name and email are filled in.
   - **Start over:** one **Erase** button, with a checkbox for each thing it can erase: level progress, IDE files, the IDE's layout, and preferences (the light/dark choice).
     So a student can start from a clean slate, or keep some of it.
     None are checked at first, and it asks the student to type `erase`, so that a stray click or tap can't erase anything.
