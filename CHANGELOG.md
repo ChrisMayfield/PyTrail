@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- In the IDE, `Alt+PageDown` and `Alt+PageUp` switch tabs.
+- In the IDE, `Alt+E` moves the cursor to the editor, and `Alt+S` to the shell.
+
 ### Changed
 
 - On a phone, the IDE's ☰ menu has icons.

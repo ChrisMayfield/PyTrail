@@ -40,6 +40,11 @@ For how the code works, see [Whole programs](internals.md#whole-programs) and [I
 - **Command-line arguments:** `%Run hello.py 2` runs `hello.py` with `sys.argv` set to `["hello.py", "2"]`, and `%Debug` does the same.
   Quotes keep words together (Ex: `%Run hello.py "Ada Lovelace"`).
   The buttons give a program no arguments, so `sys.argv` has only the file's name.
+- **Tabs:** dragging a tab moves it, and so do `Shift+←` and `Shift+→` on the tab.
+  `Alt+PageDown` and `Alt+PageUp` show the next and previous tab, and go around at the ends.
+  (Browsers keep `Ctrl+PageDown` and `Ctrl+Tab` for their own tabs.)
+- **Moving the cursor:** `Alt+E` moves it to the editor, and `Alt+S` to the shell, or to the input of a program that is waiting for some.
+  If that pane is hidden, it's shown again.
 - **Errors** show Python's traceback, with a link to each line, and then, for some errors, a hint in plain language.
 - **Globals** lists the variables, functions, classes, and imported names that exist after a program or shell command ends, or so far, while a program waits for `input()` or `sleep()`.
   They look as they would in Python: `x: int = 5`, or `add(a: int, b: int) -> int`.

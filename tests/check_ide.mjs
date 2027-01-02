@@ -24,11 +24,11 @@ function check(what, actual, expected = true) {
   console.log(`FAILED: ${what}\n  expected ${JSON.stringify(expected)}\n  but got  ${JSON.stringify(actual)}`);
 }
 
-const KEYS = { Enter: 13, F5: 116, F6: 117, F7: 118, ArrowLeft: 37, ArrowUp: 38, ArrowDown: 40, "/": 191 };
+const KEYS = { Enter: 13, F5: 116, F6: 117, F7: 118, ArrowLeft: 37, ArrowUp: 38, ArrowDown: 40, PageUp: 33, PageDown: 34, "/": 191 };
 const ALT = 1, CTRL = 2, SHIFT = 8;
 async function press(key, modifiers = 0) {
-  const code = key === "/" ? "Slash" : key;
-  const info = { key, code, modifiers, windowsVirtualKeyCode: KEYS[key] };
+  const code = key === "/" ? "Slash" : /^[a-z]$/.test(key) ? `Key${key.toUpperCase()}` : key;
+  const info = { key, code, modifiers, windowsVirtualKeyCode: KEYS[key] || key.toUpperCase().charCodeAt(0) };
   await send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...info });
   if (key === "Enter" && !modifiers) await send("Input.dispatchKeyEvent", { type: "char", text: "\r", ...info });
   await send("Input.dispatchKeyEvent", { type: "keyUp", ...info });
@@ -969,6 +969,44 @@ try {
   await mouse("mousePressed", cx, cy, 1);
   await mouse("mouseReleased", cx + 2, cy, 0);
   check("A click on a tab still opens it.", (await order())[2], "c.py");
+  const visited = [];
+  for (const key of ["PageDown", "PageUp", "PageUp"]) {   // from the last tab, so the first two go around the ends
+    await press(key, ALT);
+    visited.push(await js("[space.active, editor.hasFocus()]"));
+  }
+  check("Alt+PageDown and Alt+PageUp switch tabs, and go around at the ends.", visited, [["a_long_name.py", true], ["c.py", true], ["main.py", true]]);
+  await js("shellInput.focus()");
+  await press("PageDown", ALT);
+  check("They work from the shell, too, and don't move the tabs.", await order(), [["a_long_name.py", "tools.py", "main.py", "c.py"], ["a_long_name.py", "tools.py", "main.py", "c.py"], "c.py"]);
+
+  // Moving the cursor between the editor and the shell, which also shows the one that is hidden
+  {
+    const places = [], focused = () => js("[editor.hasFocus(), shellInput.hasFocus(), isHidden('editor'), isHidden('bottom')]");
+    await js("setHidden('bottom', true)");
+    await press("s", ALT);
+    places.push(await focused());
+    await js("setHidden('editor', true)");
+    await press("e", ALT);
+    places.push(await focused());
+    check("Alt+S moves the cursor to the shell, and Alt+E to the editor.", places, [[false, true, false, false], [true, false, false, false]]);
+    const typed = await js(`['ß', 'Dead'].map((key, i) => {
+      const e = new KeyboardEvent("keydown", { key, code: ["KeyS", "KeyE"][i], altKey: true, bubbles: true, cancelable: true });
+      document.activeElement.dispatchEvent(e);
+      return [e.defaultPrevented, shellInput.hasFocus(), editor.hasFocus()];
+    })`);
+    check("They work on a Mac, where Option changes the letter.", typed, [[true, true, false], [true, false, true]]);
+    const before = await js("files[space.active]");
+    await setCode("name = input('Name? ')");
+    await press("Enter", CTRL);
+    await waitFor("!stdin.hidden");
+    await press("e", ALT);
+    const away = await js("editor.hasFocus()");
+    await press("s", ALT);
+    check("Alt+S moves the cursor to the program's input, if it's waiting for some.", [away, await js("document.activeElement === stdin")], [true, true]);
+    await js("session.stop()");
+    await idle();
+    await setCode(before);
+  }
   await js("for (const name of ['c.py', 'a_long_name.py']) { closeTab(name); delete files[name]; } moveTab('main.py', 0)");
 
   // Undo belongs to each file

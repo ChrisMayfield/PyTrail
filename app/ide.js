@@ -266,6 +266,14 @@ function moveTab(name, to) {
   changed();
 }
 
+/** Show the tab that is some number of places to the right, or to the left if negative, going around at the ends. */
+function stepTab(step) {
+  const { tabs, active: name } = space;
+  if (tabs.length < 2) return;
+  setHidden("editor", false);
+  openFile(tabs[(tabs.indexOf(name) + step + tabs.length) % tabs.length]);
+}
+
 // Dragging a tab moves it past each neighbor once the pointer is over the neighbor's far half, so tabs of
 // different widths don't flicker back and forth. With touch, dragging scrolls the row of tabs instead.
 const tabRow = $("#tabs");
@@ -1415,10 +1423,14 @@ shellInput.addKeyMap({
 
 // A click anywhere in the shell puts the cursor in its input, unless it selected some text to copy
 shell.addEventListener("click", e => {
-  if (e.target.closest("button, .CodeMirror") || !getSelection().isCollapsed) return;
+  if (!e.target.closest("button, .CodeMirror") && getSelection().isCollapsed) focusShell();
+});
+
+/** Move the cursor to the shell: to the program's input, or else to the prompt, unless code is running. */
+function focusShell() {
   if (!stdin.hidden) stdin.focus();
   else if (!$("#shell-input").hidden) shellInput.focus();
-});
+}
 
 /* ---------- keys, panes, and help ---------- */
 
@@ -1432,12 +1444,24 @@ function isSelected() {
 document.addEventListener("keydown", e => {
   if (dialog.open) return;
   const held = e.ctrlKey || e.metaKey, ctrl = held && !e.altKey;
+  // With Option, a Mac types another character, such as ß for S, so this uses the key's place on the keyboard instead
+  const letter = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.replace("Key", "").toLowerCase();
+  const alt = e.altKey && !held && !e.shiftKey;
   const isKey = (name, shift = false, alt = false) => (e.key === name && !e.ctrlKey && !e.shiftKey)
     || (e.key === "Enter" && held && e.shiftKey === shift && e.altKey === alt);
   if (e.key === "F5" && e.shiftKey && !held) session.stop();   // if nothing is running, this still keeps the page from reloading
   else if (isKey("F5")) runFile();
   else if (isKey("F6", true)) testFile();
   else if (isKey("F7", false, true)) debugOrStep(e);
+  else if (alt && ["PageUp", "PageDown"].includes(e.key)) stepTab(e.key === "PageUp" ? -1 : 1);
+  else if (alt && letter === "s") {
+    reveal("shell");
+    focusShell();
+    atEnd();
+  } else if (alt && letter === "e") {
+    setHidden("editor", false);
+    if (space.active !== null) editor.focus();
+  }
   else if (ctrl && !e.shiftKey && e.key.toLowerCase() === "s") {
     unsaved = true;   // so that "Saved" shows, even with nothing new
     showStatus("");
@@ -1728,12 +1752,13 @@ function openHelp() {
           <dt><kbd>F6</kbd> or <kbd>Ctrl+Shift+Enter</kbd></dt><dd>Run its tests</dd>
           <dt><kbd>F7</kbd> or <kbd>Ctrl+Alt+Enter</kbd></dt><dd>Debug it, and then step</dd>
           <dt><kbd>Shift+F5</kbd> or <kbd>Ctrl+C</kbd></dt><dd>Stop the program</dd>
-          <dt><kbd>Ctrl+/</kbd></dt><dd>Comment or uncomment the selected lines</dd>
           <dt><kbd>Ctrl+S</kbd></dt><dd>Save now (it also saves as you type)</dd>
-          <dt>Drag a tab</dt><dd>Move it (or <kbd>Shift+←</kbd> and <kbd>Shift+→</kbd> on the tab)</dd>
-          <dt>Drag a divider</dt><dd>Change the size of a pane</dd>
-          <dt>Arrows on a divider</dt><dd>Hide what is beside it, or show it again</dd>
-          <dt>Drag a pane's title<br>(or click the dots)</dt><dd>Move the pane to the left, right, or bottom</dd>
+          <dt><kbd>Ctrl+/</kbd></dt><dd>Comment or uncomment lines</dd>
+          <dt><kbd>Alt+E</kbd> or <kbd>Alt+S</kbd></dt><dd>Go to the editor or the shell</dd>
+          <dt><kbd>Alt+PgDn</kbd> or <kbd>Alt+PgUp</kbd></dt><dd>Go to the next or previous tab</dd>
+          <dt>Drag a tab</dt><dd>Move the tab (or <kbd>Shift+←</kbd> <kbd>Shift+→</kbd>)</dd>
+          <dt>Drag a pane's title</dt><dd>Move the pane (or click the dots)</dd>
+          <dt>Drag a divider</dt><dd>Resize the panes (the arrows hide them)</dd>
         </dl></details>
       <details><summary>Files and workspaces</summary>
         <p>A <b>workspace</b> is a separate set of files, such as one for each week or assignment. The menu under <b>Files</b>
