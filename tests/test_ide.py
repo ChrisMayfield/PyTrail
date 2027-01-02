@@ -2145,7 +2145,22 @@ def test_wrong(capsys):
     assert captured.out == "two\\n"
 """
 
+# Ways that Python could run JavaScript, or reach the page, in Skulpt. Each should be an error, or for a pattern, None
+ESCAPES = {
+    "jseval('1')": "NameError",
+    "jsmillis()": "NameError",
+    **{f"import {name}": "ModuleNotFoundError" for name in (
+        "document", "image", "processing", "turtle", "unittest.gui", "urllib", "urllib.request", "webbrowser", "webgl",
+        "antigravity", "evil")},
+    r"""import re; print(re.search("\\/;throw Error('ran')<!--", "x"))""": None,
+    r"""import re; print(re.match("\\/;throw Error('ran')<!--", "x"))""": None,
+}
+
 SCENARIOS = {
+    "escapes": {
+        "files": {"evil.js": "throw Error('ran'); var $builtinmodule = () => ({});", "main.py": ""},
+        "steps": [["run", "main.py"], *(["shell", code] for code in ESCAPES), ["shell", 're.search("a\\\\/b", "a/b").group(0)']],
+    },
     "shell": {
         "files": {"main.py": SETUP},
         "steps": [["run", "main.py"], ["shell", "double(x)"], ["shell", "x = 8"], ["shell", "get_x()"],
@@ -3251,6 +3266,15 @@ def test_long_traceback_is_shortened(results):
     assert len(frames) == 11
     assert frames[5]["omitted"] > 100
     assert after["output"] == "2\n"
+
+
+def test_python_cannot_run_javascript(results):
+    _, *steps, pattern = results["escapes"]["results"]
+    for (code, name), step in zip(ESCAPES.items(), steps, strict=True):
+        assert (step["error"] or {}).get("name") == name, code
+        if name is None:
+            assert step["output"] == "None\n", code
+    assert pattern["output"] == "'a/b'\n"   # an escaped slash still works
 
 
 def test_stderr_is_shown_with_the_output(results):

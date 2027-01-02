@@ -153,7 +153,7 @@ Python runs with Skulpt, so some of the language is missing or different (see [P
   The error says so, and usually what to use instead.
 - `super()` works only in a method whose first parameter is named `self`, so not in a class method (`cls`).
 - Only some modules are available.
-  Missing ones include `dataclasses` and `os`.
+  Missing ones include `dataclasses` and `os`, and any that could reach the page or the internet, such as `turtle` and `urllib`.
 - `datetime` can't read a date from text, with `strptime()` or `fromisoformat()`.
 - `typing` has only names for hints, which nothing checks.
   It doesn't have `NamedTuple`, `TypedDict`, or `Protocol`.

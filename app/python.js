@@ -3,8 +3,12 @@
 (function (root) {
   "use strict";
 
-  const SKULPT = "https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js";
-  const SKULPT_LIB = "https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js";
+  const SKULPT = "https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/";
+  // Each file's hash, so that the browser refuses to run one that has changed
+  const SKULPT_FILES = {
+    "skulpt.min.js": "sha384-xKdsXwmsmIOznHB5nMknv/xlle/iCeNcEabalNUx5oSJIBHdxM1Qfnb50Y/w1zRU",
+    "skulpt-stdlib.js": "sha384-b3ccRbwiT8uaTe6Waa6GHLF96Yp3wDxTEVKf885pMqeZUqj4hG2zY3rwMD7WmX1g",
+  };
   const TIME_LIMIT = 3000;   // milliseconds
   const MAX_LINES = 500;     // lines of output before a program is stopped
   const MAIN = "<stdin>.py"; // the file name Skulpt gives the program it runs
@@ -14,14 +18,16 @@
   /** Load Skulpt (in the browser) and add the app's modules to its library. */
   function load() {
     if (ready) return ready;
-    const script = src => new Promise((resolve, reject) => {
+    const script = name => new Promise((resolve, reject) => {
       const tag = document.createElement("script");
-      tag.src = src;
+      tag.src = SKULPT + name;
+      tag.integrity = SKULPT_FILES[name];
+      tag.crossOrigin = "anonymous";
       tag.onload = resolve;
-      tag.onerror = () => reject(new Error("Couldn't load " + src));
+      tag.onerror = () => reject(new Error("Couldn't load " + name));
       document.head.appendChild(tag);
     });
-    const loading = typeof Sk !== "undefined" ? Promise.resolve() : script(SKULPT).then(() => script(SKULPT_LIB));
+    const loading = typeof Sk !== "undefined" ? Promise.resolve() : script("skulpt.min.js").then(() => script("skulpt-stdlib.js"));
     ready = loading.then(() => {
       root.addModules();
       Sk.pytrail = { files: {}, output: "" };
@@ -47,7 +53,7 @@
         }
       },
       read: name => {
-        if (Sk.pytrail.files[name] !== undefined) return Sk.pytrail.files[name];
+        if (name.endsWith(".py") && Sk.pytrail.files[name] !== undefined) return Sk.pytrail.files[name];   // not .js, which Skulpt would run
         if (Sk.builtinFiles.files[name] === undefined) throw new Error("File not found: " + name);
         return Sk.builtinFiles.files[name];
       },

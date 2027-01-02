@@ -1506,9 +1506,25 @@ function mostCommon(counter) {
 `;
   }
 
+  // Skulpt's modules that can change the page, load files from other sites, or open windows
+  const PAGE_MODULES = /^src\/lib\/(document|image|processing|turtle|unittest\/gui|urllib|webbrowser|webgl|antigravity)\b/;
+
+  /**
+   * Keep Python from running JavaScript, since a student may run a program that someone else wrote, and JavaScript could
+   * read everything that the browser has saved for PyTrail. Also, a workspace's own .js files can't be imported, because
+   * the read functions in python.js and session.js find only .py files. This isn't a sandbox, only the ways we know of.
+   */
+  function blockJavaScript(lib) {
+    for (const name of ["jseval", "jsmillis"]) delete Sk.builtins[name];
+    for (const path of Object.keys(lib)) if (PAGE_MODULES.test(path)) delete lib[path];
+    // re.search() and re.match() ran the pattern as JavaScript, after putting it between slashes and escaping any inside
+    lib["src/lib/re.js"] = lib["src/lib/re.js"].replace("re=eval(res)", 're=new RegExp(res.slice(1,-1).replace(/\\\\\\//g,"/"))');
+  }
+
   /** Add the modules to Skulpt's library. Each one is compiled only when a program imports it. */
   function addModules() {
     const lib = Sk.builtinFiles.files;
+    blockJavaScript(lib);
     lib["src/lib/_jsonjs.js"] = JSON_JS;
     lib["src/lib/json/__init__.py"] = JSON_PY;   // replaces Skulpt's "not yet implemented" stub
     lib["src/lib/_io.js"] = IO_JS;

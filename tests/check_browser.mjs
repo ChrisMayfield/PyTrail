@@ -461,6 +461,34 @@ try {
     : "An Arrange level works with only the keyboard or by dragging, keeps its draft, and keeps the credit of a level that changed type.");
   if (arranging.length) fails.push("Arrange levels");
 
+  // A progress file that someone edited, with HTML everywhere, and with the right checksum
+  const hostile = await js(`(async () => {
+    const savedState = state, html = '<img src=x onerror="window.ranHtml = true"> 2001', levels = {};
+    const fields = ["tries", "result", "first_seen", "finished", "active_seconds", "pasted", "hint", "draft", "attempts"];
+    for (const [i, level] of LEVELS.entries()) levels[level.id] = { result: "solved", finished: "2026-11-01T10:00:00Z", tries: 1, [fields[i % fields.length]]: html };
+    Object.assign(levels[LEVELS[9].id], { attempts: [null, { t: html, answer: html, ok: html, error: html }], draft: [html, html] });
+    const file = { app: "pytrail", student: { name: html, email: "a@b.co" }, install: html, summary: { active_minutes: html }, days: [html, "2026-11-01"],
+      loads: [null, { email: html, install: html, at: html }], emails: [html], levels: { ...levels, constructor: levels[LEVELS[0].id], [LEVELS[1].id]: null } };
+    file.checksum = await checksum(file);
+    state = freshState();
+    const done = uploadFile(new File([JSON.stringify(file)], "pytrail.json"));
+    let message;
+    try { message = await done; } catch (e) { message = e.message; }
+    for (const hash of ["#/data", "#/toolbox", "#/start", ...LEVELS.slice(0, 12).map(l => "#/level/" + l.id)]) {
+      location.hash = hash;
+      await new Promise(r => setTimeout(r, 30));
+    }
+    const wrong = Object.values(state.levels).filter(r => typeof r.tries !== "number" || typeof r.active_ms !== "number" || ![null, "solved", "shown"].includes(r.result)
+      || [r.first_seen, r.finished].includes(html));
+    const got = [message, window.ranHtml || false, wrong.length, state.days.includes(html), typeof state.active_ms];
+    state = savedState;
+    save();
+    return JSON.stringify(got);
+  })()`);
+  const safe = JSON.stringify([`✓ Uploaded: ${await js("LEVELS.length - 1")} levels updated.`, false, 0, false, "number"]);
+  console.log(hostile === safe ? "HTML in an edited progress file never runs." : `An edited progress file is wrong: ${hostile}`);
+  if (hostile !== safe) fails.push("an edited progress file");
+
   // Clear my answers, in a toolbox drawer, erases the chapter's saved answers after asking, and keeps the records
   await go("#/toolbox");
   const clearedChapter = await js(`(async () => {

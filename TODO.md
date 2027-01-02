@@ -29,6 +29,7 @@ These topics might be relevant for PyTrail.
 Turtle graphics would be mixed into the chapters, not have a chapter of their own.
 The most valuable places are early, to see the order of the steps and what a loop does, and later, to show that several turtles are separate objects.
 Skulpt has a `turtle` module, but it hasn't been tested in PyTrail, and the tests run Skulpt in Node, which has nothing to draw on.
+PyTrail also removes it, because it can load files from other sites (see `blockJavaScript()` in `app/modules.js`).
 The IDE leaves turtle graphics out on purpose now (see [its design](docs/ide.md#design-decisions)).
 
 PyTrail has 200 levels, its limit, so turtle graphics would extend or replace levels like these:

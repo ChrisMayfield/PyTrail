@@ -66,7 +66,16 @@ How the app's code is organized, and how it runs Python.
   Nothing in the page can see that selection, so the Clear button is the way around it.
   CodeMirror's textarea input does handle "Select all", but on a phone it weakens the keyboard's suggestions and loses long-press selection of a word, so the app keeps the default.
 - External libraries, pinned: CodeMirror 5.65.16 from cdnjs (in both pages), and Skulpt 1.2.0 from jsDelivr (loaded by `python.js` when the page opens).
+  Each has an `integrity` hash, so that the browser refuses a file that has changed; update the hash along with the version.
+  Google's sign-in library can't have one, since Google changes it.
   Both pages and `privacy.html` also load GoatCounter, which counts visits to pytrail.org.
+  `goatcounter.js` is a copy of <https://gc.zgo.at/count.js> from January 2027, since its newest fixed version (v5) doesn't have `no_session` (see below).
+- **Files from other people:** a student may upload a progress file that someone edited, or run a program that someone else wrote.
+  Any JavaScript in them could read the student's work and the key for Google Drive, so:
+  - `importData()` uses only values of the right kind, since anyone can compute the checksum.
+    Use `esc()` or `inline()` for any text that goes in the page's HTML.
+  - `blockJavaScript()` in `modules.js` removes the parts of Skulpt that can run JavaScript or reach the page, such as `jseval()` and the `document` module, and only `.py` files can be imported.
+    Skulpt isn't a sandbox, so this covers only the ways we know of.
 - **Counting browsers:** GoatCounter forgets each visitor after 8 hours, so `countBrowser()` in `common.js` also sends the event `browser-active` once in each calendar month, and saves the month as `pytrail-month` in `localStorage`.
   It sends no ids, and erasing keeps the month, so that the browser isn't counted again.
   The event has `no_session`, because GoatCounter recognizes a visitor by IP address and browser version, and would count identical computers on one school's network only once.

@@ -52,7 +52,7 @@
     /** Find the code of a module. As in Python, a student's random.py hides the library's. */
     function read(path) {
       const lib = path.match(/^src\/(?:lib|builtin)\/([A-Za-z]\w*)(?:\/__init__)?\.(?:js|py)$/);
-      const name = own(path);
+      const name = path.endsWith(".py") ? own(path) : null;   // Skulpt would run a .js file as JavaScript
       if (name) {
         sources[name] = files[name];
         return files[name];

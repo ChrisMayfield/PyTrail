@@ -323,7 +323,7 @@ function distinctMisses(attempts) {
 function fileDraft(level, lv, attempts) {
   const text = level.type === "write" || (level.type === "predict" && !level.items && !level.table);
   const fits = d => (text ? typeof d === "string"
-    : level.type === "choose" ? Array.isArray(d) && d.length === level.questions.length
+    : level.type === "choose" ? Array.isArray(d) && d.length === level.questions.length && d.every(v => v === null || Number.isInteger(v))
       : level.type === "arrange" ? placeLines(level, d) !== null
         : level.type === "fill" || level.type === "predict" ? Array.isArray(d) && d.every(v => typeof v === "string") : false);
   if (fits(lv.draft)) return lv.draft;
@@ -2227,12 +2227,24 @@ async function uploadFile(file) {
   return `✓ Uploaded: ${done.join(", and ")}.${skipped.length ? ` Skipped, since the IDE has only text files: ${skipped.join(", ")}` : ""}`;
 }
 
+// What to use for a value in an uploaded file, which anyone could have changed: the value, if it's the right kind
+const asNumber = value => (Number.isFinite(value) && value > 0 ? value : 0);
+const asText = value => (typeof value === "string" ? value : "");
+const asTime = value => (/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(asText(value)) && Date.parse(value) ? value : null);   // Date.parse() alone allows HTML
+const asList = value => (Array.isArray(value) ? value : []);
+const isObject = value => value !== null && typeof value === "object";
+
+/** A level's attempts from an uploaded file. */
+const asAttempts = value => asList(value).filter(isObject).slice(-MAX_ATTEMPTS).map(a => ({
+  t: asNumber(a.t), answer: asText(a.answer).slice(0, MAX_ANSWER), ok: a.ok === true, ...(a.error && { error: asText(a.error) }),
+}));
+
 /** The index of a file's source in state.loads, adding it the first time. */
 function loadIndex(source) {
-  const email = sameEmail(source.email), install = String(source.install || "");
+  const email = sameEmail(asText(source.email)), install = asText(source.install);
   let i = state.loads.findIndex(l => l.email === email && l.install === install);
   if (i < 0) {
-    state.loads.push({ email, install, at: source.at || iso() });
+    state.loads.push({ email, install, at: asTime(source.at) || iso() });
     i = state.loads.length - 1;
   }
   return i;
@@ -2245,27 +2257,28 @@ const hasDraft = (r, type) => r.draftType === type && (typeof r.draft === "strin
 /**
  * Merge a progress file into the saved progress: for each level, keep whichever record is further along.
  * A record taken from the file is marked with where it came from (an index into state.loads): the file
- * itself, or, if the file had loaded it from somewhere else, that original source.
+ * itself, or, if the file had loaded it from somewhere else, that original source. The checksum doesn't prove that the
+ * app wrote the file, so only values of the right kind are used, since some of them are shown on the page.
  */
 function importData(data) {
-  const self = { email: data.student && data.student.email, install: data.install };
-  const sources = Array.isArray(data.loads) ? JSON.parse(JSON.stringify(data.loads)) : [];
+  const student = isObject(data.student) ? { name: asText(data.student.name), email: sameEmail(asText(data.student.email)) } : { name: "", email: "" };
+  const self = { email: student.email, install: data.install };
+  const sources = JSON.parse(JSON.stringify(asList(data.loads)));
   // A file saved before format 2 may have its sources' @jmu.edu rewritten (see unaliasLoads)
-  unaliasLoads(sources, [data.student && data.student.email, ...(Array.isArray(data.emails) ? data.emails.map(e => e && e.email) : [])]);
+  unaliasLoads(sources, [student.email, ...asList(data.emails).map(e => e && e.email)]);
   let taken = 0;
   for (const [saved, lv] of Object.entries(data.levels)) {
-    const id = RENAMED[saved] || saved;
-    if (!BY_ID[id]) continue;
-    const mine = state.levels[id];
-    const attempts = Array.isArray(lv.attempts) ? lv.attempts : [];
+    const id = Object.hasOwn(RENAMED, saved) ? RENAMED[saved] : saved;
+    if (!Object.hasOwn(BY_ID, id) || !isObject(lv)) continue;
+    const mine = state.levels[id], attempts = asAttempts(lv.attempts);
     const theirs = {
-      first_seen: lv.first_seen, finished: lv.finished || null, result: lv.result === "unfinished" ? null : lv.result,
-      hint: !!lv.hint, shown: !!lv.shown, active_ms: (lv.active_seconds || 0) * 1000, tries: lv.tries || attempts.length,
+      first_seen: asTime(lv.first_seen), finished: asTime(lv.finished), result: ["solved", "shown"].includes(lv.result) ? lv.result : null,
+      hint: !!lv.hint, shown: !!lv.shown, active_ms: asNumber(lv.active_seconds) * 1000, tries: asNumber(lv.tries) || attempts.length,
       misses: distinctMisses(attempts), attempts, draft: fileDraft(BY_ID[id], lv, attempts), draftType: BY_ID[id].type,
-      draft_at: Date.parse(lv.finished || lv.first_seen) || 0, pasted: lv.pasted || 0,
+      draft_at: Date.parse(lv.finished || lv.first_seen) || 0, pasted: asNumber(lv.pasted),
     };
     if (!mine || (!mine.finished && (theirs.finished || theirs.tries > mine.tries))) {
-      theirs.load = loadIndex(Number.isInteger(lv.load) && sources[lv.load] ? sources[lv.load] : self);
+      theirs.load = loadIndex(Number.isInteger(lv.load) && isObject(sources[lv.load]) ? sources[lv.load] : self);
       state.levels[id] = theirs;
       taken++;
     } else if (!hasDraft(mine, BY_ID[id].type) && hasDraft(theirs, BY_ID[id].type)) {   // keep this browser's record, but show the file's answer
@@ -2273,10 +2286,10 @@ function importData(data) {
       mine.draftType = theirs.draftType;
     }
   }
-  for (const day of data.days || []) if (!state.days.includes(day)) state.days.push(day);
+  for (const day of asList(data.days)) if (/^\d{4}-\d\d-\d\d$/.test(asText(day)) && !state.days.includes(day)) state.days.push(day);
   state.days.sort();
-  if (data.summary) state.active_ms = Math.max(state.active_ms, (data.summary.active_minutes || 0) * 60000);
-  if (data.student && !state.student.email) setStudent(data.student.name || state.student.name, sameEmail(data.student.email));
+  if (data.summary) state.active_ms = Math.max(state.active_ms, asNumber(data.summary.active_minutes) * 60000);
+  if (data.student && !state.student.email) setStudent(student.name || state.student.name, student.email);
   save();
   return taken;
 }
@@ -2285,7 +2298,7 @@ const dialog = $("#dialog");
 
 /* ---------- your data ---------- */
 
-const statBox = (number, label) => `<div class="stat"><b>${number}</b><span>${label}</span></div>`;
+const statBox = (number, label) => `<div class="stat"><b>${esc(number)}</b><span>${label}</span></div>`;
 const countBox = (n, word, rest = "") => statBox(n.toLocaleString(), `${word}${n === 1 ? "" : "s"}${rest}`);
 
 /** The totals for the levels. */
