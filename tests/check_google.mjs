@@ -390,6 +390,60 @@ try {
   await sleep(300);
   check("And shows the account's work after signing in.", await js(`${tab}.eval("Object.keys(state.levels).filter(id => state.levels[id].finished)")`), [A]);
 
+  // Signing in with a second tab open, after erasing this browser
+  const openTab = async () => {
+    await js("document.querySelector('#tab')?.remove(); document.body.insertAdjacentHTML('beforeend', '<iframe id=tab src=\"index.html?tab#/data\" width=900 height=600></iframe>'); 0");
+    await until(`${tab}.eval("typeof useGoogle === 'function' && !!window.fake")`);
+  };
+  const inTab = code => js(`${tab}.eval(${JSON.stringify(code)})`);
+  reset();
+  await newDevices();
+  const finishBefore = id => js(`state.levels["${id}"] = { ...rec("${id}"), first_seen: "2026-09-01T00:00:00Z", finished: "2026-09-01T00:00:00Z", result: "solved", tries: 1, draft_at: 0 }; save(); 0`);
+  await finishBefore(A);
+  await finishBefore(B);
+  await press("sign-in", ADD);
+  await choose("Add");
+  await press("sign-out", asking("Sign out?"));
+  await choose("Sign out");
+  await js("state = { ...freshState(), erased: Date.now() - 5000 }; save(); 0");
+  await finish(C);
+  await openTab();
+  await press("sign-in", ADD);
+  await choose("Add");
+  await sleep(300);
+  await inTab("state.asked = !state.asked; save(); 0");
+  await sleep(300);
+  await press("sync");
+  check("Another tab doesn't erase the account's older work after signing in.", [await finished(), Object.keys(inDrive("progress.json").levels).sort()], [[A, B, C].sort(), [A, B, C].sort()]);
+
+  // Canceling with one account, and then signing in with another in a second tab
+  reset();
+  await newDevices();
+  await finish(A);
+  await js("fake.who = 'alan'; 0");
+  await press("sign-in", ADD);
+  await choose("Cancel");
+  await openTab();
+  await inTab("document.querySelector('[data-google=sign-in]').click(); 0");
+  await until(`${tab}.eval(${JSON.stringify(ADD)})`);
+  await inTab("[...dialog.querySelectorAll('button')].find(b => b.textContent === 'Add').click(); 0");
+  await until(`${tab}.eval("!googleBusy")`);
+  await finish(B);
+  await press("sync");
+  check("An account that was canceled isn't used after signing in with another.", [drives.alan.size, Object.keys(inDrive("progress.json").levels).sort()], [0, [A, B].sort()]);
+  await js("document.querySelector('#tab').remove(); 0");
+
+  // Uploading a file that has unsaved text in the IDE
+  await write("My files", { "main.py": "saved", "same.py": "same" });
+  await js(`(() => { const s = ideCopy().spaces[0], saved = savedSpace(s.id); saved.drafts = { "main.py": "draft", "same.py": "draft" }; localStorage.setItem(keyOf(s.id), JSON.stringify(saved)); })()`);
+  await js(`window.done = uploadFile(new File([makeZip({ "My files/main.py": "uploaded", "My files/same.py": "same" })], "pytrail-backup.zip")); 0`);
+  await until(asking("Upload this file?"));
+  const question = await js("dialog.textContent.includes('unsaved changes: My files/main.py.')");
+  await choose("Upload");
+  await js("window.done.then(() => 0)");
+  check("Uploading a different version of a file replaces its unsaved text, after asking.", [question, await files(), await js("savedSpace(ideCopy().spaces[0].id).drafts")],
+    [true, { "My files": { "main.py": "uploaded", "same.py": "same" } }, { "same.py": "draft" }]);
+
   // A new account whose first sync fails
   await newDevices();
   await finish(A);
@@ -494,6 +548,9 @@ try {
   await visible("visible");
   await sleep(800);
   check("Files don't change while a program is running.", await ready(), "input('Ready? ')");
+  requests = [];
+  await sleep(800);
+  check("And they aren't downloaded again and again.", requests, []);
   await js("session.stop(); 0");
   await wait("They do after the program stops, and the editor shows the new version.", async () => await js("editor.getValue()") === "from the phone");
   await js("editor.setValue('not saved'); 0");
@@ -511,6 +568,16 @@ try {
   await until("spaceName() === 'Other'");
   check("If the workspace was deleted on another device, the IDE shows another one.", await js("[index.spaces.length, Object.keys(files)]"), [1, ["o.py"]]);
 
+  // A file that arrives while a dialog is open
+  await js("newFile(); document.querySelector('#ask-name').value = 'late.py'; document.querySelector('#ask-name').dispatchEvent(new Event('input')); 0");
+  change("ide.json", data => { data.spaces[0].files["late.py"] = "from the phone"; });
+  await visible("visible");
+  await until("'late.py' in files");
+  await js("document.querySelector('#ask-yes').click(); 0");
+  await sleep(100);
+  check("A new file doesn't replace one that just arrived with the same name.", await js("[dialog.open, document.querySelector('#ask-note').textContent, files['late.py']]"), [true, "There is already a file named late.py.", "from the phone"]);
+  await js("document.querySelector('#ask-no').click(); 0");
+
   // Offline
   offline = true;
   await js("files['o.py'] = 'o2'; changed(); save(); 0");
@@ -519,6 +586,17 @@ try {
   offline = false;
   await wait("It tries again by itself.", async () => inFile("Other", "o.py") === "o2" && !await mark());
   await visible("hidden");
+  await open();
+  await until("!googleBusy && Google.status().kind === ''");
+  offline = true;
+  await finish(await js("LEVELS[7].id"));
+  await sleep(2600);   // for several tries, each after a longer wait
+  offline = false;
+  await press("sync");
+  const last = await js("LEVELS[8].id");
+  await finish(last);
+  await sleep(900);
+  check("After Sync now works, the next change doesn't wait because of the earlier errors.", levels().includes(last));
 
   // A phone, and the dark theme
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 800, deviceScaleFactor: 2, mobile: true });

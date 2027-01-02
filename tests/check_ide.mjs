@@ -1070,6 +1070,15 @@ try {
     })()`);
     check("If storage is full, the file stays marked, a message says why, and the browser asks before closing.", full, [[false, true, true, true], true, false, true, "a = 7"]);
 
+    // Saving fails, and then the student closes the tab without saving
+    await js(`openFile("t.py"); window.realSet = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error("full"); };
+      editor.setValue("a = 8"); saveFiles(["t.py"]); Storage.prototype.setItem = realSet; askToClose("t.py"); 0`);
+    await waitFor("dialog.open");
+    await js("dialog.querySelector('[value=other]').click()");
+    await waitFor("!dialog.open && !space.tabs.includes('t.py')");
+    check("After saving fails, Don't save still goes back to the last saved text.", await js("save(); [files['t.py'], read(spaceKey()).files['t.py'], isUnsaved('t.py')]"), ["a = 7", "a = 7", false]);
+    await js("openFile('t.py'); 0");
+
     // What version 2.1 saved has no drafts
     await js(`(() => {
       const old = read(spaceKey());
@@ -1292,7 +1301,7 @@ try {
   const unchanged = await everything();
   await upload(backup, "#ask-no");
   check("Upload asks before replacing files, naming only those that are different, and Cancel changes nothing.",
-    [asked.includes("will replace yours: Quiz 03/main.py. This"), await everything()], [true, unchanged]);
+    [asked.includes("will replace yours, along with any unsaved changes: Quiz 03/main.py. This"), await everything()], [true, unchanged]);
   await upload(backup, "#ask-yes");
   check("Upload replaces files with the same names, and keeps the others.",
     [await everything(), await js("[editor.getValue(), read(spaceKey()).files['mine.py']]")],

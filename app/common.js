@@ -143,6 +143,11 @@ function ask({ title, text = "", label = "", value = "", stem = false, button, o
     yes.disabled = error !== undefined;
   };
   $("#ask-no", dialog).addEventListener("click", () => dialog.close());
+  // Check the name again, since syncing may have added something with that name after it was typed
+  if (input) $("form", dialog).addEventListener("submit", e => {
+    look();
+    if (e.submitter === yes && yes.disabled) e.preventDefault();
+  });
   dialog.returnValue = "";
   dialog.showModal();
   if (input) {

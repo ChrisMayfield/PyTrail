@@ -84,6 +84,7 @@ What is in the files is up to each page: `PROGRESS` and `IDE_FILES` in `app.js`,
 - **The same file twice,** made by two devices at once, is merged into the older one, and the newer one is deleted.
 - **If the files are gone from Drive,** PyTrail asks before uploading them again, since the student may have deleted them on purpose.
 - **Whose progress it is** is also saved as `account` in the progress, so that another browser tab shows the new progress after signing in or out, instead of merging the two.
+  Signing in changes `erased` at the same time, so that erasing a browser before signing in never erases the account.
 - **Signing out in another tab** while a sync waits for Drive stops the sync, so that it doesn't bring the work back.
 - **After a change,** `save()` in each page calls `noteChange()`, which ignores active time, since it changes every second.
   It's uploaded along with the next change, or when the student leaves the page.

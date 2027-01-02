@@ -348,7 +348,7 @@ async function readBackup(file) {
 
 /**
  * Work out what the workspaces would be with more files, without changing anything: what to write in localStorage, and
- * the files that would be replaced by different ones (not counting empty files). The files added are in a Map from each
+ * the files that would be replaced by different ones (not counting empty files), along with any unsaved text in them. The files added are in a Map from each
  * folder's name to an object, as from readBackup(). Throws an Error if there isn't enough room.
  */
 function mergeBackup(index, added) {
@@ -359,8 +359,13 @@ function mergeBackup(index, added) {
     const old = merged.get(id) || savedSpace(id), { name } = spaces.find(s => s.id === id);
     const lab = !match && LABS.find(l => isCopy(l, name, texts) && !spaces.some(s => s.lab === l.id));
     if (lab) spaces.find(s => s.id === id).lab = lab.id;
-    for (const file in texts) if ((old.files[file] || "").trim() && old.files[file] !== texts[file]) replaced.push(`${name}/${file}`);
-    merged.set(id, { ...old, files: { ...old.files, ...texts } });
+    const drafts = { ...old.drafts };
+    for (const file in texts) {
+      if (old.files[file] === texts[file]) continue;
+      if (((old.files[file] || "") + (drafts[file] || "")).trim()) replaced.push(`${name}/${file}`);
+      delete drafts[file];   // or else the IDE would show the old text, and save it over the new file
+    }
+    merged.set(id, { ...old, files: { ...old.files, ...texts }, drafts });
   }
   const writes = [...merged].map(([id, saved]) => [keyOf(id), JSON.stringify(saved)]);
   let size = writes.reduce((sum, [, text]) => sum + text.length, 0);

@@ -23,10 +23,11 @@ if (!index.spaces.some(s => s.id === index.current) && !(inTrash() && index.spac
 const spaceKey = () => keyOf(index.current);
 const files = {};              // the current workspace's, as the student last saved them; always this object, since the session reads and writes it
 const space = { files };
+const unstored = {};           // the last saved text of files that were saved again, but couldn't be stored
 
 /** Put the saved form of a workspace into space and files. */
 function fillSpace(saved) {
-  for (const name of Object.keys(files)) delete files[name];
+  for (const part of [files, unstored]) for (const name of Object.keys(part)) delete part[name];
   Object.assign(files, saved.files);
   Object.assign(space, saved, { files });
 }
@@ -57,13 +58,17 @@ const isUnsaved = name => Object.hasOwn(space.drafts, name);
 function saveFiles(names = Object.keys(space.drafts)) {
   const drafts = { ...space.drafts }, changed = names.filter(isUnsaved);
   for (const name of changed) {
+    if (!Object.hasOwn(unstored, name)) unstored[name] = files[name];
     files[name] = drafts[name];
     delete space.drafts[name];
   }
   pending = true;   // even with nothing new, so that a problem is tried again
   const ok = save();
   if (!ok) space.drafts = drafts;
-  else if (changed.length) drawTabs();
+  else {
+    for (const name of changed) delete unstored[name];
+    if (changed.length) drawTabs();
+  }
   return ok;
 }
 
@@ -291,6 +296,11 @@ async function askToClose(name) {
     const answer = await ask({ title: "Save changes?", text: `\`${name}\` has changes that aren't saved.`, button: "Save", other: "Don't save" });
     if (answer === null || !space.tabs.includes(name) || (answer && !saveFiles([name]))) return;
     delete space.drafts[name];
+    if (Object.hasOwn(unstored, name)) {   // saving failed earlier, so go back to the text from before that
+      files[name] = unstored[name];
+      delete unstored[name];
+      changed();
+    }
     closeTab(name);
     delete docs[name];   // so that opening the file again shows what was saved
   } else closeTab(name);
@@ -1913,5 +1923,5 @@ drawGlobals();
 openFile(space.active in files ? space.active : space.tabs[0] || null);
 showTrash();
 openLinkedLab();
-Google.start({ parts: [IDE_FILES], onSync: () => {} });
+Google.start({ parts: [IDE_FILES], onSync: () => {}, isBusy: () => active });
 Py.load().catch(() => { /* reported when the student first runs something */ });

@@ -2209,7 +2209,7 @@ async function uploadFile(file) {
   }
   if (replaced.length) {
     const many = replaced.length > 1, more = replaced.length - MAX_LISTED;
-    questions.push(`The file has ${many ? "different versions of files" : "a different version of a file"} that you already have in the IDE, and will replace ${many ? "them" : "yours"}: ` +
+    questions.push(`The file has ${many ? "different versions of files" : "a different version of a file"} that you already have in the IDE, and will replace ${many ? "them" : "yours"}, along with any unsaved changes: ` +
       `${replaced.slice(0, MAX_LISTED).map(path => `\`${path}\``).join(", ")}${more > 0 ? `, and ${more} more` : ""}. This can't be undone.`);
   }
   if (questions.length && !await ask({ title: "Upload this file?", text: questions.join("\n"), button: "Upload", danger: replaced.length > 0 })) return null;
@@ -2506,8 +2506,6 @@ const PROGRESS = {
   baseOf: data => data.active_ms || 0,
   merge(data, base) {
     save();   // which first merges anything that another tab saved
-    // Erasing this browser before signing in wasn't meant for the account
-    if (base === null && !Google.isSynced(this.name)) state.erased = data.erased || 0;
     const theirs = migrate(data), shown = current.level && state.levels[current.level.id];
     if (shown && shown === editedHere && theirs.levels[current.level.id]) {
       shown.draft_at = Math.max(shown.draft_at, (theirs.levels[current.level.id].draft_at || 0) + 1);
@@ -2659,12 +2657,12 @@ function measure(progress, ide) {
 
 async function signIn() {
   showGoogle("Waiting for Google…");
-  const account = await Google.choose();
+  const { account, access } = await Google.choose();
   showGoogle("Looking for your work in Google Drive…");
-  const listed = await Google.list(), found = {};
+  const listed = await Google.list(access), found = {};
   for (const { name, format } of PARTS) {
     const file = listed.find(f => f.name === name);
-    if (file) found[name] = await Google.download(file, format);
+    if (file) found[name] = await Google.download(file, format, access);
   }
   const progress = found[PROGRESS.name], ide = found[IDE_FILES.name], theirs = measure(progress, ide);
   const mine = measure(state, ideCopy()), drafts = countDrafts((read(IDE_STORE) || { spaces: [] }).spaces);
@@ -2685,8 +2683,12 @@ async function signIn() {
     })) add = null;
     if (add === null) return "";
   }
-  Google.connect(account, !listed.length);
-  if (add) replaceState({ account: account.id });
+  if (Google.account()) throw new Google.Problem("You already signed in, in another tab.");
+  Google.connect(account, access, !listed.length);
+  // Erasing this browser before signing in wasn't meant for the account. This changes along with the account, so that another
+  // tab never applies the old time to the account's progress
+  const erased = progress && !Google.isSynced(PROGRESS.name) ? progress.erased || 0 : state.erased;
+  if (add) replaceState({ account: account.id, erased });
   else {
     Google.forget();   // the last sync had the work that is erased now
     clearWork(account.id);
@@ -2784,6 +2786,7 @@ addEventListener("pagehide", () => { if ($("#f-name")) readStudent(); });
 route();
 Google.start({
   parts: [PROGRESS],
+  isBusy: () => false,
   onSync() {
     if (!googleBusy) drawGoogle();
     drawTotals();

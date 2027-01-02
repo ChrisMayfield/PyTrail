@@ -47,7 +47,7 @@ const Google = (() => {
     return client && record && record.connected ? record.account : null;
   }
 
-  let loading = null, trial = null;   // trial is the access of an account that isn't connected yet
+  let loading = null;
 
   /** Load Google's library, before it's needed: its window opens only right after a click. */
   function load() {
@@ -82,13 +82,10 @@ const Google = (() => {
     return { token: response.access_token, expires: Date.now() + response.expires_in * 1000 };
   }
 
-  /** Ask for an account, without connecting to it yet. Returns the account. */
+  /** Ask for an account, without connecting to it yet. Returns the account, and the access to give to the functions below. */
   async function choose() {
-    trial = null;
     const access = await askGoogle({ prompt: "select_account" });
-    const chosen = await whoHas(access);
-    trial = access;
-    return chosen;
+    return { account: await whoHas(access), access };
   }
 
   async function whoHas(access) {
@@ -100,10 +97,9 @@ const Google = (() => {
    * Connect to the account that was chosen. If it's the one that was disconnected, continue from its last sync. If it's new,
    * which means that it has no files, it's counted after the first sync that works.
    */
-  function connect(chosen, isNew) {
+  function connect(chosen, access, isNew) {
     const record = saved(), isSame = record && record.account.id === chosen.id;
-    localStorage.setItem(SYNC_STORE, JSON.stringify({ device: randomId(), files: {}, ...(isSame && record), account: chosen, connected: true, isNew, ...trial }));
-    trial = null;
+    localStorage.setItem(SYNC_STORE, JSON.stringify({ device: randomId(), files: {}, ...(isSame && record), account: chosen, connected: true, isNew, ...access }));
   }
 
   /** Stop using the account in this browser. Unless forget is true, remember the last sync. */
@@ -134,7 +130,8 @@ const Google = (() => {
 
   /* ---------- files in Drive ---------- */
 
-  async function request(url, options = {}, access = trial || saved()) {
+  /** Send a request to Drive, with the access of the account that is signed in, unless another is given. */
+  async function request(url, options = {}, access = saved()) {
     let response;
     try {
       response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), ...options, headers: { ...options.headers, Authorization: `Bearer ${access.token}` } });
@@ -143,7 +140,7 @@ const Google = (() => {
     }
     if (response.ok) return response;
     if (response.status === 401) {
-      if (!trial && saved()) change({ token: undefined, expires: undefined });
+      if (access.token === (saved() || {}).token) change({ token: undefined, expires: undefined });
       throw new Problem("PyTrail's access to your Google Drive has ended. Try again to renew it.");
     }
     if ((await response.text()).includes("storageQuotaExceeded")) throw new Problem("Your Google Drive is full. Make room in your Google account, and try again.");
@@ -151,15 +148,15 @@ const Google = (() => {
   }
 
   /** List PyTrail's files, oldest first, as { id, name, version }. */
-  async function list() {
+  async function list(access) {
     const query = new URLSearchParams({ spaces: "appDataFolder", orderBy: "createdTime", pageSize: 100, fields: "files(id,name,version)" });
-    return (await (await request(`${FILES}?${query}`)).json()).files;
+    return (await (await request(`${FILES}?${query}`, {}, access)).json()).files;
   }
 
   /** Read a file made by PyTrail, whose format must not be newer than this page understands. */
-  async function download({ id }, format) {
+  async function download({ id }, format, access) {
     let data;
-    try { data = await (await request(`${FILES}/${id}?alt=media`)).json(); } catch (e) {
+    try { data = await (await request(`${FILES}/${id}?alt=media`, {}, access)).json(); } catch (e) {
       throw e instanceof Problem ? e : new Problem("PyTrail's file in your Google Drive couldn't be read.");
     }
     if (data.format > format) throw new Problem("Your work was saved by a newer version of PyTrail. Reload this page, and try again.");
@@ -241,7 +238,7 @@ const Google = (() => {
       for (const part of parts) await syncFile(part, listed);
       if (saved().isNew) countAccount();
       change({ synced: Date.now(), isNew: undefined });
-      failures = 0;
+      failures = retryAt = 0;
       setStatus();
     };
     return navigator.locks ? navigator.locks.request(SYNC_STORE, run) : run();
@@ -261,6 +258,7 @@ const Google = (() => {
   let firstChange = 0, soonBy = 0;    // when the first change was that isn't synced yet, and the latest time to sync an important one
   let others = new Set();             // parts to sync that this page doesn't usually
   let failures = 0, retryAt = 0;
+  let isWaiting = false;              // whether another device's changes are waiting for the page to be ready
   let problem = { kind: "", text: "", isStart: false };
 
   /** What is wrong with syncing. The kind is "click" if it needs a click to resume, "error", or "" if nothing is. */
@@ -290,7 +288,8 @@ const Google = (() => {
   async function syncNow(isStart = false) {
     clearTimeout(timer);
     if (!page || !account()) return setStatus();
-    if (running) return syncAt(Date.now() + BUSY_MS);
+    if (running || (isWaiting && page.isBusy())) return syncAt(Date.now() + BUSY_MS);
+    isWaiting = false;
     if (!hasAccess()) {
       load().catch(() => { /* reported when the student resumes */ });
       return setStatus("click", "Syncing is paused.", isStart || problem.isStart);
@@ -301,12 +300,13 @@ const Google = (() => {
     firstChange = soonBy = 0;
     try {
       await sync(parts);
-      retryAt = 0;
       page.onSync();
     } catch (e) {
       for (const part of extra) others.add(part);
-      if (e.kind === "busy") syncAt(Date.now() + BUSY_MS);
-      else if (e.kind === "stopped") setStatus();
+      if (e.kind === "busy") {
+        isWaiting = true;   // so that it doesn't download the same changes again and again
+        syncAt(Date.now() + BUSY_MS);
+      } else if (e.kind === "stopped") setStatus();
       else if (!hasAccess()) setStatus("click", "Syncing is paused.");
       else {
         setStatus("error", e.message);
@@ -324,7 +324,8 @@ const Google = (() => {
 
   /**
    * Sync by itself from now on: now, when the student comes back to the page or leaves it, when it's online again, and after
-   * changes. The options have the parts that this page syncs, and onSync, a function to call after each sync.
+   * changes. The options have the parts that this page syncs; onSync, a function to call after each sync; and isBusy, which
+   * says whether the page can't merge changes now.
    */
   function start(options) {
     page = options;
