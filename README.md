@@ -11,8 +11,8 @@ It's for students in a first programming course (CS1), and anyone learning on th
 - **A toolbox** collects a code example from each finished level, as a reference page to review before an exam.
 - **An [IDE](https://pytrail.org/ide.html)** runs whole programs, with files, a shell, a debugger, and a test runner.
 - **Labs** put the ideas together in longer programs, which students write and test in the IDE.
-- **Nothing to install, and no accounts.** Python runs in the browser, even on a Chromebook, and students' work stays in their browser.
-  They can download a backup of everything, to keep or to move to another computer.
+- **Nothing to install, and no account needed.** Python runs in the browser, even on a Chromebook, and students' work stays in their browser.
+  They can download a backup of everything, or [sign in with Google](docs/sync.md) to use more than one device.
 
 ## Using PyTrail in your course
 

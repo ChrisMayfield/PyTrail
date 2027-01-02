@@ -5,7 +5,7 @@ How the app's code is organized, and how it runs Python.
 
 ## Inside the app
 
-- `common.js` has what the app's pages share: `$`, `esc`, `inline`, and `plural`, `makeEditor()` (CodeMirror with PyTrail's settings), `download()`, `ask()` and `closeFromBackdrop()` for dialogs, Indy's picture, `openMenu()` for menus, the account menu, the theme, and `countBrowser()` (see below).
+- `common.js` has what the app's pages share: `$`, `esc`, `inline`, and `plural`, `makeEditor()` (CodeMirror with PyTrail's settings), `download()`, `ask()` and `closeFromBackdrop()` for dialogs, Indy's picture, `openMenu()` for menus, the account menu, the theme, the status of syncing (`drawSync()`), and `countBrowser()` (see below).
   It loads before `app.js` or `ide.js`.
 - **Labs** are in `LABS` (from `labs.js`), which both pages load.
   The links between a lab's instructions and its workspace have a named `target`, and each page sets its `window.name` to match, so that they return to the same tabs.
@@ -14,7 +14,7 @@ How the app's code is organized, and how it runs Python.
 - The light/dark choice, if the student made one, is `"light"` or `"dark"` in `localStorage` under `pytrail-theme`; a tiny script in each page applies it before the page is drawn.
 - Progress is one JSON object in `localStorage` under the key `pytrail`.
   It has `install` (a random id for the browser), `student`, `current` (the level last opened), `days` (dates with activity), `active_ms`, and `levels`: one record per level opened, with `first_seen`, `finished`, `result` (`"solved"`, `"shown"`, or null), `hint`, `shown`, `active_ms`, `tries`, `misses` (different wrong answers, for Show me), `pasted` (see Pastes below), the last 20 `attempts`, a `draft` of the answer on the level's screen with `draft_at`, when it was last edited, and `draftType`, the type of level it was saved for (the progress file carries the draft, so uploading it restores the answers), and `load` if the record came from an uploaded file.
-  `loads` lists those files' sources, `emails` the history of the email (`setStudent()` records each change), and `account` the id of the Google account that the progress belongs to, or an empty string, and `asked` whether the student has been to Your data, or has seen the message about it (`remindOnce()`, after `ASK_AFTER` finished levels).
+  `loads` lists those files' sources, `emails` the history of the email (`setStudent()` records each change), `account` the id of the Google account that the progress belongs to, or an empty string, and `asked` whether the student has been to Your data, or has seen the message about it (`remindOnce()`, after `ASK_AFTER` finished levels).
   See [grading.md](grading.md#the-progress-file).
 - **Saving:** `save()` runs right after most changes, half a second after the last key while an answer is being typed (`saveSoon()`), and every 10 seconds while the clock is running.
 - **Two browser tabs:** when one saves, a `storage` event tells the others, and `mergeStored()` merges what was saved into their own progress.
@@ -224,8 +224,8 @@ It differs from `Py.run()`, which the levels use:
 See [ide.md](ide.md) for how it works for students.
 
 `ide.html` is a page of its own, which doesn't load the levels or read their progress.
-`storage.js` has the parts that don't need the page: reading saved workspaces, and making and reading zip files.
-The levels page uses it to download and upload backups, and the IDE for its own files.
+`storage.js` has the parts that don't need the page: reading saved workspaces, the Trash, merging files from Google Drive, and making and reading zip files.
+The levels page uses it for backups, erasing, and syncing, and the IDE for its own files.
 
 `ide.js` has:
 
@@ -233,7 +233,7 @@ The levels page uses it to download and upload backups, and the IDE for its own 
   `pytrail-ide` has the `format` (`IDE_FORMAT`), the list of workspaces (`spaces`, each with an `id` and a `name`, and the id of its `lab` if it's for one), the `current` one, and what was changed about the `panes` (see below).
   `pytrail-ide:<id>` has one workspace: its `files` (each name and its saved text), `drafts` (the text of files with unsaved changes), open `tabs`, the `active` file, `cursors`, and shell `history`.
   It's stored half a second after the last change (or every 5 seconds if the changes don't stop), before each run, and when the page is hidden or closed.
-  In the code, "saving" a file means moving its text from `drafts` to `files` (`saveFiles()`), and programs, downloads, and backups use only `files`.
+  In the code, "saving" a file means moving its text from `drafts` to `files` (`saveFiles()`), and programs, downloads, backups, and syncing use only `files`.
   Files from before version 2.2 have no `drafts`.
   Nothing is saved past `MAX_SAVED` characters, since the levels' progress shares the browser's limit of about 5 MB.
   `save()` returns whether it worked, so that closing the page or switching workspaces can ask first if work would be lost.

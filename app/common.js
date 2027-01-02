@@ -1,5 +1,5 @@
-/* Shared by PyTrail's pages: small helpers, the code editor, downloads, menus, and the account menu. Load
- * it after CodeMirror and before the page's own script. */
+/* Shared by PyTrail's pages: small helpers, the code editor, downloads, questions, menus, the account menu, and the status of
+ * syncing. Load it after CodeMirror and before the page's own script. */
 "use strict";
 
 const APP_VERSION = document.body.dataset.version;   // build.py sets it in each page, from CHANGELOG.md
@@ -296,6 +296,9 @@ function drawAccountButton() {
 const SYNC_CLOSED = "pytrail-sync-closed";   // in sessionStorage, if the student closed the line about syncing
 let resumeProblem = "";                      // why the last try to resume failed
 
+/** Name the copies of files that changed on two devices, as a list of HTML. */
+const copyNames = copies => copies.map(({ space, file, copy }) => `<code>${esc(file)}</code> and <code>${esc(copy)}</code> in ${esc(space)}`);
+
 async function resumeSync() {
   resumeProblem = "";
   try { await Google.resume(); } catch (e) { resumeProblem = e.message; }
@@ -323,7 +326,7 @@ function drawSync() {
       <button class="btn small" type="button" data-sync="resume">Resume syncing</button>
       <button class="close-x" type="button" data-sync="close" aria-label="Close" title="Close">${CLOSE_X}</button></p>` : "")
     + (copies.length ? `<p>${copies.length === 1 ? "A file" : "Some files"} changed on two devices, so you have both versions:
-      ${copies.map(({ space, file, copy }) => `<code>${esc(file)}</code> and <code>${esc(copy)}</code> in ${esc(space)}`).join("; ")}.
+      ${copyNames(copies).join("; ")}.
       <button class="btn small" type="button" data-sync="copies">OK</button></p>` : "");
   if (bar.dataset.html === html) return;   // so that a button isn't replaced while it's being clicked
   bar.dataset.html = html;

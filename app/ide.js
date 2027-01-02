@@ -16,7 +16,7 @@ const MODULES = ["collections", "copy", "csv", "datetime", "json", "math", "oper
 
 /* ---------- saved files ---------- */
 
-const index = read(IDE_STORE) || { format: IDE_FORMAT, current: null, spaces: [], panes: {} };
+const index = savedIndex();
 index.panes = index.panes || {};   // null if the layout was reset on the Your data page
 const inTrash = () => index.current === TRASH;
 if (!index.spaces.some(s => s.id === index.current) && !(inTrash() && index.spaces.length && sizeOf(TRASH))) index.current = index.spaces.length ? index.spaces[0].id : addSpace(index.spaces, FIRST_SPACE);
@@ -53,6 +53,12 @@ function showProblem(text = "") {
 }
 
 const isUnsaved = name => Object.hasOwn(space.drafts, name);
+
+/** Forget a file's unsaved text, and what was saved before it, because the file was replaced or deleted. */
+function forgetDraft(name) {
+  delete space.drafts[name];
+  delete unstored[name];
+}
 
 /** Save some files, or every file with unsaved changes. If they can't be stored, they stay marked, and this returns false. */
 function saveFiles(names = Object.keys(space.drafts)) {
@@ -453,7 +459,9 @@ async function renameFile(old) {
     docs[name] = docs[old];
     if (modeOf(name) !== modeOf(old)) delete docs[name];   // reopened below, with the right colors
   }
-  for (const part of [files, space.drafts, space.cursors, docs]) delete part[old];
+  if (Object.hasOwn(unstored, old)) unstored[name] = unstored[old];
+  forgetDraft(old);
+  for (const part of [files, space.cursors, docs]) delete part[old];
   space.tabs = space.tabs.map(tab => (tab === old ? name : tab));
   if (space.active === old) openFile(name);
   else drawFiles();
@@ -463,7 +471,8 @@ async function renameFile(old) {
 
 /** Remove a file from the workspace, and from the page. */
 function dropFile(name) {
-  for (const part of [files, space.drafts, space.cursors, docs]) delete part[name];
+  forgetDraft(name);
+  for (const part of [files, space.cursors, docs]) delete part[name];
   if (space.tabs.includes(name)) closeTab(name);
   drawFiles();
   changed();
@@ -507,7 +516,7 @@ async function openFromComputer(list) {
   const names = Object.keys(opened);
   if (!names.length) return;
   Object.assign(files, opened);
-  for (const name of names) delete space.drafts[name];
+  names.forEach(forgetDraft);
   names.forEach(syncDoc);
   for (const name of names) if (!space.tabs.includes(name)) space.tabs.push(name);
   setHidden("editor", false);
@@ -545,18 +554,16 @@ function downloadFile(name) {
   download(name, files[name], BYTES);
 }
 
-/* ---------- moving every workspace to another browser ---------- */
-
 /** Save every file, and download a zip of the current workspace, such as to submit a lab. Its files aren't in a folder. */
 function downloadWorkspace() {
   saveFiles();
   download(`${safeName(spaceName())}.zip`, makeZip(Object.fromEntries(Object.entries(files).map(([name, text]) => [name.replace(/[/\\]/g, "_"), text]))), "application/zip");
 }
 
+/* ---------- workspaces ---------- */
+
 /** Any workspace as it is now. The current one may have changes that aren't stored yet. */
 const spaceNow = id => (id === index.current ? space : savedSpace(id));
-
-/* ---------- workspaces ---------- */
 
 /**
  * Show another workspace. With keep false, changes to this one that aren't stored are dropped, since it was deleted.
@@ -980,7 +987,7 @@ const session = createSession({
   onWait: showNamesSoon,
   onFileWrite: name => {
     const isNew = !$(`#file-list [data-open="${CSS.escape(name)}"]`), wasUnsaved = isUnsaved(name);
-    delete space.drafts[name];   // only code in the shell can replace unsaved text, which Undo brings back
+    forgetDraft(name);   // only code in the shell can replace unsaved text, which Undo brings back
     syncDoc(name);
     if (isNew) drawFiles();
     else if (wasUnsaved) drawTabs();
@@ -1176,9 +1183,9 @@ editor.on("keydown", (cm, e) => {
 });
 
 /**
- * Show a file, save every file, since one can import another, and then run it, with a command from MAGIC. If something is running, this does nothing, since the
- * student has to stop it first. The words are the program's command-line arguments, as they were typed. The rest are for
- * execute().
+ * Show a file, save every file, since one can import another, and then run it, with a command from MAGIC. If something is
+ * running, this does nothing, since the student has to stop it first. The words are the program's command-line arguments, as
+ * they were typed. The rest are for execute().
  */
 function launch(command, name, words, start, finish) {
   if (active || !isAllowed(command, name)) return;
@@ -1747,7 +1754,9 @@ for (const grip of document.querySelectorAll(".grip")) grip.innerHTML = GRIP;
 let move = null;         // the pane being dragged: its name, where the drag began, and once it's moving, the spots
 let justMoved = false;   // so that the end of a drag doesn't also click the grip
 
-/** Find where a pane can be dropped: each dock, or if a dock is empty or hidden, that edge of the editor (which always works). */
+/**
+ * Find where a pane can be dropped: each dock, or if a dock is empty or hidden, that edge of the editor (which always works).
+ */
 function findSpots() {
   const box = $(".work-pane").getBoundingClientRect(), below = dockOf("bottom");
   const { left, top, width } = box, quarter = width / 4;
@@ -1862,7 +1871,7 @@ function openHelp() {
           switches between workspaces, and makes, renames, or deletes them. Deleted files and workspaces go to the <b>Trash</b>, at the end of
           that menu, until you empty it or the space is needed.</p>
         <p><b>New</b> makes a file, and <b>Open</b> copies files from your computer, or you can drop them on the page. The
-          <b>⋮</b> menu renames, downloads, or deletes a file.</p>
+          <b>⋮</b> menu saves, renames, downloads, or deletes a file.</p>
         <p>An asterisk (<b>*</b>) after a file's name means that the file has unsaved changes. Running, testing, or debugging a program saves
           every file, and so does downloading the workspace.</p>
         <p>A program can import or open any file in the same workspace, such as <code>open("scores.csv")</code>. Files that a

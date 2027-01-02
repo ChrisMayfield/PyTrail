@@ -140,12 +140,11 @@ header.top {
 .bar .shown { background: var(--gold-strong); }
 .actions { display: flex; gap: 8px; }
 .btn.icon { padding: 7px 9px; }
-#account-button { flex: none; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; }
-#account-button { position: relative; }
+#account-button { position: relative; flex: none; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; }
+#account-button img { width: 32px; height: 32px; border-radius: 50%; display: block; }
 #account-button.notice::after { content: ""; position: absolute; right: -2px; top: -2px; width: 11px; height: 11px; border-radius: 50%; background: var(--gold-strong); border: 2px solid var(--surface); }
 .sync-bar { background: var(--gold-soft); border-bottom: 1px solid var(--gold); font-size: 0.85rem; }
 .sync-bar p { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; margin: 0; padding: 6px 12px; }
-#account-button img { width: 32px; height: 32px; border-radius: 50%; display: block; }
 .btn.google svg { width: 18px; height: 18px; flex: none; }
 .btn.icon svg { width: 18px; height: 18px; display: block; }
 

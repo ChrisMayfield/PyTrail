@@ -1,5 +1,6 @@
-/* Merges work that was saved in two places: progress, such as in two browser tabs, and the IDE's files. It has no page code, so that the tests can
- * run it in Node. Times that end in _at, and the time of erasing, are in milliseconds, and 0 means never. */
+/* Merges work that was saved in two places: progress, such as in two browser tabs, and the IDE's files. It has no page
+ * code, so that the tests can run it in Node. Times that end in _at, and the time of erasing, are in milliseconds, and 0
+ * means never. */
 "use strict";
 
 const Sync = (() => {
@@ -43,7 +44,8 @@ const Sync = (() => {
    * agree for the autograder, but the answer on the screen is the one that was edited last.
    */
   function mergeRecord(a, b) {
-    // A tie goes by only what is kept from one record, since the rest is changed below, and merging again must give the same one
+    // A tie goes by only what is kept from one record, since the rest is changed below, and merging again must give the
+    // same one
     const kept = r => ordered([r.attempts, r.load, r.finished && [r.finished, r.hint, r.shown, r.misses, r.pasted]]);
     const score = r => [RANK[r.result] || 0, r.finished ? -ms(r.finished) : 0, r.tries || 0, "load" in r ? 0 : 1, r.active_ms || 0, kept(r)];
     const merged = { ...better(a, b, score(a), score(b)) };

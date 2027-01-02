@@ -1,9 +1,9 @@
 /* Signing in with Google, and PyTrail's files in the student's Google Drive, in a hidden folder that only PyTrail can use.
- * It has nothing about what is in the files: the levels page does that. Load it after storage.js and sync.js. See
+ * It has nothing about what is in the files, which is up to each page. Load it after common.js and storage.js. See
  * docs/sync.md. */
 "use strict";
 
-const SYNC_STORE = "pytrail-sync";   // the account, and what is known about its files; see docs/internals.md
+const SYNC_STORE = "pytrail-sync";   // the account, and what is known about its files; see docs/sync.md
 
 const Google = (() => {
   // A client ID is public, and works only from its own address. Without one, there's no sign-in, such as on a fork
@@ -35,9 +35,10 @@ const Google = (() => {
   /* ---------- the account ---------- */
 
   /* What is saved has the account ({ id, name, email, picture }), whether it's connected, a random id for this browser
-   * (device), the token and when it expires, when the last sync was (synced), the copies made of files that changed on two
-   * devices, until the student has seen them, and files, which has what is known about each
-   * file in Drive. After disconnecting, it's kept without the token, so that connecting again continues from there. */
+   * (device), the token and when it expires, when the last sync was (synced), whether the account still has to be counted
+   * (isNew), the copies made of files that changed on two devices, until the student has seen them, and files, which has what
+   * is known about each file in Drive. After disconnecting, it's kept without the token, so that connecting again continues
+   * from there. */
   const saved = () => read(SYNC_STORE);
   const change = changes => localStorage.setItem(SYNC_STORE, JSON.stringify({ ...saved(), ...changes }));
 
@@ -284,7 +285,7 @@ const Google = (() => {
     syncAt(Math.min(now + LATER_MS, firstChange + MAX_WAIT_MS, soonBy || Infinity));
   }
 
-  /** Sync, without opening Google's window or asking anything. With isStart, the student just opened or came back to the page. */
+  /** Sync, without opening Google's window or asking anything. With isStart, the student just opened or returned to the page. */
   async function syncNow(isStart = false) {
     clearTimeout(timer);
     if (!page || !account()) return setStatus();

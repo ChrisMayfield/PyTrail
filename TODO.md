@@ -54,6 +54,17 @@ A lab that draws pixel art would also be possible.
   A small backend could renew the sign-in, using the client secret and an encrypted cookie, with no database and without seeing any work.
   Decide after a semester of use, since it would be a service to run and a secret to protect (see [plan12.md](plans/plan12.md)).
 
+## Docs and code that could be trimmed
+
+None of this affects how PyTrail works.
+
+- **Fixes to Skulpt in [docs/internals.md](docs/internals.md#python-in-the-browser):** this is the longest page, and some of the details about each fix could be comments in `app/fixes.js` instead.
+  Compare the two first, so that no reasons are lost.
+- **Your data in [docs/design.md](docs/design.md#how-it-works-for-students):** it describes almost every control, so it has to change whenever the page does.
+  It could keep only the decisions and the reasons.
+- **The message about files that changed on two devices:** it's both in the IDE and on the Your data page, and the IDE's may be enough.
+  But then a student who clicks **Sync now** on Your data wouldn't hear about a copy until they open the IDE.
+
 ## Levels that could be cut
 
 Nothing has to be cut.

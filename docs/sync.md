@@ -11,7 +11,7 @@ Signing in is optional, and PyTrail has no server of its own: each student's wor
   This protects students who share a computer.
   Erasing asks again first.
 - **Syncing happens by itself:** it gets the work from Google Drive, merges it with the work in the browser, and saves the result in both places.
-  PyTrail syncs when a page opens, when the student leaves it or comes back to it, 5 seconds after finishing a level, and 20 seconds after other changes stop (or after a minute if they don't).
+  PyTrail syncs when a page opens, when the student leaves it or comes back to it, when the browser is online again, 5 seconds after finishing a level, and 20 seconds after other changes stop (or after a minute if they don't).
   The levels pages sync the progress, and the IDE syncs its files.
   **Sync now**, on the Your data page, syncs both.
 - **If a click is needed,** because access has ended, a line under the header at the start of a visit has a **Resume syncing** button.
@@ -74,16 +74,16 @@ What is in the files is up to each page: `PROGRESS` and `IDE_FILES` in `app.js`,
 
 - **Two files** are in the hidden folder: `progress.json`, which is the saved progress without `install` and `account`, and `ide.json`, which has the IDE's workspaces and Trash.
   Each has a `format`, and if it's newer than the page understands, nothing is changed.
-- **`pytrail-sync`** in `localStorage` has the `account`, whether it's `connected`, a random id for this browser (`device`), the `token` and when it `expires`, when the last sync was (`synced`), whether the account still has to be counted (`isNew`), the `copies` of files that the student hasn't been told about yet, and for each file, its id and version in Drive, a hash of what was uploaded, and the `base` for the next merge.
-- **Syncing a file** downloads it only if its version changed, merges it (see [internals.md](internals.md)), and uploads the result only if that's different.
+- **`pytrail-sync`** in `localStorage` has the `account`, whether it's `connected`, a random id for this browser (`device`), the `token` and when it `expires`, when the last sync was (`synced`), whether the account still has to be counted (`isNew`), the `copies` of files that the student hasn't been told about yet, and for each file, its id and version in Drive, a hash of what was uploaded, the `base` for the next merge, and `seen` and `next` (see below).
+- **Syncing a file** downloads it only if its version changed, merges it (see [internals.md](internals.md#inside-the-app)), and uploads the result only if that's different.
   The downloaded copy is the base from then on, even if the upload fails.
 - **Two devices at the same moment:** Drive can't refuse an upload because the file just changed.
   So `seen` in each file counts the uploads from each browser.
   If a browser's last upload is missing, it merges without a base, which keeps both versions and deletes nothing.
-  If a file has one upload more than the browser knows about, that upload worked, but its answer was lost.
+  If a file has one upload more than the browser knows about, that upload worked, but its answer was lost, so the base is `next`, which was saved before the upload.
 - **The same file twice,** made by two devices at once, is merged into the older one, and the newer one is deleted.
 - **If the files are gone from Drive,** PyTrail asks before uploading them again, since the student may have deleted them on purpose.
-- **Whose progress it is** is also saved as `account` in the progress, so that another browser tab shows the new progress after signing in or out, instead of merging the two.
+- **Whose progress it is** is also saved as `account` in the progress, which tells other browser tabs that someone signed in or out (see [internals.md](internals.md#inside-the-app)).
   Signing in changes `erased` at the same time, so that erasing a browser before signing in never erases the account.
 - **Signing out in another tab** while a sync waits for Drive stops the sync, so that it doesn't bring the work back.
 - **After a change,** `save()` in each page calls `noteChange()`, which ignores active time, since it changes every second.

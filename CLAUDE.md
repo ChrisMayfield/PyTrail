@@ -36,6 +36,8 @@ Students have saved progress in their browsers and in downloaded files:
   It still says `cs149` for that reason.
 - **The IDE's files:** students' programs are in `localStorage`, under `pytrail-ide` and `pytrail-ide:<id>`.
   Keep reading what is already saved there.
+- **The Google Cloud project** in `app/google.js` owns the hidden folders with signed-in students' work.
+  A client ID from another project couldn't open them.
 - **The saved format:** to change it, add a step to `migrate()` and raise `FORMAT` (see `docs/internals.md`).
 
 ## Conventions

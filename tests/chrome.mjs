@@ -23,7 +23,8 @@ function findChrome() {
 /**
  * Start the server and Chrome. Each check needs its own two ports, so that they can run at the same time.
  * Returns { js, go, send, on, errors, stop }: js(code) evaluates code in the page, go(path) opens a page of the app,
- * send(method, params) is any DevTools command, on(method, act) calls a function at each DevTools event, and errors lists the page's uncaught errors.
+ * send(method, params) is any DevTools command, on(method, act) calls a function at each DevTools event, and errors lists the
+ * page's uncaught errors.
  */
 export async function startChrome(httpPort, cdpPort) {
   // Something else on these ports would be tested instead, without any error, so stop if they are taken

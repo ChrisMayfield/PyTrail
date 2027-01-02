@@ -2,9 +2,9 @@
  * is rejected), and then check the app's other features one at a time; each check prints a line saying
  * what it checked, and any that fail make the exit code 1.
  *
- * Usage: node tests/check_browser.mjs [--sample]
+ * Usage: node tests/check_browser.mjs [--quick] [--sample]
  *
- * See chrome.mjs for what it needs. With --sample, it also exports a progress file and saves it as
+ * See chrome.mjs for what it needs. With --quick, it solves only the levels of Chapter 1. With --sample, it also exports a progress file and saves it as
  * grader/pytrail.json, the sample the autograder tests use. Headless Chrome never has focus, so the
  * app's clock doesn't run; the sample gets made-up active times before it is exported.
  */
@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { ROOT, sleep, startChrome } from "./chrome.mjs";
 
 const SAMPLE = process.argv.includes("--sample");
-const QUICK = process.argv.includes("--quick");   // solve only Chapter 1, since solving every level takes most of the time
+const QUICK = process.argv.includes("--quick");   // since solving every level takes most of the time
 const chrome = await startChrome(8149, 9333);
 
 try {

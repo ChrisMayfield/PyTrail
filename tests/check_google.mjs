@@ -1,7 +1,7 @@
 /* Sign in with Google, sync, sign out, and disconnect in headless Chrome, with a stand-in for Google and its Drive, so no
  * account is needed. Two devices take turns in the same browser, each with its own localStorage.
  *
- * Usage: node tests/check_google.mjs
+ * Usage: node tests/check_google.mjs [folder for screenshots]
  *
  * See chrome.mjs for what it needs. Each check prints a line, and any that fail make the exit code 1.
  */
@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, sleep, startChrome } from "./chrome.mjs";
 
-const PORT = 8151, SHOTS = process.argv[2];   // a folder for screenshots, if given
+const PORT = 8151, SHOTS = process.argv[2];
 const chrome = await startChrome(PORT, 9335);
 const { js, send } = chrome;
 let failed = 0;

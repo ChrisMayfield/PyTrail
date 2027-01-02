@@ -12,7 +12,7 @@ For how the code works, see [Whole programs](internals.md#whole-programs) and [I
 - **Labs:** the button on a [lab's](labs.md) page makes a workspace for it, with the starter code and tests, and the Files pane links back to the instructions.
   The workspace has the lab's id as its name (Ex: `road-trip`), which is a better folder name than the title, and a "Lab" label in the menu.
 - **Files:** New makes a file, and Open (or dropping files on the page) copies files from the computer, asking before it replaces any.
-  The ⋮ menu renames, deletes, or downloads a file.
+  The ⋮ menu saves, renames, downloads, or deletes a file.
   The workspace menu's **Download workspace (.zip)** is for submitting a lab, and has only that workspace's files.
   Text files such as `.csv` sit beside the code, and files that a program writes appear in the list.
   If a program doesn't close a file, what it wrote is saved when the program ends, crashes, or is stopped.
@@ -134,7 +134,8 @@ Please enter a speed above 0.
 
 ## For teachers
 
-- **Files are only in that browser, on that computer.** Students should download their work to submit it or keep it, and can use Download backup and Upload backup, on the Your data page, to move it to another browser.
+- **Files are only in that browser, on that computer,** unless the student [signs in with Google](sync.md).
+  Students should download their work to submit it or keep it, and can use Download backup and Upload backup, on the Your data page, to move it to another browser.
   Clearing the browser's data, or closing a private window, erases it.
   Lab computers may do this when a student logs out.
 - **There is no exam mode.** Students can see their other workspaces, the levels, and the rest of the web, so an exam needs its own proctoring, such as screen recording.
@@ -221,3 +222,4 @@ The plans are in [plan05.md](../plans/plan05.md) and, for the debugger, [plan07.
   The safety copy is there because a warning isn't enough: phones often skip it, and a tab that is discarded never shows one.
   There is no Save button, to leave room on the toolbar.
 - **Nothing is overwritten without asking,** including files opened from the computer.
+  If syncing finds two versions of a file, it keeps both instead of asking.

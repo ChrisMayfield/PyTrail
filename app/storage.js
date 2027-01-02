@@ -21,6 +21,9 @@ function read(key) {
   try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
 }
 
+/** The list of workspaces and the layout, as they were last saved, or what they are before the first visit. */
+const savedIndex = () => read(IDE_STORE) || { format: IDE_FORMAT, current: null, spaces: [], panes: {} };
+
 // drafts has the text of files with unsaved changes, as a safety copy; only the IDE uses it
 const emptySpace = () => ({ files: {}, drafts: {}, tabs: [], active: null, cursors: {}, history: [] });
 
@@ -37,7 +40,7 @@ const savedSpace = id => Object.assign(emptySpace(), read(keyOf(id)));
 const sizeOf = id => sizeOfKey(keyOf(id));
 
 /** How many files in the IDE have changes that the student hasn't saved. */
-const countDrafts = spaces => spaces.reduce((sum, { id }) => sum + Object.keys(savedSpace(id).drafts).length, 0);
+const countDrafts = () => savedIndex().spaces.reduce((sum, { id }) => sum + Object.keys(savedSpace(id).drafts).length, 0);
 
 /** How many characters are saved under a key, which is none if the browser's storage is turned off. */
 function sizeOfKey(key) {
@@ -73,10 +76,10 @@ const isCopy = (lab, name, files) => name === lab.id && Object.keys(lab.files).s
 
 /* ---------- the Trash ---------- */
 
-/* The Trash is saved like a workspace, but it isn't in the list of them, so it isn't in backups. A deleted
- * file's name has its workspace's folder first, as in a backup (Ex: Week 5/trip.py). A deleted workspace is one item, whose
- * name is only the folder (Ex: Week 5/), and instead of text it has the workspace's { name, lab, files }. The oldest items
- * come first. If there are none, nothing is saved. */
+/* The Trash is saved like a workspace, but it isn't in the list of them, so it isn't in backups. A deleted file's name has
+ * its workspace's folder first, as in a backup (Ex: Week 5/trip.py). A deleted workspace is one item, whose name is only the
+ * folder (Ex: Week 5/), and instead of text it has the workspace's { name, lab, files }. The oldest items come first. If
+ * there are none, nothing is saved. */
 const TRASH = "trash";
 
 /** What to save for the Trash, without the oldest files if it's larger than the room for it, or null if it's empty. */
@@ -146,7 +149,7 @@ function restoreFromTrash(index, path) {
 
 /** The IDE's files in this browser, in the form that Sync.mergeSpaces() takes. */
 function ideCopy() {
-  const { spaces } = read(IDE_STORE) || { spaces: [] };
+  const { spaces } = savedIndex();
   return { spaces: spaces.map(({ id, name, lab }) => ({ id, name, ...(lab && { lab }), files: savedSpace(id).files })), trash: savedSpace(TRASH).files };
 }
 
@@ -156,7 +159,7 @@ function ideCopy() {
  * new ids of workspaces, as Sync.mergeSpaces() does. Throws an Error, and changes nothing, if there isn't enough room.
  */
 function mergeIde(theirs, base) {
-  const index = read(IDE_STORE) || { format: IDE_FORMAT, current: null, spaces: [], panes: {} }, mine = ideCopy();
+  const index = savedIndex(), mine = ideCopy();
   const unsaved = Object.fromEntries(mine.spaces.map(({ id }) => [id, Object.keys(savedSpace(id).drafts)]));
   // The blank workspace made on the first visit isn't worth adding to an account that has others
   const isBlank = ({ id, name, files }) => name === FIRST_SPACE && !unsaved[id].length && !Object.values(files).some(text => text.trim());
@@ -164,7 +167,7 @@ function mergeIde(theirs, base) {
   const merged = Sync.mergeSpaces(base, { ...mine, spaces }, theirs, { unsaved, labs: LABS });
 
   const oldIds = Object.fromEntries(Object.entries(merged.ids).map(([old, id]) => [id, old]));
-  /** A workspace with other files, and what it has open. Files with unsaved text are always kept, so its drafts stay as they are. */
+  /** A workspace with other files, and what it has open. Its drafts stay, since files with unsaved text are always kept. */
   const withFiles = (old, files) => {
     const tabs = old.tabs.filter(name => name in files);
     return { ...old, files, tabs, active: old.active in files ? old.active : tabs[0] || null };
@@ -348,8 +351,9 @@ async function readBackup(file) {
 
 /**
  * Work out what the workspaces would be with more files, without changing anything: what to write in localStorage, and
- * the files that would be replaced by different ones (not counting empty files), along with any unsaved text in them. The files added are in a Map from each
- * folder's name to an object, as from readBackup(). Throws an Error if there isn't enough room.
+ * the files that would be replaced by different ones (not counting empty files), along with any unsaved text in them. The
+ * files added are in a Map from each folder's name to an object, as from readBackup(). Throws an Error if there isn't
+ * enough room.
  */
 function mergeBackup(index, added) {
   const spaces = [...index.spaces], merged = new Map(), replaced = [];

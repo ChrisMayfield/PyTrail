@@ -8,7 +8,9 @@ How the app works for students, and the decisions behind it.
   Below it come a sentence about PyTrail and three sections: how a level works (learn, practice, collect), the trail ratings, and notes on hints, saving progress, the IDE and labs, and keyboard shortcuts.
   It asks for nothing, so no one skips past a form.
 - **Account menu:** a round button at the right end of the header, on every page, with Your data, What's new, and light or dark mode (and in the IDE, Reset layout), each with an icon.
-- **A reminder:** after a student finishes three levels, the next level they open brings up a message, once, which says that their work is saved only in this browser, and where to download a backup.
+  It also has Sign in with Google, or for a student who is signed in, the account, Sign out, and whether syncing needs attention (see [sync.md](sync.md#how-it-works-for-students)).
+  The button then shows the account's picture.
+- **A reminder:** after a student finishes three levels, the next level they open brings up a message, once, which says that their work is saved only in this browser, and where to download a backup or sign in.
   For students taking a course, it has the name and email fields, so that they are entered early without leaving the level.
   It doesn't show if they have been to that page already.
 - **Name and email:** both are optional, and are on the Your data page, under "Submit to a course".
@@ -75,7 +77,6 @@ How the app works for students, and the decisions behind it.
   - **Signing in with Google,** to sync with other devices (see [sync.md](sync.md)).
   - **Submit to a course:** the name, the email, and **Download progress**.
   - **Back up or move:** **Download backup** saves `pytrail-backup.zip`, with the progress file and a folder for each of the IDE's workspaces.
-    It needs no name or email, and no account.
     **Upload backup** takes that file, a progress file, the zip of one workspace, or any other zip of text files (each folder is a workspace), and merges it with what is there.
     For each level, whichever record is further along is kept, and each level's answer comes along too (from the file's `draft`, or for an older file its last attempt), so the levels look the same on the new computer.
     Files in the IDE are added, after asking if any would replace a different version.

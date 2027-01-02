@@ -404,7 +404,10 @@ function firstUnfinished() {
 // Where Your data and What's new link back to, as { href, name }: the last other page, which may be the IDE
 let backTo = /\/ide\.html$/.test(document.referrer.split(/[?#]/)[0]) ? { href: "ide.html", name: "the IDE" } : null;
 
-/** A button, beside the page's title, that goes back to where the student was, or if that isn't known, to the last level they opened. */
+/**
+ * A button, beside the page's title, that goes back to where the student was, or if that isn't known, to the last level they
+ * opened.
+ */
 function backLink() {
   const level = BY_ID[state.current], { href, name } = backTo || (level ? { href: `#/level/${level.id}`, name: level.title } : {});
   return href ? `<a class="btn small back-link" href="${href}" title="Back to ${esc(name)}" aria-label="Back to ${esc(name)}">← Back</a>` : "";
@@ -675,7 +678,7 @@ function studentFields() {
 }
 
 /**
- * How many finished levels belong to this email, as the autograder sees them: a level loaded from a file
+ * How many finished levels belong to this email, as the autograder sees them: a level uploaded from a file
  * belongs to that file's email, and a level finished in this browser to the email set when it was
  * finished (the last change at or before then), so an email that was changed and changed back still
  * counts the levels from before.
@@ -888,7 +891,7 @@ function renderStart() {
         <div><h3>Your progress</h3><p>Your progress is saved ${Google.account() ? "in this browser and your Google account" : "in this browser only"}. On the <a href="#/data"><strong>Your data</strong></a> page, which is in the menu at the top right,
           you can see what is saved, move to another computer, or download a progress file to submit to a course.</p></div>
         <div><h3>Writing programs</h3><p>The <a href="ide.html"><strong>PyTrail IDE</strong></a> is a place to write longer programs, for a class or just for fun. Type your code, press <strong>Run</strong> or <strong>Test</strong>,
-          and see what happens. For something to write, try one of the <strong>labs</strong>. There's nothing to install, and your programs are saved in this browser.</p></div>
+          and see what happens. For something to write, try one of the <strong>labs</strong>. There's nothing to install, and your programs are saved ${Google.account() ? "in this browser and your Google account" : "in this browser"}.</p></div>
         <div><h3>Keyboard shortcuts</h3><ul class="keys-list">
           <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks your answer</li>
           <li><kbd>,</kbd> and <kbd>.</kbd> go to the previous and next level or lab</li>
@@ -2146,7 +2149,7 @@ async function exportData() {
       pasted: r.pasted || 0,
       attempts: r.attempts,
     };
-    // The answer on the level's screen, so loading the file on another computer brings it back
+    // The answer on the level's screen, so uploading the file on another computer brings it back
     if (r.draft !== null && r.draft !== undefined && r.draftType === level.type) {
       levels[level.id].draft = typeof r.draft === "string" ? r.draft.slice(0, MAX_ANSWER) : r.draft;
     }
@@ -2195,7 +2198,7 @@ async function uploadFile(file) {
     : { added: new Map(), count: 0, skipped: [], progress: asProgress(await file.text()) };
   if (!zipped && !progress) throw new Error("That file couldn't be read. Choose a file that you downloaded from PyTrail.");
   if (progress) await checkFile(progress);
-  const merge = () => mergeBackup(read(IDE_STORE) || { format: IDE_FORMAT, current: null, spaces: [], panes: {} }, added);
+  const merge = () => mergeBackup(savedIndex(), added);
   const { replaced } = added.size ? merge() : { replaced: [] };   // before asking, in case there isn't enough room
 
   const questions = [], mine = sameEmail(state.student.email), theirs = progress ? sameEmail(progress.student && progress.student.email) : "";
@@ -2295,7 +2298,7 @@ function statsHtml() {
 
 /** The totals for the IDE, from what it has saved. */
 function ideStatsHtml() {
-  const { spaces } = read(IDE_STORE) || { spaces: [] };
+  const { spaces } = savedIndex();
   const texts = spaces.flatMap(({ id }) => Object.values(savedSpace(id).files));
   const lines = texts.reduce((sum, text) => sum + text.split("\n").filter(line => line.trim()).length, 0);
   let keys = [];
@@ -2400,9 +2403,8 @@ function renderData() {
   });
   $("#backup-button").addEventListener("click", async () => {
     readStudent();   // an email that isn't valid stays as it was
-    const { spaces } = read(IDE_STORE) || { spaces: [] };
     noteDrafts();   // the IDE may be open in another tab
-    download(`${BACKUP}.zip`, makeZip({ [PROGRESS_FILE]: await progressText(), ...backupContents(spaces) }), "application/zip");
+    download(`${BACKUP}.zip`, makeZip({ [PROGRESS_FILE]: await progressText(), ...backupContents(savedIndex().spaces) }), "application/zip");
     const missing = missingStudent(), note = $("#backup-note"), words = missing.join(" and ");
     if (!note) return;   // left the page already
     note.hidden = !missing.length;
@@ -2432,11 +2434,13 @@ function renderData() {
   noteDrafts();
 }
 
+const unsavedFiles = n => `${plural(n, "file")} in the IDE ${n === 1 ? "has" : "have"} unsaved changes`;
+
 /** Say that a backup has only saved files, if there are unsaved changes in the IDE. */
 function noteDrafts() {
-  const n = countDrafts((read(IDE_STORE) || { spaces: [] }).spaces), note = $("#draft-note");
+  const n = countDrafts(), note = $("#draft-note");
   note.hidden = !n;
-  note.textContent = `${plural(n, "file")} in the IDE ${n === 1 ? "has" : "have"} unsaved changes, which won't be in the backup. To include the changes, save ${n === 1 ? "the file" : "the files"} in the IDE first.`;
+  note.textContent = `${unsavedFiles(n)}, which won't be in the backup. To include the changes, save ${n === 1 ? "the file" : "the files"} in the IDE first.`;
 }
 
 /** The checkboxes and buttons under "Start over". */
@@ -2519,8 +2523,6 @@ const PARTS = [PROGRESS, IDE_FILES];
 
 let googleBusy = false, googleText = "", googleOk = true;   // what the card says below its buttons
 
-const unsavedFiles = n => `${plural(n, "file")} in the IDE ${n === 1 ? "has" : "have"} unsaved changes`;
-
 function drawGoogle() {
   const card = $("#google-card"), account = Google.account();
   if (!$("#where-saved")) return;   // another page
@@ -2550,7 +2552,7 @@ function drawGoogle() {
   const copies = Google.copies();
   if (copies.length) {
     card.insertAdjacentHTML("beforeend", `<div class="gold-note"><p>${copies.length === 1 ? "A file" : "Some files"} in the IDE changed on two devices, so you have both versions:</p>
-      <ul>${copies.map(({ space, file, copy }) => `<li><code>${esc(file)}</code> and <code>${esc(copy)}</code> in ${esc(space)}</li>`).join("")}</ul>
+      <ul>${copyNames(copies).map(names => `<li>${names}</li>`).join("")}</ul>
       <button class="btn small" type="button" id="copies-ok">OK</button></div>`);
     $("#copies-ok").addEventListener("click", () => {
       Google.clearCopies();
@@ -2588,7 +2590,10 @@ function showGoogle(text, ok = true) {
   drawGoogle();
 }
 
-/** Run one of the actions below, which returns what to say when it's done. It may throw an Error with a message for the student. */
+/**
+ * Run one of the actions below, which returns what to say when it's done. It may throw an Error with a message for the
+ * student.
+ */
 async function useGoogle(action) {
   if (googleBusy) return;
   googleBusy = true;
@@ -2665,7 +2670,7 @@ async function signIn() {
     if (file) found[name] = await Google.download(file, format, access);
   }
   const progress = found[PROGRESS.name], ide = found[IDE_FILES.name], theirs = measure(progress, ide);
-  const mine = measure(state, ideCopy()), drafts = countDrafts((read(IDE_STORE) || { spaces: [] }).spaces);
+  const mine = measure(state, ideCopy()), drafts = countDrafts();
   let add = !progress;   // with no work here, the only thing to add is a name and email, if the account has none
   if (mine.any || drafts) {
     add = await ask({
@@ -2705,7 +2710,7 @@ async function signIn() {
 }
 
 async function signOut() {
-  const drafts = countDrafts((read(IDE_STORE) || { spaces: [] }).spaces);
+  const drafts = countDrafts();
   if (!await ask({
     title: "Sign out?",
     text: `PyTrail will sync, and then erase your work from this browser. Your work stays in your Google account.${drafts ? `\n${unsavedFiles(drafts)}, which will be lost. To keep the changes, cancel, and save ${drafts === 1 ? "the file" : "the files"} in the IDE first.` : ""}\n` +
