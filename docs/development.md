@@ -68,7 +68,7 @@ It has no framework or bundler, so the browser loads these files as they are:
 | `privacy.html` | What PyTrail saves and shares, and the terms of use. |
 | `common.js` | What the app's pages share: small helpers, the code editor, dialogs, menus, and the account menu. |
 | `storage.js` | The IDE's files as they are saved in the browser, and reading and writing them as zip files. |
-| `sync.js` | Merges progress that was saved in two places, such as two browser tabs. |
+| `sync.js` | Merges work that was saved in two places: progress, such as in two browser tabs, and the IDE's files. |
 | `python.js` | Runs and checks Python with Skulpt, in the browser and in Node. |
 | `session.js` | Runs whole programs for the IDE, with a shell that shares their variables. |
 | `fixes.js` | Corrects what Skulpt gets wrong about Python. |
@@ -95,7 +95,7 @@ It has no framework or bundler, so the browser loads these files as they are:
 | `test_ide.py`, `check_ide.js`, `operators.py` | Whole programs print the same output, write the same files, and report errors in the same places as in real Python, and tests pass or fail as in real pytest. Also tests the shell and Stop. |
 | `test_grader.py` | The autograder's settings and scoring, on variations of the sample. |
 | `test_compare.py` | What `compare.py` finds in made-up submissions, and what it ignores. |
-| `test_sync.py`, `check_sync.js` | Merging progress loses nothing, and gives the same result in either order. |
+| `test_sync.py`, `check_sync.js` | Merging progress loses nothing, and gives the same result in either order. Merging the IDE's files loses no new text, and two devices end up with the same files. |
 | `test_contrast.py` | Color contrast in both themes. |
 | `check_browser.mjs` | Every level rejects a wrong answer and accepts its solution, through the app in headless Chrome. Then it checks the app's other features one at a time. |
 | `check_ide.mjs` | The IDE works in headless Chrome, used the way a student would. |

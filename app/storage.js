@@ -1,5 +1,5 @@
 /* The IDE's files as they are saved in the browser, and as zip files. It has nothing about the page, so that pages
- * other than the IDE can use it. Load it after labs.js. */
+ * other than the IDE can use it. It uses labs.js and sync.js. */
 "use strict";
 
 const IDE_STORE = "pytrail-ide";    // the list of workspaces and the layout of the panes; see docs/internals.md
@@ -97,25 +97,19 @@ function addToTrash(items) {
   return true;
 }
 
-/** The first of some names that isn't taken, ignoring case: what makeName returns for 0, 1, 2, and so on. */
-function freeName(taken, makeName) {
-  const used = new Set(taken.map(name => name.toLowerCase()));
-  for (let n = 0; ; n++) if (!used.has(makeName(n).toLowerCase())) return makeName(n);
-}
-
 /** What to write to restore a file to its workspace, which is made again if it's gone; and the file's name. */
 function restoredFile(index, path, text) {
   const slash = path.indexOf("/"), folder = path.slice(0, slash).slice(0, 40), old = path.slice(slash + 1);
   const found = findFolder(index.spaces, folder), others = found ? savedSpace(found).files : {};
   const name = others[old] === text ? old
-    : freeName(Object.keys(others), n => (n ? old.replace(/(\.[^.\/]*)?$/, `_copy${n > 1 ? n : ""}$1`) : old));
+    : Sync.freeName(Object.keys(others), n => Sync.copyOfFile(old, n));
   const { writes } = mergeBackup(index, new Map([[folder, { [name]: text }]]));
   return { name, writes, id: findFolder(JSON.parse(writes.at(-1)[1]).spaces, folder) };
 }
 
 /** What to write to restore a workspace, as a new one; and its name. */
 function restoredSpace(index, { name: old, lab, files }) {
-  const spaces = [...index.spaces], name = freeName([TRASH, ...spaces.map(s => s.name)], n => (n ? `${old.slice(0, 32)} copy${n > 1 ? ` ${n}` : ""}` : old));
+  const spaces = [...index.spaces], name = Sync.freeName([TRASH, ...spaces.map(s => s.name)], n => Sync.copyOfSpace(old, n));
   const id = addSpace(spaces, name), text = JSON.stringify({ ...emptySpace(), files });
   if (lab && !spaces.some(s => s.lab === lab)) spaces.at(-1).lab = lab;
   if (index.spaces.reduce((sum, s) => sum + sizeOf(s.id), text.length) > MAX_SAVED) throw new Error("There isn't enough room.");

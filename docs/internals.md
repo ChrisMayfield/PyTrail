@@ -24,6 +24,11 @@ How the app's code is organized, and how it runs Python.
 - **Merging:** `mergeProgress()` in `sync.js` gives the same result in either order, and merging again changes nothing.
   For each level, solved is better than shown, which is better than unfinished; then the earlier finish is better, or for an unfinished level, more attempts.
   The better record is kept whole, except that the answer on the screen is the one that was edited last, so use `setDraft()` to change a draft.
+- **Merging the IDE's files:** `mergeSpaces()` in `sync.js` is for syncing with Google Drive, and isn't used by the pages yet.
+  It compares two copies with the last one that both had, of which `baseOf()` keeps only a hash of each file.
+  A file that changed in one place is replaced, renamed, or deleted in the other, and a file that changed in both keeps this browser's version, with the other one in a copy such as `trip_copy.py`.
+  If the last copy isn't known, nothing is deleted.
+  Unlike with progress, the order matters, since it decides which version keeps the name.
 - **Erasing the IDE's files or layout** is done by the levels page (`eraseIde()` in `storage.js`).
   An open IDE tab ignores removals, so the new list of workspaces, with one that is empty, is what makes it switch, and `panes` is null if the layout was reset.
 - **Active time** grows by a second whenever the tab is visible and focused and the student has typed, clicked, or scrolled in the last 60 seconds.
