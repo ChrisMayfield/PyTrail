@@ -16,7 +16,7 @@ It's for students in a first programming course (CS1), and anyone learning on th
 
 ## Using PyTrail in your course
 
-**Send students to [pytrail.org](https://pytrail.org).** There is nothing to set up.
+**Send students to the website.**
 Chapters 1 to 21 follow the order of [CS 149](https://w3.cs.jmu.edu/cs149) at James Madison University, where PyTrail was developed, but the lessons don't assume any one course.
 See the [learning objectives](docs/objectives.md) for what each chapter covers.
 
@@ -40,7 +40,7 @@ python -m http.server -d app      # then open http://localhost:8000/
 
 | Folder | What it has |
 | --- | --- |
-| [`levels/`](levels) | the levels, with one Markdown file for each chapter |
+| [`levels/`](levels) | the levels, with one file for each chapter |
 | [`labs/`](labs) | the labs, with one folder for each |
 | [`app/`](app) | the website ([what each file is for](docs/development.md#files)) |
 | [`grader/`](grader) | the Gradescope autograder |
@@ -51,9 +51,7 @@ python -m http.server -d app      # then open http://localhost:8000/
 ## What's next
 
 PyTrail was first used in Fall 2026.
-Version 2.0 added topics that other CS1 courses teach, such as recursion and classes, and 2.1 made work easier to back up and move.
-Next is [optional sign-in with Google](docs/sync.md), to sync work between devices.
-See the [changelog](CHANGELOG.md) for what's new, and [TODO.md](TODO.md) for ideas that aren't planned yet.
+See the [changelog](CHANGELOG.md) for what has changed since then, and [TODO.md](TODO.md) for ideas that aren't planned yet.
 
 Questions, ideas, and corrections are welcome as [issues](https://github.com/ChrisMayfield/PyTrail/issues).
 

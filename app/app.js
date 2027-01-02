@@ -2541,7 +2541,7 @@ function drawGoogle() {
       <button class="btn" type="button" data-google="sign-out">Sign out…</button>
       <button class="btn" type="button" data-google="disconnect">Disconnect from Google…</button>
     </div>` : `<h2>Use PyTrail on more than one device</h2>
-    <p>If you sign in, PyTrail keeps a copy of your work in your Google Drive, in a hidden folder. PyTrail can't see your other files. The author of PyTrail can't see your account or your work. Signing in is optional.</p>
+    <p>If you sign in, PyTrail keeps a copy of your work in your Google Drive, in a hidden folder. PyTrail can't see your other files. The author of PyTrail can't see your account or your work. Signing in is optional. When you come back to PyTrail later, you may need to click <b>Resume syncing</b>.</p>
     <div class="row"><button class="btn google" type="button" data-google="sign-in">${GOOGLE_LOGO} Sign in with Google</button></div>`;
   for (const button of card.querySelectorAll("button")) button.disabled = googleBusy;
   const { kind, text: problem } = Google.status();

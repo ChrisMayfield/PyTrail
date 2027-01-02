@@ -521,7 +521,7 @@ try {
   requests = [];
   await open("index.html#/start");
   await until("!document.querySelector('#sync-bar').hidden");
-  check("If access has ended, a line under the header says so, and nothing is requested.", [await bar(), await mark(), requests], ["Syncing with your Google account is paused.", true, []]);
+  check("If access has ended, a line under the header says so, and nothing is requested.", [await bar(), await mark(), requests], ["Syncing is paused, because Google gives PyTrail access for only about an hour at a time. Your work is still saved in this browser.", true, []]);
   await shot("paused");
   await js("document.querySelector('[data-sync=resume]').click(); 0");
   await until("document.querySelector('#sync-bar').hidden");

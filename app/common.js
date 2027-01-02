@@ -322,7 +322,7 @@ function drawSync() {
   } catch (e) { /* the browser's storage is turned off */ }
   if (kind !== "click") resumeProblem = "";
   const paused = kind === "click" && (resumeProblem || (isStart && !isClosed));
-  const html = (paused ? `<p>${esc(resumeProblem || "Syncing with your Google account is paused.")}
+  const html = (paused ? `<p>${esc(resumeProblem || "Syncing is paused, because Google gives PyTrail access for only about an hour at a time. Your work is still saved in this browser.")}
       <button class="btn small" type="button" data-sync="resume">Resume syncing</button>
       <button class="close-x" type="button" data-sync="close" aria-label="Close" title="Close">${CLOSE_X}</button></p>` : "")
     + (copies.length ? `<p>${copies.length === 1 ? "A file" : "Some files"} changed on two devices, so you have both versions:
