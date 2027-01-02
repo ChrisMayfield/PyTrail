@@ -64,7 +64,7 @@ It has no framework or bundler, so the browser loads these files as they are:
 | `index.html`, `style.css`, `app.js` | The app. |
 | `ide.html`, `ide.css`, `ide.js` | The IDE: workspaces of files, an editor with tabs, the program's global names, a shell, a debugger, and a test runner. |
 | `privacy.html` | What PyTrail saves and shares, and the terms of use. |
-| `common.js` | What the app's pages share: small helpers, the code editor, menus, and the account menu. |
+| `common.js` | What the app's pages share: small helpers, the code editor, dialogs, menus, and the account menu. |
 | `storage.js` | The IDE's files as they are saved in the browser, and reading and writing them as zip files. |
 | `sync.js` | Merges progress that was saved in two places, such as two browser tabs. |
 | `python.js` | Runs and checks Python with Skulpt, in the browser and in Node. |

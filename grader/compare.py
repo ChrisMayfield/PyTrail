@@ -108,12 +108,12 @@ def read_files(folder):
         email = next((submitters[parent] for parent in path.parents if parent in submitters), "")
         # Files next to each other, with no folders of their own, are different students
         place = name if path.parent == folder else str(path.parent.relative_to(folder))
-        students[email or place].append(data)
+        students[email or place].append({**data, "submitter": email})
     return dict(students), unread
 
 
 def emails_in(data):
-    """Find the emails in a progress file: now, earlier, and of any files uploaded.
+    """Find the emails of a progress file: now, earlier, of any files uploaded, and on Gradescope.
 
     Args:
         data (dict): The progress file.
@@ -123,7 +123,7 @@ def emails_in(data):
     """
     found = {clean(item.get("email")) for item in dicts([data.get("student")])
              + dicts(data.get("emails")) + dicts(data.get("loads"))}
-    return found - {""}
+    return (found | {clean(data.get("submitter"))}) - {""}
 
 
 def browsers_in(data):
@@ -179,16 +179,8 @@ def compare(students):
     Returns:
         list: One sentence for each thing found.
     """
-    owners = defaultdict(set)
-    for email, names in shared(students, emails_in).items():
-        owners[email].update(names)
-    # An email in one student's file may be another student's on Gradescope
-    for student, files in students.items():
-        for email in set().union(*map(emails_in, files)) - {student}:
-            if email in students:
-                owners[email] |= {student, email}
-    found = [f"Same email, {email}: {', '.join(sorted(names))}"
-             for email, names in sorted(owners.items())]
+    found = [f"Same email, {email}: {', '.join(names)}"
+             for email, names in shared(students, emails_in).items()]
     found += [f"Same browser, {browser}: {', '.join(names)}"
               for browser, names in shared(students, browsers_in).items()]
     counts = defaultdict(int)

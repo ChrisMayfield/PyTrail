@@ -174,7 +174,7 @@ def test_loaded_from_someone_else(data):
     for i, level in enumerate(LEVELS[:3]):
         data["levels"][level["id"]]["load"] = i % 2   # two from the student's own file, one from turinga's
     found = grader.concerns(signed(data), LEVELS, ADA)
-    assert found == [f"1 level was loaded from a file belonging to {ALAN}."]
+    assert found == [f"1 level was uploaded from a file belonging to {ALAN}."]
 
 
 def test_finished_under_another_email(data):

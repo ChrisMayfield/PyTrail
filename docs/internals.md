@@ -5,15 +5,15 @@ How the app's code is organized, and how it runs Python.
 
 ## Inside the app
 
-- `common.js` has what the app's pages share: `$`, `esc`, `inline`, and `plural`, `makeEditor()` (CodeMirror with PyTrail's settings), `download()`, `closeFromBackdrop()` for dialogs, Indy's picture, `openMenu()` for menus, and the account menu.
+- `common.js` has what the app's pages share: `$`, `esc`, `inline`, and `plural`, `makeEditor()` (CodeMirror with PyTrail's settings), `download()`, `ask()` and `closeFromBackdrop()` for dialogs, Indy's picture, `openMenu()` for menus, the account menu, the theme, and `countBrowser()` (see below).
   It loads before `app.js` or `ide.js`.
 - **Labs** are in `LABS` (from `labs.js`), which both pages load.
-  The links between the two pages have a named `target`, and each page sets its `window.name` to match, so that they return to the same tabs.
+  The links between a lab's instructions and its workspace have a named `target`, and each page sets its `window.name` to match, so that they return to the same tabs.
   This works only if one of the tabs opened the other, since a browser doesn't let a page find or show an unrelated tab.
 - `CHAPTERS` (from `levels.js`) is flattened into `LEVELS`, with `BY_ID` for lookups by id.
 - The light/dark choice, if the student made one, is `"light"` or `"dark"` in `localStorage` under `pytrail-theme`; a tiny script in each page applies it before the page is drawn.
 - Progress is one JSON object in `localStorage` under the key `pytrail`.
-  It has `install` (a random id for the browser), `student`, `current` (the level last opened), `days` (dates with activity), `active_ms`, and `levels`: one record per level opened, with `first_seen`, `finished`, `result` (`"solved"`, `"shown"`, or null), `hint`, `shown`, `active_ms`, `tries`, `misses` (different wrong answers, for Show me), `pasted` (see Pastes below), the last 20 `attempts`, a `draft` of the answer on the level's screen with `draft_at`, when it was last edited, and `draftType`, the type of level it was saved for (the progress file carries the draft, so loading it restores the answers), and `load` if the record came from a loaded file.
+  It has `install` (a random id for the browser), `student`, `current` (the level last opened), `days` (dates with activity), `active_ms`, and `levels`: one record per level opened, with `first_seen`, `finished`, `result` (`"solved"`, `"shown"`, or null), `hint`, `shown`, `active_ms`, `tries`, `misses` (different wrong answers, for Show me), `pasted` (see Pastes below), the last 20 `attempts`, a `draft` of the answer on the level's screen with `draft_at`, when it was last edited, and `draftType`, the type of level it was saved for (the progress file carries the draft, so uploading it restores the answers), and `load` if the record came from an uploaded file.
   `loads` lists those files' sources, `emails` the history of the email (`setStudent()` records each change), and `asked` whether the student has been to Your data, or has seen the message about it (`remindOnce()`, after `ASK_AFTER` finished levels).
   See [grading.md](grading.md#the-progress-file).
 - **Saving:** `save()` runs right after most changes, half a second after the last key while an answer is being typed (`saveSoon()`), and every 10 seconds while the clock is running.
@@ -37,7 +37,7 @@ How the app's code is organized, and how it runs Python.
   `placeLines()` matches a draft with the pieces, and returns null if a line isn't one of them, such as in an answer from when the level was a Write level.
   An attempt has the whole program, with the starter code.
   Dragging uses pointer events, since the browser's own drag and drop would count as a paste.
-- Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `ASK_AFTER`, `IDLE_MS`, `WIDE_TOOL`, `MAX_ATTEMPTS`, `MAX_ANSWER`, `WIDE_CHARS`, and `FORMAT`, the version of the saved progress (now 3).
+- Constants at the top of `app.js`: `SALT` (must match the autograder), `SHOW_AFTER`, `ASK_AFTER`, `SAVE_MS`, `IDLE_MS`, `WIDE_TOOL`, `MAX_ATTEMPTS`, `MAX_ANSWER`, `WIDE_CHARS`, and `FORMAT`, the version of the saved progress (now 3).
   `migrate()` brings saved progress up to date when it is loaded: it fills in any missing fields and moves the records of renamed levels to their new ids (from each level's `formerly`).
   A change to the saved format adds a step there and raises `FORMAT`.
   Format 2 undid a rewrite of emails (see `unaliasLoads()`), and format 3 added the times that merging needs: `draft_at`, `student_at`, `current_at`, and `erased`, all in milliseconds.
@@ -228,8 +228,8 @@ The levels page uses it to download and upload backups, and the IDE for its own 
   Each keeps its own current workspace and open files, and moves to another workspace if its own is deleted.
 - **Workspaces:** `switchTo()` stops the program, saves, and replaces the contents of `files`, which is always the same object, since the session reads and writes it.
   A new workspace has no files, except the one made on the first visit (`FIRST_SPACE`).
-- **The Trash** is saved like a workspace, as `pytrail-ide:trash`, but isn't in the list of them, so backups, totals, and names leave it out.
-  `storage.js` has the functions that move files (`addToTrash()`, `restoreFromTrash()`) and that make room (`trimTrash()`).
+- **The Trash** is saved like a workspace, as `pytrail-ide:trash`, but isn't in the list of them, so backups leave it out.
+  `storage.js` has the functions that add and restore items (`addToTrash()`, `restoreFromTrash()`) and make room (`trimTrash()`).
   A deleted workspace is one item in its `files`, with an object (its `name`, `lab`, and `files`) instead of text.
   The items are in order, with the oldest first, and the key is removed when there are none.
   In the IDE, `inTrash()` makes the editor read-only, and disables running, the shell, New, and Open.
@@ -244,7 +244,7 @@ The levels page uses it to download and upload backups, and the IDE for its own 
   `readBackup()` gets the files and the progress out of a zip, and `mergeBackup()` matches its folders to the workspaces the same way.
   `uploadFile()` in `app.js` checks everything and asks any questions before it saves, and `writeBackup()` puts back what was there if the browser's storage is full.
   The IDE takes no part in this: if it's open, its `storage` event shows the new files.
-  `readZip()` also reads zips made by other programs, which are compressed and may have an outer folder.
+  `readZip()` also reads zips made by other programs, which are compressed and may have an outer folder (with any name, if the progress is in it).
   A file's text is kept exactly, unlike with Open.
 - **Panes:** the files, globals, and shell are each in a dock (`left`, `right`, or `bottom`).
   `index.panes` has only what was changed: the `layout` (the panes in each dock, in order), each dock's size, the `shares` of panes in the same dock, and what is `hidden` (docks, or the `editor`).

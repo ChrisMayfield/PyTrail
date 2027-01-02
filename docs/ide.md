@@ -18,11 +18,10 @@ For how the code works, see [Whole programs](internals.md#whole-programs) and [I
   If a program doesn't close a file, what it wrote is saved when the program ends, crashes, or is stopped.
 - **Trash:** deleted files and workspaces go here, and stay until the student restores them, deletes them forever, or empties the Trash.
   If their space is needed for new work, the oldest are deleted.
-  The Trash is at the end of the workspace menu, if it has anything.
+  The Trash is at the end of the workspace menu, unless it's empty.
   What was deleted in one step is restored in one step: a file is listed with its workspace (Ex: `Week 5/trip.py`), and a workspace is one item (Ex: "Week 5 (3 files)").
-  Files can't be edited or run there, but the ⋮ menu restores an item or deletes it forever, and the workspace menu can empty the Trash.
-  Restoring a file makes its workspace again if it's gone.
-  If a name is taken, the restored file or workspace is a copy (Ex: `trip_copy.py`, "Week 5 copy").
+  Files can't be edited or run there.
+  Restoring a file makes its workspace again if it's gone, and if a name is taken, the restored file or workspace is a copy (Ex: `trip_copy.py`, "Week 5 copy").
   The Trash has no dates or older versions, and isn't in backups.
 - **Run** (`F5` or `Ctrl+Enter`) clears the shell and Globals, and then runs the current file.
   There is no time limit.

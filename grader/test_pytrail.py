@@ -491,9 +491,9 @@ def pasted_answers(data, levels):
 
 
 def loaded_from_others(data, levels, email):
-    """Describe the levels that were loaded from a file belonging to someone else.
+    """Describe the levels that were uploaded from a file belonging to someone else.
 
-    When a progress file is loaded, the app marks each level it takes from the file with
+    When a progress file is uploaded, the app marks each level it takes from the file with
     "load", an index into the file's "loads" list of sources (email and browser).
 
     Args:
@@ -512,7 +512,7 @@ def loaded_from_others(data, levels, email):
             source = same_email(loads[index].get("email"))
             if source != email:
                 counts[source] = counts.get(source, 0) + 1
-    return [f"{n} {were(n)} loaded from a file "
+    return [f"{n} {were(n)} uploaded from a file "
             + (f"belonging to {source}." if source else "with no email.")
             for source, n in counts.items()]
 

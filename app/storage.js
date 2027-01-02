@@ -62,7 +62,7 @@ const isCopy = (lab, name, files) => name === lab.id && Object.keys(lab.files).s
 
 /* ---------- the Trash ---------- */
 
-/* The Trash is saved like a workspace, but it isn't in the list of them, so it isn't in backups or counted. A deleted
+/* The Trash is saved like a workspace, but it isn't in the list of them, so it isn't in backups. A deleted
  * file's name has its workspace's folder first, as in a backup (Ex: Week 5/trip.py). A deleted workspace is one item, whose
  * name is only the folder (Ex: Week 5/), and instead of text it has the workspace's { name, lab, files }. The oldest items
  * come first. If there are none, nothing is saved. */
@@ -265,11 +265,12 @@ async function readBackup(file) {
     throw new Error("That file couldn't be read. Choose a file that you downloaded from PyTrail.");
   }
   // The zip may have been unzipped, and then zipped again with the folder that it was in
-  const inside = entries.map(([path, data]) => [path.replace(/^[^/]*\//, ""), data]).filter(([path]) => path);
-  const isOneFolder = entries.every(([path]) => path.includes("/")) && new Set(entries.map(([path]) => path.split("/")[0])).size === 1;
-  const hasProgress = inside.some(([path, data]) => path === PROGRESS_FILE && data && asProgress(new TextDecoder().decode(data)));
-  const isNamed = entries.every(([path]) => /^pytrail-(backup|ide)[^/]*\//.test(path));   // it may have only workspaces
-  if (isOneFolder && (hasProgress || (isNamed && inside.every(([path]) => path.includes("/") || path === PROGRESS_FILE)))) entries = inside;
+  if (new Set(entries.map(([path]) => path.split("/")[0])).size === 1) {
+    const inside = entries.map(([path, data]) => [path.replace(/^[^/]*\//, ""), data]).filter(([path]) => path);
+    const hasProgress = inside.some(([path, data]) => path === PROGRESS_FILE && data && asProgress(new TextDecoder().decode(data)));
+    const isNamed = /^pytrail-(backup|ide)/.test(entries[0][0]) && inside.every(([path]) => path.includes("/"));   // only workspaces
+    if (hasProgress || isNamed) entries = inside;
+  }
 
   const added = new Map(), skipped = [];   // added has the new files for each folder
   let count = 0, progress = null;

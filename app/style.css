@@ -159,6 +159,7 @@ header.top {
 .btn.danger-outline { color: var(--bad); border-color: var(--bad); --ring: var(--bad); }
 
 /* Page */
+h1 { margin: 0 0 4px; font-size: 1.6rem; line-height: 1.2; }   /* the title of a page, all the same except on the start page */
 main { max-width: 1240px; margin: 0 auto; padding: 20px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; }
 .eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
@@ -175,7 +176,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 20px; }
 /* Level */
 .play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
 .play.wide { grid-template-columns: minmax(0, 1fr); }   /* code too wide for two columns: the task goes under the lesson */
-.lesson h1 { margin: 0; font-size: 1.6rem; line-height: 1.2; text-wrap: balance; }
+.title-row h1 { margin: 0; text-wrap: balance; }
 .title-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 16px;
   row-gap: 2px; margin: 6px 0 12px; }
 .difficulty { margin-left: auto; font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
@@ -409,8 +410,7 @@ mark { background: var(--gold-soft); color: var(--ink); border-radius: 2px; padd
 .start .hero { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; padding: 16px 20px 20px; }
 .start .hero svg { width: 64px; height: 64px; flex: none; }
 .hero-text { flex: 1 1 200px; }
-.start h1, .privacy h1 { margin: 0 0 4px; font-size: 1.6rem; line-height: 1.2; }
-.start .hero h1 { margin: 0; font-size: 2rem; line-height: inherit; color: var(--accent); }
+.hero h1 { margin: 0; font-size: 2rem; line-height: inherit; color: var(--accent); }
 .start .tagline { margin: 2px 0 0; color: var(--muted); font-size: 1.05rem; }
 .start h2 { margin: 0 0 12px; font-size: 1.15rem; }
 .start h3 { margin: 0 0 4px; font-size: 0.95rem; }
@@ -440,7 +440,6 @@ body:not(.show-credit) .foot { display: none; }
 
 /* Labs */
 .lab { max-width: 760px; margin: 0 auto; }
-.lab h1 { margin: 0; font-size: 1.6rem; line-height: 1.2; }
 .lab-open { display: flex; align-items: center; gap: 10px 24px; }   /* on a phone, the button is below the note, and as wide */
 .lab-open .btn { flex: none; justify-content: center; }
 @media (max-width: 700px) { .lab-open { flex-direction: column; align-items: stretch; } }
@@ -454,7 +453,6 @@ body:not(.show-credit) .foot { display: none; }
 
 /* Toolbox */
 .toolbox-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 16px; }
-.toolbox-head h1 { margin: 0 0 4px; font-size: 1.6rem; line-height: 1.2; }
 .toolbox-head p { margin: 4px 0 0; color: var(--muted); max-width: 70ch; }
 .drawers { display: grid; gap: 18px; }
 .drawer-card { padding: 0; }

@@ -175,10 +175,9 @@ function keepCursor() {
 
 /** A deleted workspace is one item in the Trash, and not text. */
 const isSpace = item => typeof item === "object";
-const countFiles = ({ files: inside }) => plural(Object.keys(inside).length, "file");
 
 /** What to call a file, or a deleted workspace, in the list and the tabs. */
-const labelOf = name => (isSpace(files[name]) ? `${files[name].name} (${countFiles(files[name])})` : name);
+const labelOf = name => (isSpace(files[name]) ? `${files[name].name} (${plural(Object.keys(files[name].files).length, "file")})` : name);
 
 /** What the editor shows for a file: its text, or for a deleted workspace, the names of its files. */
 const textOf = name => (isSpace(files[name]) ? Object.keys(files[name].files).sort().join("\n") : files[name]);

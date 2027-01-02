@@ -12,8 +12,8 @@ It has:
 - `app`, `version` (of the levels, from `build.py`), `student` (`name`, `email`), `install`, `created`, and `exported`.
 - `total_levels` and a `summary`: `solved`, `hinted`, `shown`, `unfinished`, `attempts`, `active_minutes`, and `days_played`.
 - `days`: the dates the student was active.
-- `loads`: the sources of any progress files loaded into this browser, each with `email`, `install` (browser id), and `at` (when).
-  Levels taken from a loaded file have `load`, an index into this list, pointing to where the level was really done (if A's file was loaded into B's, and B's into C's, A's levels still point to A).
+- `loads`: the sources of any progress files uploaded into this browser, each with `email`, `install` (browser id), and `at` (when).
+  Levels taken from an uploaded file have `load`, an index into this list, pointing to where the level was really done (if A's file was uploaded into B's, and B's into C's, A's levels still point to A).
 - `emails`: each email the student has used, with when (`at`), so a level done in this browser (without a `load`) can be credited to the email that was set when it was finished.
 - `levels`: one entry per level opened, with `result` (`solved`, `shown`, or `unfinished`), `hint`, `shown`, `first_seen`, `finished`, `active_seconds`, `tries`, `pasted`, the last 20 `attempts`, and `draft`, the answer on the level's screen (up to 2,000 characters), if there is one.
   `pasted` counts the characters (not spaces, tabs, or newlines) pasted or dropped into the level's answer before it was finished, including any single edit that adds 20 or more at once, which is how a phone keyboard's clipboard inserts text (without a paste event).
@@ -49,7 +49,7 @@ By default, it's out of 250 points with 200 levels, and you can [change the poin
   - finished levels whose answer was mostly pasted: at least 20 characters pasted, and at least half as many as the correct answer has typed characters.
     Since whitespace doesn't count, pasting from the **Copy a tab** button doesn't either;
   - times out of order;
-  - levels loaded from a file belonging to someone else (or with no email);
+  - levels uploaded from a file belonging to someone else (or with no email);
   - levels finished while the email was someone else's (for example, two students sharing a browser; a fixed typo in an email shows up here too).
 
   The first line of the feedback shows both the email in the file and the submitter's Gradescope email.

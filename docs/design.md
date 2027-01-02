@@ -83,7 +83,7 @@ How the app works for students, and the decisions behind it.
   - **Start over:** one **Erase** button, with a checkbox for each thing it can erase: level progress, IDE files (with the Trash), the IDE's layout, and preferences (the light/dark choice).
     So a student can start from a clean slate, or keep some of it.
     None are checked at first, and it asks the student to type `erase`, so that a stray click or tap can't erase anything.
-- "Download" and "Upload" are the words for files everywhere, never "Load" or "Save".
+- "Download" and "Upload" are the words for files everywhere, including the autograder's feedback, never "Load" or "Save".
 - **Search:** the Levels panel has a search box, which has the focus when the panel opens (except on touch screens, where it would open the keyboard).
   It looks through each level's title, vocabulary, chapter, toolbox example, task, vocabulary meanings, and lesson, and ranks a match in a title or vocabulary term above one in a lesson, so `enumerate` or `tally` finds the level that teaches it.
   Results show the chapter and an excerpt with the matching words marked.
@@ -134,7 +134,7 @@ These were settled by the author (Chris Mayfield) during development:
 - **Colors:** JMU purple marks the task and the student's answers (the task box, Check, selections, the current level); JMU gold marks help and rewards (Hint, Show me, the toolbox).
   Everything else is neutral, except the [IDE's buttons](ide.md#design-decisions).
   All text has at least 4.5:1 contrast in both light and dark themes (`test_contrast.py`).
-  The app follows the system's light or dark setting until the student picks one with the sun/moon button in the header, which the browser remembers.
+  The app follows the system's light or dark setting until the student picks one in the account menu, which the browser remembers.
 - **Grading:** participation credit, so copying isn't a big concern.
   The autograder reports anything unusual about a file but doesn't take points off for it.
   See [Grading](grading.md).

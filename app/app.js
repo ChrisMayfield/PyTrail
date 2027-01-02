@@ -2155,20 +2155,14 @@ const dialog = $("#dialog");
 /* ---------- your data ---------- */
 
 const statBox = (number, label) => `<div class="stat"><b>${number}</b><span>${label}</span></div>`;
+const countBox = (n, word, rest = "") => statBox(n.toLocaleString(), `${word}${n === 1 ? "" : "s"}${rest}`);
 
 /** The totals for the levels. */
 function statsHtml() {
   const c = counts(), answers = LEVELS.filter(level => state.levels[level.id] && hasDraft(state.levels[level.id], level.type)).length;
-  return [
-    [c.solved, `solved${c.hinted ? ` (${c.hinted} with a hint)` : ""}`],
-    [c.shown, "finished with Show me"],
-    [c.unfinished, "still to do"],
-    [c.attempts, c.attempts === 1 ? "attempt" : "attempts"],
-    [minutes(state.active_ms), "active time"],
-    [state.days.length, state.days.length === 1 ? "day worked" : "days worked"],
-    [answers, answers === 1 ? "saved answer" : "saved answers"],
-    [savedSize([STORE]), "saved data"],
-  ].map(([number, label]) => statBox(number, label)).join("");
+  return statBox(c.solved, `solved${c.hinted ? ` (${c.hinted} with a hint)` : ""}`) + statBox(c.shown, "finished with Show me")
+    + statBox(c.unfinished, "still to do") + countBox(c.attempts, "attempt") + statBox(minutes(state.active_ms), "active time")
+    + countBox(state.days.length, "day", " worked") + countBox(answers, "saved answer") + statBox(savedSize([STORE]), "saved data");
 }
 
 /** The totals for the IDE, from what it has saved. */
@@ -2178,8 +2172,7 @@ function ideStatsHtml() {
   const lines = texts.reduce((sum, text) => sum + text.split("\n").filter(line => line.trim()).length, 0);
   let keys = [];
   try { keys = Object.keys(localStorage).filter(key => key.startsWith(IDE_STORE)); } catch (e) { /* the browser's storage is turned off */ }
-  return [[spaces.length, "workspace"], [texts.length, "file"], [lines.toLocaleString(), "line"]]
-    .map(([number, word]) => statBox(number, `${word}${String(number) === "1" ? "" : "s"}${word === "line" ? " of text" : ""}`)).join("") + statBox(savedSize(keys), "saved data");
+  return countBox(spaces.length, "workspace") + countBox(texts.length, "file") + countBox(lines, "line", " of text") + statBox(savedSize(keys), "saved data");
 }
 
 /** How much the browser has saved under some keys, such as "57 KB". */
