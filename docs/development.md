@@ -63,6 +63,7 @@ It has no framework or bundler, so the browser loads these files as they are:
 | --- | --- |
 | `index.html`, `style.css`, `app.js` | The app. |
 | `ide.html`, `ide.css`, `ide.js` | The IDE: workspaces of files, an editor with tabs, the program's global names, a shell, a debugger, and a test runner. |
+| `privacy.html` | What PyTrail saves and shares, and the terms of use. |
 | `common.js` | What the app's pages share: small helpers, the code editor, menus, and the account menu. |
 | `storage.js` | The IDE's files as they are saved in the browser, and reading and writing them as zip files. |
 | `sync.js` | Merges progress that was saved in two places, such as two browser tabs. |
@@ -112,8 +113,8 @@ Fork the repository, and edit the levels ([levels.md](levels.md) explains the fo
 Then publish the `app/` folder on any web server, or turn on GitHub Pages for your fork, with GitHub Actions as its source.
 You will also want to:
 
-- Remove the GoatCounter line from `index.html` and `ide.html`, which counts visits, or change it to your own account.
-- Change the author's name and the links in the footer of `index.html`.
+- Remove the GoatCounter line from `index.html`, `ide.html`, and `privacy.html`, which counts visits, or change it to your own account.
+- Change the author's name and the links in the footer of `index.html`, and in `privacy.html`, which also has to match what your version does.
 - [Build your own autograder](grading.md#gradescope) if you add, remove, or move levels, since it has a list of them.
 
 ## Releases

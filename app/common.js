@@ -241,25 +241,42 @@ const MENU_ICONS = {
 };
 const inIde = document.body.classList.contains("ide");
 
-/** Go to one of the app's pages, such as "#/data". The IDE stays open, and shows the page in the app's tab. */
+/** Go to one of the app's pages, such as "#/data", in the same tab. The IDE saves when the student leaves. */
 function goToApp(hash) {
-  if (!inIde) location.hash = hash;
-  else {
-    save();
-    window.open(`./${hash}`, "pytrail-app");
-  }
+  location.href = inIde ? `./${hash}` : hash;
 }
 
 function openAccountMenu() {
   openMenu($("#account-button"), [
     { label: "Your data", icon: MENU_ICONS.data, act: () => goToApp("#/data") },
+    { label: "What's new", icon: MENU_ICONS.sparkle, act: () => goToApp("#/changelog") },
     { label: isDark() ? "Light mode" : "Dark mode", icon: isDark() ? MENU_ICONS.sun : MENU_ICONS.moon, act: switchTheme },
     ...(inIde ? [{ label: "Reset layout", icon: MENU_ICONS.panes, act: resetLayout }] : []),
-    { label: "What's new", icon: MENU_ICONS.sparkle, act: () => goToApp("#/changelog") },
   ]);
 }
 
 $("#account-button").innerHTML = MENU_ICONS.person;
+
+/* ---------- counting ---------- */
+
+const COUNTED = "pytrail-month";   // the last month when this browser was counted (Ex: 2027-01)
+
+/**
+ * Count this browser once in each calendar month, to estimate how many people use PyTrail. GoatCounter gets only the
+ * event's name. Without no_session, it would count computers of the same kind on one school's network as one visitor.
+ */
+function countBrowser(now = new Date()) {
+  const counter = window.goatcounter;
+  if (!counter || !counter.count || counter.filter()) return;   // blocked, removed from a fork, or on localhost
+  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  try {
+    if (localStorage.getItem(COUNTED) === month) return;
+    localStorage.setItem(COUNTED, month);
+  } catch (e) { return; }   // it can't be remembered, so every page would count
+  counter.count({ path: "browser-active", title: "Browser used this month", event: true, no_session: true });
+}
+
+addEventListener("load", () => countBrowser());   // which waits for GoatCounter's script
 
 /* ---------- labs ---------- */
 

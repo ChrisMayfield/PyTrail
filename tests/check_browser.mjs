@@ -516,7 +516,7 @@ try {
     await go(hash);
     footers.push(await js(`document.querySelector(".foot").checkVisibility() ? document.querySelector(".foot").innerText.trim() : ""`));
   }
-  const credit = "PyTrail is made by Chris Mayfield · GitHub";
+  const credit = "PyTrail is made by Chris Mayfield · GitHub · Privacy and terms";
   const footersOk = JSON.stringify(footers) === JSON.stringify([credit, "", credit, ""]);
   console.log(footersOk ? "Each page has the right footer." : `The footers are wrong: ${JSON.stringify(footers)}`);
   if (!footersOk) fails.push("footers");
@@ -750,6 +750,28 @@ try {
   console.log(tabs.length ? `Two tabs: wrong for ${tabs.join(", ")}` : "Two tabs share progress without overwriting each other.");
   if (tabs.length) fails.push("two tabs");
 
+  // Counting browsers, with a stand-in for GoatCounter
+  const counting = await js(`(() => {
+    const wrong = [], sent = [], savedCounter = window.goatcounter, savedMonth = localStorage.getItem(COUNTED);
+    const expect = (what, ok) => { if (!ok) wrong.push(what); };
+    localStorage.removeItem(COUNTED);
+    window.goatcounter = undefined;
+    countBrowser();
+    window.goatcounter = { filter: () => "localhost", count: vars => sent.push(vars) };
+    countBrowser();
+    expect("nothing is counted or saved if GoatCounter is blocked or off", !sent.length && localStorage.getItem(COUNTED) === null);
+    window.goatcounter.filter = () => false;
+    for (const day of [[2026, 11, 1], [2026, 11, 31, 23, 59], [2027, 0, 1], [2027, 0, 2]]) countBrowser(new Date(...day));
+    expect("once in each month", sent.length === 2 && localStorage.getItem(COUNTED) === "2027-01");
+    expect("only the event's name", sent.every(vars => JSON.stringify(vars) === '{"path":"browser-active","title":"Browser used this month","event":true,"no_session":true}'));
+    window.goatcounter = savedCounter;
+    if (savedMonth === null) localStorage.removeItem(COUNTED);
+    else localStorage.setItem(COUNTED, savedMonth);
+    return wrong;
+  })()`);
+  console.log(counting.length ? `Counting browsers: wrong for ${counting.join(", ")}` : "Each browser is counted once a month.");
+  if (counting.length) fails.push("counting browsers");
+
   // The account menu and the Your data page
   await go("#/start");
   const data = await js(`(async () => {
@@ -759,13 +781,13 @@ try {
     const button = $("#account-button"), pick = n => menu.querySelectorAll("button")[n].click();
     const visit = async hash => { location.hash = hash; await wait(); };
     button.click();
-    expect("the menu's items", [...menu.children].map(e => e.textContent).join() === "Your data," + (isDark() ? "Light" : "Dark") + " mode,What's new");
+    expect("the menu's items", [...menu.children].map(e => e.textContent).join() === "Your data,What's new," + (isDark() ? "Light" : "Dark") + " mode");
     button.click();
     expect("a second click closes the menu", menu.hidden);
     const before = isDark();
     for (const dark of [!before, before]) {
       button.click();
-      pick(1);
+      pick(2);
       expect("the theme", isDark() === dark && menu.hidden);
     }
     delete document.documentElement.dataset.theme;

@@ -184,9 +184,6 @@ dialog:has(.ide-help) { --top: min(6vh, 48px); margin-top: var(--top); max-heigh
 .topics p + .shortcuts { margin-top: 10px; }
 .shortcuts dt { white-space: nowrap; }
 .shortcuts dd { margin: 0; }
-.ide-help .after-text { margin-top: 10px; }
-.dialog-body p { margin: 0; }
-.dialog-body .confirm p { margin-bottom: 10px; }
 
 @media (max-width: 700px) {
   .ide-top, .ide-side { gap: 6px; }

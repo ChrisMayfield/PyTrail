@@ -7,7 +7,7 @@ How the app works for students, and the decisions behind it.
 - **Start page:** a banner of a mountain whose trail climbs past the four difficulty signs, with one button, "Get started" (or "Continue: *level*" once there is progress).
   Below it come a sentence about PyTrail and three sections: how a level works (learn, practice, collect), the trail ratings, and notes on hints, saving progress, the IDE and labs, and keyboard shortcuts.
   It asks for nothing, so no one skips past a form.
-- **Account menu:** a round button at the right end of the header, on every page, with Your data, light or dark mode, and What's new (and in the IDE, Reset layout), each with an icon.
+- **Account menu:** a round button at the right end of the header, on every page, with Your data, What's new, and light or dark mode (and in the IDE, Reset layout), each with an icon.
 - **A reminder:** after a student finishes three levels, the next level they open brings up a message, once, which says that their work is saved only in this browser, and offers to go to Your data.
   It doesn't show if they have been to that page already.
 - **Name and email:** both are optional, and are on the Your data page, under "Submit to a course".
@@ -97,7 +97,11 @@ How the app works for students, and the decisions behind it.
   [labs.md](labs.md#how-it-works-for-students) says how students find and use them.
 - **Keyboard:** `Ctrl+Enter` checks; `,` and `.` go to the previous and next level or lab, as on the course website (`Alt+,` and `Alt+.` while typing); `/` opens the search (`Alt+/` while typing).
   `Enter` checks in a one-line editor or a blank, and moves to the next empty box (or checks) in a list of Predict items or a trace table.
-- **Footer:** only the start page and "What's new" have one, with the author's name, linked to the author's web page, so visitors know whom to contact, and a link to the GitHub repository.
+- **Links** within PyTrail stay in the same tab, including to and from the IDE, so that the Back button works.
+  The exception is a lab, whose instructions and workspace are in two connected tabs, so that students can see both.
+  Links to other websites open a new tab, and are marked with ↗.
+- **Footer:** only the start page and "What's new" have one, with the author's name, linked to the author's web page, so visitors know whom to contact, and links to the GitHub repository and the privacy page.
+  Google requires the privacy link on the start page, and the Your data page has one too.
   Both pages also show the version, which on the start page is under the title, beside a link to What's new.
 - **Indy**, a small green snake (named for indentation), appears in the success messages, the logo, and the start page, which introduces Indy as the student's guide; every picture of Indy has the tooltip "Indy, your trail guide".
 

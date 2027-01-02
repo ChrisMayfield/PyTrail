@@ -81,7 +81,7 @@ It replaces the Progress dialog:
 4. **Start over:** **Erase level progress…** and **Erase IDE files…**, with the typed confirmation in `confirmErase()`.
    Erasing IDE files is permanent, and empties the Trash.
 
-From the IDE, the menu's link saves first, and opens the page in the `pytrail-app` tab.
+From the IDE, the menu's link saves first, and opens the page in the same tab.
 
 ### Name, email, and grading
 
@@ -322,7 +322,8 @@ Offer to save the work in Drive again, or to sign out.
 - `pytrail-sync` in `localStorage` has the account, file ids, versions, hashes, and the token with its expiration, so that both pages can use it.
   The token can reach only PyTrail's own folder.
 - Get the token only through `getToken()`, so that PKCE or a backend changes one function.
-- New `app/privacy.html`, linked from the start page and the account menu, which Google requires.
+- New `app/privacy.html`, linked from the start page, which Google requires, and from Your data.
+  It also has the terms of use (`privacy.html#terms`), because Google's pages disagree about whether they are required.
   Add it to `PAGES` in `build.py`.
 
 ---

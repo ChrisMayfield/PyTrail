@@ -34,7 +34,7 @@ GRADER = os.path.join(HERE, "grader", "levels.json")     # the levels the autogr
 GRADING = os.path.join(HERE, "docs", "grading.md")       # has a list of the ids, for teachers
 RELEASED = os.path.join(LEVELS, "released.txt")          # every level id ever built
 # The pages that link to the app's files
-PAGES = [os.path.join(APP, "index.html"), os.path.join(APP, "ide.html")]
+PAGES = [os.path.join(APP, name) for name in ("index.html", "ide.html", "privacy.html")]
 STAMPED = ("style.css", "ide.css", "levels.js", "labs.js", "fixes.js", "errors.js", "modules.js",
            "python.js", "session.js", "common.js", "storage.js", "sync.js", "app.js", "ide.js")
 CHANGELOG = os.path.join(HERE, "CHANGELOG.md")

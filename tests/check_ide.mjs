@@ -135,8 +135,8 @@ try {
     [closed, await topics()], [[false, false, false, false, false], [true, false, false, false, false]]);
   await js("dialog.close()");
   await click("#account-button");
-  check("The account menu has Reset layout.", await js("menu.children[2].textContent"), "Reset layout");
-  await js("menu.children[2].click()");
+  check("The account menu has Reset layout.", await js("menu.children[3].textContent"), "Reset layout");
+  await js("menu.children[3].click()");
   await js("save()");
   check("Reset layout restores the panes' sizes, and saves that.",
     [await sizes(), await js("[dialog.open, JSON.parse(localStorage.getItem('pytrail-ide')).panes]")], [defaults, [false, {}]]);
@@ -304,7 +304,7 @@ try {
   const looks = [await js("isDark()")];
   for (let i = 0; i < 2; i++) {
     await click("#account-button");
-    await click("#menu button:nth-child(2)");
+    await click("#menu button:nth-child(3)");
     looks.push(await js("isDark()"));
   }
   await js("delete document.documentElement.dataset.theme; localStorage.removeItem('pytrail-theme')");
@@ -1360,6 +1360,16 @@ try {
   await js("save()");
   check("If another tab empties the Trash, it stays empty.", await js("sizeOf(TRASH)"), 0);
   check("The levels' progress is unchanged.", await js("localStorage.getItem('pytrail')"), progress);
+
+  // Leaving from the menu, just after typing
+  await js("openFile('main.py'); editor.setValue('typed = 1')");
+  await click("#account-button");
+  await js("void setTimeout(() => menu.querySelector('button').click())");
+  await sleep(1000);
+  const left6 = await js("[location.hash, !!document.querySelector('#ide-stats')]");
+  await open();
+  check("Your data opens in the same tab, and the IDE saves first.", [left6, await js("files['main.py']")], [["#/data", true], "typed = 1"]);
+  await js("editor.setValue(''); save()");
 
   if (SHOTS) {
     for (const name of ["Week 1", "Week 2", "Quiz 3"]) await js(`switchTo(addSpace(index.spaces, ${JSON.stringify(name)}))`);

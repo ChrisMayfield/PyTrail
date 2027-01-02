@@ -2201,16 +2201,16 @@ function renderData() {
   view.innerHTML = `<div class="start data">
     <section class="card">
       <h1>Your data</h1>
-      <p class="section-lead">Everything you do in PyTrail is saved only in this browser. Clearing the browser's data erases your work, so download a backup now and then.</p>
+      <p class="section-lead">Everything you do in PyTrail is saved only in this browser. Clearing the browser's data erases your work, so download a backup now and then. For more, see <a href="privacy.html">Privacy and terms</a>.</p>
       <details><summary>What PyTrail saves</summary>
         <ul>
           <li><b>For each level you open:</b> when you opened and finished the level, the result, whether you used Hint or Show me, your last ${MAX_ATTEMPTS} attempts, your active time, how much text you pasted, and your latest answer</li>
           <li><b>For all of the levels:</b> the days you worked, your total active time, the level you opened last, your name and email, any earlier emails, and where your uploaded progress files came from</li>
           <li><b>For the IDE:</b> your workspaces and files, the Trash, the open tabs and the place of the cursor in each file, your latest shell commands, and the layout</li>
-          <li><b>For this browser:</b> light or dark mode, if you chose one, and a random id, which shows which browser a progress file came from</li>
+          <li><b>For this browser:</b> light or dark mode, if you chose one, and a random id, which shows which browser a progress file came from, and the last month when PyTrail counted this browser</li>
         </ul>
         <p>Your data stays in this browser unless you download a file.
-          PyTrail also counts visits to its pages, but those counts include nothing from this list.</p></details>
+          PyTrail also counts visits to its pages, and how many browsers are used each month, but sends nothing from this list.</p></details>
       <h3>Levels</h3>
       <div class="stats" id="level-stats">${statsHtml()}</div>
       <p class="note-small">Active time counts only while you are typing, clicking, or scrolling in the levels. These numbers don't include labs, or anything else you do in the IDE.</p>

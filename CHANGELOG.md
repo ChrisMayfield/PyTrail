@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A "Your data" page shows everything that PyTrail has saved, and has the buttons to download, upload, or erase your work.
 - One backup file has your progress in the levels and your files in the IDE.
 - In the IDE, deleted files and workspaces go to a Trash, where you can restore them.
+- A new page has the privacy policy and terms of use.
 - You can choose what to erase: level progress, IDE files, IDE layout, or preferences.
 
 ### Changed

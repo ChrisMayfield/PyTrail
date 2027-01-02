@@ -57,7 +57,13 @@ How the app's code is organized, and how it runs Python.
   Nothing in the page can see that selection, so the Clear button is the way around it.
   CodeMirror's textarea input does handle "Select all", but on a phone it weakens the keyboard's suggestions and loses long-press selection of a word, so the app keeps the default.
 - External libraries, pinned: CodeMirror 5.65.16 from cdnjs (in both pages), and Skulpt 1.2.0 from jsDelivr (loaded by `python.js` when the page opens).
-  Both pages also load GoatCounter, which counts visits to pytrail.org.
+  Both pages and `privacy.html` also load GoatCounter, which counts visits to pytrail.org.
+- **Counting browsers:** GoatCounter forgets each visitor after 8 hours, so `countBrowser()` in `common.js` also sends the event `browser-active` once in each calendar month, and saves the month as `pytrail-month` in `localStorage`.
+  It sends no ids, and erasing keeps the month, so that the browser isn't counted again.
+  The event has `no_session`, because GoatCounter recognizes a visitor by IP address and browser version, and would count identical computers on one school's network only once.
+  To read it, set GoatCounter's dashboard to one month, since a longer range counts the same browser more than once.
+- **Privacy:** `privacy.html` says what PyTrail saves and shares, so change it along with anything that is sent or loaded from another site.
+  It also has the terms of use, at `privacy.html#terms`, since Google asks for a link to both before it verifies a site for signing in.
 
 ## Python in the browser
 
