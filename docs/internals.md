@@ -14,17 +14,18 @@ How the app's code is organized, and how it runs Python.
 - The light/dark choice, if the student made one, is `"light"` or `"dark"` in `localStorage` under `pytrail-theme`; a tiny script in each page applies it before the page is drawn.
 - Progress is one JSON object in `localStorage` under the key `pytrail`.
   It has `install` (a random id for the browser), `student`, `current` (the level last opened), `days` (dates with activity), `active_ms`, and `levels`: one record per level opened, with `first_seen`, `finished`, `result` (`"solved"`, `"shown"`, or null), `hint`, `shown`, `active_ms`, `tries`, `misses` (different wrong answers, for Show me), `pasted` (see Pastes below), the last 20 `attempts`, a `draft` of the answer on the level's screen with `draft_at`, when it was last edited, and `draftType`, the type of level it was saved for (the progress file carries the draft, so uploading it restores the answers), and `load` if the record came from an uploaded file.
-  `loads` lists those files' sources, `emails` the history of the email (`setStudent()` records each change), and `asked` whether the student has been to Your data, or has seen the message about it (`remindOnce()`, after `ASK_AFTER` finished levels).
+  `loads` lists those files' sources, `emails` the history of the email (`setStudent()` records each change), and `account` the id of the Google account that the progress belongs to, or an empty string, and `asked` whether the student has been to Your data, or has seen the message about it (`remindOnce()`, after `ASK_AFTER` finished levels).
   See [grading.md](grading.md#the-progress-file).
 - **Saving:** `save()` runs right after most changes, half a second after the last key while an answer is being typed (`saveSoon()`), and every 10 seconds while the clock is running.
 - **Two browser tabs:** when one saves, a `storage` event tells the others, and `mergeStored()` merges what was saved into their own progress.
   `save()` also merges first if `localStorage` has something that this page didn't write, in case the event hasn't arrived.
   If the answer on the screen changed in the other tab, the level is drawn again.
+  If the other tab signed in or out (its `account` is different), this one shows that progress instead of merging.
   Erasing the level progress saves fresh progress with the time in `erased`, so that other tabs drop what they had.
 - **Merging:** `mergeProgress()` in `sync.js` gives the same result in either order, and merging again changes nothing.
   For each level, solved is better than shown, which is better than unfinished; then the earlier finish is better, or for an unfinished level, more attempts.
   The better record is kept whole, except that the answer on the screen is the one that was edited last, so use `setDraft()` to change a draft.
-- **Merging the IDE's files:** `mergeSpaces()` in `sync.js` is for syncing with Google Drive, and isn't used by the pages yet.
+- **Merging the IDE's files:** `mergeSpaces()` in `sync.js` is for syncing with Google Drive (see [sync.md](sync.md)), and `mergeIde()` in `storage.js` uses it to change what is saved.
   It compares two copies with the last one that both had, of which `baseOf()` keeps only a hash of each file.
   A file that changed in one place is replaced, renamed, or deleted in the other, and a file that changed in both keeps this browser's version, with the other one in a copy such as `trip_copy.py`.
   If the last copy isn't known, nothing is deleted.
@@ -69,7 +70,9 @@ How the app's code is organized, and how it runs Python.
 - **Counting browsers:** GoatCounter forgets each visitor after 8 hours, so `countBrowser()` in `common.js` also sends the event `browser-active` once in each calendar month, and saves the month as `pytrail-month` in `localStorage`.
   It sends no ids, and erasing keeps the month, so that the browser isn't counted again.
   The event has `no_session`, because GoatCounter recognizes a visitor by IP address and browser version, and would count identical computers on one school's network only once.
-  To read it, set GoatCounter's dashboard to one month, since a longer range counts the same browser more than once.
+  `countAccount()` sends `account-new` after the first sync of a Google account that had no PyTrail files when the student signed in.
+  So signing out and in again doesn't count, but an account whose files were deleted from Drive counts again.
+  To read either one, set GoatCounter's dashboard to one month, since a longer range counts the same browser more than once.
 - **Privacy:** `privacy.html` says what PyTrail saves and shares, so change it along with anything that is sent or loaded from another site.
   It also has the terms of use, at `privacy.html#terms`, since Google asks for a link to both before it verifies a site for signing in.
 

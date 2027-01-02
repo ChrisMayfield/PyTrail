@@ -31,6 +31,7 @@ node tests/check_browser.mjs            # after changing the app: solve every le
 node tests/check_browser.mjs --sample   # the same, and remake grader/pytrail.json (see grading.md)
 node tests/check_browser.mjs --quick    # solve only Chapter 1, and then check the app's other features
 node tests/check_ide.mjs                # after changing the IDE, or what it shares with the levels
+node tests/check_google.mjs             # after changing sign-in, syncing, or the format of what is saved
 ```
 
 In the Markdown files, put one sentence on each line, however long it is.
@@ -69,6 +70,7 @@ It has no framework or bundler, so the browser loads these files as they are:
 | `common.js` | What the app's pages share: small helpers, the code editor, dialogs, menus, and the account menu. |
 | `storage.js` | The IDE's files as they are saved in the browser, and reading and writing them as zip files. |
 | `sync.js` | Merges work that was saved in two places: progress, such as in two browser tabs, and the IDE's files. |
+| `google.js` | Signs in with Google, and syncs files with the student's Google Drive (see [sync.md](sync.md)). |
 | `python.js` | Runs and checks Python with Skulpt, in the browser and in Node. |
 | `session.js` | Runs whole programs for the IDE, with a shell that shares their variables. |
 | `fixes.js` | Corrects what Skulpt gets wrong about Python. |
@@ -99,13 +101,14 @@ It has no framework or bundler, so the browser loads these files as they are:
 | `test_contrast.py` | Color contrast in both themes. |
 | `check_browser.mjs` | Every level rejects a wrong answer and accepts its solution, through the app in headless Chrome. Then it checks the app's other features one at a time. |
 | `check_ide.mjs` | The IDE works in headless Chrome, used the way a student would. |
+| `check_google.mjs` | Signing in, syncing two devices, signing out, and disconnecting in headless Chrome, with a stand-in for Google. |
 | `conftest.py` | Downloads Skulpt for the tests that use it. |
 | `load_skulpt.js` | Loads Skulpt and the app's fixes for it in Node, for the tests that run Python there. |
-| `chrome.mjs` | Starts headless Chrome for both browser checks, which can run at the same time. |
+| `chrome.mjs` | Starts headless Chrome for the browser checks, which can run at the same time. |
 
 ## Publishing
 
-Each push to `main` runs the tests and both browser checks, and if they pass, publishes `app/` to [pytrail.org](https://pytrail.org) with GitHub Pages, along with a freshly built [autograder](https://pytrail.org/autograder_pytrail.zip).
+Each push to `main` runs the tests and the browser checks, and if they pass, publishes `app/` to [pytrail.org](https://pytrail.org) with GitHub Pages, along with a freshly built [autograder](https://pytrail.org/autograder_pytrail.zip).
 Pull requests run the same checks without publishing.
 See [deploy.yml](../.github/workflows/deploy.yml).
 
@@ -116,6 +119,7 @@ Then publish the `app/` folder on any web server, or turn on GitHub Pages for yo
 You will also want to:
 
 - Remove the GoatCounter line from `index.html`, `ide.html`, and `privacy.html`, which counts visits, or change it to your own account.
+- Make your own Google client ID, if you want students to be able to sign in (see [sync.md](sync.md#for-forks)).
 - Change the author's name and the links in the footer of `index.html`, and in `privacy.html`, which also has to match what your version does.
 - [Build your own autograder](grading.md#gradescope) if you add, remove, or move levels, since it has a list of them.
 

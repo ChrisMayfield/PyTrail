@@ -595,6 +595,7 @@ def test_file():
     submitter = submitter_email()
     test_file.output = (f"Progress for {student.get('name') or '(no name)'} ({student.get('email') or 'no email'}), "
                         f"downloaded {str(data.get('exported', '?'))[:10]}"
+                        + (f" while signed in with Google as {student['google']}" if student.get("google") else "")
                         + (f", and submitted by {submitter}." if submitter else "."))
     if data.get("version") != OUTLINE["version"]:
         test_file.output += ("\nThis file was made with an older version of the levels. Reload the app to get "

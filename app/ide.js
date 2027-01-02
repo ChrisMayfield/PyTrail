@@ -1861,7 +1861,7 @@ Hours: 2.0</pre>
     </div>
     <div>
       <h3>Your files</h3>
-      <p>Your files are only in this browser, and clearing its data erases them. To back them up or move them to another
+      <p>${Google.account() ? "Your saved files are in this browser, and in your Google account after each sync." : "Your files are only in this browser, and clearing its data erases them."} To back them up or move them to another
         computer, choose <b>Your data</b> in the menu at the top right.</p>
     </div>
   </form>`;

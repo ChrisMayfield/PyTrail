@@ -22,8 +22,8 @@ function findChrome() {
 
 /**
  * Start the server and Chrome. Each check needs its own two ports, so that they can run at the same time.
- * Returns { js, go, send, errors, stop }: js(code) evaluates code in the page, go(path) opens a page of the app,
- * send(method, params) is any DevTools command, and errors lists the page's uncaught errors.
+ * Returns { js, go, send, on, errors, stop }: js(code) evaluates code in the page, go(path) opens a page of the app,
+ * send(method, params) is any DevTools command, on(method, act) calls a function at each DevTools event, and errors lists the page's uncaught errors.
  */
 export async function startChrome(httpPort, cdpPort) {
   // Something else on these ports would be tested instead, without any error, so stop if they are taken
@@ -89,10 +89,11 @@ export async function startChrome(httpPort, cdpPort) {
   }
 
   let id = 0;
-  const pending = new Map(), errors = [];
+  const pending = new Map(), errors = [], listeners = new Map();
   ws.addEventListener("message", ev => {
     const m = JSON.parse(ev.data);
     if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+    if (listeners.has(m.method)) listeners.get(m.method)(m.params);
     if (m.method === "Runtime.exceptionThrown") {
       errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
       console.log("Page error:", errors.at(-1));
@@ -106,5 +107,5 @@ export async function startChrome(httpPort, cdpPort) {
   };
   const go = async path => { await send("Page.navigate", { url: `http://127.0.0.1:${httpPort}/${path}` }); await sleep(250); };
   await send("Runtime.enable");
-  return { js, go, send, errors, stop };
+  return { js, go, send, on: (method, act) => listeners.set(method, act), errors, stop };
 }

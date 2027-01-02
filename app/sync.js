@@ -290,7 +290,7 @@ const Sync = (() => {
     return { spaces, trash: mergeTrash(base && base.trash, mine.trash, theirs.trash), ids, copies };
   }
 
-  return { dayOf, mergeProgress, freeName, copyOfFile, copyOfSpace, baseOf, mergeSpaces };
+  return { dayOf, hash, mergeProgress, freeName, copyOfFile, copyOfSpace, baseOf, mergeSpaces };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Sync;

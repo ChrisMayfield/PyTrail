@@ -72,6 +72,7 @@ How the app works for students, and the decisions behind it.
   Like What's new, it has a small **← Back** button beside the title, which goes to where the student was, such as a level or the IDE.
   - A list, closed at first, of exactly what PyTrail saves, and then totals for the levels (with active time, and a note that they don't include labs) and for the IDE.
     Both sets of totals end with the size of the saved data.
+  - **Signing in with Google,** to sync with other devices (see [sync.md](sync.md)).
   - **Submit to a course:** the name, the email, and **Download progress**.
   - **Back up or move:** **Download backup** saves `pytrail-backup.zip`, with the progress file and a folder for each of the IDE's workspaces.
     It needs no name or email, and no account.

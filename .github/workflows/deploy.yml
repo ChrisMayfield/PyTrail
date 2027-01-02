@@ -41,6 +41,8 @@ jobs:
         run: node tests/check_browser.mjs
       - name: Use the IDE in headless Chrome
         run: node tests/check_ide.mjs
+      - name: Sign in and sync in headless Chrome, with a stand-in for Google
+        run: node tests/check_google.mjs
 
   deploy:
     needs: [test, browser]

@@ -200,6 +200,15 @@ def test_feedback_shows_both_emails(monkeypatch):
     assert f"({ADA})" in grader.test_file.output and f"submitted by {ALAN}." in grader.test_file.output
 
 
+def test_google_account_is_shown_but_not_a_concern(data, monkeypatch):
+    before = grader.concerns(signed(data), LEVELS, ADA)
+    data["student"]["google"] = "ada@gmail.com"
+    assert grader.concerns(signed(data), LEVELS, ADA) == before
+    monkeypatch.setattr(grader, "load", lambda name: data)
+    grader.test_file()
+    assert "while signed in with Google as ada@gmail.com" in grader.test_file.output
+
+
 def test_levels_before_any_email_are_fine(data):
     data["emails"] = [{"email": ADA, "at": "2099-01-01T00:00:00Z"}]   # set after every level was finished
     assert grader.finished_under_other_emails(signed(data), LEVELS, ADA) == []

@@ -19,6 +19,7 @@ These pages describe the current version, and are updated along with the code.
 | [development.md](development.md) | build, test, and publish PyTrail, and find your way around the files |
 | [design.md](design.md) | learn how the app works for students, and why it was designed that way |
 | [internals.md](internals.md) | change the app itself, or understand how it runs Python |
+| [sync.md](sync.md) | understand signing in with Google and syncing, or set it up for a school or a fork |
 | [pyodide.md](pyodide.md) | see why PyTrail uses Skulpt instead of Pyodide, and when to reconsider |
 | [archive.md](archive.md) | find a retired level, so it can be restored |
 

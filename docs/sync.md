@@ -1,0 +1,79 @@
+# PyTrail: signing in and syncing
+
+How signing in with Google works, what it can't do, and how to set it up for a school or a fork.
+Signing in is optional, and PyTrail has no server of its own: each student's work goes directly between the browser and the student's Google Drive.
+
+## How it works for students
+
+- **Sign in with Google** is in the account menu and on the Your data page.
+  The menu's item opens that page, so that students read what signing in does before Google's window opens.
+- **If the browser already has work,** PyTrail asks whether to add it to the account or erase it from the browser, and shows how much work is in each place.
+  This protects students who share a computer.
+  Erasing asks again first.
+- **Sync now** gets the work from Google Drive, merges it with the work in the browser, and saves the result in both places.
+  Syncing also happens when signing in, signing out, disconnecting, and erasing.
+  It doesn't happen by itself yet.
+- **Levels are merged without asking.**
+  If a file in the IDE changed on two devices, both versions are kept, and a message names the copy.
+- **Only saved files are synced.**
+  Unsaved text, open tabs, shell commands, and the layout stay in the browser.
+- **Sign out** syncs, and then erases the work from this browser, but keeps the theme and the layout.
+  If syncing fails, it says what would be lost, and asks.
+- **Disconnect from Google** syncs, and then keeps the work only in this browser.
+  It can also delete the copy in Google Drive, which ends PyTrail's access on every device.
+  Connecting to the same account again continues from the last sync.
+- **Erasing** while signed in reaches every device.
+  While signed out or disconnected, it affects only this browser.
+- **The email for a course** is separate from the Google account, since many students sign in with a personal one.
+  The progress file has both (see [grading.md](grading.md#the-progress-file)).
+
+## Limits
+
+- **Access lasts about an hour.**
+  After that, the next sync opens Google's window, which closes by itself after about a second.
+  Renewing without a click would need a server.
+- **Pop-up windows** have to be allowed for PyTrail, if the browser blocks the one that opens after a click.
+- **Another person with the same Google account** has the same work.
+
+## For schools
+
+Google may block PyTrail for school accounts, especially for students under 18, until an administrator allows it.
+An administrator can allow it in the Google Admin console, under the settings for third-party apps that use Google's data.
+PyTrail asks for only one permission, `https://www.googleapis.com/auth/drive.appdata`, which gives access to a hidden folder for PyTrail's own data, and to no other files.
+Students who can't sign in can still use everything else, and move their work with backups.
+
+## For forks
+
+Sign-in works only from the addresses on a client ID's list, so a fork needs its own.
+Without one, PyTrail hides everything about signing in.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), make a project, and turn on the Google Drive API.
+2. Set up the consent screen, with the audience External, and only the scope `drive.appdata`.
+3. Make an OAuth client ID for a web application, with your site's address as an authorized JavaScript origin (Ex: `https://example.org`, with no slash at the end).
+4. Put the address and the client ID in `CLIENTS`, at the top of `app/google.js`.
+   A client ID is public, but never put a client secret there.
+5. Change `privacy.html` to match what your version does.
+
+To try it on your own computer, make a second client ID for the local address, such as `http://127.0.0.1:5500` for Live Server.
+The hidden folder belongs to the project, and not to the client ID, so test with a different Google account from the one you use on the real site.
+
+## How the code works
+
+`google.js` has the account, the access token, requests to Drive, and `sync()`.
+What is in the files is up to `app.js`, which signs in and out and syncs on the Your data page (`PROGRESS` and `IDE_FILES`).
+
+- **Two files** are in the hidden folder: `progress.json`, which is the saved progress without `install` and `account`, and `ide.json`, which has the IDE's workspaces and Trash.
+  Each has a `format`, and if it's newer than the page understands, nothing is changed.
+- **`pytrail-sync`** in `localStorage` has the `account`, whether it's `connected`, a random id for this browser (`device`), the `token` and when it `expires`, when the last sync was (`synced`), whether the account still has to be counted (`isNew`), and for each file, its id and version in Drive, a hash of what was uploaded, and the `base` for the next merge.
+- **Syncing a file** downloads it only if its version changed, merges it (see [internals.md](internals.md)), and uploads the result only if that's different.
+  The downloaded copy is the base from then on, even if the upload fails.
+- **Two devices at the same moment:** Drive can't refuse an upload because the file just changed.
+  So `seen` in each file counts the uploads from each browser.
+  If a browser's last upload is missing, it merges without a base, which keeps both versions and deletes nothing.
+  If a file has one upload more than the browser knows about, that upload worked, but its answer was lost.
+- **The same file twice,** made by two devices at once, is merged into the older one, and the newer one is deleted.
+- **If the files are gone from Drive,** PyTrail asks before uploading them again, since the student may have deleted them on purpose.
+- **Whose progress it is** is also saved as `account` in the progress, so that another browser tab shows the new progress after signing in or out, instead of merging the two.
+- **Access** comes only from `askGoogle()`, which has to run right after a click, or the browser blocks Google's window.
+
+`tests/check_google.mjs` tests all of this with a stand-in for Google, and two devices that take turns in one browser.

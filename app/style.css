@@ -118,6 +118,7 @@ kbd { font-size: 0.78em; border: 1px solid var(--line); border-bottom-width: 2px
 .menu button:has(.tag) { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .tagged { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tag { flex: none; padding: 0 6px; border: 1px solid var(--blue-run); border-radius: 5px; color: var(--blue-run); font-size: 0.75rem; font-weight: 700; }
+.menu-note { display: block; font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
 .menu hr { width: 100%; margin: 4px 0; border: none; border-top: 1px solid var(--line); }
 
 /* Header */
@@ -140,6 +141,8 @@ header.top {
 .actions { display: flex; gap: 8px; }
 .btn.icon { padding: 7px 9px; }
 #account-button { flex: none; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; }
+#account-button img { width: 32px; height: 32px; border-radius: 50%; display: block; }
+.btn.google svg { width: 18px; height: 18px; flex: none; }
 .btn.icon svg { width: 18px; height: 18px; display: block; }
 
 .btn {

@@ -17,6 +17,7 @@ Before changing anything, also read the page in `docs/` that covers your task:
 - `docs/labs.md` to write or change a lab: the folders, and the rules
 - `docs/ide.md` for how the IDE should behave, and the decisions already made
 - `docs/pyodide.md` before replacing or upgrading Skulpt: what was measured, and why it stayed
+- `docs/sync.md` for signing in with Google and syncing
 - `docs/grading.md` for the progress file and the Gradescope autograder
 - `docs/archive.md` to retire a level or restore one; it keeps the Markdown of the retired levels
 

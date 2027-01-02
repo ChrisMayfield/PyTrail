@@ -5,8 +5,8 @@ the same work. Download the submissions from Gradescope, unzip them, and run:
 
     python compare.py path/to/folder
 
-It lists what appears under more than one student: an email, a browser, or levels
-finished at the same times. These are reasons to look closer, not proof. Nothing is
+It lists what appears under more than one student: an email, a Google account, a browser,
+or levels finished at the same times. These are reasons to look closer, not proof. Nothing is
 changed or sent anywhere, and only Python is needed. See ../docs/grading.md.
 """
 
@@ -126,6 +126,18 @@ def emails_in(data):
     return (found | {clean(data.get("submitter"))}) - {""}
 
 
+def accounts_in(data):
+    """Find the Google account that was signed in when a progress file was downloaded.
+
+    Args:
+        data (dict): The progress file.
+
+    Returns:
+        set: The account's email, if there is one.
+    """
+    return {clean(item.get("google")) for item in dicts([data.get("student")])} - {""}
+
+
 def browsers_in(data):
     """Find the browsers that a progress file, and any files uploaded, came from.
 
@@ -181,6 +193,8 @@ def compare(students):
     """
     found = [f"Same email, {email}: {', '.join(names)}"
              for email, names in shared(students, emails_in).items()]
+    found += [f"Same Google account, {email}: {', '.join(names)}"
+              for email, names in shared(students, accounts_in).items()]
     found += [f"Same browser, {browser}: {', '.join(names)}"
               for browser, names in shared(students, browsers_in).items()]
     counts = defaultdict(int)

@@ -9,7 +9,7 @@ If you only want to use the autograder, start with [Gradescope](#gradescope), an
 The name is fixed because the autograder requires it, and the student's email, if they entered one, is inside the file.
 It has:
 
-- `app`, `version` (of the levels, from `build.py`), `student` (`name`, `email`), `install`, `created`, and `exported`.
+- `app`, `version` (of the levels, from `build.py`), `student` (`name`, `email`, and `google`, the address of the Google account if one was signed in), `install`, `created`, and `exported`.
 - `total_levels` and a `summary`: `solved`, `hinted`, `shown`, `unfinished`, `attempts`, `active_minutes`, and `days_played`.
 - `days`: the dates the student was active.
 - `loads`: the sources of any progress files uploaded into this browser, each with `email`, `install` (browser id), and `at` (when).
@@ -54,6 +54,7 @@ By default, it's out of 250 points with 200 levels, and you can [change the poin
 
   The first line of the feedback shows both the email in the file and the submitter's Gradescope email.
   Emails are compared ignoring case.
+  If the student was signed in with Google, it also shows that account, which is never a problem by itself, since many students use a personal one.
   @jmu.edu and @dukes.jmu.edu are different, since faculty have one and students the other.
 
 The thresholds are constants at the top of the file.
@@ -190,6 +191,7 @@ To compare them all, download [compare.py](../grader/compare.py), which needs on
 It lists what appears under more than one student:
 
 - **Same email:** in the file now, earlier, or in a file that was uploaded into PyTrail.
+- **Same Google account:** signed in when the files were downloaded.
 - **Same browser:** each browser has a random id, which is also kept for uploaded files.
 - **Levels finished at the same times:** at least 5 levels, each at exactly the same second.
   This shows copied progress even if the name, email, and browser's id were changed.
@@ -203,8 +205,8 @@ Nothing is sent anywhere.
 
 Copy these instructions into your assignment, and change them to fit your course:
 
-> PyTrail saves your work only in the browser you are using.
-> Download a backup regularly, so that you don't lose your work and can use another computer.
+> PyTrail saves your work only in the browser you are using, unless you sign in with Google.
+> Sign in on the **Your data** page, or download a backup regularly, so that you don't lose your work and can use another computer.
 >
 > **To back up your work:**
 >

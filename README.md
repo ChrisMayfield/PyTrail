@@ -52,7 +52,7 @@ python -m http.server -d app      # then open http://localhost:8000/
 
 PyTrail was first used in Fall 2026.
 Version 2.0 added topics that other CS1 courses teach, such as recursion and classes, and 2.1 made work easier to back up and move.
-Next is [optional sign-in with Google](plans/plan12.md), to sync work between devices.
+Next is [optional sign-in with Google](docs/sync.md), to sync work between devices.
 See the [changelog](CHANGELOG.md) for what's new, and [TODO.md](TODO.md) for ideas that aren't planned yet.
 
 Questions, ideas, and corrections are welcome as [issues](https://github.com/ChrisMayfield/PyTrail/issues).

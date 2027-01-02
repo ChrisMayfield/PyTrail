@@ -10,6 +10,13 @@ const FIRST_SPACE = "My files";     // the workspace made on the first visit, wh
 
 /* ---------- workspaces ---------- */
 
+/** A random id, such as for a browser. It has nothing about the device. */
+function randomId() {
+  const bytes = new Uint8Array(6);
+  (window.crypto || {}).getRandomValues ? crypto.getRandomValues(bytes) : bytes.forEach((_, i) => { bytes[i] = Math.random() * 256; });
+  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+}
+
 function read(key) {
   try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
 }
@@ -133,6 +140,45 @@ function restoreFromTrash(index, path) {
     store(keyOf(TRASH), before);
     throw e;
   }
+}
+
+/* ---------- syncing with Google Drive ---------- */
+
+/** The IDE's files in this browser, in the form that Sync.mergeSpaces() takes. */
+function ideCopy() {
+  const { spaces } = read(IDE_STORE) || { spaces: [] };
+  return { spaces: spaces.map(({ id, name, lab }) => ({ id, name, ...(lab && { lab }), files: savedSpace(id).files })), trash: savedSpace(TRASH).files };
+}
+
+/**
+ * Merge another copy of the IDE's files into this browser's. The base is as in Sync.mergeSpaces(). If the IDE is open in
+ * another tab, its storage event shows the changes. Returns the copies made of files that changed in both places. Throws
+ * an Error, and changes nothing, if there isn't enough room.
+ */
+function mergeIde(theirs, base) {
+  const index = read(IDE_STORE) || { format: IDE_FORMAT, current: null, spaces: [], panes: {} }, mine = ideCopy();
+  const unsaved = Object.fromEntries(mine.spaces.map(({ id }) => [id, Object.keys(savedSpace(id).drafts)]));
+  // The blank workspace made on the first visit isn't worth adding to an account that has others
+  const isBlank = ({ id, name, files }) => name === FIRST_SPACE && !unsaved[id].length && !Object.values(files).some(text => text.trim());
+  const spaces = base || !theirs.spaces.length ? mine.spaces : mine.spaces.filter(space => !isBlank(space));
+  const merged = Sync.mergeSpaces(base, { ...mine, spaces }, theirs, { unsaved, labs: LABS });
+
+  const oldIds = Object.fromEntries(Object.entries(merged.ids).map(([old, id]) => [id, old]));
+  /** A workspace with other files, and what it has open. Files with unsaved text are always kept, so its drafts stay as they are. */
+  const withFiles = (old, files) => {
+    const tabs = old.tabs.filter(name => name in files);
+    return { ...old, files, tabs, active: old.active in files ? old.active : tabs[0] || null };
+  };
+  const writes = merged.spaces.map(({ id, files }) => [keyOf(id), JSON.stringify(withFiles(savedSpace(oldIds[id] || id), files))]);
+  const room = MAX_SAVED - writes.reduce((sum, [, text]) => sum + text.length, 0);
+  if (room < 0) throw new Error("There isn't enough room in this browser for your IDE files from both places. Delete some files, and try again.");
+  writes.push([keyOf(TRASH), trashText(withFiles(savedSpace(TRASH), merged.trash), room)]);
+  const current = merged.ids[index.current] || index.current, isThere = current === TRASH || merged.spaces.some(s => s.id === current);
+  const list = merged.spaces.map(({ id, name, lab }) => ({ id, name, ...(lab && { lab }) }));
+  if (list.length) writes.push([IDE_STORE, JSON.stringify({ ...index, spaces: list, current: isThere ? current : list[0].id })]);
+  for (const { id } of mine.spaces) if (!list.some(s => s.id === id)) writes.push([keyOf(id), null]);
+  writeBackup(writes.filter(([key, text]) => localStorage.getItem(key) !== text), "The browser's storage is full or turned off.");
+  return merged.copies;
 }
 
 /* ---------- zip files ---------- */
@@ -317,7 +363,7 @@ function mergeBackup(index, added) {
 }
 
 /** Write what mergeBackup() returned. If there isn't enough room, puts back what was there, and throws an Error. */
-function writeBackup(writes) {
+function writeBackup(writes, message = "Nothing was uploaded, because the browser's storage is full or turned off.") {
   const before = [];
   try {
     for (const [key, text] of writes) {
@@ -326,6 +372,6 @@ function writeBackup(writes) {
     }
   } catch (e) {
     for (const [key, text] of before.reverse()) try { store(key, text); } catch (e2) { /* the storage is turned off */ }
-    throw new Error("Nothing was uploaded, because the browser's storage is full or turned off.");
+    throw new Error(message);
   }
 }

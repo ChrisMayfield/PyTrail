@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Sign in with Google to keep a copy of your work in your Google Drive, and use PyTrail on more than one device.
 - In the IDE, `Alt+PageDown` and `Alt+PageUp` switch tabs.
 - In the IDE, `Alt+E` moves the cursor to the editor, and `Alt+S` to the shell.
 - Your data and What's new have a button that goes back to where you were.

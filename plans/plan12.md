@@ -270,16 +270,25 @@ The unsaved text goes in a new `drafts` object in each workspace, so the files t
    Turn on the Drive API.
 2. Set the consent screen to External and In production, with only the `drive.appdata` scope.
 3. Make a Web client ID for `https://pytrail.org` only.
-   Make another in a separate project for `http://localhost:8000`, as Google's policy asks.
+   Make another in the same project for testing with Live Server, with `http://127.0.0.1:5500` as its origin and redirect URI.
+   Google recommends a separate project for testing, but one is simpler, and the live client ID still allows only pytrail.org.
+   The hidden Drive folder belongs to the project, so both client IDs use the same one: test with a different Google account than the one used on pytrail.org.
 4. Verify pytrail.org in Google Search Console, and submit the name and logo for brand verification, with a link to the new privacy page.
 
-**Then a small test page**, not published, answers these before the rest is built:
+**Then a small test page**, not published, answered these on 2027-01-02, in Chrome and Firefox on Linux:
 
-- Can a browser get a renewable sign-in using an authorization code with PKCE and no secret?
-  Google recommends PKCE for browser apps, but describes the exchange only with a backend.
-  If it works, no click is needed.
-- If not, does renewing with `prompt: ""` and a `login_hint` only flash a window, on a Chromebook, Android, and iPhone?
-- Does `about.get` return `displayName`, `emailAddress`, `photoLink`, and `permissionId` with only this scope, as documented?
+- **Can a browser renew a sign-in by itself, using an authorization code with PKCE and no secret?**
+  No: Google answers "client_secret is missing", so that needs a backend.
+- **Can Google's library renew access, with `prompt: ""` and a `login_hint`?**
+  Yes, in about 1 second, with a window that flashes and closes by itself, but only after a click.
+  Without one, the browser blocks the window (`popup_failed_to_open`), so never try it from a timer or when a page opens.
+- **Does `about.get` return the name, email, picture, and `permissionId` with only this scope?**
+  Yes, and the picture loads.
+- **Do the Drive requests work from a browser?**
+  Yes: creating, listing, reading, updating, and deleting a file in the hidden folder, and `revoke()`.
+  A file's version can go up by more than 1, so only compare whether it's the same.
+
+Still to test, in the app itself: renewing on a Chromebook, Android, and iPhone, and in Safari.
 
 ### Forks
 
@@ -403,7 +412,9 @@ Offer to save the work in Drive again, or to sign out.
 
 ### Code
 
-- New `app/sync.js`, loaded by both pages: first the merge functions, with no page code, so that Node can test them; then sign-in, Drive requests with `fetch`, and the schedule.
+- New `app/sync.js`, loaded by both pages, with the merge functions and no page code, so that Node can test them.
+  New `app/google.js`, also loaded by both, with sign-in, Drive requests with `fetch`, and the schedule.
+- Signing in and out are only on the Your data page, and the menu's items on both pages open it.
 - Load Google's script only when the account menu or Your data is opened, or someone is signed in.
 - `pytrail-sync` in `localStorage` has the account, file ids, versions, hashes, and the token with its expiration, so that both pages can use it.
   The token can reach only PyTrail's own folder.
@@ -412,7 +423,8 @@ Offer to save the work in Drive again, or to sign out.
   It also has the terms of use (`privacy.html#terms`), because Google's pages disagree about whether they are required.
   Add it to `PAGES` in `build.py`.
   Its section on signing in was written early, for Google's brand verification, and says that signing in isn't available yet.
-  In commit 13, remove that sentence, change "will" to the present, and check that the section matches what was built.
+  Commit 13 checked that the section matches what was built.
+  Remove that sentence when the live client ID is added to `google.js`, which is what turns on sign-in at pytrail.org.
 
 ---
 

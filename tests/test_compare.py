@@ -49,6 +49,15 @@ def test_same_email_now_or_before(tmp_path):
     assert found == ["Same email, s1@example.edu: submission_1, submission_2"]
 
 
+def test_same_google_account(tmp_path):
+    a, b, c = progress(1), progress(2), progress(3)
+    a["student"]["google"] = "Ada@gmail.com"
+    b["student"]["google"] = "ada@gmail.com"
+    c["student"]["google"] = "s1@example.edu"   # a course email isn't compared with an account
+    found, _ = run(tmp_path, {"submission_1": a, "submission_2": b, "submission_3": c})
+    assert found == ["Same Google account, ada@gmail.com: submission_1, submission_2"]
+
+
 def test_same_browser(tmp_path):
     a, b = progress(1), progress(2)
     b["loads"] = [{"email": "", "install": "browser1", "at": "2026-11-01T00:00:00Z"}]

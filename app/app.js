@@ -35,14 +35,8 @@ const PRAISE = ["Nice work!", "That's it!", "Exactly right.", "Well done!", "Cor
 const iso = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
 const today = () => Sync.dayOf(Date.now());
 
-function randomId() {
-  const bytes = new Uint8Array(6);
-  (window.crypto || {}).getRandomValues ? crypto.getRandomValues(bytes) : bytes.forEach((_, i) => { bytes[i] = Math.random() * 256; });
-  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
-}
-
 function freshState() {
-  return { app: APP, format: FORMAT, install: randomId(), created: iso(), student: { name: "", email: "" }, student_at: 0, current: null, current_at: 0, levels: {}, days: [], active_ms: 0, loads: [], emails: [], asked: false, erased: 0 };
+  return { app: APP, format: FORMAT, install: randomId(), created: iso(), student: { name: "", email: "" }, student_at: 0, current: null, current_at: 0, levels: {}, days: [], active_ms: 0, loads: [], emails: [], asked: false, erased: 0, account: "" };
 }
 
 /**
@@ -130,18 +124,32 @@ function save() {
   } catch (e) { /* private window or storage full */ }
 }
 
-/**
- * Merge what another tab saved into this one's progress. Each level's record stays the same object, since the level
- * on the screen is using it. The page is redrawn afterward, because this may run in the middle of drawing it.
- */
+/** Merge what another tab saved into this one's progress, or if it signed in or out, show what it has now instead. */
 function mergeStored(text) {
   let saved = null;
   try { saved = JSON.parse(text); } catch (e) { /* not progress */ }
   if (!saved || saved.app !== APP) return;
   const theirs = migrate(saved);
+  if (theirs.account === state.account) {
+    state.install = theirs.install;
+    mergeIn(theirs, storedMs);
+  } else {
+    state = theirs;
+    setTimeout(startAgain, 0);
+  }
+  stored = true;
+  storedText = text;
+  storedMs = theirs.active_ms;
+}
+
+/**
+ * Merge another copy of the progress into this one. Each level's record stays the same object, since the level on the
+ * screen is using it. The page is redrawn afterward, because this may run in the middle of drawing it.
+ */
+function mergeIn(theirs, base) {
   const shown = current.level && state.levels[current.level.id], draft = shown && JSON.stringify(shown.draft);
   const student = JSON.stringify(state.student);
-  const merged = Sync.mergeProgress(state, theirs, storedMs), { levels } = state;
+  const merged = Sync.mergeProgress(state, theirs, base), { levels } = state;
   for (const id of Object.keys(levels)) {
     if (!merged.levels[id]) delete levels[id];   // it was erased
   }
@@ -150,13 +158,17 @@ function mergeStored(text) {
     for (const key of Object.keys(levels[id])) if (!(key in record)) delete levels[id][key];
     Object.assign(levels[id], record);
   }
-  Object.assign(state, merged, { levels, install: theirs.install });
-  stored = true;
-  storedText = text;
-  storedMs = theirs.active_ms;
+  Object.assign(state, merged, { levels });
   const isNew = shown && (state.levels[current.level.id] !== shown || JSON.stringify(shown.draft) !== draft);
   const level = current.level, newStudent = JSON.stringify(state.student) !== student;
   setTimeout(() => redraw(isNew && level, newStudent), 0);
+}
+
+/** Draw the page again after all of the progress was replaced. */
+function startAgain() {
+  if (dialog.open) dialog.close();
+  view.innerHTML = "";   // so that drawing the page doesn't save the old name and email
+  route();
 }
 
 /** Show progress from another tab. The level, if given, is one whose answer changed there, and it's drawn again. */
@@ -178,6 +190,7 @@ function redraw(level, newStudent) {
 
 addEventListener("storage", e => {
   if (e.key === STORE && e.newValue && e.newValue !== storedText) mergeStored(e.newValue);
+  if (e.key === SYNC_STORE) drawGoogle();
   if (e.key && e.key.startsWith(IDE_STORE) && $("#ide-stats")) $("#ide-stats").innerHTML = ideStatsHtml();
 });
 
@@ -396,7 +409,10 @@ function route() {
   else if (lab) renderLab(lab);
   else if (page === "toolbox") renderToolbox();
   else if (page === "changelog") renderChangelog();
-  else if (page === "data") renderData();
+  else if (page === "data") {
+    renderData();
+    if (id) setTimeout(openGoogle, 0, id);   // from the account menu, after scrolling to the top
+  }
   else if (page === "start" || (!state.current && !Object.keys(state.levels).length)) renderStart();
   else location.replace("#/level/" + (BY_ID[state.current] ? state.current : firstUnfinished().id));
   renderMeter();
@@ -629,7 +645,7 @@ function studentFields() {
   return `<div class="fields">
     <div class="field"><label for="f-name">Your name <span class="saved-mark" hidden>✓ Saved</span></label>
       <input id="f-name" autocomplete="name" value="${esc(state.student.name)}">
-      <span class="help">Saved only in this browser, and never shared unless you submit your progress file.</span></div>
+      <span class="help">Never shared unless you submit your progress file.</span></div>
     <div class="field"><label for="f-email">Email <span class="saved-mark" hidden>✓ Saved</span></label>
       <input id="f-email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(state.student.email)}">
       <span class="help">Use the address that your course uses, such as the one for Gradescope or Canvas.</span></div>
@@ -848,7 +864,7 @@ function renderStart() {
       <div class="notes">
         <div><h3>Getting help</h3><p>When you're stuck on a task, ask for a <strong>Hint</strong>. After a few tries, <strong>Show me</strong> reveals an answer,
           and the level counts as half credit. To look up a word or a topic, search in <strong>Levels</strong>, or browse the reference pages in your <strong>Toolbox</strong>.</p></div>
-        <div><h3>Your progress</h3><p>Your progress is saved in this browser only. On the <a href="#/data"><strong>Your data</strong></a> page, which is in the menu at the top right,
+        <div><h3>Your progress</h3><p>Your progress is saved ${Google.account() ? "in this browser and your Google account" : "in this browser only"}. On the <a href="#/data"><strong>Your data</strong></a> page, which is in the menu at the top right,
           you can see what is saved, move to another computer, or download a progress file to submit to a course.</p></div>
         <div><h3>Writing programs</h3><p>The <a href="ide.html"><strong>PyTrail IDE</strong></a> is a place to write longer programs, for a class or just for fun. Type your code, press <strong>Run</strong> or <strong>Test</strong>,
           and see what happens. For something to write, try one of the <strong>labs</strong>. There's nothing to install, and your programs are saved in this browser.</p></div>
@@ -1012,7 +1028,7 @@ function remindOnce() {
   dialog.innerHTML = `<form method="dialog" class="dialog-body" novalidate>
     <div class="panel-title"><h2>Keep your work safe</h2>
       <button class="close-x" type="button" aria-label="Close" title="Close">${CLOSE_X}</button></div>
-    <p>You've finished ${plural(finished, "level")}! Your progress is saved only in this browser. To keep a copy, download a backup on the
+    <p>You've finished ${plural(finished, "level")}! Your progress is saved only in this browser. To keep a copy, download a backup${Google.isAvailable ? " or sign in with Google" : ""} on the
       <strong>Your data</strong> page, which is always in the menu at the top right.</p>
     <p><strong>Are you taking a course?</strong> Enter your name and email now, so that your instructor can tell that your work is yours.</p>
     ${studentFields()}
@@ -2118,7 +2134,7 @@ async function exportData() {
   const data = {
     app: APP,
     version: LEVELS_VERSION,
-    student: { name: state.student.name, email: state.student.email },
+    student: { name: state.student.name, email: state.student.email, ...(Google.account() && { google: Google.account().email }) },
     install: state.install,
     created: state.created,
     exported: iso(),
@@ -2283,15 +2299,16 @@ function renderData() {
   view.innerHTML = `<div class="start data">
     <section class="card">
       <div class="back-row"><h1>Your data</h1>${backLink()}</div>
-      <p class="section-lead">Everything you do in PyTrail is saved only in this browser. Clearing the browser's data erases your work, so download a backup now and then. For more, see <a href="privacy.html">Privacy and terms</a>.</p>
+      <p class="section-lead"><span id="where-saved"></span> For more, see <a href="privacy.html">Privacy and terms</a>.</p>
       <details><summary>What PyTrail saves</summary>
         <ul>
           <li><b>For each level you open:</b> when you opened and finished the level, the result, whether you used Hint or Show me, your last ${MAX_ATTEMPTS} attempts, your active time, how much text you pasted, and your latest answer</li>
           <li><b>For all of the levels:</b> the days you worked, your total active time, the level you opened last, your name and email, any earlier emails, and where your uploaded progress files came from</li>
           <li><b>For the IDE:</b> your workspaces and files, any unsaved changes, the Trash, the open tabs and the place of the cursor in each file, your latest shell commands, and the layout</li>
           <li><b>For this browser:</b> light or dark mode, if you chose one, and a random id, which shows which browser a progress file came from, and the last month when PyTrail counted this browser</li>
+          ${Google.isAvailable ? "<li><b>If you sign in with Google:</b> your Google name, email, picture, and account number, a temporary key for PyTrail's folder in your Google Drive, and what was synced last</li>" : ""}
         </ul>
-        <p>Your data stays in this browser unless you download a file.
+        <p>Your data stays in this browser unless you download a file${Google.isAvailable ? " or sign in with Google" : ""}.
           PyTrail also counts visits to its pages, and how many browsers are used each month, but sends nothing from this list.</p></details>
       <h3>Levels</h3>
       <div class="stats" id="level-stats">${statsHtml()}</div>
@@ -2299,11 +2316,13 @@ function renderData() {
       <h3>IDE</h3>
       <div class="stats" id="ide-stats">${ideStatsHtml()}</div>
     </section>
+    ${Google.isAvailable ? '<section class="card" id="google-card"></section>' : ""}
     <section class="card">
       <h2>Submit to a course</h2>
       <p class="section-lead">If you're taking a course, your instructor may ask for your progress file, which has your results, attempts, and active time for each level.</p>
       ${studentFields()}
       <div class="row"><button class="btn primary" id="download-button" type="button">Download progress</button></div>
+      <p class="note-small" id="google-note" hidden></p>
       <p class="note-small" id="download-note" aria-live="polite"></p>
     </section>
     <section class="card">
@@ -2321,7 +2340,7 @@ function renderData() {
     </section>
     <section class="card">
       <h2>Start over</h2>
-      <p>Choose what to erase from this browser. To keep a copy of your work, download a backup first.</p>
+      <p>Choose what to erase<span id="erase-where"></span>. To keep a copy of your work, download a backup first.</p>
       <div class="choices">${ERASABLE.map(([id, name, what]) => `
         <label><input type="checkbox" id="erase-${id}"> <span><b>${name}:</b> ${what}</span></label>`).join("")}
       </div>
@@ -2341,6 +2360,7 @@ function renderData() {
     </section>
   </div>`;
   setUpStudent();
+  setUpGoogle();
   $("#download-button").addEventListener("click", async () => {
     $("#download-note").textContent = "";
     if (!readStudent()) {
@@ -2426,11 +2446,13 @@ function setUpErase() {
   yes.addEventListener("click", () => {
     const erase = Object.fromEntries(chosen().map(([id]) => [id, true])), done = `✓ Erased your ${names()}.`;
     if (erase.levels) {
-      state = freshState();
+      state = { ...freshState(), account: state.account };
       state.erased = Date.now();   // so that other tabs drop what they have, too
       save();
     }
     if (erase.files || erase.layout) eraseIde(erase);
+    // If nobody is signed in, erasing is only for this browser, so signing in later brings back what the account has
+    if (!Google.account()) Google.forget([...(erase.levels ? [PROGRESS.name] : []), ...(erase.files ? [IDE_FILES.name] : [])]);
     if (erase.prefs) {
       try { localStorage.removeItem(THEME); } catch (e) { /* the browser's storage is turned off */ }
       delete document.documentElement.dataset.theme;
@@ -2440,10 +2462,287 @@ function setUpErase() {
     $("#erase-note").textContent = done;
     $("#erase-note").hidden = false;
     $("#erase-note").scrollIntoView({ block: "center" });
+    if (Google.account() && (erase.levels || erase.files)) useGoogle(syncNow);   // so that the other devices erase it too
   });
 }
 
 closeFromBackdrop(dialog);
+
+/* ---------- signing in with Google (on the Your data page) ---------- */
+
+// The two files in Drive, for Google.sync(). A browser's install and account aren't part of the progress
+const PROGRESS = {
+  name: "progress.json",
+  format: FORMAT,
+  body() {
+    const { install, account, ...rest } = state;
+    return rest;
+  },
+  baseOf: data => data.active_ms || 0,
+  merge(data, base) {
+    save();   // which first merges anything that another tab saved
+    // Erasing this browser before signing in wasn't meant for the account
+    if (base === null && !Google.isSynced(this.name)) state.erased = data.erased || 0;
+    mergeIn(migrate(data), base);
+    save();
+  },
+};
+const IDE_FILES = {
+  name: "ide.json",
+  format: IDE_FORMAT,
+  body: () => ({ app: APP, format: IDE_FORMAT, ...ideCopy() }),
+  baseOf: Sync.baseOf,
+  merge(data, base) { copiesMade.push(...mergeIde(data, base)); },
+};
+const PARTS = [PROGRESS, IDE_FILES];
+
+let copiesMade = [];      // files that changed on two devices, as { space, file, copy }
+let googleBusy = false, googleText = "", googleOk = true;   // what the card says below its buttons
+
+const unsavedFiles = n => `${plural(n, "file")} in the IDE ${n === 1 ? "has" : "have"} unsaved changes`;
+
+function drawGoogle() {
+  const card = $("#google-card"), account = Google.account();
+  if (!$("#where-saved")) return;   // another page
+  $("#where-saved").textContent = account ? "Everything you do in PyTrail is saved in this browser. Your progress and your saved files are also in your Google account after each sync."
+    : "Everything you do in PyTrail is saved only in this browser. Clearing the browser's data erases your work, so download a backup now and then.";
+  $("#erase-where").textContent = account ? " from this browser, your Google account, and your other devices" : " from this browser";
+  $("#google-note").hidden = !account;
+  if (account) $("#google-note").textContent = `The file will also have the address of your Google account, ${account.email}.`;
+  if (!card) return;
+  const synced = Google.syncedAt(), day = synced && Sync.dayOf(synced) === today() ? {} : { month: "long", day: "numeric" };
+  const when = synced ? `Last synced ${new Date(synced).toLocaleString([], { ...day, hour: "numeric", minute: "2-digit" })}.` : "Not synced yet.";
+  card.innerHTML = account ? `<h2>Google account</h2>
+    <p>You are signed in as <b>${esc(account.name || account.email)}</b>${account.name ? ` (${esc(account.email)})` : ""}. ${when}</p>
+    <div class="row">
+      <button class="btn primary" type="button" data-google="sync">Sync now</button>
+      <button class="btn" type="button" data-google="sign-out">Sign out…</button>
+      <button class="btn" type="button" data-google="disconnect">Disconnect from Google…</button>
+    </div>` : `<h2>Use PyTrail on more than one device</h2>
+    <p>If you sign in, PyTrail keeps a copy of your work in your Google Drive, in a hidden folder. PyTrail can't see your other files. The author of PyTrail can't see your account or your work. Signing in is optional.</p>
+    <div class="row"><button class="btn google" type="button" data-google="sign-in">${GOOGLE_LOGO} Sign in with Google</button></div>`;
+  for (const button of card.querySelectorAll("button")) button.disabled = googleBusy;
+  card.insertAdjacentHTML("beforeend", `<p class="load-note ${googleBusy ? "" : googleOk ? "ok" : "bad"}" id="google-status" role="status"${googleText ? "" : " hidden"}>${inline(googleText)}</p>`);
+  if (copiesMade.length) {
+    card.insertAdjacentHTML("beforeend", `<div class="gold-note"><p>${copiesMade.length === 1 ? "A file" : "Some files"} in the IDE changed on two devices, so you have both versions:</p>
+      <ul>${copiesMade.map(({ space, file, copy }) => `<li><code>${esc(file)}</code> and <code>${esc(copy)}</code> in ${esc(space)}</li>`).join("")}</ul>
+      <button class="btn small" type="button" id="copies-ok">OK</button></div>`);
+    $("#copies-ok").addEventListener("click", () => {
+      copiesMade = [];
+      drawGoogle();
+    });
+  }
+}
+
+function setUpGoogle() {
+  if (!googleBusy) googleText = "";   // from the last time this page was open
+  drawGoogle();
+  if (!Google.isAvailable) return;
+  Google.load().catch(() => { /* reported when the student first signs in */ });
+  const actions = { "sign-in": signIn, "sign-out": signOut, sync: syncNow, disconnect: disconnectGoogle };
+  $("#google-card").addEventListener("click", e => {
+    const button = e.target.closest("[data-google]");
+    if (button) useGoogle(actions[button.dataset.google]);
+  });
+}
+
+/** Do what the account menu asked for when it opened this page: go to the card, or start signing out. */
+function openGoogle(part) {
+  history.replaceState(null, "", "#/data");   // so that reloading the page doesn't ask again
+  const button = $("#google-card [data-google]");
+  if (!button) return;
+  button.focus();
+  if (part === "sign-out" && Google.account()) useGoogle(signOut);
+}
+
+/** Say what is happening, or what happened. */
+function showGoogle(text, ok = true) {
+  googleText = text;
+  googleOk = ok;
+  drawAccountButton();
+  drawGoogle();
+}
+
+/** Run one of the actions below, which returns what to say when it's done. It may throw an Error with a message for the student. */
+async function useGoogle(action) {
+  if (googleBusy) return;
+  googleBusy = true;
+  showGoogle("");
+  let text, ok = true;
+  try { text = await action(); } catch (e) {
+    text = e.message;
+    ok = false;
+  }
+  googleBusy = false;
+  showGoogle(text || "", ok);
+  renderMeter();
+  if ($("#level-stats")) $("#level-stats").innerHTML = statsHtml();
+  if ($("#ide-stats")) $("#ide-stats").innerHTML = ideStatsHtml();
+  if ($("#draft-note")) noteDrafts();
+}
+
+const syncNow = async () => {
+  showGoogle("Syncing…");
+  await Google.renew();
+  await syncAll();
+  return "✓ Synced.";
+};
+
+/** Sync everything. If the files are gone from Drive, ask before saving them there again. */
+async function syncAll() {
+  save();
+  try { await Google.sync(PARTS); } catch (e) {
+    if (e.kind !== "gone" || !await ask({
+      title: "Save your work in Google Drive again?",
+      text: "PyTrail's files aren't in your Google Drive anymore. They were deleted from another device, or in the settings of Google Drive. Your work is still in this browser.",
+      button: "Save again",
+    })) throw e;
+    Google.forget();
+    await Google.sync(PARTS);
+  }
+}
+
+/** Change whose progress this is, which makes other tabs show it instead of merging it with their own. */
+function replaceState(changes) {
+  save();
+  state = { ...state, ...changes };
+  save();
+}
+
+/** Erase the student's work from this browser, but not the theme or the layout. */
+function clearWork(account) {
+  replaceState({ ...freshState(), account });
+  eraseIde({ files: true });
+}
+
+/** How much work is in some progress and a copy of the IDE's files, and whether there is any. */
+function measure(progress, ide) {
+  const records = Object.values(progress ? progress.levels : {}), spaces = ide ? ide.spaces : [];
+  const finished = records.filter(r => r.finished).length, used = spaces.filter(s => Object.values(s.files).some(text => text.trim())).length;
+  return {
+    text: `${plural(finished, "finished level")} and ${plural(used, "workspace")}`,
+    any: used > 0 || records.some(r => r.finished || r.tries || (r.draft ?? null) !== null) || !!ide && Object.keys(ide.trash).length > 0,
+  };
+}
+
+async function signIn() {
+  showGoogle("Waiting for Google…");
+  const account = await Google.choose();
+  showGoogle("Looking for your work in Google Drive…");
+  const listed = await Google.list(), found = {};
+  for (const { name, format } of PARTS) {
+    const file = listed.find(f => f.name === name);
+    if (file) found[name] = await Google.download(file, format);
+  }
+  const progress = found[PROGRESS.name], ide = found[IDE_FILES.name], theirs = measure(progress, ide);
+  const mine = measure(state, ideCopy()), drafts = countDrafts((read(IDE_STORE) || { spaces: [] }).spaces);
+  let add = !progress;   // with no work here, the only thing to add is a name and email, if the account has none
+  if (mine.any || drafts) {
+    add = await ask({
+      title: "Add the work in this browser to your account?",
+      text: `This browser has ${mine.text}. ${theirs.any ? `Your account, ${account.email}, has ${theirs.text}.` : `Your account, ${account.email}, has no work in PyTrail yet.`}\n` +
+        "If the work in this browser belongs to someone else, erase their work from this browser instead. Your account won't have any of their work.",
+      button: "Add",
+      other: "Erase from this browser…",
+    });
+    if (add === false && !await ask({
+      title: "Erase the work in this browser?",
+      text: `This erases ${mine.text}${drafts ? `, and ${unsavedFiles(drafts)}` : ""}. This can't be undone.`,
+      button: "Erase and sign in",
+      danger: true,
+    })) add = null;
+    if (add === null) return "";
+  }
+  Google.connect(account, !listed.length);
+  if (add) replaceState({ account: account.id });
+  else {
+    Google.forget();   // the last sync had the work that is erased now
+    clearWork(account.id);
+  }
+  showGoogle("Syncing…");
+  if (!add) startAgain();
+  await syncAll();
+  if (!state.student.name && account.name) {
+    setStudent(account.name, state.student.email);
+    await syncAll();
+  }
+  if ($("#f-name")) showStudent();
+  return "✓ Signed in, and synced.";
+}
+
+async function signOut() {
+  const drafts = countDrafts((read(IDE_STORE) || { spaces: [] }).spaces);
+  if (!await ask({
+    title: "Sign out?",
+    text: `PyTrail will sync, and then erase your work from this browser. Your work stays in your Google account.${drafts ? `\n${unsavedFiles(drafts)}, which will be lost. To keep the changes, cancel, and save ${drafts === 1 ? "the file" : "the files"} in the IDE first.` : ""}\n` +
+      "If other people use this computer, sign out of Google too.",
+    button: "Sign out",
+    danger: drafts > 0,
+  })) return "";
+  for (;;) {
+    try {
+      await syncNow();
+      break;
+    } catch (e) {
+      const again = await ask({
+        title: "Your work isn't synced",
+        text: `${e.message}\nIf you sign out anyway, any work since the last sync will be lost. To keep a copy of your work, cancel, and download a backup.`,
+        button: "Try again",
+        other: "Sign out anyway",
+      });
+      if (again === null) throw e;
+      if (!again) break;
+    }
+  }
+  clearWork("");
+  Google.disconnect(true);
+  copiesMade = [];
+  startAgain();
+  return "✓ Signed out, and erased your work from this browser.";
+}
+
+/** Ask whether to disconnect. Resolves to null if canceled, or to whether to delete the copy in Drive too. */
+function askDisconnect() {
+  dialog.innerHTML = `<form method="dialog" class="dialog-body">
+    <h2>Disconnect from Google?</h2>
+    <p>PyTrail will sync one last time, and then your work will be saved only in this browser. Your other devices stay signed in.</p>
+    <div class="choices"><label><input type="checkbox" id="delete-drive"> <span><b>Also delete the copy in Google Drive.</b> Syncing will stop on all of your devices. To keep a copy of your work, download a backup first.</span></label></div>
+    <div class="row"><button class="btn primary" value="yes">Disconnect</button>
+      <button class="btn" type="button" id="disconnect-no">Cancel</button></div>
+  </form>`;
+  const box = $("#delete-drive", dialog);
+  $("#disconnect-no", dialog).addEventListener("click", () => dialog.close());
+  dialog.returnValue = "";
+  dialog.showModal();
+  return new Promise(resolve => dialog.addEventListener("close", () => resolve(dialog.returnValue === "yes" ? box.checked : null), { once: true }));
+}
+
+async function disconnectGoogle() {
+  const deleting = await askDisconnect();
+  if (deleting === null) return "";
+  showGoogle("Syncing…");
+  try {
+    await Google.renew();
+    save();
+    await Google.sync(PARTS);
+  } catch (e) {
+    if (!await ask({
+      title: "Disconnect without syncing?",
+      text: `${e.message}\nThis browser may not have your latest work from your other devices${deleting ? ", and the copy in Google Drive will be deleted" : ""}.`,
+      button: "Disconnect anyway",
+      danger: deleting,
+    })) throw e;
+  }
+  if (deleting) {
+    showGoogle("Deleting the copy in Google Drive…");
+    await Google.renew();   // if this fails, nothing is disconnected, and the message says why
+    for (const file of await Google.list()) await Google.remove(file);
+    await Google.revoke();
+  }
+  Google.disconnect(deleting);
+  replaceState({ account: "" });
+  return deleting ? "✓ Disconnected, and deleted the copy in Google Drive." : "✓ Disconnected. Your work is saved only in this browser now.";
+}
 
 /* ---------- start ---------- */
 
