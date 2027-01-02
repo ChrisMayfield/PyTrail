@@ -88,11 +88,13 @@ try {
   await type("print('Hi')");
   await press("Enter");
   await type("x = 5");
-  await waitFor("$('#save-status').textContent === 'Saved'");
-  check("Typing saves the file.", await js("read(spaceKey()).files['main.py']"), "print('Hi')\nx = 5");
+  await waitFor("!pending");
+  const stored = () => js("(({ files, drafts }) => [files['main.py'], drafts['main.py'] ?? null, $('#tabs .current .tab-name').textContent])(read(spaceKey()))");
+  check("Typing doesn't save the file, but keeps a safety copy, and marks the tab.", await stored(), ["", "print('Hi')\nx = 5", "main.py* (not saved)"]);
   await press("Enter", CTRL);
   await sleep(30);
   await idle();
+  check("Running the file saves it.", await stored(), ["print('Hi')\nx = 5", null, "main.py"]);
   check("Ctrl+Enter runs the file.", await output(), [">>> %Run main.py", "Hi"]);
   check("The shell shares the program's variables.", await shell("x * 2"), [">>> x * 2", "10"]);
 
@@ -271,32 +273,26 @@ try {
   check("Resetting the layout puts every pane back.", [await docks(), await sizes()], [{ left: "files", right: "globals", bottom: "shell" }, defaults]);
 
   const centered = () => js("(() => { const { left, right } = $('.ide-buttons').getBoundingClientRect(); return Math.abs(left + right - innerWidth) < 4; })()");
-  const wide = await centered();
-  await js("showStatus('Not saved: your files are too big. Delete some to make room.', true)");
-  const long = await js("$('.ide-top').offsetHeight < 60");
-  await js("showStatus('Saved')");
-  check("Run, Test, and Debug are centered, and a long message fits beside them.", [wide, long], [true, true]);
+  check("Run, Test, and Debug are centered.", await centered());
 
   // A phone the size of a Pixel 7a, with real taps
   for (const width of [412, 360]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 785, deviceScaleFactor: 1, mobile: true });
     await sleep(100);
     check(`The toolbar fits on one row of a phone (${width} pixels wide).`,
-      await js("[$('.ide-top').offsetHeight < 60, document.documentElement.scrollWidth <= innerWidth, $('#save-status').textContent]"), [true, true, "Saved"]);
+      await js("[$('.ide-top').offsetHeight < 60, document.documentElement.scrollWidth <= innerWidth]"), [true, true]);
     const gaps = await js(`(() => {
-      const box = s => $(s).getBoundingClientRect(), text = document.createRange();
-      text.selectNodeContents($("#save-status"));
-      return [box("#run-button").left - box("#menu-button").right, text.getBoundingClientRect().left - box("#debug-button").right];
+      const box = s => $(s).getBoundingClientRect();
+      return [box("#run-button").left - box("#menu-button").right, box("#account-button").left - box("#debug-button").right];
     })()`);
     const spots = () => js("[...document.querySelectorAll('.ide-buttons .btn')].map(e => Math.round(e.getBoundingClientRect().left))");
     const quiet = await spots();
-    await js("showStatus('')");
-    const empty = await spots();
-    await js("showStatus('Not saved: your files are too big. Delete some to make room.', true)");
-    const warned = await spots();
-    await js("showStatus('Saved')");
-    check("Its buttons have equal gaps on both sides, and don't move when the message changes.",
-      [Math.abs(gaps[0] - gaps[1]) < 3, empty, warned], [true, quiet, quiet]);
+    await js("showProblem('Not saved: your files are too big. Delete some to make room.')");
+    const warned = await spots(), fits = await js("document.documentElement.scrollWidth <= innerWidth && $('#save-problem').checkVisibility()");
+    await shot("phone-problem");
+    await js("showProblem()");
+    check("Its buttons have equal gaps on both sides, and don't move when there is a message.",
+      [Math.abs(gaps[0] - gaps[1]) < 3, warned, fits], [true, quiet, true]);
   }
   await send("Emulation.setDeviceMetricsOverride", { width: 412, height: 785, deviceScaleFactor: 1, mobile: true });
   const tap = async (x, y) => { await mouse("mousePressed", x, y, 1); await mouse("mouseReleased", x, y, 0); await sleep(30); };
@@ -309,14 +305,14 @@ try {
   }
   await js("delete document.documentElement.dataset.theme; localStorage.removeItem('pytrail-theme')");
   await click("#menu-button");
-  check("Each item of the ☰ menu has an icon.", await js("[...menu.querySelectorAll('button')].map(b => [b.textContent, b.querySelectorAll('svg').length])"), [["Files", 1], ["Globals", 1], ["Help", 1]]);
+  check("Each item of the ☰ menu has an icon.", await js("[...menu.querySelectorAll('button')].map(b => [b.textContent, b.querySelectorAll('svg').length])"), [["Save file", 1], ["Files", 1], ["Globals", 1], ["Help", 1]]);
   await shot("phone-menu");
   await js("closeMenu()");
-  await pane(4);
+  await pane(6);
   check("On a phone, the account menu has the theme, and the other menu has the help.", [looks[1] !== looks[0], looks[2] === looks[0], await js("dialog.open && $('h2', dialog).textContent === 'Help'")], [true, true, true]);
   await js("dialog.close()");
   const overlay = () => js("['files', 'globals'].filter(p => document.body.classList.contains(`show-${p}`))");
-  for (const [n, name, x] of [[1, "files", 380], [2, "globals", 30]]) {
+  for (const [n, name, x] of [[3, "files", 380], [4, "globals", 30]]) {
     await js("document.activeElement.blur()");
     await pane(n);
     const opened = await overlay();
@@ -325,7 +321,7 @@ try {
     check(`On a phone, a tap outside of ${name} closes it, without moving to the editor.`,
       [opened, await overlay(), await js("editor.hasFocus()")], [[name], [], false]);
   }
-  await pane(1);
+  await pane(3);
   await click("#space-button");
   await js("closeMenu()");
   const during = await overlay();
@@ -544,7 +540,7 @@ try {
     await press("F7");
     await sleep(50);
     const spot = () => js("[...document.querySelectorAll('.ide-buttons .btn')].map(e => Math.round(e.getBoundingClientRect().left))");
-    const menuText = await js("(() => { $('#menu-button').click(); const text = menu.children[1].textContent; menu.children[1].click(); return text; })()");
+    const menuText = await js("(() => { $('#menu-button').click(); const text = menu.children[3].textContent; menu.children[3].click(); return text; })()");
     const spots = [await spot()];
     await steps(1, () => click("#debug-button"));
     await shot("debug-phone");
@@ -901,7 +897,7 @@ try {
   await press("Enter");
   await waitFor("space.active === 'helper.py'");
   await type("SIZE = 3");
-  check("New makes a file, adds .py, and opens it.", await js("[space.tabs, files['helper.py'], editor.hasFocus()]"), [["main.py", "helper.py"], "SIZE = 3", true]);
+  check("New makes a file, adds .py, and opens it.", await js("[space.tabs, files['helper.py'], editor.hasFocus()]"), [["main.py", "helper.py"], "", true]);
   await click("#new-button");
   await type("a_name");
   const [boxLeft, boxY, edge] = await js("(() => { const r = $('#ask-name').getBoundingClientRect(); return [r.left + 30, r.top + r.height / 2, dialog.getBoundingClientRect().left]; })()");
@@ -916,7 +912,7 @@ try {
   check("Bad names are refused.", await js(`["", "a/b", "main", "MAIN.py", "é", ".py", "ok"].map(n => checkName(n).error !== undefined)`),
     [true, true, true, true, true, true, false]);
   await click('#tabs [data-open="main.py"]');
-  check("One file can import another, and write files.",
+  check("One file can import another, even one with unsaved changes, and write files.",
     await runCode("import helper\nprint(helper.SIZE)\nwith open('out.txt', 'w') as f:\n    f.write('one\\n')"), [">>> %Run main.py", "3"]);
   await click('[data-open="out.txt"]');
   const first = await js("editor.getValue()");
@@ -929,7 +925,7 @@ try {
     ["one\n", "two\n", true]);
 
   await click('[data-more="helper.py"]');
-  await click('#menu button');
+  await click('#menu button:nth-child(2)');
   await type("tools");
   await press("Enter");
   await waitFor("'tools.py' in files");
@@ -1009,6 +1005,84 @@ try {
   }
   await js("for (const name of ['c.py', 'a_long_name.py']) { closeTab(name); delete files[name]; } moveTab('main.py', 0)");
 
+  // Saving, and closing a tab with unsaved changes
+  {
+    const marks = () => js("[...tabRow.querySelectorAll('.tab-name')].map(t => t.firstChild.data + (t.children.length ? '*' : ''))");
+    const text = name => js(`[files["${name}"], textOf("${name}")]`);
+    await js("for (const name of ['s.py', 't.py']) { files[name] = 'a = 1'; openFile(name); editor.setValue('a = 2'); } saveFiles(['main.py', 'tools.py'])");
+    const both = await marks();
+    await js("editor.undo()");
+    const undone = await marks();
+    await js("editor.redo()");
+    await press("s", CTRL);
+    check("Ctrl+S saves only the current file, and undoing every change removes the mark.", [both, undone, await marks(), await text("s.py"), await text("t.py")],
+      [["main.py", "tools.py", "s.py*", "t.py*"], ["main.py", "tools.py", "s.py*", "t.py"], ["main.py", "tools.py", "s.py*", "t.py"], ["a = 1", "a = 2"], ["a = 2", "a = 2"]]);
+    await open();
+    await click('#tabs [data-open="s.py"]');
+    check("After reloading, unsaved text is there, and still marked.", [await marks(), await js("editor.getValue()")], [["main.py", "tools.py", "s.py*", "t.py"], "a = 2"]);
+    await shot("unsaved");
+    const close = async answer => {
+      await click('#tabs [data-close="s.py"]');
+      await waitFor("dialog.open");
+      const choices = await js("[...dialog.querySelectorAll('.row button')].map(b => b.textContent)");
+      if (answer === "Save") await shot("save-changes");
+      await js(`[...dialog.querySelectorAll(".row button")].find(b => b.textContent === ${JSON.stringify(answer)}).click()`);
+      await sleep(50);
+      return choices;
+    };
+    const choices = await close("Cancel");
+    check("Closing a tab asks about unsaved changes, and Cancel keeps the tab.", [choices, await js("space.active"), await text("s.py")], [["Save", "Don't save", "Cancel"], "s.py", ["a = 1", "a = 2"]]);
+    await close("Don't save");
+    await click('#file-list [data-open="s.py"]');
+    check("Don't save goes back to the saved file.", [await js("editor.getValue()"), await text("s.py"), await marks()], ["a = 1", ["a = 1", "a = 1"], ["main.py", "tools.py", "t.py", "s.py"]]);
+    await js("editor.setValue('a = 3')");
+    await close("Save");
+    check("Save saves the file and closes the tab.", [await text("s.py"), await marks()], [["a = 3", "a = 3"], ["main.py", "tools.py", "t.py"]]);
+    await js("openFile('t.py'); editor.setValue('a = 4'); menu.hidden || closeMenu()");
+    await click('[data-more="t.py"]');
+    await click("#menu button");
+    check("The file's menu saves, too.", await text("t.py"), ["a = 4", "a = 4"]);
+
+    // Code in the shell uses what was saved, and a file that it writes replaces the unsaved text
+    await js("editor.setValue('a = 5')");
+    await shell("import t");
+    const imported = (await shell("t.a")).at(-1);
+    await shell("with open('t.py', 'w') as f: f.write('a = 6')");
+    await shell("");
+    const written = [await text("t.py"), (await marks()).at(-1)];
+    await js("editor.undo(); editor.undo()");   // the text written, and the emptying of the file before it
+    check("The shell uses saved files, and Undo brings back unsaved text that it replaced.", [imported, written, await js("editor.getValue()")], ["4", [["a = 6", "a = 6"], "t.py"], "a = 5"]);
+
+    // Text from Windows, in files that no one has changed, isn't an unsaved change
+    await js("files['t.py'] = 'a = 1\\r\\nb = 2'; delete space.drafts['t.py']; syncDoc('t.py')");
+    check("A file with other line endings isn't marked until it's changed.", await js("isUnsaved('t.py')"), false);
+
+    // Full storage: the text stays marked, and the browser asks before closing
+    const full = await js(`(() => {
+      const own = Storage.prototype.setItem;
+      Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); };
+      editor.setValue("a = 7");
+      const ok = saveFiles(["t.py"]), leave = new Event("beforeunload", { cancelable: true });
+      dispatchEvent(leave);
+      const during = [ok, isUnsaved("t.py"), !$("#save-problem").hidden, leave.defaultPrevented];
+      Storage.prototype.setItem = own;
+      return [during, saveFiles(["t.py"]), isUnsaved("t.py"), $("#save-problem").hidden, read(spaceKey()).files["t.py"]];
+    })()`);
+    check("If storage is full, the file stays marked, a message says why, and the browser asks before closing.", full, [[false, true, true, true], true, false, true, "a = 7"]);
+
+    // What version 2.1 saved has no drafts
+    await js(`(() => {
+      const old = read(spaceKey());
+      delete old.drafts;
+      pending = false;
+      clearTimeout(saveTimer);
+      localStorage.setItem(spaceKey(), JSON.stringify(old));
+    })()`);
+    await open();
+    check("Files saved by version 2.1 still open.", [await text("t.py"), await js("JSON.stringify(space.drafts)")], [["a = 7", "a = 7"], "{}"]);
+    await js("for (const name of ['s.py', 't.py']) { if (space.tabs.includes(name)) closeTab(name); delete files[name]; } drawFiles()");
+  }
+
   // Undo belongs to each file
   await click('#tabs [data-open="main.py"]');
   await setCode("a = 1\nb = 2");
@@ -1019,7 +1093,7 @@ try {
   await js("editor.replaceRange('# new\\n', { line: 0, ch: 0 })");
   await click('#tabs [data-open="main.py"]');
   await js("editor.undo()");
-  check("Ctrl+/ comments lines, and undo stays within a file.", [commented, await js("[editor.getValue(), files['tools.py']]")],
+  check("Ctrl+/ comments lines, and undo stays within a file.", [commented, await js("[editor.getValue(), textOf('tools.py')]")],
     ["# a = 1\n# b = 2", ["a = 1\nb = 2", "# new\nSIZE = 3"]]);
 
   // Reopening
@@ -1027,7 +1101,7 @@ try {
   await js("editor.setCursor(150, 2); editor.scrollIntoView({ line: 150, ch: 0 }, 50)");
   await js("$('#left-splitter').focus()");
   await js("$('#left-splitter').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))");
-  const look = `(() => { const { line, ch } = editor.getCursor(); return { files, tabs: space.tabs, active: space.active, history: space.history,
+  const look = `(() => { const { line, ch } = editor.getCursor(); return { files, drafts: space.drafts, tabs: space.tabs, active: space.active, history: space.history,
     line, ch, top: Math.round(editor.getScrollInfo().top), width: $('.files-pane').offsetWidth }; })()`;
   const before = await js(look);
   await open();
@@ -1039,20 +1113,21 @@ try {
   check("Changes saved in another tab appear.", await js(`(() => {
     const theirs = JSON.parse(localStorage.getItem(spaceKey()));
     theirs.files["main.py"] = "print('theirs')";
+    theirs.drafts = {};
     theirs.files["extra.py"] = "";
     delete theirs.files["tools.py"];
     const newValue = JSON.stringify(theirs);
     localStorage.setItem(spaceKey(), newValue);
     dispatchEvent(new StorageEvent("storage", { key: spaceKey(), newValue }));
-    return [editor.getValue(), Object.keys(files).sort(), space.tabs, unsaved];
+    return [editor.getValue(), Object.keys(files).sort(), space.tabs, pending];
   })()`), ["print('theirs')", ["extra.py", "main.py"], ["main.py"], false]);
 
   // Too much to save
   check("Files that are too big to save show a warning.", await js(`(() => {
     files["big.txt"] = "x".repeat(MAX_SAVED);
-    unsaved = true;
+    pending = true;
     save();
-    const warned = [$("#save-status").textContent.startsWith("Not saved"), "big.txt" in read(spaceKey()).files];
+    const warned = [$("#save-problem").textContent.startsWith("Not saved"), "big.txt" in read(spaceKey()).files];
     const leave = new Event("beforeunload", { cancelable: true });
     dispatchEvent(leave);
     return [...warned, leave.defaultPrevented];
@@ -1065,7 +1140,7 @@ try {
   check("Switching workspaces asks before losing changes that couldn't be saved.",
     await js("[spaceName(), 'big.txt' in files]"), ["My files", true]);
   await js("delete files['big.txt']; index.spaces.pop(); save()");
-  check("They're saved once there's room.", await js("[$('#save-status').textContent, index.spaces.length]"), ["Saved", spaces]);
+  check("They're saved once there's room.", await js("[$('#save-problem').hidden, index.spaces.length]"), [true, spaces]);
 
   await click('#tabs [data-close="main.py"]');
   check("Closing the last tab leaves an empty editor.", await js("[space.active, $('#no-file').hidden, $('#run-button').disabled, 'main.py' in files]"), [null, false, true, true]);
@@ -1102,7 +1177,7 @@ try {
   await send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: scratch });
   const arrive = async name => { for (let i = 0; i < 100 && !existsSync(join(scratch, name)); i++) await sleep(50); await sleep(100); };
   await click('[data-more="dropped.py"]');
-  await click('#menu button:nth-child(2)');
+  await click('#menu button:nth-child(3)');
   await arrive("dropped.py");
   check("Download saves one file.", readFileSync(join(scratch, "dropped.py"), "utf-8"), "dropped = 1\n");
 
@@ -1149,9 +1224,9 @@ try {
   await open();
   check("Reopening the page returns to the same workspace.", await js("[spaceName(), document.title, editor.getValue()]"), ["Quiz 03", "Quiz 03 - PyTrail IDE", "while True:\n    pass"]);
 
-  // Typing without a pause still saves every few seconds
+  // Typing without a pause
   const typing = await js(`(async () => {
-    const text = editor.getValue(), saved = () => read(spaceKey()).files["main.py"], start = Date.now(), times = [];
+    const text = editor.getValue(), saved = () => read(spaceKey()).drafts["main.py"], start = Date.now(), times = [];
     for (let i = 0, last = saved(); Date.now() - start < MAX_WAIT_MS + 1000; i++) {
       editor.setValue("x = " + i);
       await new Promise(r => setTimeout(r, 100));
@@ -1160,9 +1235,9 @@ try {
     }
     editor.setValue(text);
     save();
-    return [times.length, times[0] > SAVE_MS * 2, saved() === text];
+    return [times.length, times[0] > SAVE_MS * 2, read(spaceKey()).files["main.py"] === text && saved() === undefined];
   })()`);
-  check("Typing without stopping is saved every few seconds.", typing, [1, true, true]);
+  check("The safety copy is updated every few seconds while typing without stopping.", typing, [1, true, true]);
 
   // Moving every workspace to another browser, and erasing them all
   let asked = "";   // the last question about replacing files
@@ -1280,7 +1355,7 @@ try {
     [tooBig, await upload(join(scratch, "dropped.py")), await everything()],
     ["Nothing was uploaded, because there isn't enough room for all of the files.", "That file couldn't be read. Choose a file that you downloaded from PyTrail.", moved]);
   await js("$('#data-frame').remove()");
-  await js(`clearTimeout(saveTimer); unsaved = false; localStorage.clear(); Object.assign(localStorage, ${original})`);
+  await js(`clearTimeout(saveTimer); pending = false; localStorage.clear(); Object.assign(localStorage, ${original})`);
   await open();
 
   // Another tab deletes this workspace, and then this tab deletes the last one
@@ -1413,9 +1488,11 @@ try {
   await click("#account-button");
   await js("void setTimeout(() => menu.querySelector('button').click())");
   await sleep(1000);
-  const left6 = await js("[location.hash, !!document.querySelector('#ide-stats'), document.querySelector('.back-link').title]");
+  const left6 = await js("[location.hash, !!document.querySelector('#ide-stats'), document.querySelector('.back-link').title, document.querySelector('#draft-note').textContent.split(',')[0]]");
   await open();
-  check("Your data opens in the same tab, and the IDE saves first.", [left6, await js("files['main.py']")], [["#/data", true, "Back to the IDE"], "typed = 1"]);
+  check("Your data opens in the same tab without asking, and unsaved text is there on coming back.",
+    [left6, await js("[files['main.py'], editor.getValue(), isUnsaved('main.py')]")], [["#/data", true, "Back to the IDE", "1 file in the IDE has unsaved changes"], ["", "typed = 1", true]]);
+  await js("saveFiles()");
 
   // While the IDE waits for the Back button, another page replaces this file and adds a workspace
   await js("window.isSame = true");
@@ -1424,12 +1501,12 @@ try {
   await js("writeBackup(mergeBackup(read(IDE_STORE), new Map([[read(IDE_STORE).spaces[0].name, { 'main.py': 'newer = 2' }], ['Uploaded', { 'a.py': 'a' }]])).writes)");
   await js("void setTimeout(() => history.back())");
   await sleep(1500);
-  await js("editor.replaceRange('# ', { line: 0, ch: 0 }); save()");
+  await js("editor.replaceRange('# ', { line: 0, ch: 0 }); saveFiles()");
   const back6 = await js("[read(IDE_STORE).spaces.at(-1).name, savedSpace(index.current).files['main.py']]");
   console.log(`(The IDE was ${await js("!!window.isSame") ? "kept" : "loaded again"} by the Back button.)`);
   check("Going Back to the IDE keeps what was uploaded.", back6, ["Uploaded", "# newer = 2"]);
   await js("store(keyOf(index.spaces[1].id), null); index.spaces.pop(); changed(); save()");
-  await js("editor.setValue(''); save()");
+  await js("editor.setValue(''); saveFiles()");
 
   if (SHOTS) {
     for (const name of ["Week 1", "Week 2", "Quiz 3"]) await js(`switchTo(addSpace(index.spaces, ${JSON.stringify(name)}))`);

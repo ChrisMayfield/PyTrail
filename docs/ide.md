@@ -73,9 +73,18 @@ For how the code works, see [Whole programs](internals.md#whole-programs) and [I
   If the current file has the examples, Test runs the program that they are for.
   For each one that fails, there is a link to the line in the test or example, and then the reason.
   (An example has a reason only if the two lines don't make it clear.)
-- **Saving:** everything is saved in the browser as the student types.
-  Reopening the page restores the workspace, tabs, cursors, layout of the panes, and shell history, but not the variables or the shell's output.
-  If something can't be saved, the toolbar says why, and closing the page or switching workspaces asks first.
+- **Saving:** a file is saved when the student saves or runs it, and not as they type.
+  - An asterisk after the name in a tab means that the file has unsaved changes.
+    Undoing them all removes it.
+  - `Ctrl+S` saves the current file, and so does **Save file** in the file's ⋮ menu, or in the ☰ menu on a phone.
+  - Run, Test, and Debug first save every file in the workspace, since a program can import another file.
+    So does **Download workspace (.zip)**, so that nobody submits an old version.
+    Code typed in the shell doesn't save anything, and uses what was saved.
+  - Closing the tab of a file with unsaved changes asks whether to save them.
+  - The browser also keeps a safety copy of the unsaved text, so leaving the page or switching workspaces doesn't ask, and the text is there on coming back, with its asterisk.
+  - A backup has only saved files, so the Your data page says if any have unsaved changes.
+- **Reopening the page** also restores the workspace, tabs, cursors, layout of the panes, and shell history, but not the variables or the shell's output.
+  If the browser can't store the work, a message under the toolbar says why, and closing the page or switching workspaces asks first.
 - **Panes:** Files, Globals, and Shell can each be on the left or right of the editor, or below it.
   Dragging a pane's title moves it, and the places where it can go are outlined.
   The dots beside the title open a menu that does the same, for the keyboard.
@@ -205,4 +214,8 @@ The plans are in [plan05.md](../plans/plan05.md) and, for the debugger, [plan07.
   Nothing goes above the editor, where it would separate the code from the buttons that run it.
 - **Reset, not Clear:** an empty shell with old variables still in it would be confusing.
   Stop doesn't reset anything, so that students can look at the variables after they stop an infinite loop.
+- **Files are saved on purpose,** as in Thonny and most other editors, so a mistake such as replacing a whole file with a space isn't saved until the student saves or runs it.
+  Version 2.1 and earlier saved everything as it was typed.
+  The safety copy is there because a warning isn't enough: phones often skip it, and a tab that is discarded never shows one.
+  There is no Save button, to leave room on the toolbar.
 - **Nothing is overwritten without asking,** including files opened from the computer.

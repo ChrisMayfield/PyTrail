@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - On a phone, the IDE's ☰ menu has icons.
+- The IDE saves a file when you run it or press `Ctrl+S`, not as you type, and an asterisk marks unsaved changes.
 - PyTrail asks for your name and email sooner, in case you're taking a course.
 
 ## [2.1.0] - 2027-01-01

@@ -19,8 +19,7 @@ body.ide { --code-bg: var(--work-bg); height: 100vh; height: 100dvh; display: fl
 .ide-side { flex: 1 1 0; display: flex; align-items: center; gap: 12px; }
 .ide-side.right { justify-content: flex-end; }
 .space-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
-#save-status { font-size: 0.85rem; line-height: 1.3; text-align: right; color: var(--muted); }
-#save-status.bad { color: var(--bad); font-weight: 700; }
+#save-problem { margin: 0; padding: 6px 12px; font-size: 0.85rem; font-weight: 700; color: var(--bad); border-bottom: 1px solid var(--line); }
 #menu-button { display: none; }
 #help-button { width: 38px; justify-content: center; }
 
@@ -190,17 +189,12 @@ dialog:has(.ide-help) { --top: min(6vh, 48px); margin-top: var(--top); max-heigh
   /* The sides are too different here for the middle of the window to look centered, so the gaps are equal instead */
   .ide-top { padding-inline: 8px; justify-content: space-between; }
   .ide-side { flex: none; }
-  #save-status { min-width: 38px; }   /* the width of "Saved", so the buttons don't move when it's empty */
   .ide-top .brand { margin: 0; }
   .ide-top .word, .ide-buttons svg { display: none; }
   .ide-buttons { gap: 6px; }
   .ide-buttons .btn { width: 64px; }
   #menu-button { display: inline-flex; }
   #help-button { display: none; }   /* it's in the menu */
-  /* A long message goes under the buttons, and a margin takes its place so that they don't move */
-  .ide-top:has(#save-status.bad) .right { display: contents; }
-  .ide-top:has(#save-status.bad) #account-button { order: 1; margin-left: 44px; }
-  #save-status.bad { order: 2; flex-basis: 100%; text-align: left; }
   main.ide-main { position: relative; }
   .side { display: contents; }
   .files-pane, #left-divider, .globals-pane, #right-divider, .grip { display: none; }

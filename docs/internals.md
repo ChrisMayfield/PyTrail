@@ -223,8 +223,10 @@ The levels page uses it to download and upload backups, and the IDE for its own 
 
 - **Saved files**, in `localStorage`.
   `pytrail-ide` has the `format` (`IDE_FORMAT`), the list of workspaces (`spaces`, each with an `id` and a `name`, and the id of its `lab` if it's for one), the `current` one, and what was changed about the `panes` (see below).
-  `pytrail-ide:<id>` has one workspace: its `files` (each name and its text), open `tabs`, the `active` file, `cursors`, and shell `history`.
-  It's saved half a second after the last change (or every 5 seconds if the changes don't stop), before each run, and when the page is hidden or closed.
+  `pytrail-ide:<id>` has one workspace: its `files` (each name and its saved text), `drafts` (the text of files with unsaved changes), open `tabs`, the `active` file, `cursors`, and shell `history`.
+  It's stored half a second after the last change (or every 5 seconds if the changes don't stop), before each run, and when the page is hidden or closed.
+  In the code, "saving" a file means moving its text from `drafts` to `files` (`saveFiles()`), and programs, downloads, and backups use only `files`.
+  Files from before version 2.2 have no `drafts`.
   Nothing is saved past `MAX_SAVED` characters, since the levels' progress shares the browser's limit of about 5 MB.
   `save()` returns whether it worked, so that closing the page or switching workspaces can ask first if work would be lost.
 - **Two browser tabs:** when one saves, a `storage` event updates the other, so neither overwrites the other's work with an old copy.

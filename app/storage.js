@@ -14,7 +14,8 @@ function read(key) {
   try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
 }
 
-const emptySpace = () => ({ files: {}, tabs: [], active: null, cursors: {}, history: [] });
+// drafts has the text of files with unsaved changes, as a safety copy; only the IDE uses it
+const emptySpace = () => ({ files: {}, drafts: {}, tabs: [], active: null, cursors: {}, history: [] });
 
 /** Add a workspace to a list of them, and return its id. */
 function addSpace(spaces, name) {
@@ -27,6 +28,9 @@ function addSpace(spaces, name) {
 const keyOf = id => `${IDE_STORE}:${id}`;
 const savedSpace = id => Object.assign(emptySpace(), read(keyOf(id)));
 const sizeOf = id => sizeOfKey(keyOf(id));
+
+/** How many files in the IDE have changes that the student hasn't saved. */
+const countDrafts = spaces => spaces.reduce((sum, { id }) => sum + Object.keys(savedSpace(id).drafts).length, 0);
 
 /** How many characters are saved under a key, which is none if the browser's storage is turned off. */
 function sizeOfKey(key) {

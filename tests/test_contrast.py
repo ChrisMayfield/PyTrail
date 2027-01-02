@@ -21,7 +21,7 @@ TEXT = {
     "accent-ink": ["accent", "ok", "bad", "blue-run"],   # filled buttons
     "shown": ["surface", "gold-soft"],
     "ok": ["surface", "code-bg", "ok-soft", "work-bg", "side-bg"],
-    "bad": ["surface", "code-bg", "bad-soft", "work-bg", "side-bg"],
+    "bad": ["bg", "surface", "code-bg", "bad-soft", "work-bg", "side-bg"],
     "danger-ink": ["bad"],
     "tok-kw": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft", "work-bg"],
     "tok-fn": ["code-bg", "surface-2", "surface", "current-line", "accent-soft", "bad-soft", "work-bg"],

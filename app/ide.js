@@ -1,7 +1,7 @@
 /* The IDE: files saved in the browser, an editor with tabs, and a shell. Programs run through session.js. */
 "use strict";
 
-const SAVE_MS = 500;            // how long after the last change to save
+const SAVE_MS = 500;            // how long after the last change to update what is in the browser's storage
 const MAX_WAIT_MS = 5000;       // how long to wait at most, while changes keep coming
 const DRAW_MS = 50;             // how often new output is drawn
 const BUSY_MS = 100;            // how long code runs before the page shows it, so that quick code doesn't flicker
@@ -21,7 +21,7 @@ index.panes = index.panes || {};   // null if the layout was reset on the Your d
 const inTrash = () => index.current === TRASH;
 if (!index.spaces.some(s => s.id === index.current) && !(inTrash() && index.spaces.length && sizeOf(TRASH))) index.current = index.spaces.length ? index.spaces[0].id : addSpace(index.spaces, FIRST_SPACE);
 const spaceKey = () => keyOf(index.current);
-const files = {};              // the current workspace's; always this object, since the session reads and writes it
+const files = {};              // the current workspace's, as the student last saved them; always this object, since the session reads and writes it
 const space = { files };
 
 /** Put the saved form of a workspace into space and files. */
@@ -40,26 +40,45 @@ function loadSpace() {
 }
 loadSpace();
 
-let unsaved = false, saveTimer = null, waitingSince = 0;
+/* A file is saved only when the student saves or runs it. Until then, its new text is in space.drafts. But the whole
+ * workspace, with its drafts, is stored in the browser automatically, so that nothing is lost when the page closes. */
+let pending = false, saveTimer = null, waitingSince = 0;   // pending is whether something isn't stored yet
 
-function showStatus(text, bad = false) {
-  const status = $("#save-status");
-  if (status.textContent !== text) status.textContent = text;
-  status.classList.toggle("bad", bad);
+/** Say under the toolbar why nothing can be stored, or with no text, hide that. */
+function showProblem(text = "") {
+  const problem = $("#save-problem");
+  if (problem.textContent !== text) problem.textContent = text;
+  problem.hidden = !text;
 }
 
-/** Save soon: after a pause in the changes, or if there isn't one, every few seconds. */
+const isUnsaved = name => Object.hasOwn(space.drafts, name);
+
+/** Save some files, or every file with unsaved changes. If they can't be stored, they stay marked, and this returns false. */
+function saveFiles(names = Object.keys(space.drafts)) {
+  const drafts = { ...space.drafts }, changed = names.filter(isUnsaved);
+  for (const name of changed) {
+    files[name] = drafts[name];
+    delete space.drafts[name];
+  }
+  pending = true;   // even with nothing new, so that a problem is tried again
+  const ok = save();
+  if (!ok) space.drafts = drafts;
+  else if (changed.length) drawTabs();
+  return ok;
+}
+
+/** Store the workspace soon: after a pause in the changes, or if there isn't one, every few seconds. */
 function changed() {
-  if (!unsaved) waitingSince = Date.now();
-  unsaved = true;
+  if (!pending) waitingSince = Date.now();
+  pending = true;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(save, Math.max(0, Math.min(SAVE_MS, waitingSince + MAX_WAIT_MS - Date.now())));
 }
 
-/** Save now, if anything has changed. Returns false if it couldn't be saved. */
+/** Store the workspace now, if anything has changed. Returns false if it couldn't be stored. */
 function save() {
   clearTimeout(saveTimer);
-  if (!unsaved) return true;
+  if (!pending) return true;
   waitingSince = Date.now();   // if this fails, don't try again at every key
   keepCursor();
   const text = JSON.stringify(space);
@@ -67,22 +86,22 @@ function save() {
     let size = inTrash() ? 0 : text.length;
     for (const { id } of index.spaces) if (id !== index.current) size += sizeOf(id);
     if (size > MAX_SAVED && !inTrash()) {
-      showStatus("Not saved: your files are too big. Delete some to make room.", true);
+      showProblem("Not saved: your files are too big. Delete some to make room.");
       return false;
     }
     if (!inTrash()) trimTrash(MAX_SAVED - size);
     localStorage.setItem(spaceKey(), text);
     localStorage.setItem(IDE_STORE, JSON.stringify(index));
-    unsaved = false;
-    showStatus("Saved");
+    pending = false;
+    showProblem();
     return true;
   } catch (e) {
-    showStatus("Not saved: the browser's storage is full or turned off.", true);
+    showProblem("Not saved: the browser's storage is full or turned off.");
     return false;
   }
 }
 
-addEventListener("beforeunload", e => { if (!save()) e.preventDefault(); });   // the browser asks before leaving
+addEventListener("beforeunload", e => { if (!save()) e.preventDefault(); });   // the browser asks before leaving, only if work would be lost
 addEventListener("pagehide", save);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
 
@@ -100,13 +119,13 @@ addEventListener("storage", e => {
     index.spaces = theirs.spaces;
     if (inTrash() || index.spaces.some(s => s.id === index.current)) drawFiles();
     else {   // it was deleted
-      unsaved = false;
+      pending = false;
       switchTo(index.spaces[0].id, false);
     }
   }
   if (e.key !== spaceKey() || !theirs) return;
   clearTimeout(saveTimer);
-  unsaved = false;
+  pending = false;
   const { tabs, active, cursors } = space;
   fillSpace(Object.assign(emptySpace(), theirs, { tabs, active, cursors }));
   for (const name of Object.keys(docs)) {
@@ -116,7 +135,7 @@ addEventListener("storage", e => {
   space.tabs = space.tabs.filter(name => name in files);
   openFile(space.active in files ? space.active : space.tabs[0] || null, false);
   clearTimeout(saveTimer);   // showing their version isn't a change
-  unsaved = false;
+  pending = false;
 });
 
 /* ---------- the editor and its tabs ---------- */
@@ -157,9 +176,12 @@ CodeMirror.defineMode("examples", () => ({
 
 const editor = makeEditor($("#code"), "", {
   onChange: text => {
-    if (space.active === null || inTrash() || files[space.active] === text) return;
-    files[space.active] = text;
-    showStatus("");
+    const name = space.active;
+    if (name === null || inTrash() || shownText(name) === text) return;
+    const before = isUnsaved(name);
+    delete space.drafts[name];
+    if (shownText(name) !== text) space.drafts[name] = text;   // or else the changes were undone
+    if (isUnsaved(name) !== before) drawTabs();
     changed();
   },
 });
@@ -179,13 +201,16 @@ const isSpace = item => typeof item === "object";
 /** What to call a file, or a deleted workspace, in the list and the tabs. */
 const labelOf = name => (isSpace(files[name]) ? `${files[name].name} (${plural(Object.keys(files[name].files).length, "file")})` : name);
 
-/** What the editor shows for a file: its text, or for a deleted workspace, the names of its files. */
-const textOf = name => (isSpace(files[name]) ? Object.keys(files[name].files).sort().join("\n") : files[name]);
+/** What the editor shows for a file: its text, saved or not, or for a deleted workspace, the names of its files. */
+const textOf = name => (isSpace(files[name]) ? Object.keys(files[name].files).sort().join("\n") : isUnsaved(name) ? space.drafts[name] : files[name]);
+
+/** The same, as the editor gives it back: always with \n at the end of a line. */
+const shownText = name => textOf(name).replace(/\r\n?/g, "\n");
 
 /** Show the text that a program or another tab gave a file, if it has been opened. */
 function syncDoc(name) {
   const doc = docs[name];
-  if (!doc || doc.getValue() === textOf(name)) return;
+  if (!doc || doc.getValue() === shownText(name)) return;
   const cursor = doc.getCursor();
   doc.setValue(textOf(name));
   doc.setCursor(cursor);
@@ -226,6 +251,17 @@ function closeTab(name) {
   changed();
 }
 
+/** Close a tab, asking first if the file has unsaved changes. */
+async function askToClose(name) {
+  if (isUnsaved(name)) {
+    const answer = await ask({ title: "Save changes?", text: `\`${name}\` has changes that aren't saved.`, button: "Save", other: "Don't save" });
+    if (answer === null || !space.tabs.includes(name) || (answer && !saveFiles([name]))) return;
+    delete space.drafts[name];
+    closeTab(name);
+    delete docs[name];   // so that opening the file again shows what was saved
+  } else closeTab(name);
+}
+
 /** Go to a line of a file, from a link in a traceback. */
 function goTo(name, line) {
   if (!(name in files)) return;
@@ -236,17 +272,22 @@ function goTo(name, line) {
   editor.markError(line);
 }
 
+/** Draw the tabs, with an asterisk after the name of each file that has unsaved changes. */
+function drawTabs() {
+  $("#tabs").innerHTML = space.tabs.map(name => `<div class="tab${name === space.active ? " current" : ""}" data-tab="${esc(name)}">
+    <button class="tab-name" type="button" data-open="${esc(name)}"${name === space.active ? ' aria-current="true"' : ""}>${esc(labelOf(name))}${isUnsaved(name) ? '<span aria-hidden="true">*</span><span class="sr-only"> (not saved)</span>' : ""}</button>
+    <button class="tab-close" type="button" data-close="${esc(name)}" aria-label="Close ${esc(name)}" title="Close">×</button></div>`).join("");
+  const current = $("#tabs .current");
+  if (current) current.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
 /** Draw the list of files and the tabs. */
 function drawFiles() {
   const names = Object.keys(files).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   $("#file-list").innerHTML = names.map(name => `<li class="${name === space.active ? "current" : ""}">
     <button class="file-name" type="button" data-open="${esc(name)}" title="${esc(labelOf(name))}">${esc(labelOf(name))}</button>
     <button class="file-more" type="button" data-more="${esc(name)}" aria-haspopup="menu" aria-label="More for ${esc(name)}">⋮</button></li>`).join("");
-  $("#tabs").innerHTML = space.tabs.map(name => `<div class="tab${name === space.active ? " current" : ""}" data-tab="${esc(name)}">
-    <button class="tab-name" type="button" data-open="${esc(name)}"${name === space.active ? ' aria-current="true"' : ""}>${esc(labelOf(name))}</button>
-    <button class="tab-close" type="button" data-close="${esc(name)}" aria-label="Close ${esc(name)}" title="Close">×</button></div>`).join("");
-  const current = $("#tabs .current");
-  if (current) current.scrollIntoView({ block: "nearest", inline: "nearest" });
+  drawTabs();
   drawButtons();
   $("#new-button").disabled = $("#open-button").disabled = inTrash();
   const lab = currentLab();
@@ -362,12 +403,13 @@ async function renameFile(old) {
   if (name === old || !(old in files)) return;
   keepCursor();
   files[name] = files[old];
+  if (isUnsaved(old)) space.drafts[name] = space.drafts[old];
   space.cursors[name] = space.cursors[old];
   if (docs[old]) {
     docs[name] = docs[old];
     if (modeOf(name) !== modeOf(old)) delete docs[name];   // reopened below, with the right colors
   }
-  for (const part of [files, space.cursors, docs]) delete part[old];
+  for (const part of [files, space.drafts, space.cursors, docs]) delete part[old];
   space.tabs = space.tabs.map(tab => (tab === old ? name : tab));
   if (space.active === old) openFile(name);
   else drawFiles();
@@ -377,7 +419,7 @@ async function renameFile(old) {
 
 /** Remove a file from the workspace, and from the page. */
 function dropFile(name) {
-  for (const part of [files, space.cursors, docs]) delete part[name];
+  for (const part of [files, space.drafts, space.cursors, docs]) delete part[name];
   if (space.tabs.includes(name)) closeTab(name);
   drawFiles();
   changed();
@@ -385,7 +427,7 @@ function dropFile(name) {
 
 async function deleteFile(name) {
   if (!await ask({ title: "Delete file", text: `Delete \`${name}\`? You can restore the file from the Trash, in the workspace menu.`, button: "Delete", danger: true })) return;
-  if (!(name in files) || !await moveToTrash({ [`${trashFolder()}/${name}`]: files[name] })) return;
+  if (!(name in files) || !await moveToTrash({ [`${trashFolder()}/${name}`]: textOf(name) })) return;
   dropFile(name);
   save();
 }
@@ -421,6 +463,7 @@ async function openFromComputer(list) {
   const names = Object.keys(opened);
   if (!names.length) return;
   Object.assign(files, opened);
+  for (const name of names) delete space.drafts[name];
   names.forEach(syncDoc);
   for (const name of names) if (!space.tabs.includes(name)) space.tabs.push(name);
   setHidden("editor", false);
@@ -453,21 +496,27 @@ document.addEventListener("drop", e => {
 }, { capture: true });
 
 const BYTES = "application/octet-stream";   // so that the browser keeps the file's own extension
-const downloadFile = name => download(name, files[name], BYTES);
+function downloadFile(name) {
+  saveFiles([name]);
+  download(name, files[name], BYTES);
+}
 
 /* ---------- moving every workspace to another browser ---------- */
 
-/** Download a zip of the current workspace, such as to submit a lab. Its files aren't in a folder. */
-const downloadWorkspace = () => download(`${safeName(spaceName())}.zip`, makeZip(Object.fromEntries(Object.entries(files).map(([name, text]) => [name.replace(/[/\\]/g, "_"), text]))), "application/zip");
+/** Save every file, and download a zip of the current workspace, such as to submit a lab. Its files aren't in a folder. */
+function downloadWorkspace() {
+  saveFiles();
+  download(`${safeName(spaceName())}.zip`, makeZip(Object.fromEntries(Object.entries(files).map(([name, text]) => [name.replace(/[/\\]/g, "_"), text]))), "application/zip");
+}
 
-/** Any workspace as it is now. The current one may have changes that aren't saved yet. */
+/** Any workspace as it is now. The current one may have changes that aren't stored yet. */
 const spaceNow = id => (id === index.current ? space : savedSpace(id));
 
 /* ---------- workspaces ---------- */
 
 /**
- * Show another workspace. With keep false, unsaved changes to this one are dropped, since it was deleted.
- * Otherwise, if they can't be saved, this asks first, and returns false if the student stays.
+ * Show another workspace. With keep false, changes to this one that aren't stored are dropped, since it was deleted.
+ * Otherwise, if they can't be stored, this asks first, and returns false if the student stays.
  */
 async function switchTo(id, keep = true) {
   turns++;   // cancels a run that is waiting for another program to stop
@@ -480,7 +529,7 @@ async function switchTo(id, keep = true) {
     danger: true,
   })) return false;
   clearTimeout(saveTimer);
-  unsaved = false;
+  pending = false;
   session.reset();
   startSeen();
   drawGlobals();
@@ -534,7 +583,7 @@ async function deleteWorkspace() {
     danger: true,
   }) || index.current !== id) return;
   const { name, lab } = index.spaces.find(s => s.id === id);
-  if (Object.keys(files).length && !await moveToTrash({ [`${trashFolder()}/`]: { name, lab, files } })) return;
+  if (Object.keys(files).length && !await moveToTrash({ [`${trashFolder()}/`]: { name, lab, files: { ...files, ...space.drafts } } })) return;
   const others = index.spaces.filter(s => s.id !== id);
   const next = others.length ? others[0].id : addSpace(others, FIRST_SPACE);
   index.spaces.push(...others.filter(s => !index.spaces.includes(s)));
@@ -688,13 +737,14 @@ document.addEventListener("click", e => {
   if (open) {
     setHidden("editor", false);
     openFile(open);
-  } else if (close) closeTab(close);
+  } else if (close) askToClose(close);
   else if (line) goTo(file, Number(line));
   else if (more) {
     openMenu(button, inTrash() ? [
       { label: "Restore", act: () => restoreFile(more) },
       { label: "Delete forever…", act: () => deleteForever(more) },
     ] : [
+      { label: "Save file", act: () => saveFiles([more]) },
       { label: "Rename file…", act: () => renameFile(more) },
       { label: "Download file", act: () => downloadFile(more) },
       { label: "Delete file…", act: () => deleteFile(more) },
@@ -702,6 +752,7 @@ document.addEventListener("click", e => {
   } else if (button.dataset.move) openMoveMenu(button);
   else if (button.id === "menu-button") {
     openMenu(button, [
+      ...(space.active === null || inTrash() ? [] : [{ label: "Save file", icon: MENU_ICONS.save, act: () => saveFiles([space.active]) }, null]),
       { label: "Files", icon: MENU_ICONS.files, act: () => showPane("files") },
       { label: debugged ? "Globals and locals" : "Globals", icon: MENU_ICONS.globals, act: () => showPane("globals") },
       null,
@@ -883,9 +934,11 @@ const session = createSession({
   }),
   onWait: showNamesSoon,
   onFileWrite: name => {
-    const isNew = !$(`#file-list [data-open="${CSS.escape(name)}"]`);
+    const isNew = !$(`#file-list [data-open="${CSS.escape(name)}"]`), wasUnsaved = isUnsaved(name);
+    delete space.drafts[name];   // only code in the shell can replace unsaved text, which Undo brings back
     syncDoc(name);
     if (isNew) drawFiles();
+    else if (wasUnsaved) drawTabs();
     changed();
   },
 });
@@ -1078,7 +1131,7 @@ editor.on("keydown", (cm, e) => {
 });
 
 /**
- * Show a file, save, and then run it, with a command from MAGIC. If something is running, this does nothing, since the
+ * Show a file, save every file, since one can import another, and then run it, with a command from MAGIC. If something is running, this does nothing, since the
  * student has to stop it first. The words are the program's command-line arguments, as they were typed. The rest are for
  * execute().
  */
@@ -1087,7 +1140,7 @@ function launch(command, name, words, start, finish) {
   if (name !== space.active) openFile(name, false);
   const typed = [command, name, ...words].join(" ");
   remember(typed);
-  save();
+  saveFiles();
   reveal("shell");
   execute(typed, start, true, finish);
 }
@@ -1210,7 +1263,8 @@ function programFor(name) {
  * the file has examples, they are the tests, and the program is in another file.
  */
 function testFile(name = space.active) {
-  if (!isTestable(name)) return;
+  if (active || !isTestable(name)) return;
+  saveFiles();   // before looking for the tests
   let failed = 0, broken = false;
   const program = isRunnable(name) ? name : programFor(name);
   const file = program === name ? findTests(name) : name, isExamples = !isPython(file);
@@ -1463,9 +1517,7 @@ document.addEventListener("keydown", e => {
     if (space.active !== null) editor.focus();
   }
   else if (ctrl && !e.shiftKey && e.key.toLowerCase() === "s") {
-    unsaved = true;   // so that "Saved" shows, even with nothing new
-    showStatus("");
-    save();
+    if (space.active !== null && !inTrash()) saveFiles([space.active]);
   } else if (e.ctrlKey && e.key === "c" && session.isRunning() && !isSelected()) session.stop();
   else return;
   e.preventDefault();
@@ -1752,7 +1804,7 @@ function openHelp() {
           <dt><kbd>F6</kbd> or <kbd>Ctrl+Shift+Enter</kbd></dt><dd>Run its tests</dd>
           <dt><kbd>F7</kbd> or <kbd>Ctrl+Alt+Enter</kbd></dt><dd>Debug it, and then step</dd>
           <dt><kbd>Shift+F5</kbd> or <kbd>Ctrl+C</kbd></dt><dd>Stop the program</dd>
-          <dt><kbd>Ctrl+S</kbd></dt><dd>Save now (it also saves as you type)</dd>
+          <dt><kbd>Ctrl+S</kbd></dt><dd>Save the current file</dd>
           <dt><kbd>Ctrl+/</kbd></dt><dd>Comment or uncomment lines</dd>
           <dt><kbd>Alt+E</kbd> or <kbd>Alt+S</kbd></dt><dd>Go to the editor or the shell</dd>
           <dt><kbd>Alt+PgDn</kbd> or <kbd>Alt+PgUp</kbd></dt><dd>Go to the next or previous tab</dd>
@@ -1766,6 +1818,8 @@ function openHelp() {
           that menu, until you empty it or the space is needed.</p>
         <p><b>New</b> makes a file, and <b>Open</b> copies files from your computer, or you can drop them on the page. The
           <b>⋮</b> menu renames, downloads, or deletes a file.</p>
+        <p>An asterisk (<b>*</b>) after a file's name means that the file has unsaved changes. Running, testing, or debugging a program saves
+          every file, and so does downloading the workspace.</p>
         <p>A program can import or open any file in the same workspace, such as <code>open("scores.csv")</code>. Files that a
           program writes appear in the list, too.</p></details>
       <details><summary>Using the shell</summary>
@@ -1823,6 +1877,5 @@ placePanes();
 drawGlobals();
 openFile(space.active in files ? space.active : space.tabs[0] || null);
 showTrash();
-showStatus("");
 openLinkedLab();
 Py.load().catch(() => { /* reported when the student first runs something */ });

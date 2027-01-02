@@ -125,7 +125,7 @@ function makeEditor(host, value, { oneLine = false, onChange = () => {}, onEnter
  * a file name's extension isn't selected, so that typing replaces only the part before it. With only, there's
  * no Cancel button.
  */
-function ask({ title, text = "", label = "", value = "", stem = false, button, danger = false, only = false, check = () => ({}) }) {
+function ask({ title, text = "", label = "", value = "", stem = false, button, other = "", danger = false, only = false, check = () => ({}) }) {
   dialog.innerHTML = `<form method="dialog" class="dialog-body">
     <h2>${esc(title)}</h2>
     ${text ? text.split("\n").map(part => `<p>${inline(part)}</p>`).join("") : ""}
@@ -133,6 +133,7 @@ function ask({ title, text = "", label = "", value = "", stem = false, button, d
       <input id="ask-name" type="text" value="${esc(value)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="ask-note">
       <span class="help" id="ask-note" role="status"></span></div>` : ""}
     <div class="row"><button class="btn ${danger ? "danger" : "primary"}" id="ask-yes" value="yes">${esc(button)}</button>
+      ${other ? `<button class="btn" value="other">${esc(other)}</button>` : ""}
       <button class="btn" id="ask-no" type="button"${only ? " hidden" : ""}>Cancel</button></div>
   </form>`;
   const input = $("#ask-name", dialog), yes = $("#ask-yes", dialog);
@@ -151,7 +152,7 @@ function ask({ title, text = "", label = "", value = "", stem = false, button, d
     input.setSelectionRange(0, stem && value.lastIndexOf(".") > 0 ? value.lastIndexOf(".") : value.length);
   }
   return new Promise(resolve => dialog.addEventListener("close", () => {
-    resolve(dialog.returnValue === "yes" ? (input ? input.value : true) : null);
+    resolve(dialog.returnValue === "yes" ? (input ? input.value : true) : dialog.returnValue === "other" ? false : null);
   }, { once: true }));
 }
 
@@ -237,6 +238,7 @@ const MENU_ICONS = {
   sun: lineIcon('<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>'),
   moon: lineIcon('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
   panes: lineIcon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M9 14h12"/>'),
+  save: lineIcon('<path d="M4 5a1 1 0 0 1 1-1h11l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM8 4v5h7V4M8 20v-6h8v6"/>'),
   files: lineIcon('<path d="M3 18.5v-13a1 1 0 0 1 1-1h5l2.5 3H20a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>'),
   globals: lineIcon('<path d="M9 4H8a2 2 0 0 0-2 2v3.5L3.5 12 6 14.5V18a2 2 0 0 0 2 2h1M15 4h1a2 2 0 0 1 2 2v3.5l2.5 2.5-2.5 2.5V18a2 2 0 0 1-2 2h-1"/>'),
   help: lineIcon('<circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 1 1 4 2.6c-.9.4-1.3.9-1.3 1.9M12 17v.1"/>'),
@@ -244,7 +246,7 @@ const MENU_ICONS = {
 };
 const inIde = document.body.classList.contains("ide");
 
-/** Go to one of the app's pages, such as "#/data", in the same tab. The IDE saves when the student leaves. */
+/** Go to one of the app's pages, such as "#/data", in the same tab. The IDE keeps unsaved text when the student leaves. */
 function goToApp(hash) {
   location.href = inIde ? `./${hash}` : hash;
 }

@@ -2288,7 +2288,7 @@ function renderData() {
         <ul>
           <li><b>For each level you open:</b> when you opened and finished the level, the result, whether you used Hint or Show me, your last ${MAX_ATTEMPTS} attempts, your active time, how much text you pasted, and your latest answer</li>
           <li><b>For all of the levels:</b> the days you worked, your total active time, the level you opened last, your name and email, any earlier emails, and where your uploaded progress files came from</li>
-          <li><b>For the IDE:</b> your workspaces and files, the Trash, the open tabs and the place of the cursor in each file, your latest shell commands, and the layout</li>
+          <li><b>For the IDE:</b> your workspaces and files, any unsaved changes, the Trash, the open tabs and the place of the cursor in each file, your latest shell commands, and the layout</li>
           <li><b>For this browser:</b> light or dark mode, if you chose one, and a random id, which shows which browser a progress file came from, and the last month when PyTrail counted this browser</li>
         </ul>
         <p>Your data stays in this browser unless you download a file.
@@ -2315,6 +2315,7 @@ function renderData() {
         <button class="btn" id="upload-button" type="button">Upload backup</button>
         <input type="file" id="upload-input" accept=".zip,.json,application/zip,application/json" hidden>
       </div>
+      <p class="gold-note" id="draft-note" hidden></p>
       <p class="gold-note" id="backup-note" aria-live="polite" hidden></p>
       <p class="load-note" id="load-note" aria-live="polite" hidden></p>
     </section>
@@ -2356,6 +2357,7 @@ function renderData() {
   $("#backup-button").addEventListener("click", async () => {
     readStudent();   // an email that isn't valid stays as it was
     const { spaces } = read(IDE_STORE) || { spaces: [] };
+    noteDrafts();   // the IDE may be open in another tab
     download(`${BACKUP}.zip`, makeZip({ [PROGRESS_FILE]: await progressText(), ...backupContents(spaces) }), "application/zip");
     const missing = missingStudent(), note = $("#backup-note"), words = missing.join(" and ");
     if (!note) return;   // left the page already
@@ -2383,6 +2385,14 @@ function renderData() {
     note.hidden = false;
   });
   setUpErase();
+  noteDrafts();
+}
+
+/** Say that a backup has only saved files, if there are unsaved changes in the IDE. */
+function noteDrafts() {
+  const n = countDrafts((read(IDE_STORE) || { spaces: [] }).spaces), note = $("#draft-note");
+  note.hidden = !n;
+  note.textContent = `${plural(n, "file")} in the IDE ${n === 1 ? "has" : "have"} unsaved changes, which won't be in the backup. To include the changes, save ${n === 1 ? "the file" : "the files"} in the IDE first.`;
 }
 
 /** The checkboxes and buttons under "Start over". */
