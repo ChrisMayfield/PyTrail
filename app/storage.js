@@ -152,8 +152,8 @@ function ideCopy() {
 
 /**
  * Merge another copy of the IDE's files into this browser's. The base is as in Sync.mergeSpaces(). If the IDE is open in
- * another tab, its storage event shows the changes. Returns the copies made of files that changed in both places. Throws
- * an Error, and changes nothing, if there isn't enough room.
+ * another tab, its storage event shows the changes. Returns the copies made of files that changed in both places, and the
+ * new ids of workspaces, as Sync.mergeSpaces() does. Throws an Error, and changes nothing, if there isn't enough room.
  */
 function mergeIde(theirs, base) {
   const index = read(IDE_STORE) || { format: IDE_FORMAT, current: null, spaces: [], panes: {} }, mine = ideCopy();
@@ -178,8 +178,17 @@ function mergeIde(theirs, base) {
   if (list.length) writes.push([IDE_STORE, JSON.stringify({ ...index, spaces: list, current: isThere ? current : list[0].id })]);
   for (const { id } of mine.spaces) if (!list.some(s => s.id === id)) writes.push([keyOf(id), null]);
   writeBackup(writes.filter(([key, text]) => localStorage.getItem(key) !== text), "The browser's storage is full or turned off.");
-  return merged.copies;
+  return { copies: merged.copies, ids: merged.ids };
 }
+
+/** The IDE's file in Drive, for Google.sync(), with a function that merges another copy into this browser's. */
+const ideFiles = merge => ({
+  name: "ide.json",
+  format: IDE_FORMAT,
+  body: () => ({ app: "pytrail", format: IDE_FORMAT, ...ideCopy() }),
+  baseOf: data => Sync.baseOf(data),
+  merge,
+});
 
 /* ---------- zip files ---------- */
 

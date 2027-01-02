@@ -121,7 +121,22 @@ function save() {
     stored = true;
     storedText = merged;
     storedMs = state.active_ms;
+    noteChange();
   } catch (e) { /* private window or storage full */ }
+}
+
+/** The saved progress without the times that change every second, which aren't worth syncing by themselves. */
+const withoutTimes = text => (text || "").replace(/"active_ms":\d+/g, "");
+const countFinished = () => Object.values(state.levels).filter(r => r.finished).length;
+let noted = withoutTimes(storedText), notedFinished = countFinished();
+
+/** If someone is signed in, sync after a change, and sooner if a level was finished. */
+function noteChange() {
+  if (!Google.account()) return;
+  const text = withoutTimes(storedText), finished = countFinished();
+  if (text !== noted) Google.changed(finished > notedFinished);
+  noted = text;
+  notedFinished = finished;
 }
 
 /** Merge what another tab saved into this one's progress, or if it signed in or out, show what it has now instead. */
@@ -198,7 +213,13 @@ addEventListener("storage", e => {
 function setDraft(r, draft) {
   r.draft = draft;
   r.draft_at = Date.now();
+  editedHere = r;
 }
+
+// The record whose answer was edited since the student last came to this page. Another device's answer doesn't replace
+// that one while the student is typing, even if its clock is ahead
+let editedHere = null;
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") editedHere = null; });
 
 /** The saved record for a level, made the first time the level is opened. */
 function rec(id) {
@@ -2193,7 +2214,10 @@ async function uploadFile(file) {
   }
   if (questions.length && !await ask({ title: "Upload this file?", text: questions.join("\n"), button: "Upload", danger: replaced.length > 0 })) return null;
 
-  if (added.size) writeBackup(merge().writes);   // merged again, since the IDE may have saved something by now
+  if (added.size) {
+    writeBackup(merge().writes);   // merged again, since the IDE may have saved something by now
+    Google.changed(true, [IDE_FILES]);
+  }
   const done = [];
   if (progress) done.push(`${plural(importData(progress), "level")} updated`);
   if (added.size) done.push(`${plural(count, "IDE file")} in ${plural(added.size, "workspace")}`);
@@ -2475,6 +2499,7 @@ const PROGRESS = {
   name: "progress.json",
   format: FORMAT,
   body() {
+    save();
     const { install, account, ...rest } = state;
     return rest;
   },
@@ -2483,20 +2508,17 @@ const PROGRESS = {
     save();   // which first merges anything that another tab saved
     // Erasing this browser before signing in wasn't meant for the account
     if (base === null && !Google.isSynced(this.name)) state.erased = data.erased || 0;
-    mergeIn(migrate(data), base);
+    const theirs = migrate(data), shown = current.level && state.levels[current.level.id];
+    if (shown && shown === editedHere && theirs.levels[current.level.id]) {
+      shown.draft_at = Math.max(shown.draft_at, (theirs.levels[current.level.id].draft_at || 0) + 1);
+    }
+    mergeIn(theirs, base);
     save();
   },
 };
-const IDE_FILES = {
-  name: "ide.json",
-  format: IDE_FORMAT,
-  body: () => ({ app: APP, format: IDE_FORMAT, ...ideCopy() }),
-  baseOf: Sync.baseOf,
-  merge(data, base) { copiesMade.push(...mergeIde(data, base)); },
-};
+const IDE_FILES = ideFiles((data, base) => Google.addCopies(mergeIde(data, base).copies));
 const PARTS = [PROGRESS, IDE_FILES];
 
-let copiesMade = [];      // files that changed on two devices, as { space, file, copy }
 let googleBusy = false, googleText = "", googleOk = true;   // what the card says below its buttons
 
 const unsavedFiles = n => `${plural(n, "file")} in the IDE ${n === 1 ? "has" : "have"} unsaved changes`;
@@ -2504,7 +2526,7 @@ const unsavedFiles = n => `${plural(n, "file")} in the IDE ${n === 1 ? "has" : "
 function drawGoogle() {
   const card = $("#google-card"), account = Google.account();
   if (!$("#where-saved")) return;   // another page
-  $("#where-saved").textContent = account ? "Everything you do in PyTrail is saved in this browser. Your progress and your saved files are also in your Google account after each sync."
+  $("#where-saved").textContent = account ? "Everything you do in PyTrail is saved in this browser. Your progress and your saved files are also in your Google account."
     : "Everything you do in PyTrail is saved only in this browser. Clearing the browser's data erases your work, so download a backup now and then.";
   $("#erase-where").textContent = account ? " from this browser, your Google account, and your other devices" : " from this browser";
   $("#google-note").hidden = !account;
@@ -2522,13 +2544,18 @@ function drawGoogle() {
     <p>If you sign in, PyTrail keeps a copy of your work in your Google Drive, in a hidden folder. PyTrail can't see your other files. The author of PyTrail can't see your account or your work. Signing in is optional.</p>
     <div class="row"><button class="btn google" type="button" data-google="sign-in">${GOOGLE_LOGO} Sign in with Google</button></div>`;
   for (const button of card.querySelectorAll("button")) button.disabled = googleBusy;
+  const { kind, text: problem } = Google.status();
+  if (!googleText && !googleBusy && kind) {
+    card.insertAdjacentHTML("beforeend", `<p class="gold-note">${kind === "click" ? "Syncing is paused, because PyTrail's access to your Google Drive lasts about an hour. To resume, click <b>Sync now</b>." : `Not synced: ${esc(problem)}`}</p>`);
+  }
   card.insertAdjacentHTML("beforeend", `<p class="load-note ${googleBusy ? "" : googleOk ? "ok" : "bad"}" id="google-status" role="status"${googleText ? "" : " hidden"}>${inline(googleText)}</p>`);
-  if (copiesMade.length) {
-    card.insertAdjacentHTML("beforeend", `<div class="gold-note"><p>${copiesMade.length === 1 ? "A file" : "Some files"} in the IDE changed on two devices, so you have both versions:</p>
-      <ul>${copiesMade.map(({ space, file, copy }) => `<li><code>${esc(file)}</code> and <code>${esc(copy)}</code> in ${esc(space)}</li>`).join("")}</ul>
+  const copies = Google.copies();
+  if (copies.length) {
+    card.insertAdjacentHTML("beforeend", `<div class="gold-note"><p>${copies.length === 1 ? "A file" : "Some files"} in the IDE changed on two devices, so you have both versions:</p>
+      <ul>${copies.map(({ space, file, copy }) => `<li><code>${esc(file)}</code> and <code>${esc(copy)}</code> in ${esc(space)}</li>`).join("")}</ul>
       <button class="btn small" type="button" id="copies-ok">OK</button></div>`);
     $("#copies-ok").addEventListener("click", () => {
-      copiesMade = [];
+      Google.clearCopies();
       drawGoogle();
     });
   }
@@ -2575,6 +2602,11 @@ async function useGoogle(action) {
   }
   googleBusy = false;
   showGoogle(text || "", ok);
+  drawTotals();
+}
+
+/** Update the numbers on the page after syncing. */
+function drawTotals() {
   renderMeter();
   if ($("#level-stats")) $("#level-stats").innerHTML = statsHtml();
   if ($("#ide-stats")) $("#ide-stats").innerHTML = ideStatsHtml();
@@ -2696,7 +2728,7 @@ async function signOut() {
   }
   clearWork("");
   Google.disconnect(true);
-  copiesMade = [];
+  drawSync();
   startAgain();
   return "✓ Signed out, and erased your work from this browser.";
 }
@@ -2750,4 +2782,11 @@ for (const svg of document.querySelectorAll("[data-indy]")) svg.outerHTML = INDY
 addEventListener("hashchange", () => { if (dialog.open) dialog.close(); closeMenu(); route(); });
 addEventListener("pagehide", () => { if ($("#f-name")) readStudent(); });
 route();
+Google.start({
+  parts: [PROGRESS],
+  onSync() {
+    if (!googleBusy) drawGoogle();
+    drawTotals();
+  },
+});
 Py.load().catch(() => { /* reported when the student first checks */ });

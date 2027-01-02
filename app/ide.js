@@ -94,11 +94,22 @@ function save() {
     localStorage.setItem(IDE_STORE, JSON.stringify(index));
     pending = false;
     showProblem();
+    noteChange();
     return true;
   } catch (e) {
     showProblem("Not saved: the browser's storage is full or turned off.");
     return false;
   }
+}
+
+let noted = JSON.stringify([index.spaces, files]);
+
+/** If someone is signed in, sync after a change to the saved files or the list of workspaces. */
+function noteChange() {
+  if (!Google.account()) return;
+  const text = JSON.stringify([index.spaces, files]);
+  if (text !== noted) Google.changed();
+  noted = text;
 }
 
 addEventListener("beforeunload", e => { if (!save()) e.preventDefault(); });   // the browser asks before leaving, only if work would be lost
@@ -123,7 +134,11 @@ addEventListener("storage", e => {
       switchTo(index.spaces[0].id, false);
     }
   }
-  if (e.key !== spaceKey() || !theirs) return;
+  if (e.key === spaceKey() && theirs) showSaved(theirs);
+});
+
+/** Show a new version of the current workspace, which was just saved somewhere else. */
+function showSaved(theirs) {
   clearTimeout(saveTimer);
   pending = false;
   const { tabs, active, cursors } = space;
@@ -136,6 +151,25 @@ addEventListener("storage", e => {
   openFile(space.active in files ? space.active : space.tabs[0] || null, false);
   clearTimeout(saveTimer);   // showing their version isn't a change
   pending = false;
+}
+
+// The files in the student's Google Drive. Nothing is merged while a program is running, since it may be using them
+const IDE_FILES = ideFiles((data, base) => {
+  if (active) throw new Google.Problem("", "busy");
+  if (!save()) throw new Google.Problem("The browser's storage is full or turned off.");
+  const before = localStorage.getItem(spaceKey()), { copies, ids } = mergeIde(data, base);
+  Google.addCopies(copies);
+  index.spaces = (read(IDE_STORE) || index).spaces;
+  index.current = ids[index.current] || index.current;
+  lastSpace = ids[lastSpace] || lastSpace;
+  const isGone = inTrash() ? !sizeOf(TRASH) : !index.spaces.some(s => s.id === index.current);
+  if (isGone && inTrash()) leaveTrash();
+  else if (isGone) switchTo(index.spaces[0].id, false);
+  else {
+    const now = localStorage.getItem(spaceKey());
+    if (now && now !== before) showSaved(JSON.parse(now));
+    drawFiles();
+  }
 });
 
 /* ---------- the editor and its tabs ---------- */
@@ -659,6 +693,7 @@ async function emptyTrash() {
 
 function discardTrash() {
   store(keyOf(TRASH), null);
+  Google.changed();
   leaveTrash();
 }
 
@@ -1861,7 +1896,7 @@ Hours: 2.0</pre>
     </div>
     <div>
       <h3>Your files</h3>
-      <p>${Google.account() ? "Your saved files are in this browser, and in your Google account after each sync." : "Your files are only in this browser, and clearing its data erases them."} To back them up or move them to another
+      <p>${Google.account() ? "Your saved files are in this browser, and in your Google account." : "Your files are only in this browser, and clearing its data erases them."} To back them up or move them to another
         computer, choose <b>Your data</b> in the menu at the top right.</p>
     </div>
   </form>`;
@@ -1878,4 +1913,5 @@ drawGlobals();
 openFile(space.active in files ? space.active : space.tabs[0] || null);
 showTrash();
 openLinkedLab();
+Google.start({ parts: [IDE_FILES], onSync: () => {} });
 Py.load().catch(() => { /* reported when the student first runs something */ });

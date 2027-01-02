@@ -424,7 +424,7 @@ Offer to save the work in Drive again, or to sign out.
   Add it to `PAGES` in `build.py`.
   Its section on signing in was written early, for Google's brand verification, and says that signing in isn't available yet.
   Commit 13 checked that the section matches what was built.
-  Remove that sentence when the live client ID is added to `google.js`, which is what turns on sign-in at pytrail.org.
+  Commit 14 added the live client ID, which turns on sign-in at pytrail.org, and removed that sentence.
 
 ---
 

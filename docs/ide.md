@@ -83,6 +83,8 @@ For how the code works, see [Whole programs](internals.md#whole-programs) and [I
   - Closing the tab of a file with unsaved changes asks whether to save them.
   - The browser also keeps a safety copy of the unsaved text, so leaving the page or switching workspaces doesn't ask, and the text is there on coming back, with its asterisk.
   - A backup has only saved files, so the Your data page says if any have unsaved changes.
+- **Syncing:** if the student is signed in with Google, saved files are synced with other devices (see [sync.md](sync.md)).
+  If a file changed on two devices, both versions are kept, and a line under the toolbar names the copy until the student clicks **OK**.
 - **Reopening the page** also restores the workspace, tabs, cursors, layout of the panes, and shell history, but not the variables or the shell's output.
   If the browser can't store the work, a message under the toolbar says why, and closing the page or switching workspaces asks first.
 - **Panes:** Files, Globals, and Shell can each be on the left or right of the editor, or below it.

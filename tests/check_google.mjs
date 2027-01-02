@@ -26,6 +26,7 @@ const PEOPLE = {
   ada: { displayName: "Ada Lovelace", emailAddress: "ada@example.com", photoLink: "", permissionId: "1" },
   alan: { displayName: "Alan Turing", emailAddress: "alan@example.com", photoLink: "", permissionId: "2" },
 };
+let automatic = false;   // whether the pages sync by themselves, which the first checks turn off to see one thing at a time
 let drives, nextId = 1, offline = false, failUploads = false, loseAnswers = false, requests = [];
 const reset = () => { drives = { ada: new Map(), alan: new Map() }; };
 reset();
@@ -73,7 +74,9 @@ chrome.on("Fetch.requestPaused", async ({ requestId, request }) => {
     { name: "Content-Type", value: type }, { name: "Access-Control-Allow-Origin", value: "*" }, { name: "Cache-Control", value: "no-store" },
     { name: "Access-Control-Allow-Headers", value: "authorization, content-type" }, { name: "Access-Control-Allow-Methods", value: "GET, POST, PATCH, DELETE" }] });
   if (request.url.includes("/google.js")) {   // give the address of this test a client ID
-    const text = readFileSync(join(ROOT, "app", "google.js"), "utf8").replace("http://127.0.0.1:5500", `http://127.0.0.1:${PORT}`);
+    let text = readFileSync(join(ROOT, "app", "google.js"), "utf8").replace("http://127.0.0.1:5500", `http://127.0.0.1:${PORT}`);
+    if (!automatic) text = text.replace("page = options;", "return;");
+    for (const [name, ms] of Object.entries({ SOON: 200, LATER: 500, MAX_WAIT: 1500, BUSY: 200, RETRY: 300 })) text = text.replace(new RegExp(`(const ${name}_MS =) \\d+`), `$1 ${ms}`);
     return reply(200, text, "text/javascript");
   }
   if (request.url.includes("/gsi/client")) return reply(200, LIBRARY, "text/javascript");
@@ -403,6 +406,119 @@ try {
   await choose("Sign out");
   await press("sign-in");
   check("Signing out and in again doesn't count it again.", [await js("counted"), await finished()], [["account-new"], [A]]);
+
+  // Syncing by itself
+  automatic = true;
+  reset();
+  await newDevices();
+  await finish(A);
+  await write("My files", { "main.py": "input('Ready? ')" });
+  await press("sign-in", ADD);
+  await choose("Add");
+  await sleep(700);
+  const wait = async (what, test) => {
+    for (let i = 0; i < 100 && !await test(); i++) await sleep(50);
+    check(what, !!await test());
+  };
+  const levels = () => Object.keys(inDrive("progress.json").levels).filter(id => inDrive("progress.json").levels[id].finished);
+  await finish(B);
+  await wait("A finished level is uploaded soon.", () => levels().includes(B));
+  await sleep(700);
+  requests = [];
+  await js("state.active_ms += 1000; save(); 0");
+  await sleep(900);
+  check("Active time by itself isn't.", requests, []);
+  await use("phone");
+  await press("sign-in");
+  await finish(C);
+  await wait("Another device does the same.", () => levels().includes(C));
+  await use("laptop");
+  await until("Object.values(state.levels).filter(r => r.finished).length === 3");
+  check("Opening a page gets what changed.", await finished(), [A, B, C].sort());
+
+  // The answer on the screen
+  const change = (name, edit) => {
+    const file = [...drives.ada.values()].find(f => f.name === name), data = JSON.parse(file.text);
+    edit(data);
+    Object.assign(file, { text: JSON.stringify(data), version: String(Number(file.version) + 1) });
+  };
+  const visible = state => js(`Object.defineProperty(document, "visibilityState", { value: "${state}", configurable: true }); document.dispatchEvent(new Event("visibilitychange")); 0`);
+  const W = await js("LEVELS.find(l => l.type === 'write').id"), later = Date.now() + 1e7;
+  const code = "document.querySelector('.CodeMirror').CodeMirror";
+  const theirs = text => change("progress.json", data => {
+    data.levels[W] = { first_seen: "2026-11-01T00:00:00Z", finished: null, result: null, hint: false, shown: false, active_ms: 0, tries: 0, misses: 0, attempts: [], pasted: 0, ...data.levels[W], draft: text, draftType: "write", draft_at: (data.levels[W]?.draft_at || 0) + later };
+  });
+  await js(`location.hash = "#/level/${W}"; 0`);
+  await until(`!!document.querySelector(".CodeMirror") && current.level.id === "${W}"`);
+  await js(`${code}.setValue("mine"); 0`);
+  theirs("theirs");
+  await finish(await js("LEVELS[5].id"));
+  await wait("Another device's answer doesn't replace one that is being typed.", async () => inDrive("progress.json").levels[W].draft === "mine" && await js(`${code}.getValue()`) === "mine");
+  await visible("hidden");
+  await sleep(300);
+  theirs("newer");
+  await visible("visible");
+  await wait("But it's there after coming back to the page.", async () => await js(`${code}.getValue()`) === "newer");
+
+  // When access has ended
+  const bar = () => js("document.querySelector('#sync-bar').hidden ? '' : document.querySelector('#sync-bar p').textContent.trim().split(/\\s{2,}/)[0]");
+  const mark = () => js("document.querySelector('#account-button').classList.contains('notice')");
+  await expire();
+  requests = [];
+  await open("index.html#/start");
+  await until("!document.querySelector('#sync-bar').hidden");
+  check("If access has ended, a line under the header says so, and nothing is requested.", [await bar(), await mark(), requests], ["Syncing with your Google account is paused.", true, []]);
+  await shot("paused");
+  await js("document.querySelector('[data-sync=resume]').click(); 0");
+  await until("document.querySelector('#sync-bar').hidden");
+  check("One click resumes.", [await mark(), await js("fake.asked.length")], [false, 1]);
+  await expire();
+  await open("index.html#/start");
+  await js("document.querySelector('[data-sync=close]').click(); 0");
+  await open("ide.html");
+  await until("document.querySelector('#account-button').classList.contains('notice')");
+  check("After closing the line, only the mark is left, and the menu can resume.", [await bar(), (await js(items))[0]], ["", "Resume syncing"]);
+  await until("!!window.fake");
+  await js("fake.problem = 'popup_failed_to_open'; menu.querySelector('button').click(); 0");
+  await until("!document.querySelector('#sync-bar').hidden");
+  check("If resuming fails, the line says why.", await bar(), "Your browser blocked Google's window. Allow pop-up windows for PyTrail, and try again.");
+  await js("fake.problem = ''; document.querySelector('[data-sync=resume]').click(); 0");
+  await until("!document.querySelector('#account-button').classList.contains('notice')");
+
+  // In the IDE
+  const inFile = (id, name) => inDrive("ide.json").spaces.find(s => s.name === id).files[name];
+  const ready = () => js("files['main.py']");
+  await js("runFile('main.py'); 0");
+  await until("active");
+  change("ide.json", data => { data.spaces[0].files["main.py"] = "from the phone"; });
+  await visible("visible");
+  await sleep(800);
+  check("Files don't change while a program is running.", await ready(), "input('Ready? ')");
+  await js("session.stop(); 0");
+  await wait("They do after the program stops, and the editor shows the new version.", async () => await js("editor.getValue()") === "from the phone");
+  await js("editor.setValue('not saved'); 0");
+  await sleep(1300);
+  check("Unsaved text isn't uploaded.", inFile("My files", "main.py"), "from the phone");
+  change("ide.json", data => { data.spaces[0].files["main.py"] = "phone again"; });
+  await js("saveFiles(); 0");
+  await wait("Saving a file uploads it.", () => inFile("My files", "main.py") === "not saved");
+  check("If the file also changed on another device, a message names the copy.", [await bar(), await js("files['main_copy.py']")], ["A file changed on two devices, so you have both versions:", "phone again"]);
+  await shot("ide");
+  await js("document.querySelector('[data-sync=copies]').click(); 0");
+  check("And it can be closed.", await bar(), "");
+  change("ide.json", data => { data.spaces = [{ id: "other", name: "Other", files: { "o.py": "o" } }]; });
+  await visible("visible");
+  await until("spaceName() === 'Other'");
+  check("If the workspace was deleted on another device, the IDE shows another one.", await js("[index.spaces.length, Object.keys(files)]"), [1, ["o.py"]]);
+
+  // Offline
+  offline = true;
+  await js("files['o.py'] = 'o2'; changed(); save(); 0");
+  await until("document.querySelector('#account-button').classList.contains('notice')");
+  check("Being offline shows only the mark, with the reason.", [await bar(), (await js("document.querySelector('#account-button').title")).startsWith("Your data and settings. Not synced: PyTrail couldn't reach")], ["", true]);
+  offline = false;
+  await wait("It tries again by itself.", async () => inFile("Other", "o.py") === "o2" && !await mark());
+  await visible("hidden");
 
   // A phone, and the dark theme
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 800, deviceScaleFactor: 2, mobile: true });

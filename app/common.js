@@ -244,6 +244,7 @@ const MENU_ICONS = {
   globals: lineIcon('<path d="M9 4H8a2 2 0 0 0-2 2v3.5L3.5 12 6 14.5V18a2 2 0 0 0 2 2h1M15 4h1a2 2 0 0 1 2 2v3.5l2.5 2.5-2.5 2.5V18a2 2 0 0 1-2 2h-1"/>'),
   help: lineIcon('<circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 1 1 4 2.6c-.9.4-1.3.9-1.3 1.9M12 17v.1"/>'),
   leave: lineIcon('<path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8M10 12h10M16.5 8l4 4-4 4"/>'),
+  sync: lineIcon('<path d="M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5"/>'),
   sparkle: lineIcon('<path d="M11 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4"/>'),
 };
 const GOOGLE_LOGO = `<svg viewBox="0 0 48 48" aria-hidden="true">
@@ -259,8 +260,10 @@ function goToApp(hash) {
 }
 
 function openAccountMenu() {
-  const account = Google.account();
+  const account = Google.account(), { kind } = Google.status();
   openMenu($("#account-button"), [
+    ...(kind === "click" ? [{ label: "Resume syncing", icon: MENU_ICONS.sync, act: resumeSync }] : []),
+    ...(kind === "error" ? [{ label: "Not synced", note: "See why on the Your data page", icon: MENU_ICONS.sync, act: () => goToApp("#/data/google") }] : []),
     ...(account ? [{ label: account.name || "Google account", note: account.email, icon: MENU_ICONS.person, act: () => goToApp("#/data/google") }, null] : []),
     ...(!account && Google.isAvailable ? [{ label: "Sign in with Google", icon: GOOGLE_LOGO, act: () => goToApp("#/data/google") }, null] : []),
     { label: "Your data", icon: MENU_ICONS.data, act: () => goToApp("#/data") },
@@ -282,6 +285,58 @@ function drawAccountButton() {
   picture.onload = () => button.replaceChildren(picture);
   picture.src = account.picture;
 }
+
+/* ---------- the status of syncing ---------- */
+
+const SYNC_CLOSED = "pytrail-sync-closed";   // in sessionStorage, if the student closed the line about syncing
+let resumeProblem = "";                      // why the last try to resume failed
+
+async function resumeSync() {
+  resumeProblem = "";
+  try { await Google.resume(); } catch (e) { resumeProblem = e.message; }
+  drawSync();
+}
+
+/**
+ * Show whether syncing needs attention: a mark on the account button, and if a click is needed at the start of a visit, a
+ * line under the header until it's closed. In the IDE, also name the copies of files that changed on two devices.
+ */
+function drawSync() {
+  const button = $("#account-button"), bar = $("#sync-bar"), { kind, text, isStart } = Google.status(), copies = inIde ? Google.copies() : [];
+  const label = kind ? `Your data and settings. Not synced: ${text}` : "Your data and settings";
+  button.classList.toggle("notice", !!kind);
+  button.title = label;
+  button.setAttribute("aria-label", label);
+  let isClosed = false;
+  try {
+    if (!kind) sessionStorage.removeItem(SYNC_CLOSED);
+    isClosed = !!sessionStorage.getItem(SYNC_CLOSED);
+  } catch (e) { /* the browser's storage is turned off */ }
+  if (kind !== "click") resumeProblem = "";
+  const paused = kind === "click" && (resumeProblem || (isStart && !isClosed));
+  const html = (paused ? `<p>${esc(resumeProblem || "Syncing with your Google account is paused.")}
+      <button class="btn small" type="button" data-sync="resume">Resume syncing</button>
+      <button class="close-x" type="button" data-sync="close" aria-label="Close" title="Close">${CLOSE_X}</button></p>` : "")
+    + (copies.length ? `<p>${copies.length === 1 ? "A file" : "Some files"} changed on two devices, so you have both versions:
+      ${copies.map(({ space, file, copy }) => `<code>${esc(file)}</code> and <code>${esc(copy)}</code> in ${esc(space)}`).join("; ")}.
+      <button class="btn small" type="button" data-sync="copies">OK</button></p>` : "");
+  if (bar.dataset.html === html) return;   // so that a button isn't replaced while it's being clicked
+  bar.dataset.html = html;
+  bar.innerHTML = html;
+  bar.hidden = !html;
+}
+
+$("#sync-bar").addEventListener("click", e => {
+  const button = e.target.closest("[data-sync]");
+  if (!button) return;
+  if (button.dataset.sync === "resume") resumeSync();
+  if (button.dataset.sync === "copies") Google.clearCopies();
+  if (button.dataset.sync === "close") {
+    resumeProblem = "";
+    try { sessionStorage.setItem(SYNC_CLOSED, "yes"); } catch (err) { /* it's closed until the next page */ }
+  }
+  drawSync();
+});
 
 /* ---------- counting ---------- */
 
