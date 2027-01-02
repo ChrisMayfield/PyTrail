@@ -26,7 +26,12 @@ function addSpace(spaces, name) {
 
 const keyOf = id => `${IDE_STORE}:${id}`;
 const savedSpace = id => Object.assign(emptySpace(), read(keyOf(id)));
-const sizeOf = id => (localStorage.getItem(keyOf(id)) || "").length;
+const sizeOf = id => sizeOfKey(keyOf(id));
+
+/** How many characters are saved under a key, which is none if the browser's storage is turned off. */
+function sizeOfKey(key) {
+  try { return (localStorage.getItem(key) || "").length; } catch (e) { return 0; }
+}
 
 /** Save text in localStorage, or with null, remove it. */
 function store(key, text) {
@@ -261,7 +266,10 @@ async function readBackup(file) {
   }
   // The zip may have been unzipped, and then zipped again with the folder that it was in
   const inside = entries.map(([path, data]) => [path.replace(/^[^/]*\//, ""), data]).filter(([path]) => path);
-  if (entries.every(([path]) => /^pytrail-(backup|ide)[^/]*\//.test(path)) && inside.every(([path]) => path.includes("/") || path === PROGRESS_FILE)) entries = inside;
+  const isOneFolder = entries.every(([path]) => path.includes("/")) && new Set(entries.map(([path]) => path.split("/")[0])).size === 1;
+  const hasProgress = inside.some(([path, data]) => path === PROGRESS_FILE && data && asProgress(new TextDecoder().decode(data)));
+  const isNamed = entries.every(([path]) => /^pytrail-(backup|ide)[^/]*\//.test(path));   // it may have only workspaces
+  if (isOneFolder && (hasProgress || (isNamed && inside.every(([path]) => path.includes("/") || path === PROGRESS_FILE)))) entries = inside;
 
   const added = new Map(), skipped = [];   // added has the new files for each folder
   let count = 0, progress = null;

@@ -750,6 +750,21 @@ try {
   console.log(tabs.length ? `Two tabs: wrong for ${tabs.join(", ")}` : "Two tabs share progress without overwriting each other.");
   if (tabs.length) fails.push("two tabs");
 
+  // Your data, when the browser's storage is turned off
+  await go("#/start");
+  const blocked = await js(`(async () => {
+    const own = Object.getOwnPropertyDescriptor(window, "localStorage");
+    Object.defineProperty(window, "localStorage", { configurable: true, get() { throw new DOMException("blocked", "SecurityError"); } });
+    location.hash = "#/data";
+    await new Promise(r => setTimeout(r, 100));
+    const works = !!$("#ide-stats") && !!$("#download-button") && sizeOf(TRASH) === 0;
+    countBrowser();
+    Object.defineProperty(window, "localStorage", own);
+    return works;
+  })()`);
+  console.log(blocked ? "Your data opens even if the browser's storage is turned off." : "Your data doesn't open without storage.");
+  if (!blocked) fails.push("blocked storage");
+
   // Counting browsers, with a stand-in for GoatCounter
   const counting = await js(`(() => {
     const wrong = [], sent = [], savedCounter = window.goatcounter, savedMonth = localStorage.getItem(COUNTED);

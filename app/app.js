@@ -2176,14 +2176,15 @@ function ideStatsHtml() {
   const { spaces } = read(IDE_STORE) || { spaces: [] };
   const texts = spaces.flatMap(({ id }) => Object.values(savedSpace(id).files));
   const lines = texts.reduce((sum, text) => sum + text.split("\n").filter(line => line.trim()).length, 0);
-  const keys = Object.keys(localStorage).filter(key => key.startsWith(IDE_STORE));
+  let keys = [];
+  try { keys = Object.keys(localStorage).filter(key => key.startsWith(IDE_STORE)); } catch (e) { /* the browser's storage is turned off */ }
   return [[spaces.length, "workspace"], [texts.length, "file"], [lines.toLocaleString(), "line"]]
     .map(([number, word]) => statBox(number, `${word}${String(number) === "1" ? "" : "s"}${word === "line" ? " of text" : ""}`)).join("") + statBox(savedSize(keys), "saved data");
 }
 
 /** How much the browser has saved under some keys, such as "57 KB". */
 function savedSize(keys) {
-  const size = keys.reduce((sum, key) => sum + (localStorage.getItem(key) || "").length, 0);
+  const size = keys.reduce((sum, key) => sum + sizeOfKey(key), 0);
   return size < 1e6 ? `${Math.ceil(size / 1000)} KB` : `${(size / 1e6).toFixed(1)} MB`;
 }
 

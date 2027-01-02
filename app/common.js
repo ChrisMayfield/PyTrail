@@ -267,10 +267,10 @@ const COUNTED = "pytrail-month";   // the last month when this browser was count
  */
 function countBrowser(now = new Date()) {
   const counter = window.goatcounter;
-  if (!counter || !counter.count || counter.filter()) return;   // blocked, removed from a fork, or on localhost
+  if (!counter || !counter.count) return;   // blocked, or removed from a fork
   const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   try {
-    if (localStorage.getItem(COUNTED) === month) return;
+    if (counter.filter() || localStorage.getItem(COUNTED) === month) return;   // filter() is for localhost and others
     localStorage.setItem(COUNTED, month);
   } catch (e) { return; }   // it can't be remembered, so every page would count
   counter.count({ path: "browser-active", title: "Browser used this month", event: true, no_session: true });

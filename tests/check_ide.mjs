@@ -1226,6 +1226,11 @@ try {
   moved["Week 1-2- é"]["dropped.py"] = "secret = 1";
   moved.Old = { "notes.txt": "hello" };
   check("Upload reads the IDE's zip from before backups.", await everything(), moved);
+  check("Upload finds the progress in a folder with any name, but not in a workspace's.", await data(`(async () => {
+    const look = async files => { const { progress, added } = await readBackup(new File([makeZip(files)], "My work.zip")); return [!!progress, [...added].map(([k, v]) => [k, Object.keys(v)])]; };
+    const text = await progressText();
+    return [await look({ "My work/pytrail.json": text, "My work/Week 5/main.py": "x" }), await look({ "Week 5/main.py": "x", "Week 5/pytrail.json": "{}" }), await look({ "Week 5/pytrail.json": text, "Week 6/main.py": "x" })];
+  })()`), [[true, [["Week 5", ["main.py"]]]], [false, [["Week 5", ["main.py", "pytrail.json"]]]], [false, [["Week 5", ["pytrail.json"]], ["Week 6", ["main.py"]]]]]);
   const big = "import sys, zipfile\nz = zipfile.ZipFile(sys.argv[1], 'w')\nfor i in range(3): z.writestr(f'Big/{i}.txt', 'x' * 900000)\nz.close()";
   execFileSync("python3", ["-I", "-c", big, join(scratch, "big.zip")]);
   const tooBig = await upload(join(scratch, "big.zip"));
@@ -1369,6 +1374,19 @@ try {
   const left6 = await js("[location.hash, !!document.querySelector('#ide-stats')]");
   await open();
   check("Your data opens in the same tab, and the IDE saves first.", [left6, await js("files['main.py']")], [["#/data", true], "typed = 1"]);
+
+  // While the IDE waits for the Back button, another page replaces this file and adds a workspace
+  await js("window.isSame = true");
+  await js("void setTimeout(() => goToApp('#/data'))");
+  await sleep(1000);
+  await js("writeBackup(mergeBackup(read(IDE_STORE), new Map([[read(IDE_STORE).spaces[0].name, { 'main.py': 'newer = 2' }], ['Uploaded', { 'a.py': 'a' }]])).writes)");
+  await js("void setTimeout(() => history.back())");
+  await sleep(1500);
+  await js("editor.replaceRange('# ', { line: 0, ch: 0 }); save()");
+  const back6 = await js("[read(IDE_STORE).spaces.at(-1).name, savedSpace(index.current).files['main.py']]");
+  console.log(`(The IDE was ${await js("!!window.isSame") ? "kept" : "loaded again"} by the Back button.)`);
+  check("Going Back to the IDE keeps what was uploaded.", back6, ["Uploaded", "# newer = 2"]);
+  await js("store(keyOf(index.spaces[1].id), null); index.spaces.pop(); changed(); save()");
   await js("editor.setValue(''); save()");
 
   if (SHOTS) {
