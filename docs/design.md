@@ -80,7 +80,7 @@ How the app works for students, and the decisions behind it.
     It also asks if the file has no name or no email, in case the student forgot to enter them before downloading it.
     Levels taken from a file stay marked with their source, and the app keeps a history of the email, so the autograder can point out work that came from someone else even if the email was changed (see [grading.md](grading.md)).
     If this browser has no email, the file's name and email are filled in.
-  - **Start over:** one **Erase** button, with a checkbox for each thing it can erase: level progress, IDE files, the IDE's layout, and preferences (the light/dark choice).
+  - **Start over:** one **Erase** button, with a checkbox for each thing it can erase: level progress, IDE files (with the Trash), the IDE's layout, and preferences (the light/dark choice).
     So a student can start from a clean slate, or keep some of it.
     None are checked at first, and it asks the student to type `erase`, so that a stray click or tap can't erase anything.
 - "Download" and "Upload" are the words for files everywhere, never "Load" or "Save".

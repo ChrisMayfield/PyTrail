@@ -26,6 +26,13 @@ function addSpace(spaces, name) {
 
 const keyOf = id => `${IDE_STORE}:${id}`;
 const savedSpace = id => Object.assign(emptySpace(), read(keyOf(id)));
+const sizeOf = id => (localStorage.getItem(keyOf(id)) || "").length;
+
+/** Save text in localStorage, or with null, remove it. */
+function store(key, text) {
+  if (text === null) localStorage.removeItem(key);
+  else localStorage.setItem(key, text);
+}
 
 /**
  * Erase every workspace, and start over as on the first visit, or reset the layout, or both. If the IDE is open in
@@ -47,6 +54,83 @@ function eraseIde({ files, layout }) {
 
 /** Whether a workspace that doesn't say what it's for, such as from a zip file, has the name and a file of a lab. */
 const isCopy = (lab, name, files) => name === lab.id && Object.keys(lab.files).some(file => file in files);
+
+/* ---------- the Trash ---------- */
+
+/* The Trash is saved like a workspace, but it isn't in the list of them, so it isn't in backups or counted. A deleted
+ * file's name has its workspace's folder first, as in a backup (Ex: Week 5/trip.py). A deleted workspace is one item, whose
+ * name is only the folder (Ex: Week 5/), and instead of text it has the workspace's { name, lab, files }. The oldest items
+ * come first. If there are none, nothing is saved. */
+const TRASH = "trash";
+
+/** What to save for the Trash, without the oldest files if it's larger than the room for it, or null if it's empty. */
+function trashText(trash, room = Infinity) {
+  let over = JSON.stringify(trash).length - room;
+  for (const [name, text] of Object.entries(trash.files)) {
+    if (over <= 0) break;
+    over -= JSON.stringify({ [name]: text }).length;
+    delete trash.files[name];
+  }
+  return Object.keys(trash.files).length ? JSON.stringify(trash) : null;
+}
+
+/** Make the Trash smaller, if necessary, to leave room for the workspaces. */
+function trimTrash(room) {
+  if (sizeOf(TRASH) > room) store(keyOf(TRASH), trashText(savedSpace(TRASH), room));
+}
+
+/** Add items to the Trash, replacing any with the same names. Returns false if they can't be saved. */
+function addToTrash(items) {
+  const trash = savedSpace(TRASH);
+  for (const name in items) delete trash.files[name];   // so that the new ones are last
+  Object.assign(trash.files, items);
+  try { store(keyOf(TRASH), trashText(trash)); } catch (e) { return false; }
+  return true;
+}
+
+/** The first of some names that isn't taken, ignoring case: what makeName returns for 0, 1, 2, and so on. */
+function freeName(taken, makeName) {
+  const used = new Set(taken.map(name => name.toLowerCase()));
+  for (let n = 0; ; n++) if (!used.has(makeName(n).toLowerCase())) return makeName(n);
+}
+
+/** What to write to restore a file to its workspace, which is made again if it's gone; and the file's name. */
+function restoredFile(index, path, text) {
+  const slash = path.indexOf("/"), folder = path.slice(0, slash).slice(0, 40), old = path.slice(slash + 1);
+  const found = findFolder(index.spaces, folder), others = found ? savedSpace(found).files : {};
+  const name = others[old] === text ? old
+    : freeName(Object.keys(others), n => (n ? old.replace(/(\.[^.\/]*)?$/, `_copy${n > 1 ? n : ""}$1`) : old));
+  const { writes } = mergeBackup(index, new Map([[folder, { [name]: text }]]));
+  return { name, writes, id: findFolder(JSON.parse(writes.at(-1)[1]).spaces, folder) };
+}
+
+/** What to write to restore a workspace, as a new one; and its name. */
+function restoredSpace(index, { name: old, lab, files }) {
+  const spaces = [...index.spaces], name = freeName([TRASH, ...spaces.map(s => s.name)], n => (n ? `${old.slice(0, 32)} copy${n > 1 ? ` ${n}` : ""}` : old));
+  const id = addSpace(spaces, name), text = JSON.stringify({ ...emptySpace(), files });
+  if (lab && !spaces.some(s => s.lab === lab)) spaces.at(-1).lab = lab;
+  if (index.spaces.reduce((sum, s) => sum + sizeOf(s.id), text.length) > MAX_SAVED) throw new Error("There isn't enough room.");
+  return { name, id, writes: [[keyOf(id), text], [IDE_STORE, JSON.stringify({ ...index, spaces })]] };
+}
+
+/**
+ * Move a file or a workspace out of the Trash. Returns the new list of workspaces, the id of the one that was restored or
+ * has the file, and the restored name, which is different if the old one is taken. Throws an Error, and changes nothing,
+ * if there isn't enough room.
+ */
+function restoreFromTrash(index, path) {
+  const trash = savedSpace(TRASH), before = JSON.stringify(trash), item = trash.files[path];
+  delete trash.files[path];
+  store(keyOf(TRASH), trashText(trash));
+  try {
+    const { name, id, writes } = typeof item === "string" ? restoredFile(index, path, item) : restoredSpace(index, item);
+    writeBackup(writes);
+    return { spaces: read(IDE_STORE).spaces, id, name };
+  } catch (e) {
+    store(keyOf(TRASH), before);
+    throw e;
+  }
+}
 
 /* ---------- zip files ---------- */
 
@@ -138,6 +222,12 @@ function backupFolders(spaces) {
   return folders;
 }
 
+/** The id of the workspace with a folder's name, if there is one. */
+function findFolder(spaces, folder) {
+  const match = [...backupFolders(spaces)].find(([other]) => other.toLowerCase() === safeName(folder).toLowerCase());
+  return match && match[1];
+}
+
 /** The IDE's part of what goes in the zip, for makeZip(). */
 function backupContents(spaces) {
   const contents = {};
@@ -195,16 +285,15 @@ async function readBackup(file) {
 }
 
 /**
- * Work out what the workspaces would be with more files, without changing anything: what to write in
- * localStorage, and the files that would be replaced by different ones (not counting empty files). The files added are in a Map from each
+ * Work out what the workspaces would be with more files, without changing anything: what to write in localStorage, and
+ * the files that would be replaced by different ones (not counting empty files). The files added are in a Map from each
  * folder's name to an object, as from readBackup(). Throws an Error if there isn't enough room.
  */
 function mergeBackup(index, added) {
   const spaces = [...index.spaces], merged = new Map(), replaced = [];
   for (const [folder, texts] of added) {
     const wanted = (folder.trim() || FIRST_SPACE).slice(0, 40);
-    const match = [...backupFolders(spaces)].find(([other]) => other.toLowerCase() === safeName(wanted).toLowerCase());
-    const id = match ? match[1] : addSpace(spaces, wanted);
+    const match = findFolder(spaces, wanted), id = match || addSpace(spaces, wanted);
     const old = merged.get(id) || savedSpace(id), { name } = spaces.find(s => s.id === id);
     const lab = !match && LABS.find(l => isCopy(l, name, texts) && !spaces.some(s => s.lab === l.id));
     if (lab) spaces.find(s => s.id === id).lab = lab.id;
@@ -213,8 +302,9 @@ function mergeBackup(index, added) {
   }
   const writes = [...merged].map(([id, saved]) => [keyOf(id), JSON.stringify(saved)]);
   let size = writes.reduce((sum, [, text]) => sum + text.length, 0);
-  for (const { id } of spaces) if (!merged.has(id)) size += (localStorage.getItem(keyOf(id)) || "").length;
+  for (const { id } of spaces) if (!merged.has(id)) size += sizeOf(id);
   if (size > MAX_SAVED) throw new Error("Nothing was uploaded, because there isn't enough room for all of the files.");
+  if (size + sizeOf(TRASH) > MAX_SAVED) writes.unshift([keyOf(TRASH), trashText(savedSpace(TRASH), MAX_SAVED - size)]);
   writes.push([IDE_STORE, JSON.stringify({ ...index, spaces })]);
   return { writes, replaced };
 }
@@ -225,13 +315,10 @@ function writeBackup(writes) {
   try {
     for (const [key, text] of writes) {
       before.push([key, localStorage.getItem(key)]);
-      localStorage.setItem(key, text);
+      store(key, text);
     }
   } catch (e) {
-    for (const [key, text] of before.reverse()) {
-      if (text === null) localStorage.removeItem(key);
-      else try { localStorage.setItem(key, text); } catch (e2) { /* the storage is turned off */ }
-    }
+    for (const [key, text] of before.reverse()) try { store(key, text); } catch (e2) { /* the storage is turned off */ }
     throw new Error("Nothing was uploaded, because the browser's storage is full or turned off.");
   }
 }

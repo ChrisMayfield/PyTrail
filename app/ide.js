@@ -18,7 +18,8 @@ const MODULES = ["collections", "copy", "csv", "datetime", "json", "math", "oper
 
 const index = read(IDE_STORE) || { format: IDE_FORMAT, current: null, spaces: [], panes: {} };
 index.panes = index.panes || {};   // null if the layout was reset on the Your data page
-if (!index.spaces.some(s => s.id === index.current)) index.current = index.spaces.length ? index.spaces[0].id : addSpace(index.spaces, FIRST_SPACE);
+const inTrash = () => index.current === TRASH;
+if (!index.spaces.some(s => s.id === index.current) && !(inTrash() && index.spaces.length && sizeOf(TRASH))) index.current = index.spaces.length ? index.spaces[0].id : addSpace(index.spaces, FIRST_SPACE);
 const spaceKey = () => keyOf(index.current);
 const files = {};              // the current workspace's; always this object, since the session reads and writes it
 const space = { files };
@@ -30,7 +31,7 @@ function fillSpace(saved) {
   Object.assign(space, saved, { files });
 }
 
-const spaceName = () => (index.spaces.find(s => s.id === index.current) || { name: "" }).name;
+const spaceName = () => (inTrash() ? "Trash" : (index.spaces.find(s => s.id === index.current) || { name: "" }).name);
 
 /** Load the current workspace. A new one has no files, except for the first. */
 function loadSpace() {
@@ -63,12 +64,13 @@ function save() {
   keepCursor();
   const text = JSON.stringify(space);
   try {
-    let size = text.length;
-    for (const { id } of index.spaces) if (id !== index.current) size += (localStorage.getItem(keyOf(id)) || "").length;
-    if (size > MAX_SAVED) {
+    let size = inTrash() ? 0 : text.length;
+    for (const { id } of index.spaces) if (id !== index.current) size += sizeOf(id);
+    if (size > MAX_SAVED && !inTrash()) {
       showStatus("Not saved: your files are too big. Delete some to make room.", true);
       return false;
     }
+    if (!inTrash()) trimTrash(MAX_SAVED - size);
     localStorage.setItem(spaceKey(), text);
     localStorage.setItem(IDE_STORE, JSON.stringify(index));
     unsaved = false;
@@ -87,6 +89,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 // Another browser tab saved something, so show its version instead of overwriting it later. Each tab keeps its
 // own current workspace and its own open files.
 addEventListener("storage", e => {
+  if (e.key === keyOf(TRASH) && !e.newValue && inTrash()) leaveTrash();
   if (!e.newValue) return;
   const theirs = read(e.key);
   if (e.key === IDE_STORE && theirs) {
@@ -95,7 +98,7 @@ addEventListener("storage", e => {
       placePanes();
     }
     index.spaces = theirs.spaces;
-    if (index.spaces.some(s => s.id === index.current)) drawFiles();
+    if (inTrash() || index.spaces.some(s => s.id === index.current)) drawFiles();
     else {   // it was deleted
       unsaved = false;
       switchTo(index.spaces[0].id, false);
@@ -154,7 +157,7 @@ CodeMirror.defineMode("examples", () => ({
 
 const editor = makeEditor($("#code"), "", {
   onChange: text => {
-    if (space.active === null || files[space.active] === text) return;
+    if (space.active === null || inTrash() || files[space.active] === text) return;
     files[space.active] = text;
     showStatus("");
     changed();
@@ -170,12 +173,22 @@ function keepCursor() {
   space.cursors[space.active] = { line, ch, top: Math.round(editor.getScrollInfo().top) };
 }
 
+/** A deleted workspace is one item in the Trash, and not text. */
+const isSpace = item => typeof item === "object";
+const countFiles = ({ files: inside }) => plural(Object.keys(inside).length, "file");
+
+/** What to call a file, or a deleted workspace, in the list and the tabs. */
+const labelOf = name => (isSpace(files[name]) ? `${files[name].name} (${countFiles(files[name])})` : name);
+
+/** What the editor shows for a file: its text, or for a deleted workspace, the names of its files. */
+const textOf = name => (isSpace(files[name]) ? Object.keys(files[name].files).sort().join("\n") : files[name]);
+
 /** Show the text that a program or another tab gave a file, if it has been opened. */
 function syncDoc(name) {
   const doc = docs[name];
-  if (!doc || doc.getValue() === files[name]) return;
+  if (!doc || doc.getValue() === textOf(name)) return;
   const cursor = doc.getCursor();
-  doc.setValue(files[name]);
+  doc.setValue(textOf(name));
   doc.setCursor(cursor);
 }
 
@@ -186,13 +199,13 @@ function openFile(name, focus = true) {
   space.active = name;
   $("#code").hidden = name === null;
   $("#no-file").hidden = name !== null;
-  $("#no-file").textContent = Object.keys(files).length ? "Open a file from the list, or make a new one." : "This workspace is empty. Use New or Open in the Files pane to add files.";
+  $("#no-file").textContent = inTrash() ? "Open a file from the list to see what is in it." : Object.keys(files).length ? "Open a file from the list, or make a new one." : "This workspace is empty. Use New or Open in the Files pane to add files.";
   if (name !== null) {
     if (!space.tabs.includes(name)) space.tabs.push(name);
     const fresh = !docs[name];
-    if (fresh) docs[name] = CodeMirror.Doc(files[name], modeOf(name));
+    if (fresh) docs[name] = CodeMirror.Doc(textOf(name), modeOf(name));
     if (editor.getDoc() !== docs[name]) editor.swapDoc(docs[name]);
-    editor.setOption("viewportMargin", files[name].length > BIG_FILE ? 10 : Infinity);
+    editor.setOption("viewportMargin", textOf(name).length > BIG_FILE ? 10 : Infinity);
     const place = space.cursors[name];
     if (fresh && place) {
       editor.setCursor(place.line, place.ch, { scroll: false });
@@ -228,14 +241,15 @@ function goTo(name, line) {
 function drawFiles() {
   const names = Object.keys(files).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   $("#file-list").innerHTML = names.map(name => `<li class="${name === space.active ? "current" : ""}">
-    <button class="file-name" type="button" data-open="${esc(name)}" title="${esc(name)}">${esc(name)}</button>
+    <button class="file-name" type="button" data-open="${esc(name)}" title="${esc(labelOf(name))}">${esc(labelOf(name))}</button>
     <button class="file-more" type="button" data-more="${esc(name)}" aria-haspopup="menu" aria-label="More for ${esc(name)}">⋮</button></li>`).join("");
   $("#tabs").innerHTML = space.tabs.map(name => `<div class="tab${name === space.active ? " current" : ""}" data-tab="${esc(name)}">
-    <button class="tab-name" type="button" data-open="${esc(name)}"${name === space.active ? ' aria-current="true"' : ""}>${esc(name)}</button>
+    <button class="tab-name" type="button" data-open="${esc(name)}"${name === space.active ? ' aria-current="true"' : ""}>${esc(labelOf(name))}</button>
     <button class="tab-close" type="button" data-close="${esc(name)}" aria-label="Close ${esc(name)}" title="Close">×</button></div>`).join("");
   const current = $("#tabs .current");
   if (current) current.scrollIntoView({ block: "nearest", inline: "nearest" });
   drawButtons();
+  $("#new-button").disabled = $("#open-button").disabled = inTrash();
   const lab = currentLab();
   $("#lab-link").hidden = !lab;
   if (lab) $("#lab-link").href = `./#/lab/${lab.id}`;
@@ -354,12 +368,18 @@ async function renameFile(old) {
   save();
 }
 
-async function deleteFile(name) {
-  if (!await ask({ title: "Delete file", text: `Delete \`${name}\`? This can't be undone.`, button: "Delete", danger: true })) return;
+/** Remove a file from the workspace, and from the page. */
+function dropFile(name) {
   for (const part of [files, space.cursors, docs]) delete part[name];
   if (space.tabs.includes(name)) closeTab(name);
   drawFiles();
   changed();
+}
+
+async function deleteFile(name) {
+  if (!await ask({ title: "Delete file", text: `Delete \`${name}\`? You can restore the file from the Trash, in the workspace menu.`, button: "Delete", danger: true })) return;
+  if (!(name in files) || !await moveToTrash({ [`${trashFolder()}/${name}`]: files[name] })) return;
+  dropFile(name);
   save();
 }
 
@@ -369,6 +389,7 @@ $("#new-button").addEventListener("click", newFile);
 
 /** Add files from the computer to the workspace, asking before replacing any. */
 async function openFromComputer(list) {
+  if (inTrash()) return;
   const opened = {}, refused = [];
   for (const file of list) {
     // A name with spaces or accents changes to one that could be typed, and imported
@@ -456,6 +477,7 @@ async function switchTo(id, keep = true) {
   session.reset();
   startSeen();
   drawGlobals();
+  if (!inTrash()) lastSpace = index.current;
   index.current = id;
   for (const name of Object.keys(docs)) delete docs[name];
   space.active = null;
@@ -464,6 +486,7 @@ async function switchTo(id, keep = true) {
   recalled = null;
   shellInput.setValue("");
   openFile(space.active in files ? space.active : space.tabs[0] || null);
+  showTrash();
   save();
   return true;
 }
@@ -472,6 +495,7 @@ function checkSpace(typed, old = null) {
   const name = typed.trim();
   if (!name) return { error: "" };
   if (name.length > 40) return { error: "That name is too long." };
+  if (name.toLowerCase() === TRASH) return { error: "That name is for deleted files." };
   return index.spaces.some(s => s.id !== old && s.name.toLowerCase() === name.toLowerCase()) ? { error: `There is already a workspace named ${name}.` } : {};
 }
 
@@ -497,10 +521,13 @@ async function deleteWorkspace() {
   const id = index.current, count = Object.keys(files).length;
   if (!await ask({
     title: "Delete workspace",
-    text: `Delete \`${spaceName()}\` and ${count === 1 ? "its file" : `all ${count} of its files`}? This can't be undone. To keep a copy, cancel and download it first.`,
+    text: count ? `Delete \`${spaceName()}\` and ${count === 1 ? "its file" : `all ${count} of its files`}? You can restore the workspace from the Trash, in the workspace menu.`
+      : `Delete \`${spaceName()}\`, which has no files?`,
     button: "Delete",
     danger: true,
-  })) return;
+  }) || index.current !== id) return;
+  const { name, lab } = index.spaces.find(s => s.id === id);
+  if (Object.keys(files).length && !await moveToTrash({ [`${trashFolder()}/`]: { name, lab, files } })) return;
   const others = index.spaces.filter(s => s.id !== id);
   const next = others.length ? others[0].id : addSpace(others, FIRST_SPACE);
   index.spaces.push(...others.filter(s => !index.spaces.includes(s)));
@@ -510,6 +537,76 @@ async function deleteWorkspace() {
   changed();
   save();
 }
+
+/* ---------- the Trash ---------- */
+
+let lastSpace = null;   // the workspace to go back to from the Trash
+
+/** Set up the page for the Trash, or for a workspace. */
+function showTrash() {
+  if (inTrash()) addLine("Everything here was deleted. To restore a file or a workspace, use the ⋮ menu next to its name.", "note");
+  setReadOnly();
+  showBusy(false);
+}
+
+/** The current workspace's name in the Trash. */
+const trashFolder = () => [...backupFolders(index.spaces)].find(([, id]) => id === index.current)[0];
+
+/** Copy items to the Trash. If there isn't room, asks whether to delete them anyway. */
+async function moveToTrash(items) {
+  return addToTrash(items) || await ask({
+    title: "No room in the Trash",
+    text: "There isn't room to keep a copy in the Trash, so deleting can't be undone. Delete anyway?",
+    button: "Delete",
+    danger: true,
+  });
+}
+
+/** Go back to a workspace, without saving the Trash, which is empty. */
+function leaveTrash(id = lastSpace) {
+  return switchTo(index.spaces.some(s => s.id === id) ? id : index.spaces[0].id, false);
+}
+
+async function restoreFile(path) {
+  save();
+  const label = labelOf(path), wasSpace = isSpace(files[path]);
+  let restored;
+  try {
+    restored = restoreFromTrash(index, path);
+  } catch (e) {
+    await ask({ title: "Not restored", text: `There isn't enough room to restore \`${label}\`. Delete some other files first.`, button: "OK", only: true });
+    return;
+  }
+  index.spaces = restored.spaces;
+  const { name } = index.spaces.find(s => s.id === restored.id);
+  dropFile(path);
+  if (Object.keys(files).length) save();
+  else await leaveTrash(restored.id);
+  addLine(wasSpace ? `Restored the workspace ${name}.` : `Restored ${restored.name} to ${name}.`, "note");
+}
+
+async function deleteForever(path) {
+  if (!await ask({ title: "Delete forever", text: `Delete \`${labelOf(path)}\` forever? This can't be undone.`, button: "Delete forever", danger: true }) || !inTrash()) return;
+  dropFile(path);
+  if (Object.keys(files).length) save();
+  else discardTrash();
+}
+
+async function emptyTrash() {
+  if (await ask({
+    title: "Empty trash",
+    text: "Delete everything in the Trash forever? This can't be undone.",
+    button: "Empty trash",
+    danger: true,
+  }) && inTrash()) discardTrash();
+}
+
+function discardTrash() {
+  store(keyOf(TRASH), null);
+  leaveTrash();
+}
+
+/* ---------- labs ---------- */
 
 /** The lab that the current workspace is for, if any. */
 function currentLab() {
@@ -564,9 +661,12 @@ function openSpaceMenu(button) {
     ...sorted.map(({ id, name, lab }) => ({ label: name, tag: lab && "Lab", checked: id === index.current, act: () => { if (id !== index.current) switchTo(id); } })),
     null,
     { label: "New workspace…", act: newWorkspace },
-    { label: "Rename workspace…", act: renameWorkspace },
-    { label: "Download workspace (.zip)", act: downloadWorkspace },
-    { label: "Delete workspace…", act: deleteWorkspace },
+    ...(inTrash() ? [{ label: "Empty trash…", act: emptyTrash }] : [
+      { label: "Rename workspace…", act: renameWorkspace },
+      { label: "Download workspace (.zip)", act: downloadWorkspace },
+      { label: "Delete workspace…", act: deleteWorkspace },
+    ]),
+    ...(inTrash() || sizeOf(TRASH) ? [null, { label: "Trash", checked: inTrash(), act: () => { if (!inTrash()) switchTo(TRASH); } }] : []),
   ]);
 }
 
@@ -584,10 +684,13 @@ document.addEventListener("click", e => {
   } else if (close) closeTab(close);
   else if (line) goTo(file, Number(line));
   else if (more) {
-    openMenu(button, [
-      { label: "Rename…", act: () => renameFile(more) },
-      { label: "Download", act: () => downloadFile(more) },
-      { label: "Delete…", act: () => deleteFile(more) },
+    openMenu(button, inTrash() ? [
+      { label: "Restore", act: () => restoreFile(more) },
+      { label: "Delete forever…", act: () => deleteForever(more) },
+    ] : [
+      { label: "Rename file…", act: () => renameFile(more) },
+      { label: "Download file", act: () => downloadFile(more) },
+      { label: "Delete file…", act: () => deleteFile(more) },
     ]);
   } else if (button.dataset.move) openMoveMenu(button);
   else if (button.id === "menu-button") {
@@ -858,7 +961,7 @@ async function resetShell() {
 $("#reset-button").addEventListener("click", resetShell);
 
 const runButton = $("#run-button");
-const isRunnable = name => name !== null && isPython(name);
+const isRunnable = name => name !== null && isPython(name) && !inTrash();
 const isTestable = name => isRunnable(name) || programFor(name) !== null;
 const isAllowed = (command, name) => (command === "%Test" ? isTestable : isRunnable)(name);
 let active = false;     // whether anything is running, even if it's paused: nothing else can start, and the code is read-only
@@ -917,7 +1020,7 @@ function showRunning(running) {
 /** Dim the names and hide the shell's prompt, or bring them back. */
 function showBusy(busy) {
   for (const list of document.querySelectorAll(".name-list")) list.classList.toggle("old", busy);
-  $("#shell-prompt").hidden = $("#shell-input").hidden = busy;
+  $("#shell-prompt").hidden = $("#shell-input").hidden = busy || inTrash();
   if (!busy) shellInput.refresh();
   atEnd();
 }
@@ -937,7 +1040,7 @@ function hideEditNote() {
 function showEditNote() {
   clearTimeout(editNoteTimer);
   editNoteTimer = setTimeout(hideEditNote, 3000);
-  editNote.textContent = "Stop the program to edit.";
+  editNote.textContent = inTrash() ? "Restore the file to edit." : "Stop the program to edit.";
   const { left, top, bottom } = editor.cursorCoords(true, "window"), pane = editor.getWrapperElement().getBoundingClientRect();
   const { offsetWidth: width, offsetHeight: height } = editNote, gap = 6;
   const y = bottom + gap + height <= pane.bottom ? bottom + gap : top - gap - height;   // below the line, or above the last one
@@ -949,17 +1052,22 @@ function showEditNote() {
 editor.on("scroll", hideEditNote);
 editor.on("blur", hideEditNote);
 
-/** Make the code read-only while something runs, or let the student edit again. */
-function setActive(on) {
-  active = on;
+/** Make the code read-only while something runs, or in the Trash, or let the student edit. */
+function setReadOnly() {
+  const on = active || inTrash();
   editor.setOption("readOnly", on);
   if (!on) hideEditNote();
+}
+
+function setActive(on) {
+  active = on;
+  setReadOnly();
 }
 
 editor.on("keydown", (cm, e) => {
   const edits = e.ctrlKey || e.metaKey ? ["v", "x", "y", "z", "/"].includes(e.key.toLowerCase())
     : e.key.length === 1 || ["Backspace", "Delete", "Enter", "Tab"].includes(e.key);
-  if (active && edits) showEditNote();
+  if ((active || inTrash()) && edits) showEditNote();
 });
 
 /**
@@ -1085,7 +1193,7 @@ function findTests(name) {
 
 /** The program that a file of examples is for (Ex: hello.py for test_hello.txt), or null if there is none. */
 function programFor(name) {
-  if (!EXAMPLES.test(name)) return null;
+  if (!EXAMPLES.test(name) || inTrash()) return null;
   const program = name.replace(EXAMPLES, "$1$2.py");
   return Object.hasOwn(files, program) ? program : null;
 }
@@ -1630,7 +1738,8 @@ function openHelp() {
         </dl></details>
       <details><summary>Files and workspaces</summary>
         <p>A <b>workspace</b> is a separate set of files, such as one for each week or assignment. The menu under <b>Files</b>
-          switches between workspaces, and makes, renames, or deletes them.</p>
+          switches between workspaces, and makes, renames, or deletes them. Deleted files and workspaces go to the <b>Trash</b>, at the end of
+          that menu, until you empty it or the space is needed.</p>
         <p><b>New</b> makes a file, and <b>Open</b> copies files from your computer, or you can drop them on the page. The
           <b>⋮</b> menu renames, downloads, or deletes a file.</p>
         <p>A program can import or open any file in the same workspace, such as <code>open("scores.csv")</code>. Files that a
@@ -1689,6 +1798,7 @@ fixPanes();
 placePanes();
 drawGlobals();
 openFile(space.active in files ? space.active : space.tabs[0] || null);
+showTrash();
 showStatus("");
 openLinkedLab();
 Py.load().catch(() => { /* reported when the student first runs something */ });

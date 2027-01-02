@@ -222,6 +222,11 @@ The levels page uses it to download and upload backups, and the IDE for its own 
   Each keeps its own current workspace and open files, and moves to another workspace if its own is deleted.
 - **Workspaces:** `switchTo()` stops the program, saves, and replaces the contents of `files`, which is always the same object, since the session reads and writes it.
   A new workspace has no files, except the one made on the first visit (`FIRST_SPACE`).
+- **The Trash** is saved like a workspace, as `pytrail-ide:trash`, but isn't in the list of them, so backups, totals, and names leave it out.
+  `storage.js` has the functions that move files (`addToTrash()`, `restoreFromTrash()`) and that make room (`trimTrash()`).
+  A deleted workspace is one item in its `files`, with an object (its `name`, `lab`, and `files`) instead of text.
+  The items are in order, with the oldest first, and the key is removed when there are none.
+  In the IDE, `inTrash()` makes the editor read-only, and disables running, the shell, New, and Open.
 - **Labs:** `ide.html#road-trip` opens a lab (`openLab()`), when the page loads or when the hash changes, and then the hash is removed.
   If no workspace has that `lab`, one that is named for the lab's id and has one of its files is used, since a zip file doesn't say which lab a folder is for (`isCopy()`).
   Uploading a zip file checks this, too.

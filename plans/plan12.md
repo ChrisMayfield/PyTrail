@@ -134,8 +134,8 @@ Keep it small:
 
 - It's a workspace with the fixed id `trash`, at the bottom of the workspace menu, and only if it has files.
 - Deleting `trip.py` from Week 5 moves it there as `Week 5/trip.py`.
-  Deleting a workspace moves all of its files.
-  A newer deleted file replaces an older one with the same name.
+  A deleted workspace is one item, so that it can be restored in one step.
+  A newer deleted item replaces an older one with the same name.
 - A file there has **Restore** and **Delete forever**, and the menu has **Empty trash…**.
   Files there are read-only and can't be run.
 - Restoring makes the workspace again if it's gone.

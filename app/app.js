@@ -2190,7 +2190,7 @@ function savedSize(keys) {
 // What the student can erase: [id, name, what it includes]
 const ERASABLE = [
   ["levels", "Level progress", "every level you've finished, your answers, attempts, and active time, your toolbox, and your name and email"],
-  ["files", "IDE files", "all of your workspaces, including your labs, and your shell commands"],
+  ["files", "IDE files", "all of your workspaces, including your labs, the Trash, and your shell commands"],
   ["layout", "IDE layout", "the places and sizes of the panes"],
   ["prefs", "Preferences", "light or dark mode"],
 ];
@@ -2206,7 +2206,7 @@ function renderData() {
         <ul>
           <li><b>For each level you open:</b> when you opened and finished the level, the result, whether you used Hint or Show me, your last ${MAX_ATTEMPTS} attempts, your active time, how much text you pasted, and your latest answer</li>
           <li><b>For all of the levels:</b> the days you worked, your total active time, the level you opened last, your name and email, any earlier emails, and where your uploaded progress files came from</li>
-          <li><b>For the IDE:</b> your workspaces and files, the open tabs and the place of the cursor in each file, your latest shell commands, and the layout</li>
+          <li><b>For the IDE:</b> your workspaces and files, the Trash, the open tabs and the place of the cursor in each file, your latest shell commands, and the layout</li>
           <li><b>For this browser:</b> light or dark mode, if you chose one, and a random id, which shows which browser a progress file came from</li>
         </ul>
         <p>Your data stays in this browser unless you download a file.

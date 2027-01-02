@@ -1254,7 +1254,111 @@ try {
   await menuItem("Delete");
   await click("#ask-yes");
   await waitFor("spaceName() === 'My files'");
-  check("Deleting the last workspace starts a new one.", await js("[files, index.spaces.length, Object.keys(localStorage).filter(k => k.startsWith(IDE_STORE)).length]"), [{ "main.py": "" }, 1, 2]);
+  check("Deleting the last workspace starts a new one.", await js("[files, index.spaces.length, Object.keys(localStorage).filter(k => k.startsWith(IDE_STORE)).sort().at(-1)]"), [{ "main.py": "" }, 1, "pytrail-ide:trash"]);
+
+  // The Trash
+  const fileMenu = async (name, label) => {
+    await click(`[data-more="${name}"]`);
+    await js(`[...menu.querySelectorAll("button")].find(b => b.textContent.startsWith(${JSON.stringify(label)})).click()`);
+  };
+  const yes = async () => { await click("#ask-yes"); await sleep(50); };
+  const trash = () => js("savedSpace(TRASH).files");
+  await js("localStorage.removeItem(keyOf(TRASH)); void switchTo(addSpace(index.spaces, 'Week 5'))");
+  await waitFor("spaceName() === 'Week 5'");
+  await js("Object.assign(files, { 'trip.py': 'x = 1', 'data.txt': 'a' }); openFile('trip.py'); save()");
+  await click("#space-button");
+  const noTrash = await js("[...menu.querySelectorAll('button')].at(-1).textContent");
+  await js("closeMenu()");
+  await fileMenu("trip.py", "Delete file");
+  await yes();
+  await js("files['trip.py'] = 'x = 2'; openFile('trip.py'); save()");
+  const older5 = await trash();
+  await fileMenu("trip.py", "Delete file");
+  await yes();
+  check("A deleted file goes to the Trash, and replaces an older one.", [noTrash, older5, await trash(), await js("Object.keys(files)")],
+    ["Delete workspace…", { "Week 5/trip.py": "x = 1" }, { "Week 5/trip.py": "x = 2" }, ["data.txt"]]);
+  await js("files['trip.py'] = 'x = 3'; drawFiles(); changed(); save()");
+  await menuItem("Trash");
+  await waitFor("spaceName() === 'Trash'");
+  await click('#file-list [data-open="Week 5/trip.py"]');
+  await js("editor.focus()");
+  await type("typed");
+  await press("F5");
+  const locked = () => js("[editor.getValue(), active, $('#run-button').disabled, $('#test-button').disabled, $('#debug-button').disabled, $('#new-button').disabled, $('#open-button').disabled, $('#shell-input').hidden]");
+  const lockedNow = await locked();
+  await open();
+  check("Files in the Trash can't be changed or run, even after reopening the page.", [lockedNow, await js("spaceName()"), await locked()],
+    [["x = 2", false, true, true, true, true, true, true], "Trash", ["x = 2", false, true, true, true, true, true, true]]);
+  if (SHOTS) { await click("#space-button"); await shot("trash"); await js("closeMenu()"); }
+  check("The Trash isn't in backups.", await js("Object.keys(backupContents(index.spaces)).filter(path => path.includes('Trash') || path.includes('trip'))"), ["Week 5/trip.py"]);
+  await fileMenu("Week 5/trip.py", "Restore");
+  await waitFor("spaceName() === 'Week 5'");
+  check("Restoring a file keeps the one with the same name, and the empty Trash is gone.",
+    [await js("files"), await js("sizeOf(TRASH)"), (await output()).at(-1), await js("$('#shell-input').hidden || editor.getOption('readOnly')")],
+    [{ "data.txt": "a", "trip.py": "x = 3", "trip_copy.py": "x = 2" }, 0, "Restored trip_copy.py to Week 5.", false]);
+
+  await fileMenu("data.txt", "Delete file");
+  await yes();
+  await js("index.spaces.find(s => s.id === index.current).name = 'Week 5/6'; index.spaces.find(s => s.id === index.current).lab = 'no-such-lab'");
+  await menuItem("Delete workspace");
+  await yes();
+  await waitFor("spaceName() === 'My files'");
+  await menuItem("Trash");
+  await waitFor("spaceName() === 'Trash'");
+  await click('#file-list [data-open="Week 5-6/"]');
+  const listed = await js("[[...document.querySelectorAll('#file-list .file-name')].map(e => e.textContent), editor.getValue()]");
+  if (SHOTS) await shot("trash-workspace");
+  await js("addSpace(index.spaces, 'week 5/6'); save()");
+  await fileMenu("Week 5-6/", "Restore");
+  await sleep(50);
+  const back = await js("[spaceName(), index.spaces.filter(s => s.lab === 'no-such-lab').map(s => [s.name, savedSpace(s.id).files])]");
+  check("A deleted workspace is one item in the Trash, and is restored in one step.", [listed, back, (await output()).at(-1)],
+    [[["Week 5/6 (2 files)", "Week 5/data.txt"], "trip.py\ntrip_copy.py"],
+      ["Trash", [["Week 5/6 copy", { "trip.py": "x = 3", "trip_copy.py": "x = 2" }]]], "Restored the workspace Week 5/6 copy."]);
+  await js("addToTrash({ 'Gone/a.py': 'a', 'Gone/b.py': 'b' })");
+  await js("fillSpace(savedSpace(TRASH)); drawFiles()");
+  await fileMenu("Gone/a.py", "Restore");
+  await sleep(50);
+  check("Restoring a file makes its workspace again.", await js("savedSpace(index.spaces.find(s => s.name === 'Gone').id).files"), { "a.py": "a" });
+  await fileMenu("Gone/b.py", "Delete forever");
+  await yes();
+  const left5 = await trash();
+  await menuItem("Empty trash");
+  await yes();
+  await waitFor("spaceName() === 'My files'");
+  check("Files can be deleted from the Trash, one or all.", [left5, await js("sizeOf(TRASH)")], [{ "Week 5/data.txt": "a" }, 0]);
+
+  await js("for (const s of index.spaces) if (s.lab === 'no-such-lab') delete s.lab; changed(); save()");
+
+  // A lab's label comes back, and when space is needed, the oldest files go first
+  check("Restoring a lab's file brings back its label.", await js(`(() => {
+    const lab = LABS[0];
+    addToTrash({ [\`\${lab.id}/\${lab.main}\`]: "x = 1" });
+    const { spaces, id } = restoreFromTrash({ ...index, spaces: index.spaces.filter(s => s.lab !== lab.id && s.name !== lab.id) }, lab.id + "/" + lab.main);
+    store(keyOf(id), null);
+    store(IDE_STORE, JSON.stringify(index));
+    return spaces.find(s => s.id === id).lab === lab.id;
+  })()`), true);
+  check("New work replaces the oldest files in the Trash.", await js(`(() => {
+    addToTrash({ "Old/a.txt": "a".repeat(900000) });
+    addToTrash({ "Old/b.txt": "b".repeat(900000) });
+    files["big.txt"] = "c".repeat(900000);
+    changed();
+    const saved = save(), names = Object.keys(savedSpace(TRASH).files);
+    delete files["big.txt"];
+    changed();
+    save();
+    return [saved, names];
+  })()`), [true, ["Old/b.txt"]]);
+  await menuItem("Trash");
+  await waitFor("spaceName() === 'Trash'");
+  await js(`(() => {
+    localStorage.removeItem(keyOf(TRASH));
+    dispatchEvent(new StorageEvent("storage", { key: keyOf(TRASH), newValue: null }));
+  })()`);
+  await waitFor("spaceName() === 'My files'");
+  await js("save()");
+  check("If another tab empties the Trash, it stays empty.", await js("sizeOf(TRASH)"), 0);
   check("The levels' progress is unchanged.", await js("localStorage.getItem('pytrail')"), progress);
 
   if (SHOTS) {
