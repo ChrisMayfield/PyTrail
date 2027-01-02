@@ -41,8 +41,8 @@ For how the code works, see [Whole programs](internals.md#whole-programs) and [I
   Quotes keep words together (Ex: `%Run hello.py "Ada Lovelace"`).
   The buttons give a program no arguments, so `sys.argv` has only the file's name.
 - **Tabs:** dragging a tab moves it, and so do `Shift+←` and `Shift+→` on the tab.
-  `Alt+PageDown` and `Alt+PageUp` show the next and previous tab, and go around at the ends.
-  (Browsers keep `Ctrl+PageDown` and `Ctrl+Tab` for their own tabs.)
+  `Alt+PgDn` and `Alt+PgUp` show the next and previous tab, and go around at the ends.
+  (Browsers keep `Ctrl+PgDn` and `Ctrl+Tab` for their own tabs.)
 - **Moving the cursor:** `Alt+E` moves it to the editor, and `Alt+S` to the shell, or to the input of a program that is waiting for some.
   If that pane is hidden, it's shown again.
 - **Errors** show Python's traceback, with a link to each line, and then, for some errors, a hint in plain language.

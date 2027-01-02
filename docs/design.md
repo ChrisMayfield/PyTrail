@@ -9,7 +9,7 @@ How the app works for students, and the decisions behind it.
   It asks for nothing, so no one skips past a form.
 - **Account menu:** a round button at the right end of the header, on every page, with Your data, What's new, and light or dark mode (and in the IDE, Reset layout), each with an icon.
   It also has Sign in with Google, or for a student who is signed in, the account, Sign out, and whether syncing needs attention (see [sync.md](sync.md#how-it-works-for-students)).
-  The button then shows the account's picture.
+  The button then shows the account's picture, or a filled icon if it has none, and the outline is only for a student who isn't signed in.
 - **A reminder:** after a student finishes three levels, the next level they open brings up a message, once, which says that their work is saved only in this browser, and where to download a backup or sign in.
   For students taking a course, it has the name and email fields, so that they are entered early without leaving the level.
   It doesn't show if they have been to that page already.

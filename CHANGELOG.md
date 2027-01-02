@@ -5,10 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.2.0] - 2027-01-02
+
 ### Added
 
 - Sign in with Google to sync your work between devices.
-- In the IDE, `Alt+PageDown` and `Alt+PageUp` switch tabs.
+- In the IDE, `Alt+PgDn` and `Alt+PgUp` switch tabs.
 - In the IDE, `Alt+E` moves the cursor to the editor, and `Alt+S` to the shell.
 - Your data and What's new have a button that goes back to where you were.
 

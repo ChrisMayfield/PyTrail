@@ -240,6 +240,7 @@ document.addEventListener("click", e => {
 const lineIcon = shapes => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shapes}</svg>`;
 const MENU_ICONS = {
   person: lineIcon('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>'),
+  signedIn: lineIcon('<g fill="currentColor" stroke="none"><circle cx="12" cy="7.5" r="4.7"/><path d="M3.5 21.5c.8-5 4.2-7.3 8.5-7.3s7.7 2.3 8.5 7.3z"/></g>'),
   data: lineIcon('<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'),
   sun: lineIcon('<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>'),
   moon: lineIcon('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
@@ -269,7 +270,7 @@ function openAccountMenu() {
   openMenu($("#account-button"), [
     ...(kind === "click" ? [{ label: "Resume syncing", icon: MENU_ICONS.sync, act: resumeSync }] : []),
     ...(kind === "error" ? [{ label: "Not synced", note: "See why on the Your data page", icon: MENU_ICONS.sync, act: () => goToApp("#/data/google") }] : []),
-    ...(account ? [{ label: account.name || "Google account", note: account.email, icon: MENU_ICONS.person, act: () => goToApp("#/data/google") }, null] : []),
+    ...(account ? [{ label: account.name || "Google account", note: account.email, icon: MENU_ICONS.signedIn, act: () => goToApp("#/data/google") }, null] : []),
     ...(!account && Google.isAvailable ? [{ label: "Sign in with Google", icon: GOOGLE_LOGO, act: () => goToApp("#/data/google") }, null] : []),
     { label: "Your data", icon: MENU_ICONS.data, act: () => goToApp("#/data") },
     { label: "What's new", icon: MENU_ICONS.sparkle, act: () => goToApp("#/changelog") },
@@ -279,10 +280,10 @@ function openAccountMenu() {
   ]);
 }
 
-/** Show the account's picture in its button, or a person if nobody is signed in or the picture doesn't load. */
+/** Show the account's picture in its button, or a filled person if it has none, or an outline if nobody is signed in. */
 function drawAccountButton() {
   const button = $("#account-button"), account = Google.account();
-  button.innerHTML = MENU_ICONS.person;
+  button.innerHTML = account ? MENU_ICONS.signedIn : MENU_ICONS.person;
   if (!account || !account.picture) return;
   const picture = new Image();
   picture.alt = "";

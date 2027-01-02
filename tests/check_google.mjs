@@ -183,6 +183,8 @@ try {
   check("Syncing again with nothing new only looks at the list of files.", requests, ["GET /drive/v3/files"]);
 
   // The account menu, on both pages
+  const filled = "!!document.querySelector('#account-button svg [fill=currentColor]')";
+  check("Without a picture, the account button is a filled person.", await js(filled), true);
   const items = "document.querySelector('#account-button').click(); [...menu.querySelectorAll('button')].map(b => b.textContent)";
   check("The menu has the account, and Sign out.", (await js(items)).filter(t => !/mode$/.test(t)), ["Ada Lovelaceada@example.com", "Your data", "What's new", "Sign out…"]);
   await shot("menu");
@@ -195,6 +197,7 @@ try {
 
   // A second device
   await use("phone");
+  check("Signed out, the account button is only an outline.", await js(filled), false);
   await press("sign-in");
   check("A device with no work gets the account's work without asking.", [await finished(), await files()], [[A], { "My files": { "main.py": "print(1)" } }]);
   await finish(B);
