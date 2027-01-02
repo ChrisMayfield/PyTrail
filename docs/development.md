@@ -53,6 +53,7 @@ That file is a summary for Claude Code, which helped write PyTrail, but its rule
 | `levels/released.txt` | Every level id ever built, so none can disappear unnoticed. |
 | `labs/` | The labs, one folder each. [labs.md](labs.md) explains the format. **Edit these.** |
 | `CHANGELOG.md` | What's new in each version, for students. |
+| `docs/logo.svg`, `docs/logo.png` | Indy, with a transparent background, for use outside of the app. The SVG can be any size, and the PNG is the app logo in the Google Cloud project, 120 by 120 pixels. |
 | `build.py` | Builds `app/levels.js` and `grader/levels.json` from `levels/`, and `app/labs.js` from `labs/`, computing the Predict answers with real Python. Also updates `released.txt`, the version and hashes in the pages, and the list of ids in [grading.md](grading.md#ids). |
 | `requirements.txt`, `pytest.ini`, `ruff.toml` | The Python packages to install, and the settings for the tests and the style checks. |
 | `.github/workflows/deploy.yml` | Runs the checks on GitHub, and [publishes](#publishing) the website. |

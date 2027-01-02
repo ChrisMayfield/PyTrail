@@ -411,6 +411,8 @@ Offer to save the work in Drive again, or to sign out.
 - New `app/privacy.html`, linked from the start page, which Google requires, and from Your data.
   It also has the terms of use (`privacy.html#terms`), because Google's pages disagree about whether they are required.
   Add it to `PAGES` in `build.py`.
+  Its section on signing in was written early, for Google's brand verification, and says that signing in isn't available yet.
+  In commit 13, remove that sentence, change "will" to the present, and check that the section matches what was built.
 
 ---
 
