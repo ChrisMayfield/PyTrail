@@ -516,7 +516,7 @@ try {
     await go(hash);
     footers.push(await js(`document.querySelector(".foot").checkVisibility() ? document.querySelector(".foot").innerText.trim() : ""`));
   }
-  const credit = "PyTrail is made by Chris Mayfield · GitHub · Privacy and terms";
+  const credit = "PyTrail is made by Chris Mayfield · GitHub · Privacy";
   const footersOk = JSON.stringify(footers) === JSON.stringify([credit, "", credit, ""]);
   console.log(footersOk ? "Each page has the right footer." : `The footers are wrong: ${JSON.stringify(footers)}`);
   if (!footersOk) fails.push("footers");
@@ -778,7 +778,7 @@ try {
     window.goatcounter.filter = () => false;
     for (const day of [[2026, 11, 1], [2026, 11, 31, 23, 59], [2027, 0, 1], [2027, 0, 2]]) countBrowser(new Date(...day));
     expect("once in each month", sent.length === 2 && localStorage.getItem(COUNTED) === "2027-01");
-    expect("only the event's name", sent.every(vars => JSON.stringify(vars) === '{"path":"browser-active","title":"Browser used this month","event":true,"no_session":true}'));
+    expect("only the event's name", sent.every(vars => JSON.stringify(vars) === '{"path":"browser-active","title":"Monthly active browsers","event":true,"no_session":true}'));
     window.goatcounter = savedCounter;
     if (savedMonth === null) localStorage.removeItem(COUNTED);
     else localStorage.setItem(COUNTED, savedMonth);

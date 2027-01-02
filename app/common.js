@@ -237,6 +237,9 @@ const MENU_ICONS = {
   sun: lineIcon('<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>'),
   moon: lineIcon('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
   panes: lineIcon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M9 14h12"/>'),
+  files: lineIcon('<path d="M3 18.5v-13a1 1 0 0 1 1-1h5l2.5 3H20a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>'),
+  globals: lineIcon('<path d="M9 4H8a2 2 0 0 0-2 2v3.5L3.5 12 6 14.5V18a2 2 0 0 0 2 2h1M15 4h1a2 2 0 0 1 2 2v3.5l2.5 2.5-2.5 2.5V18a2 2 0 0 1-2 2h-1"/>'),
+  help: lineIcon('<circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 1 1 4 2.6c-.9.4-1.3.9-1.3 1.9M12 17v.1"/>'),
   sparkle: lineIcon('<path d="M11 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4"/>'),
 };
 const inIde = document.body.classList.contains("ide");
@@ -273,7 +276,7 @@ function countBrowser(now = new Date()) {
     if (counter.filter() || localStorage.getItem(COUNTED) === month) return;   // filter() is for localhost and others
     localStorage.setItem(COUNTED, month);
   } catch (e) { return; }   // it can't be remembered, so every page would count
-  counter.count({ path: "browser-active", title: "Browser used this month", event: true, no_session: true });
+  counter.count({ path: "browser-active", title: "Monthly active browsers", event: true, no_session: true });
 }
 
 addEventListener("load", () => countBrowser());   // which waits for GoatCounter's script

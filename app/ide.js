@@ -694,10 +694,10 @@ document.addEventListener("click", e => {
   } else if (button.dataset.move) openMoveMenu(button);
   else if (button.id === "menu-button") {
     openMenu(button, [
-      { label: "Files", act: () => showPane("files") },
-      { label: debugged ? "Globals and locals" : "Globals", act: () => showPane("globals") },
+      { label: "Files", icon: MENU_ICONS.files, act: () => showPane("files") },
+      { label: debugged ? "Globals and locals" : "Globals", icon: MENU_ICONS.globals, act: () => showPane("globals") },
       null,
-      { label: "Help", act: openHelp },
+      { label: "Help", icon: MENU_ICONS.help, act: openHelp },
     ]);
   } else openSpaceMenu(button);
 });

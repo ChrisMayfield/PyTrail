@@ -81,7 +81,7 @@ For how the code works, see [Whole programs](internals.md#whole-programs) and [I
   The divider below the editor can go down, which hides what is there, or up, which hides the editor, so the shell can fill the window.
   Running a program or its tests shows the shell again, and opening a file shows the editor.
   Moving a pane to another side returns both sides to their usual sizes.
-  On a phone, the panes can't be moved, and Files and Globals are in the ☰ menu, with Help.
+  On a phone, the panes can't be moved, and Files and Globals are in the ☰ menu, with Help, each with an icon.
   They open over the editor, and a tap outside closes them.
 - **The account menu** is the same as on the other pages (see [design.md](design.md#how-it-works-for-students)), with one more item: **Reset layout**, which returns the panes to their original places and sizes, and shows any that are hidden.
 - **Help** (the **?** button, or in the ☰ menu on a phone) has a short introduction, and then topics that open with a click: keyboard and mouse, files and workspaces, using the shell, testing and debugging, and the main differences from Python.

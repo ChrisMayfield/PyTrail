@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- On a phone, the IDE's ☰ menu has icons.
+
 ## [2.1.0] - 2027-01-01
 
 ### Added

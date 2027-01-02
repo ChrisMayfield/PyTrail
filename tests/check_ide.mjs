@@ -308,6 +308,10 @@ try {
     looks.push(await js("isDark()"));
   }
   await js("delete document.documentElement.dataset.theme; localStorage.removeItem('pytrail-theme')");
+  await click("#menu-button");
+  check("Each item of the ☰ menu has an icon.", await js("[...menu.querySelectorAll('button')].map(b => [b.textContent, b.querySelectorAll('svg').length])"), [["Files", 1], ["Globals", 1], ["Help", 1]]);
+  await shot("phone-menu");
+  await js("closeMenu()");
   await pane(4);
   check("On a phone, the account menu has the theme, and the other menu has the help.", [looks[1] !== looks[0], looks[2] === looks[0], await js("dialog.open && $('h2', dialog).textContent === 'Help'")], [true, true, true]);
   await js("dialog.close()");
