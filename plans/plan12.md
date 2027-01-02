@@ -2,6 +2,7 @@
 
 **Status:** approved on January 1, 2027.
 Version 2.1 (commits 1 to 7) was released that day, and 2.2 is next.
+On January 2, after trying 2.1, commits 8 to 11 and disconnecting from Google were added to 2.2.
 
 ## Context
 
@@ -13,13 +14,14 @@ The goal is to work on a school Chromebook by day and a phone in the evening, wi
 Signing in with Google is optional, there is no backend, and PyTrail works the same without it.
 
 - **2.1:** the account menu, the "Your data" page, one backup file for everything, a Trash, and labels that say what they do.
-- **2.2:** signing in with Google, and sync.
+- **2.2:** changes from trying 2.1, including how the IDE saves files, and then signing in with Google, and sync.
 
-## How it works, in four sentences
+## How it works, in five sentences
 
 - **Signed out,** your work is in this browser, as now.
-- **Signed in,** your work belongs to your Google account, and every change, including erasing, reaches all of your devices.
+- **Signed in,** your work is stored in your Google account, with a copy in this browser, and every change, including erasing, reaches all of your devices.
 - **Signing out** finishes syncing, and then removes your work from this browser.
+- **Disconnecting from Google** keeps your work in this browser only, and the copy in your Google account is kept or deleted, as you choose.
 - **Backups** are always available to everyone, with no account, name, or email.
 
 ## Decisions
@@ -34,6 +36,8 @@ Signing in with Google is optional, there is no backend, and PyTrail works the s
 | UI | An account button in the upper right of every page, with one menu. "Your data" replaces the Progress dialog. |
 | Name and email | Typed by the student, and optional, signed in or not. The email is the one that the course uses. |
 | Google account | Used to sync, and saved apart from the course email. The autograder shows it, but doesn't flag it. |
+| Disconnecting | Keeps the work in this browser, and offers to delete the copy in Drive. Connecting again continues from the last sync. |
+| Saving in the IDE | `Ctrl+S`, or running the program, saves a file. Unsaved text is kept in this browser as a safety copy, and isn't synced. |
 | Changing accounts | Sign out, and then sign in with the other one. Each account has its own work. |
 | Counting | GoatCounter events without dates in their names, since its dashboard has a date range. |
 | Backend | Not now. The sign-in code is in one place, so a small one can be added later. |
@@ -199,6 +203,63 @@ Don't track levels, hints, or results: PyTrail says that progress is shared only
 
 ---
 
+## Version 2.2: changes from trying 2.1
+
+These come before sync, so that only files the student saved go to Drive.
+
+### Small changes
+
+- The IDE's ☰ menu has icons, like the account menu.
+- The footer says "Privacy" instead of "Privacy and terms", which also keeps it from wrapping on a phone.
+  The page itself keeps its title, since it has both.
+- The IDE's header says "PyTrail", since it links to the start page.
+  The browser tab still says "PyTrail IDE".
+- GoatCounter's title for `browser-active` is "Monthly active browsers".
+  The event's path stays the same, so that the counts continue.
+- `Alt+PageDown` and `Alt+PageUp` show the next and previous tab in the editor, and go around at the ends.
+
+### Your data, and the name and email
+
+- Your data and What's new start with a link back to where the student was: "← Back to" and the level's title, or the IDE.
+- The one-time message after 3 finished levels has the name and email fields, so the student can fill them in without leaving the level.
+- **Download progress** asks first if the name or email is missing, since the file is for a course.
+  The dialog says that the instructor can't tell whose file it is, and has the fields, **Download**, and **Download without them**.
+- **Download backup** doesn't ask, since it's also for people who aren't in a course.
+  If the name or email is missing, a note in a gold box says so, with a link to the fields.
+  It isn't red, which means an error, because both are optional.
+
+Entering them early matters to honest students too.
+Levels uploaded from a file with no email keep that mark, even if an email is added later, and the autograder reports them.
+
+### Saving in the IDE
+
+Saving every change as it's typed isn't how most IDEs work, and a mistake, such as replacing a whole file with a space, is saved too.
+So the IDE saves a file only when the student means to, as in Thonny.
+The levels still save everything automatically.
+
+- **An asterisk** after the name in a tab means that the file has unsaved changes.
+  Undoing them all removes it.
+- **`Ctrl+S`** saves the current file.
+  Phones don't have that key, so **Save** is also in the file's ⋮ menu and the ☰ menu, but there is no button.
+- **Run, Test, and Debug** first save every changed file in the workspace, since a program may import another one.
+  So does **Download workspace (.zip)**, so that nobody submits an old version.
+- **Closing a tab** with unsaved changes asks: **Save**, **Don't save**, or **Cancel**.
+- **The safety copy:** the browser also keeps the unsaved text, apart from the saved file.
+  After a reload or a crash, or in another workspace and back, the text is there with its asterisk.
+- **Leaving the IDE never asks,** whether by a link or by closing the browser tab, because of the safety copy.
+  A warning alone wouldn't be enough: phones often skip it, and a tab that is discarded never shows one.
+  The one exception is if the safety copy can't be saved, when the browser asks before closing, as it does now.
+- **Backups** have only saved files.
+  Your data says so, next to **Download backup**, if any files have unsaved changes.
+- **Open tabs, cursors, the layout, and the shell's history** are still saved automatically.
+- `save-status` is removed from the toolbar, which leaves more room on a phone.
+  If saving fails, a message says why.
+
+In the code, `files` has only the saved text, which is what programs, backups, and sync use.
+The unsaved text goes in a new `drafts` object in each workspace, so the files that students already have are read as before.
+
+---
+
 ## Version 2.2: sign in and sync
 
 ### Step 1: set up Google, and test the sign-in
@@ -239,7 +300,29 @@ Hide sign-in if the site's address has no client ID.
   The theme, layout, and `pytrail-month` stay.
   If it can't sync, say what would be lost, and offer **Sign in to finish syncing**, **Download backup**, or **Sign out anyway**.
 - Mention that on a shared computer, they should sign out of Google too.
-- Don't call Google's `revoke()`, which would end access on every device.
+- Don't call Google's `revoke()` when signing out, which would end access on every device.
+
+### Disconnecting from Google
+
+**Disconnect from Google…**, on the Your data page, is for going back to work that is stored only in the browser.
+Signing out is different: it removes the work from this browser, such as on a shared computer.
+
+- Disconnecting syncs first, and then keeps the work in this browser and stops syncing it.
+  If it can't sync, say so, and offer to disconnect anyway.
+- The confirmation has a checkbox, **Also delete the copy in Google Drive**, which is off at first, and offers **Download backup**.
+  - **Off:** only this browser disconnects.
+    Other devices stay signed in and keep syncing, so don't call `revoke()`.
+  - **On:** delete PyTrail's files in Drive, and then call `revoke()`, so syncing stops on every device.
+    Other devices keep the work they have.
+    If one signs in again, it finds no files there, and asks before it uploads any (see below).
+- **Connecting again** follows the same steps as any sign-in, including the question about the work in this browser.
+  If the copy in Drive was kept, keep the record of the last sync too: the account's `permissionId`, and the hashes and versions, but not the token.
+  Then connecting to the same account works as if the browser had been offline.
+  Otherwise, every file edited while disconnected would become two files, and deleted files would come back.
+- Ignore the record, and delete it, when connecting to a different account or choosing **Erase it from this browser**.
+- **Erasing while disconnected** affects only this browser, so it deletes the record of the last sync.
+  Otherwise, connecting again to get the work back would erase it from Drive.
+- The progress file no longer has `student.google`, and `install` stays the same.
 
 ### What is synced
 
@@ -249,7 +332,7 @@ If it's newer than the page understands, stop syncing and ask the student to rel
 | File | Has | Doesn't have |
 | --- | --- | --- |
 | `progress.json` | the saved `state`: levels, answers, days, name, email and its history, `loads`, and when it was last erased | `install` |
-| `ide.json` | each workspace's id, name, lab, and files, including the Trash | open tabs, cursors, shell history, panes |
+| `ide.json` | each workspace's id, name, lab, and files, including the Trash | unsaved text, open tabs, cursors, shell history, panes |
 
 ### When to sync
 
@@ -283,8 +366,8 @@ Also show one line under the header at the start of a visit, with the same butto
   `setStudent()` also updates `at` when it replaces a half-typed email.
 - **Erasing:** `erased` has the time.
   If the other side was erased more recently, drop levels not touched since then, and the days and active time from before.
-  Skip this for work being added at sign-in.
-- **Total active time:** add what this browser gained since its last sync, or at sign-in, use the larger.
+  Skip this for work being added at sign-in, unless there is a record of the last sync.
+- **Total active time:** add what this browser gained since its last sync, or at sign-in with no record of one, use the larger.
 - Synced levels don't get a `load` mark, since they are the student's own.
 - `migrate()` gets a step for the new fields, and `FORMAT` becomes 3.
   Version 2.1 adds these fields, so that two tabs can use the same function.
@@ -305,7 +388,9 @@ If the level on the screen changed on another device, redraw it only if the stud
 - **Renamed on one, edited on the other:** if one name is gone since the last sync, and exactly one new name has the same hash, it's a rename, so the edit goes in the file with the new name.
   If that isn't clear (Ex: it was renamed and edited before syncing), keep both files.
 - **No ids for files:** programs, imports, labs, and zip files all know a file only by its name, so the merge would have to match names anyway.
+- **Unsaved text** counts as a change on this device, so a version from another device never replaces it.
 - **At sign-in** (no base): nothing is deleted.
+  Connecting again after disconnecting has a base, if the record of the last sync was kept.
 - If the result is larger than `MAX_SAVED` after emptying the Trash, change nothing, and say why.
 
 **Two devices uploading at the same moment:** Drive's documentation has no "only if unchanged" upload.
@@ -351,9 +436,13 @@ Each is reviewed before it is made, with its docs and a short changelog line.
 5. Trash, and the new labels
 6. The autograder's changes, and `compare.py`
 7. Counting, and the privacy page
-8. **2.2:** `mergeSpaces()` and its tests
-9. Signing in and out, and Drive requests
-10. Automatic syncing, and the status
+8. **2.2:** the small changes to the ☰ menu, footer, IDE's header, and GoatCounter's title
+9. The shortcuts for switching tabs
+10. The links back from Your data, and asking for the name and email
+11. Saving in the IDE
+12. `mergeSpaces()` and its tests
+13. Signing in and out, disconnecting, and Drive requests
+14. Automatic syncing, and the status
 
 Push 2.2 only after the test with two real devices.
 Version 2.1 can ship alone if that isn't done before the semester starts.
@@ -370,8 +459,9 @@ Update the two messages in `grader/test_pytrail.py` that say "with Progress, the
   Someone else's file still does.
   Test `compare.py` with a few sample files, including a copy with its name, email, and `install` changed.
 - **`check_browser.mjs` and `check_ide.mjs`:** the account menu on both pages and on a phone, a backup's round trip with no name or email, all the older kinds of files, a canceled upload that changes nothing, erasing with an IDE tab open, two tabs, and deleting and restoring from the Trash.
+- **Saving in the IDE, in `check_ide.mjs`:** the asterisk, each way to save, closing a tab with each of the three choices, unsaved text after a reload and in two browser tabs, full storage, and files saved by version 2.1.
 - **Sync, in the same checks:** replace Google's library and `fetch` with a small fake Drive, and switch `localStorage` between two "devices".
-  Cover an expired token, offline, a newer format, missing files, another account, signing out with unsynced work, erasing on one device, and a change that arrives while a program runs.
+  Cover an expired token, offline, a newer format, missing files, another account, signing out with unsynced work, disconnecting with and without deleting the copy in Drive, connecting again, erasing while disconnected, erasing on one device, and a change that arrives while a program runs.
 - **All checks:** `python build.py`, `pytest`, `ruff check .`, and both browser checks.
   Add the new colors to `test_contrast.py`.
 - **By hand, with real Google accounts:** a laptop and a phone signed in together.
