@@ -592,8 +592,10 @@ def test_file():
     message = problem(data)
     assert not message, message
     student = data.get("student", {})
+    submitter = submitter_email()
     test_file.output = (f"Progress for {student.get('name') or '(no name)'} ({student.get('email') or 'no email'}), "
-                        f"downloaded {str(data.get('exported', '?'))[:10]}.")
+                        f"downloaded {str(data.get('exported', '?'))[:10]}"
+                        + (f", and submitted by {submitter}." if submitter else "."))
     if data.get("version") != OUTLINE["version"]:
         test_file.output += ("\nThis file was made with an older version of the levels. Reload the app to get "
                              "any new levels, and download your progress file again before you next submit.")

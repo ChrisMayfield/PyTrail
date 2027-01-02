@@ -31,7 +31,8 @@ Signing in with Google is optional, there is no backend, and PyTrail works the s
 | Renames | No log, and no ids for files. Workspaces have ids, and a renamed file is recognized by its contents. |
 | Conflicts | Levels are merged without asking. If an IDE file changed on two devices, keep both versions and say so. |
 | UI | An account button in the upper right of every page, with one menu. "Your data" replaces the Progress dialog. |
-| Name and email | From Google, and not editable, when signed in. Typed and optional when signed out. |
+| Name and email | Typed by the student, and optional, signed in or not. The email is the one that the course uses. |
+| Google account | Used to sync, and saved apart from the course email. The autograder shows it, but doesn't flag it. |
 | Changing accounts | Sign out, and then sign in with the other one. Each account has its own work. |
 | Counting | GoatCounter events without dates in their names, since its dashboard has a date range. |
 | Backend | Not now. The sign-in code is in one place, so a small one can be added later. |
@@ -46,7 +47,7 @@ Signing in with Google is optional, there is no backend, and PyTrail works the s
 - **Loading a page still needs the internet,** as now.
   An open page keeps working offline, and syncs later.
 - **The progress file still isn't proof.**
-  A Google account is harder to fake in the app than a typed email, but a student who reads `app.js` can still forge a file.
+  A student who reads `app.js` can forge a file, including its Google account.
 
 ---
 
@@ -93,13 +94,18 @@ From the IDE, the menu's link saves first, and opens the page in the `pytrail-ap
   Today, a file with a different email is refused.
   Instead, say whose it is and ask first.
   Its levels keep their `load` mark, so the autograder still reports where they came from.
-- **Autograder:** show the account that the file came from, next to the submitter's email.
-  Don't report the submitter's own Gradescope email as someone else's, so a student who typed a school email and later signed in with Gmail isn't flagged.
+- **Course email and Google account (2.2):** most students will sign in with a personal Google account, and submit with a school email, so the progress file has both.
+  - Signing in doesn't change the course email, or fill it in.
+    Otherwise, a student who didn't notice would submit a Gmail address, and correcting it would still leave levels that were finished under another email.
+    The name is filled in from Google only if it's blank.
+  - The progress file has the account's address as `student.google`, and the Your data page says so next to **Download progress**.
+- **Autograder:** show the file's email next to the submitter's, and in 2.2, the Google account.
+  The email checks stay strict, and are only about the course email: it's missing, it isn't the submitter's, or levels were finished or uploaded under another one.
+  Never flag the Google account, since the autograder can't tell whose it is.
   Points don't change.
-- Add `google: true` to `student` in 2.2, so the autograder can say "Google account" or "typed".
 - The autograder sees one submission at a time, so it can't notice two students with the same account.
   New `grader/compare.py`, for instructors: given a folder of downloaded submissions, it lists what appears under more than one student:
-  - the same account or typed email
+  - the same course email, or in 2.2, the same Google account
   - the same `install`, in the file or its `loads`.
     This matters more now that an email is optional.
   - at least 5 levels finished at exactly the same second, which shows copied progress even if the name, email, and `install` were changed
@@ -358,7 +364,7 @@ Update the two messages in `grader/test_pytrail.py` that say "with Progress, the
 - **Merging, in Node:** new `tests/test_sync.py` and `check_sync.js`.
   With random states, either order gives the same progress, repeating changes nothing, no finished level is lost, and erased levels don't come back.
   For files, a table of every case: changed, deleted, renamed (also with two identical files), or in the Trash, on one side or both, at sign-in, and after a lost upload.
-- **Autograder:** in `test_grader.py`, a typed school email followed by a Google account, and progress from two browsers, report nothing unusual.
+- **Autograder:** in `test_grader.py`, a school email with a different Google account, and progress from two browsers, report nothing unusual.
   Someone else's file still does.
   Test `compare.py` with a few sample files, including a copy with its name, email, and `install` changed.
 - **`check_browser.mjs` and `check_ide.mjs`:** the account menu on both pages and on a phone, a backup's round trip with no name or email, all the older kinds of files, a canceled upload that changes nothing, erasing with an IDE tab open, two tabs, and deleting and restoring from the Trash.

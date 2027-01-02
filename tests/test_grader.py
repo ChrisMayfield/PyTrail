@@ -188,6 +188,18 @@ def test_finished_under_another_email(data):
     assert f"3 levels were finished while the email was {ALAN}." in found
 
 
+def test_someone_elses_file_with_the_submitters_email_before(data):
+    # Entering the submitter's email at some point doesn't make it the submitter's file
+    data["emails"] = [{"email": ALAN, "at": "2026-11-02T08:00:00Z"}, {"email": ADA, "at": "2026-11-02T12:00:00Z"}]
+    assert f"The file belongs to {ADA}, but it was submitted by {ALAN}." in grader.concerns(signed(data), LEVELS, ALAN)
+
+
+def test_feedback_shows_both_emails(monkeypatch):
+    monkeypatch.setattr(grader, "submitter_email", lambda: ALAN)
+    grader.test_file()
+    assert f"({ADA})" in grader.test_file.output and f"submitted by {ALAN}." in grader.test_file.output
+
+
 def test_levels_before_any_email_are_fine(data):
     data["emails"] = [{"email": ADA, "at": "2099-01-01T00:00:00Z"}]   # set after every level was finished
     assert grader.finished_under_other_emails(signed(data), LEVELS, ADA) == []

@@ -52,6 +52,7 @@ By default, it's out of 250 points with 200 levels, and you can [change the poin
   - levels loaded from a file belonging to someone else (or with no email);
   - levels finished while the email was someone else's (for example, two students sharing a browser; a fixed typo in an email shows up here too).
 
+  The first line of the feedback shows both the email in the file and the submitter's Gradescope email.
   Emails are compared ignoring case.
   @jmu.edu and @dukes.jmu.edu are different, since faculty have one and students the other.
 
@@ -177,6 +178,26 @@ To build the zip yourself (for example, for your own version of PyTrail), instal
 
     python build.py
     cd grader && jmu_pytest_utils build && mv autograder_grader.zip ../autograder_pytrail.zip
+
+### Comparing a whole class
+
+The autograder sees one submission at a time, so it can't notice two students with the same work.
+To compare them all, download [compare.py](../grader/compare.py), which needs only Python:
+
+1. On Gradescope, export the assignment's submissions, and unzip the file.
+2. Run `python compare.py path/to/folder`.
+
+It lists what appears under more than one student:
+
+- **Same email:** in the file now, earlier, or in a file that was uploaded into PyTrail.
+- **Same browser:** each browser has a random id, which is also kept for uploaded files.
+- **Levels finished at the same times:** at least 5 levels, each at exactly the same second.
+  This shows copied progress even if the name, email, and browser's id were changed.
+
+These are reasons to look closer, not proof.
+For example, students who share a computer may have the same browser.
+Students are listed by their Gradescope emails if the export has `submission_metadata.yml`, and otherwise by folder.
+Nothing is sent anywhere.
 
 ### Instructions for students
 
