@@ -5,25 +5,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.1.0] - 2027-01-01
+
 ### Added
 
-- A "Your data" page shows everything that PyTrail has saved, and has the buttons to download, upload, or erase your work.
+- On the new "Your data" page, you can see, download, upload, or erase your work.
 - One backup file has your progress in the levels and your files in the IDE.
 - In the IDE, deleted files and workspaces go to a Trash, where you can restore them.
 - A new page has the privacy policy and terms of use.
-- You can choose what to erase: level progress, IDE files, IDE layout, or preferences.
 
 ### Changed
 
-- A menu at the top right has Your data, dark mode, What's new, and the IDE's Reset layout.
-- You can download your progress file without a name or email.
-- You can upload a progress file that has a different email.
+- Dark mode, What's new, and the IDE's Reset layout are in a new menu at the top right.
+- You can download a progress file without a name or email, and upload one that has a different email.
 - In the IDE, the menus for files and workspaces have clearer labels.
 
 ### Fixed
 
 - Progress is no longer lost when PyTrail is open in two tabs.
-- The IDE saves your code even if you type for a long time without a pause.
+- The IDE saves your code even while you type without a pause.
 
 ## [2.0.0] - 2026-12-30
 

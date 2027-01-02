@@ -2,7 +2,7 @@
 
 None of these are planned.
 When a [plan](plans/README.md) takes up an idea, move what is here into the plan, so that nothing is in both places.
-The current plan is [plan12.md](plans/plan12.md), for versions 2.1 and 2.2.
+The current plan is [plan12.md](plans/plan12.md), for version 2.2.
 
 ## Topics
 

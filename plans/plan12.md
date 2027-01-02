@@ -1,6 +1,7 @@
 # PyTrail: plan for an account menu, your data, and Google Drive sync (2.1 and 2.2)
 
-**Status:** approved on January 1, 2027, and in progress.
+**Status:** approved on January 1, 2027.
+Version 2.1 (commits 1 to 7) was released that day, and 2.2 is next.
 
 ## Context
 

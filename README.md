@@ -12,6 +12,7 @@ It's for students in a first programming course (CS1), and anyone learning on th
 - **An [IDE](https://pytrail.org/ide.html)** runs whole programs, with files, a shell, a debugger, and a test runner.
 - **Labs** put the ideas together in longer programs, which students write and test in the IDE.
 - **Nothing to install, and no accounts.** Python runs in the browser, even on a Chromebook, and students' work stays in their browser.
+  They can download a backup of everything, to keep or to move to another computer.
 
 ## Using PyTrail in your course
 
@@ -21,6 +22,7 @@ See the [learning objectives](docs/objectives.md) for what each chapter covers.
 
 **Give credit, if you like.** Students download a progress file and submit it to Gradescope, where an [autograder](docs/grading.md) scores achievement and effort.
 You choose which chapters and levels count, and for how many points, so you can have one assignment for the semester or one for each week.
+A [script](docs/grading.md#comparing-a-whole-class) lists what several students' files have in common, such as levels finished at the same second.
 The autograder is built with [jmu_pytest_utils](https://github.com/JMU-CS/jmu_pytest_utils), a pytest plugin that you can also use to write autograders for your own assignments.
 
 **Make it your own.** Most of the site's content is in Markdown files, so you can write or change [levels](docs/levels.md) and [labs](docs/labs.md) without touching the app's code, and [publish your own version](docs/development.md#making-your-own-version) on any web server.
@@ -49,7 +51,8 @@ python -m http.server -d app      # then open http://localhost:8000/
 ## What's next
 
 PyTrail was first used in Fall 2026.
-Version 2.0 added topics that other CS1 courses teach, such as recursion and classes.
+Version 2.0 added topics that other CS1 courses teach, such as recursion and classes, and 2.1 made work easier to back up and move.
+Next is [optional sign-in with Google](plans/plan12.md), to sync work between devices.
 See the [changelog](CHANGELOG.md) for what's new, and [TODO.md](TODO.md) for ideas that aren't planned yet.
 
 Questions, ideas, and corrections are welcome as [issues](https://github.com/ChrisMayfield/PyTrail/issues).
